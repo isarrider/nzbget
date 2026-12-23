@@ -26,6 +26,7 @@
 #include "WorkState.h"
 #include "FeedCoordinator.h"
 #include "StatMeter.h"
+#include "EmbeddedWebUi.h"
 #include "WinConsole.h"
 #include "WinService.h"
 #include "FileSystem.h"
@@ -883,7 +884,13 @@ void WinConsole::SetupFirstStart(const char* configFilename)
 	FileSystem::CreateDirectory(mainDir.c_str());
 
 	std::string confTemplateFilename = std::format("{}\\nzbget.conf.template", g_Options->GetAppDir());
-	FileSystem::CopyFile(confTemplateFilename.c_str(), configFilename);
+	if (!FileSystem::CopyFile(confTemplateFilename.c_str(), configFilename))
+	{
+		// No template file next to nzbget.exe, e.g. when only the program file was copied to this computer:
+		// use the same template built into the program. Without any template no file is created, and the
+		// program then reports that it has no configuration file, as before.
+		EmbeddedWebUi::WriteConfigTemplate(configFilename);
+	}
 
 	// Downloads go to the user's Downloads folder only for the per-user config. A service
 	// (session 0) has no user profile, and a shared config keeps its folders in ProgramData.

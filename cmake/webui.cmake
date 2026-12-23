@@ -10,7 +10,9 @@
 # no zlib to unpack them for clients that do not accept gzip.
 #
 # The configuration template (nzbget.conf) is built in too and used by the settings page when the file
-# from the option ConfigTemplate cannot be read. It is never served over HTTP.
+# from the option ConfigTemplate cannot be read. It is never served over HTTP. On Windows it is the template
+# with the Windows settings (cmake/WindowsConfigTemplate.cmake), and the program also creates its
+# configuration file from it at the first start if there is no template file next to nzbget.exe.
 
 option(EMBED_WEBUI "Build the web-interface into the program" ON)
 
@@ -23,19 +25,35 @@ else()
 	set(EMBEDDED_WEBUI_COMPRESS ON)
 endif()
 
+# The configuration template to build in.
+set(EMBEDDED_CONFIG_TEMPLATE ${CMAKE_SOURCE_DIR}/nzbget.conf)
+if(WIN32)
+	set(EMBEDDED_CONFIG_TEMPLATE ${CMAKE_BINARY_DIR}/generated/nzbget.conf.template)
+	add_custom_command(
+		OUTPUT ${EMBEDDED_CONFIG_TEMPLATE}
+		COMMAND ${CMAKE_COMMAND}
+			-DSOURCE=${CMAKE_SOURCE_DIR}/nzbget.conf
+			-DOUTPUT=${EMBEDDED_CONFIG_TEMPLATE}
+			-P ${CMAKE_SOURCE_DIR}/cmake/WindowsConfigTemplate.cmake
+		DEPENDS ${CMAKE_SOURCE_DIR}/nzbget.conf ${CMAKE_SOURCE_DIR}/cmake/WindowsConfigTemplate.cmake
+		COMMENT "Making the configuration template for Windows"
+		VERBATIM
+	)
+endif()
+
 # Re-run the generator when a file of the web-interface changes; CONFIGURE_DEPENDS also notices added or
 # removed files at the next build.
 set(EMBEDDED_WEBUI_DEPENDS ${CMAKE_SOURCE_DIR}/cmake/GenerateEmbeddedWebUi.cmake)
 if(EMBED_WEBUI)
 	file(GLOB_RECURSE EMBEDDED_WEBUI_FILES CONFIGURE_DEPENDS ${EMBEDDED_WEBUI_SOURCE_DIR}/*)
-	list(APPEND EMBEDDED_WEBUI_DEPENDS ${EMBEDDED_WEBUI_FILES} ${CMAKE_SOURCE_DIR}/nzbget.conf)
+	list(APPEND EMBEDDED_WEBUI_DEPENDS ${EMBEDDED_WEBUI_FILES} ${EMBEDDED_CONFIG_TEMPLATE})
 endif()
 
 add_custom_command(
 	OUTPUT ${EMBEDDED_WEBUI_OUTPUT}
 	COMMAND ${CMAKE_COMMAND}
 		-DSOURCE_DIR=${EMBEDDED_WEBUI_SOURCE_DIR}
-		-DCONFIG_TEMPLATE=${CMAKE_SOURCE_DIR}/nzbget.conf
+		-DCONFIG_TEMPLATE=${EMBEDDED_CONFIG_TEMPLATE}
 		-DOUTPUT=${EMBEDDED_WEBUI_OUTPUT}
 		-DWORK_DIR=${CMAKE_BINARY_DIR}/generated/webui-gz
 		-DENABLED=${EMBED_WEBUI}

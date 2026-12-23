@@ -18,6 +18,7 @@
 #include "nzbget.h"
 
 #include "EmbeddedWebUi.h"
+#include "FileSystem.h"
 
 #include <algorithm>
 #include <cstring>
@@ -52,6 +53,14 @@ const Asset* FindWebFile(std::string_view path)
 }
 
 const Asset* GetConfigTemplate() { return Data::CONFIG_TEMPLATE; }
+
+bool WriteConfigTemplate(const char* filename)
+{
+	const Asset* configTemplate = GetConfigTemplate();
+	std::string content;
+	return configTemplate && Unpack(*configTemplate, content) &&
+		   FileSystem::SaveBufferIntoFile(filename, content.data(), static_cast<int>(content.size()));
+}
 
 bool Unpack(const Asset& asset, std::string& out)
 {
