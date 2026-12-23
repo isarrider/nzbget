@@ -1650,6 +1650,13 @@ body:not(.phone) #HistoryEdit_LogTable td {
     vertical-align: middle;
 }
 
+/* Menu "Appearance", rows "Roomy" */
+.roomy-rows body:not(.phone) .datatable th,
+.roomy-rows body:not(.phone) .datatable td {
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
 /* Dialog table column sizing */
 body:not(.phone) #DownloadsEdit_FileTable th:nth-child(2),   /* Status */
 body:not(.phone) #DownloadsEdit_FileTable th:nth-child(4),   /* Age */

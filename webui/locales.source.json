@@ -118,6 +118,18 @@
     "message": "Appearance",
     "description": "Entry in the settings menu with theme, look, rows and icons"
   },
+  "menu_rows": {
+    "message": "Rows",
+    "description": "Header for the row height of the tables in the settings menu"
+  },
+  "rows_compact": {
+    "message": "Compact",
+    "description": "Button for low table rows"
+  },
+  "rows_roomy": {
+    "message": "Roomy",
+    "description": "Button for high table rows"
+  },
   "menu_theme": {
     "message": "Theme",
     "description": "Header for theme selection menu"

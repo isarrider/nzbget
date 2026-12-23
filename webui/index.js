@@ -223,7 +223,7 @@ $(document).ready(function()
 	});
 
 	// 4. Appearance: the settings are saved in the browser, these are the values without a saved one
-	var appearance = { Theme: 'auto', Icons: 'classic' };
+	var appearance = { Theme: 'auto', Rows: 'compact', Icons: 'classic' };
 	var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
 	function applyAppearance(name)
@@ -242,6 +242,10 @@ $(document).ready(function()
 		else if (name === 'Icons')
 		{
 			$('html').toggleClass('flat-icons', value === 'flat');
+		}
+		else if (name === 'Rows')
+		{
+			$('html').toggleClass('roomy-rows', value === 'roomy');
 		}
 	}
 
