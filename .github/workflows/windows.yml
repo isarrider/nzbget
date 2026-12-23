@@ -113,6 +113,9 @@ jobs:
         retention-days: 5
 
   build-installer:
+    # Not in this fork: only nzbget.exe is needed, which is in the artifact Release64 of the job build-bin. The setup
+    # needs both architectures: with one artifact, download-artifact unpacks it into another folder.
+    if: github.repository == 'nzbgetcom/nzbget'
     runs-on: windows-2022
     timeout-minutes: 30
     needs: [build-bin, prepare-build-matrix]
