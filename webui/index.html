@@ -70,11 +70,12 @@
 	<!-- %if-debug%
 	<link rel="stylesheet" type="text/css" href="lib/bootstrap.css" />
 	<link rel="stylesheet" type="text/css" href="style.css" />
+	<link rel="stylesheet" type="text/css" href="modern.css" />
 	<link id="ThemeStyleSheet" rel="stylesheet" type="text/css" href="light-theme.css"> 
 	%end% -->
 	<!-- Loading all css files from libraries and NZBGet in one request -->
 	<!-- %if-not-debug% -->
-	<link rel="stylesheet" type="text/css" href="combined.css?lib/bootstrap.css+style.css" />
+	<link rel="stylesheet" type="text/css" href="combined.css?lib/bootstrap.css+style.css+modern.css" />
 	<link id="ThemeStyleSheet" rel="stylesheet" type="text/css" href="light-theme.css"> 
 	<!-- %end% -->
 
@@ -185,23 +186,31 @@
 							</li>
 							<li class="divider settings-menu-divider" id="HeaderUserDivider" style="display: none;"></li>
 
-							<!-- Theme Toggle Switch -->
-							<li class="menu-header settings-menu-header" data-i18n="menu_theme"></li>
+							<!-- Appearance: opens and closes the list below, the values are applied in index.js -->
 							<li>
-								<div class="btn-group switch-group">
-									<button class="btn btn-default switch-btn theme-btn" data-val="light" data-i18n-title="theme_light_title"><i class="material-icon switch-btn-icon"><svg aria-hidden="true"><use href="img/icons.svg#light_mode"></use></svg></i></button>
-									<button class="btn btn-default switch-btn theme-btn" data-val="dark" data-i18n-title="theme_dark_title"><i class="material-icon switch-btn-icon"><svg aria-hidden="true"><use href="img/icons.svg#dark_mode"></use></svg></i></button>
-								</div>
+								<button type="button" class="btn btn-default" id="AppearanceButton" aria-expanded="false" aria-controls="AppearancePanel"><span data-i18n="menu_appearance"></span><span class="caret"></span></button>
 							</li>
-
-							<li class="divider settings-menu-divider"></li>
-
-							<!-- Icon Style Toggle Switch -->
-							<li class="menu-header settings-menu-header" data-i18n="menu_icons"></li>
-							<li>
+							<li id="AppearancePanel" style="display: none;">
+								<div class="menu-header settings-menu-header" data-i18n="menu_theme"></div>
 								<div class="btn-group switch-group">
-									<button class="btn btn-default switch-btn icons-btn" data-val="classic" data-i18n="icons_classic"></button>
-									<button class="btn btn-default switch-btn icons-btn" data-val="flat" data-i18n="icons_flat"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="light" data-i18n-title="theme_light_title"><i class="material-icon switch-btn-icon"><svg aria-hidden="true"><use href="img/icons.svg#light_mode"></use></svg></i></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="dark" data-i18n-title="theme_dark_title"><i class="material-icon switch-btn-icon"><svg aria-hidden="true"><use href="img/icons.svg#dark_mode"></use></svg></i></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="auto" data-i18n="theme_auto" data-i18n-title="theme_auto_title"></button>
+								</div>
+								<div class="menu-header settings-menu-header" data-i18n="menu_look"></div>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Look" data-val="classic" data-i18n="look_classic"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Look" data-val="modern" data-i18n="look_modern"></button>
+								</div>
+								<div class="menu-header settings-menu-header" data-i18n="menu_rows"></div>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Rows" data-val="compact" data-i18n="rows_compact"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Rows" data-val="roomy" data-i18n="rows_roomy"></button>
+								</div>
+								<div class="menu-header settings-menu-header" data-i18n="menu_icons"></div>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Icons" data-val="classic" data-i18n="icons_classic"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Icons" data-val="flat" data-i18n="icons_flat"></button>
 								</div>
 							</li>
 
