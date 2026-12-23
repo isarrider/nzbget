@@ -1537,6 +1537,8 @@ void StatusXmlCommand::Execute()
 		"<member><name>ResumeTime</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>FeedActive</name><value><boolean>%s</boolean></value></member>\n"
 		"<member><name>QueueScriptCount</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>RootCertificates</name><value><string>%s</string></value></member>\n"
+		"<member><name>RootCertificatesTime</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>NewsServers</name><value><array><data>\n";
 
 	const char* XML_STATUS_END =
@@ -1599,6 +1601,8 @@ void StatusXmlCommand::Execute()
 		"\"ResumeTime\" : %i,\n"
 		"\"FeedActive\" : %s,\n"
 		"\"QueueScriptCount\" : %i,\n"
+		"\"RootCertificates\" : \"%s\",\n"
+		"\"RootCertificatesTime\" : %i,\n"
 		"\"NewsServers\" : [\n";
 
 	const char* JSON_STATUS_END =
@@ -1765,7 +1769,9 @@ void StatusXmlCommand::Execute()
 		serverTime,
 		resumeTime,
 		BoolToStr(feedActive),
-		queuedScripts
+		queuedScripts,
+		g_Options->GetCertificatesSource(),
+		static_cast<int>(g_Options->GetCertificatesTime())
 	);
 
 	int index = 0;
