@@ -416,6 +416,12 @@ const std::string PAYLOAD(400, 'x');
 
 Reply Article() { return {"222 0 <a@x>\r\n" + yenc_fixtures::MakeArticle(PAYLOAD)}; }
 
+// The article a BODY command asks for: the answer has the same message-id, otherwise the client refuses it.
+Reply ArticleFor(std::string_view command)
+{
+	return {"222 0 " + std::string(command.substr(command.find('<'))) + "\r\n" + yenc_fixtures::MakeArticle(PAYLOAD)};
+}
+
 struct DownloadFixture : NntpFixture
 {
 	std::atomic<size_t> received{0};
@@ -516,11 +522,11 @@ BOOST_FIXTURE_TEST_CASE(NntpComponent_ServerFaultBeforeReplyIsNotChargedToTheArt
 BOOST_FIXTURE_TEST_CASE(NntpComponent_ArticleThatAlwaysDropsTheSessionGoesToTheBackup, DownloadFixture)
 {
 	ScriptedServer primary([](int, std::string_view command)
-		{ return command.find("bad@x") != std::string_view::npos ? Reply{"", true} : Article(); });
-	ScriptedServer backup([](int, std::string_view) { return Article(); });
+		{ return command.find("bad@x") != std::string_view::npos ? Reply{"", true} : ArticleFor(command); });
+	ScriptedServer backup([](int, std::string_view command) { return ArticleFor(command); });
 
 	const auto results = Download({Plain(1, primary.Port()), Plain(2, backup.Port(), 1)},
-								  {Job(1, "bad@x"), Job(1, "good@x")});
+								  {Job(1, "<bad@x>"), Job(1, "<good@x>")});
 
 	BOOST_REQUIRE_EQUAL(results.size(), 2U);
 	for (const nntp::ArticleResult& result : results)
