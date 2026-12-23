@@ -1264,6 +1264,14 @@ var ConfirmDialog = (new function($)
 		{
 			I18n.translatePage($('#ConfirmDialog'));
 		}
+
+		// The translation writes the text again and so removes the values (for example the name of a server), which
+		// were filled into the source dialog. Take them over again.
+		$('#' + id + '_Text').find('[id]').each(function()
+		{
+			$('#ConfirmDialog_Text').find('[id="' + this.id + '"]').html($(this).html());
+		});
+
 		var helpId = $('#' + id + '_Help').html();
 		$('#ConfirmDialog_Help').attr('href', '#' + helpId);
 		Util.show('#ConfirmDialog_Help', helpId !== null);
