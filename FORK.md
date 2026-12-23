@@ -16,6 +16,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | Category "Movies" in new Windows installations | Stored in `complete` next to the configuration file | Stored in the folder for all downloads (`DestDir`) | [#6](https://github.com/isarrider/nzbget/pull/6) | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
 | Priorities | While a download has articles in flight, downloads with a lower priority wait, even if most connections are idle | Idle connections are used for the next download. Articles of the higher priority are still served first | [#16](https://github.com/isarrider/nzbget/pull/16) | Not yet |
 | Articles whose connection always fails | Requested without limit, and a backup server with a higher `Level` is not asked | Given up on this server after 3 attempts if it works for other articles or another server can be asked. Then the next server is asked. If the only server does not work at all, the article waits at least 5 minutes before it fails | [#17](https://github.com/isarrider/nzbget/pull/17) | Not yet |
+| Extension scripts | An empty `ScriptDir` gives a warning at every start | An empty `ScriptDir` turns scripts off: no `scripts` folder, no warning, nothing is loaded or can be installed | [#21](https://github.com/isarrider/nzbget/pull/21) | Not yet |
 
 The program is about 1.6 MB larger because of the built-in files. The download engine, the API methods and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion.
 
