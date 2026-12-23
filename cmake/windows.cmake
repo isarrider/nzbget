@@ -30,6 +30,7 @@ target_link_libraries(libnzbget PUBLIC
 	rapidyenc::rapidyenc
 	par2-turbo::par2-turbo
 	winmm.lib
+	winhttp.lib # download of the root certificates, daemon/windows/WinHttpDownload.cpp
 	$<$<CONFIG:Debug>:dbghelp.lib>
 )
 

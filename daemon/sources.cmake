@@ -9,6 +9,7 @@ target_sources(libnzbget PRIVATE
 	${CMAKE_SOURCE_DIR}/daemon/connect/WebDownloader.cpp
 	${CMAKE_SOURCE_DIR}/daemon/connect/NetworkSpeedTest.cpp
 
+	${CMAKE_SOURCE_DIR}/daemon/network/CertBundle.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/TcpTransport.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/TlsTransport.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ArticleAttempt.cpp
@@ -211,6 +212,7 @@ if(WIN32)
 	target_sources(libnzbget PRIVATE
 		${CMAKE_SOURCE_DIR}/daemon/windows/StdAfx.cpp
 		${CMAKE_SOURCE_DIR}/daemon/windows/WinConsole.cpp
+		${CMAKE_SOURCE_DIR}/daemon/windows/WinHttpDownload.cpp
 		${CMAKE_SOURCE_DIR}/daemon/windows/WinService.cpp
 		${CMAKE_SOURCE_DIR}/daemon/util/Utf8.cpp
 	)

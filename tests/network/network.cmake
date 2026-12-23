@@ -1,4 +1,5 @@
 list(APPEND TESTS_SRC
+	${CMAKE_CURRENT_SOURCE_DIR}/network/CertBundle.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/network/Error.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/network/Url.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/network/Dial.cpp
