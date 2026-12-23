@@ -118,6 +118,18 @@
     "message": "Appearance",
     "description": "Entry in the settings menu with theme, look, rows and icons"
   },
+  "menu_look": {
+    "message": "Look",
+    "description": "Header for the look of the web-interface in the settings menu"
+  },
+  "look_classic": {
+    "message": "Classic",
+    "description": "Button for the look with glossy buttons"
+  },
+  "look_modern": {
+    "message": "Modern",
+    "description": "Button for the flat look with rounded tables"
+  },
   "menu_rows": {
     "message": "Rows",
     "description": "Header for the row height of the tables in the settings menu"

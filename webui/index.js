@@ -223,7 +223,7 @@ $(document).ready(function()
 	});
 
 	// 4. Appearance: the settings are saved in the browser, these are the values without a saved one
-	var appearance = { Theme: 'auto', Rows: 'compact', Icons: 'classic' };
+	var appearance = { Theme: 'auto', Look: 'classic', Rows: 'compact', Icons: 'classic' };
 	var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
 	function applyAppearance(name)
@@ -238,10 +238,15 @@ $(document).ready(function()
 		{
 			var dark = value === 'dark' || (value === 'auto' && systemDark && systemDark.matches);
 			themeStyleSheet.attr('href', dark ? darkThemeStyleSheet : lightThemeStyleSheet);
+			$('html').toggleClass('dark-theme', dark); // for modern.css
 		}
 		else if (name === 'Icons')
 		{
 			$('html').toggleClass('flat-icons', value === 'flat');
+		}
+		else if (name === 'Look')
+		{
+			$('html').toggleClass('modern', value === 'modern');
 		}
 		else if (name === 'Rows')
 		{

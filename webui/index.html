@@ -70,11 +70,12 @@
 	<!-- %if-debug%
 	<link rel="stylesheet" type="text/css" href="lib/bootstrap.css" />
 	<link rel="stylesheet" type="text/css" href="style.css" />
+	<link rel="stylesheet" type="text/css" href="modern.css" />
 	<link id="ThemeStyleSheet" rel="stylesheet" type="text/css" href="light-theme.css"> 
 	%end% -->
 	<!-- Loading all css files from libraries and NZBGet in one request -->
 	<!-- %if-not-debug% -->
-	<link rel="stylesheet" type="text/css" href="combined.css?lib/bootstrap.css+style.css" />
+	<link rel="stylesheet" type="text/css" href="combined.css?lib/bootstrap.css+style.css+modern.css" />
 	<link id="ThemeStyleSheet" rel="stylesheet" type="text/css" href="light-theme.css"> 
 	<!-- %end% -->
 
@@ -195,6 +196,11 @@
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="light" data-i18n-title="theme_light_title"><i class="material-icon switch-btn-icon"><svg aria-hidden="true"><use href="img/icons.svg#light_mode"></use></svg></i></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="dark" data-i18n-title="theme_dark_title"><i class="material-icon switch-btn-icon"><svg aria-hidden="true"><use href="img/icons.svg#dark_mode"></use></svg></i></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="auto" data-i18n="theme_auto" data-i18n-title="theme_auto_title"></button>
+								</div>
+								<div class="menu-header settings-menu-header" data-i18n="menu_look"></div>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Look" data-val="classic" data-i18n="look_classic"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="Look" data-val="modern" data-i18n="look_modern"></button>
 								</div>
 								<div class="menu-header settings-menu-header" data-i18n="menu_rows"></div>
 								<div class="btn-group switch-group">
