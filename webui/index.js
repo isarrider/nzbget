@@ -600,7 +600,6 @@ var Frontend = (new function($)
 
 		alignPopupMenu('#PlayMenu');
 		alignPopupMenu('#RssMenu');
-		alignPopupMenu('#StatDialog_MonthMenu', true);
 
 		alignCenterDialogs();
 
@@ -792,7 +791,6 @@ var Frontend = (new function($)
 
 		alignPopupMenu('#PlayMenu');
 		alignPopupMenu('#RssMenu');
-		alignPopupMenu('#StatDialog_MonthMenu', true);
 
 		if (UISettings.miniTheme)
 		{
@@ -800,7 +798,6 @@ var Frontend = (new function($)
 			$('#DownloadsRecordsPerPageBlock').appendTo($('#DownloadsRecordsPerPageBlockPhone'));
 			$('#HistoryRecordsPerPageBlock').appendTo($('#HistoryRecordsPerPageBlockPhone'));
 			$('#MessagesRecordsPerPageBlock').appendTo($('#MessagesRecordsPerPageBlockPhone'));
-			$('#StatDialog_MonthMenu').appendTo($('#StatDialog_MonthBlockPhone'));
 		}
 		else
 		{
@@ -808,7 +805,6 @@ var Frontend = (new function($)
 			$('#DownloadsRecordsPerPageBlock').appendTo($('#DownloadsTableTopBlock'));
 			$('#HistoryRecordsPerPageBlock').appendTo($('#HistoryTableTopBlock'));
 			$('#MessagesRecordsPerPageBlock').appendTo($('#MessagesTableTopBlock'));
-			$('#StatDialog_MonthMenu').appendTo($('#StatDialog_MonthBlockTop'));
 		}
 
 		if (initialized && !firstLoad)

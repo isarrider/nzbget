@@ -990,30 +990,6 @@
     "message": "Show a month or a whole year",
     "description": "Tooltip for month range"
   },
-  "btn_range_24_hours": {
-    "message": "24 hours",
-    "description": "Option to show last 24 hours of data"
-  },
-  "btn_range_24_hours_title": {
-    "message": "Show last 24 hours",
-    "description": "Tooltip for 24 hours range"
-  },
-  "btn_range_24_h": {
-    "message": "24 h",
-    "description": "Short label for 24 hours range"
-  },
-  "stat_months": {
-    "message": "Months",
-    "description": "Label for months period"
-  },
-  "stat_years": {
-    "message": "Years",
-    "description": "Label for years period"
-  },
-  "stat_older_periods": {
-    "message": "Older Periods...",
-    "description": "Label for older periods link"
-  },
   "stat_downloaded_size": {
     "message": "Downloaded size",
     "description": "Label for downloaded size in stats"
@@ -1170,21 +1146,9 @@
     "message": "Save changes",
     "description": "Button to save dialog changes"
   },
-  "stat_dialog_today": {
-    "message": "Today",
-    "description": "Label for the amount of data downloaded today, shown in the statistics dialog."
-  },
-  "stat_dialog_this_month": {
-    "message": "This Month",
-    "description": "Label for the amount of data downloaded this month, shown in the statistics dialog."
-  },
   "stat_dialog_billing_month": {
     "message": "Billing Month",
     "description": "Label for the amount of data downloaded during the current billing cycle, shown in the statistics dialog."
-  },
-  "stat_dialog_all_time": {
-    "message": "All Time",
-    "description": "Label for the total amount of data downloaded over all time, shown in the statistics dialog."
   },
   "stat_dialog_custom": {
     "message": "Custom",
@@ -1226,10 +1190,6 @@
     "message": "All news servers",
     "description": "Option to show combined statistics for all configured Usenet connections. 'News' here refers to the Usenet protocol, not journalism/media. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
-  "stat_news_servers_header": {
-    "message": "News servers",
-    "description": "Section header listing the configured Usenet service providers. 'News' here refers to the Usenet protocol, not journalism/media. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
-  },
   "msg_communication_error": {
     "message": "Communication error",
     "description": "Header for communication error alert"
@@ -1249,22 +1209,6 @@
   "menu_pause_for": {
     "message": "Pause for...",
     "description": "Header for timed pause menu"
-  },
-  "stat_range_dialog_title": {
-    "message": "Chart Range",
-    "description": "Title for the chart range dialog"
-  },
-  "stat_range_dialog_period": {
-    "message": "Period",
-    "description": "Label for period input in chart range dialog"
-  },
-  "stat_range_dialog_help": {
-    "message": "Please enter range for data volume chart. $1 Examples: $2 \"6h\" (last 6 hours), \"2d\" (last 2 days).",
-    "description": "Instructions for chart range dialog. $1 is a dynamic value/HTML tag; $2 is a dynamic value/HTML tag"
-  },
-  "stat_range_dialog_set_period": {
-    "message": "Set period",
-    "description": "Button label to apply chart range"
   },
   "limit_dialog_title": {
     "message": "Speed Limit",
@@ -3030,10 +2974,6 @@
     "message": "Debug",
     "description": "Notification text. Notification popup text"
   },
-  "notif_stat_range_error": {
-    "message": "Incorrect period",
-    "description": "Notification text. Notification popup text"
-  },
   "notif_stat_reset": {
     "message": "Volume reset",
     "description": "Notification text. Notification popup text"
@@ -3137,10 +3077,6 @@
   "label_reached": {
     "message": "Reached",
     "description": "Status label indicating that a quota or limit has been reached."
-  },
-  "label_sum": {
-    "message": "Sum",
-    "description": "Label indicating the sum total, used in chart tooltips."
   },
   "label_unpaused": {
     "message": "Unpaused",

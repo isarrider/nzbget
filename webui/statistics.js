@@ -178,6 +178,13 @@ var Statistics = new (function ($) {
 				return;
 			}
 
+			// the sum of all servers has the id 0 and comes first
+			if (id > 2) {
+				var allServers = new Server();
+				allServers.id = 0;
+				serverStats[0] = allServers;
+			}
+
 			RPC.call("servervolumes", [], firstServervolumesLoaded);
 			renderServers(serverStats);
 		}
@@ -213,6 +220,21 @@ var Statistics = new (function ($) {
 	this.update = function () {
 		if (serverVolumesLoaded) {
 			RPC.call("servervolumes", [], servervolumesLoaded);
+		}
+	};
+
+	// Opens the page with the data volumes instead of the speed. Without a server the sum of all servers is on top.
+	this.showVolumes = function (serverId) {
+		$(".modal.in").modal("hide");
+		$("#StatisticsTabLink").click();
+		for (var key in serverStats) {
+			if (serverStats[key].activeChart !== serverStats[key].VOLUME_CHART) {
+				serverStats[key].toggleChart();
+			}
+			redrawChart(serverStats[key]);
+		}
+		if (serverStats[serverId]) {
+			serverStats[serverId].$details[0].scrollIntoView();
 		}
 	};
 
@@ -274,6 +296,12 @@ var Statistics = new (function ($) {
 			.css("overflow", "hidden")
 			.hide();
 
+		if (server.id === 0) {
+			server.$details.find(".server-details__title").attr("data-i18n", "stat_all_news_servers");
+			server.$details.find(".server-details__connection").hide();
+			I18n.translatePage(server.$details);
+		}
+
 		$container.append(
 			server.$details,
 			server.$spinner,
@@ -281,6 +309,18 @@ var Statistics = new (function ($) {
 			server.$volumeChart
 		);
 		$StatisticsTable.append($container, "<hr>");
+	}
+
+	function serverTitle(server) {
+		return server.id === 0 ? I18n.translate("stat_all_news_servers") : server.name || server.host;
+	}
+
+	// counter: "CUSTOM" for the counter that is also used for the quota, "" for all
+	function resetCounters(server, counter) {
+		RPC.call("resetservervolume", [server.id === 0 ? -1 : server.id, counter], function () {
+			PopupNotification.show("#Notif_StatReset");
+			Refresher.update();
+		});
 	}
 
 	function makeResetButton(server) {
@@ -293,18 +333,9 @@ var Statistics = new (function ($) {
 		I18n.translatePage($btn);
 		$btn
 			.on("click", function () {
-				$("#ServerStatResetConfirmDialog_Server").text(server.name);
+				$("#ServerStatResetConfirmDialog_Server").text(serverTitle(server));
 				$("#ServerStatResetConfirmDialog_Time").text(server.lastResetDate);
-				ConfirmDialog.showModal("ServerStatResetConfirmDialog", function () {
-					RPC.call(
-						"resetservervolume",
-						[server.id === 0 ? -1 : server.id, ""],
-						function () {
-							PopupNotification.show("#Notif_StatReset");
-							Refresher.update();
-						}
-					);
-				});
+				ConfirmDialog.showModal("ServerStatResetConfirmDialog", function () { resetCounters(server, ""); });
 			});
 		return $btn;
 	}
@@ -327,7 +358,18 @@ var Statistics = new (function ($) {
 
 		var $serverConfigBtn = makeConfigServerBtn(server);
 		var $resetCountersBtn = makeResetButton(server);
-		$controls.append($serverConfigBtn, $resetCountersBtn);
+		if (server.id === 0) {
+			$controls.append($resetCountersBtn);
+		} else {
+			$controls.append($serverConfigBtn, $resetCountersBtn);
+		}
+
+		$details.find(".server-details__custom-reset").on("click", function (ev) {
+			ev.preventDefault();
+			$("#StatDialogResetConfirmDialog_Server").text(serverTitle(server));
+			$("#StatDialogResetConfirmDialog_Time").text(server.customResetDate);
+			ConfirmDialog.showModal("StatDialogResetConfirmDialog", function () { resetCounters(server, "CUSTOM"); });
+		});
 
 		return $details.append($controls);
 	}
@@ -401,6 +443,7 @@ var Statistics = new (function ($) {
 		server.customSizeMB = serverVolume.CustomSizeMB;
 		server.customSizeLo = serverVolume.CustomSizeLo;
 		server.lastResetDate = Util.formatDateTime(serverVolume.CountersResetTime);
+		server.customResetDate = Util.formatDateTime(serverVolume.CustomTime);
 
 		var successSum = 0;
 		var failedSum = 0;
@@ -445,6 +488,9 @@ var Statistics = new (function ($) {
 		server.$details.find(".server-details__total").text(
 			Util.formatSizeMB(server.totalSizeMB, server.totalSizeLo)
 		);
+		server.$details.find(".server-details__custom")
+			.text(Util.formatSizeMB(server.customSizeMB, server.customSizeLo))
+			.attr("title", I18n.translate("stat_dialog_reset_on", server.customResetDate));
 		if (server.quota > 0) {
 			var quotaText = Util.formatSizeMB(server.customSizeMB, server.customSizeLo) + " / " + Util.formatSizeMB(server.quota, 0);
 			var $quotaCell = server.$details.find(".server-details__quota").text(quotaText);
@@ -930,6 +976,7 @@ var Statistics = new (function ($) {
 		LineChart.draw($chart, {
 			values: serieData,
 			units: units,
+			labels: dataLabels,
 			marked: curPoint,
 			onHover: function(index) { volumeChartMouseOver(server, index); },
 			onLeave: function() { volumeChartMouseExit(server); }

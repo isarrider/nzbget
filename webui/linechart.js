@@ -33,6 +33,7 @@ var LineChart = (new function()
 	var MARGIN_RIGHT = 15;
 	var MARGIN_BOTTOM = 20; // place for the labels below the chart
 	var MARGIN_LEFT = 70;   // place for the values on the left
+	var LABEL_WIDTH = 100;  // place for one text below the chart
 
 	// Adds an SVG element. Text goes through "textContent", so it is never read as HTML.
 	function add(parent, name, attributes, text)
@@ -72,7 +73,7 @@ var LineChart = (new function()
 	 *   options.values:  numbers, null for "no value" (gap in the line)
 	 *   options.units:   text behind the values on the left, for example " MB/s"
 	 *   options.marked:  index of the marked point (the current time) or null
-	 *   options.labels:  optional texts below the points, '' for none
+	 *   options.labels:  optional texts below the points, only as many as fit are shown
 	 *   options.onHover: called with the index of the point under the mouse
 	 *   options.onLeave: called without a point under the mouse, also after drawing
 	 */
@@ -129,6 +130,7 @@ var LineChart = (new function()
 
 		// points and the texts below, the marked point is the last one and so above the others
 		var dots = [];
+		var labelStep = Math.ceil(LABEL_WIDTH * values.length / (right - MARGIN_LEFT));
 		function addDot(index, name)
 		{
 			dots[index] = add(svg, 'circle', { cx: x(index), cy: y(values[index]), r: 3, 'class': name });
@@ -139,7 +141,7 @@ var LineChart = (new function()
 			{
 				addDot(p, 'chart-dot');
 			}
-			if (options.labels && options.labels[p])
+			if (options.labels && p % labelStep === 0 && x(p) + LABEL_WIDTH / 2 < width)
 			{
 				add(svg, 'text', { x: x(p), y: height - 4, 'text-anchor': 'middle', 'class': 'chart-label' }, options.labels[p]);
 			}
