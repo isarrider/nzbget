@@ -217,6 +217,15 @@ NZBGet needs the root certificates of Mozilla to check encrypted connections (`C
 2. **Download from <https://curl.se/ca/cacert.pem>** at every start. The certificates are only kept in memory, nothing is written to disk. Windows checks the certificate of the download server, and an incomplete file is refused.
 3. **The copy built into `nzbget.exe`**, e.g. if the computer starts before its network is ready. It is as old as the program. `build.ps1` builds in the same file it downloads for the setup (`-DEMBED_CERTIFICATES=<file>`); programs built in another way have no copy.
 
+A seal in the top bar of the web-interface shows where they come from. It is about the age of the root certificates, not about the security of each connection:
+
+| Seal | Meaning |
+|---|---|
+| none | read from the file |
+| green | downloaded at this start |
+| orange | the download failed, the built-in copy is used |
+| red | there are no root certificates, or certificates are not checked (`CertCheck=no`, or `CertStore` is empty) |
+
 The log shows which one is used. Without a file the start can take some seconds longer if the network does not answer. A reload does not download again.
 
 Points 2 and 3 apply only to the default path (`CertStore=${AppDir}\cacert.pem`). If you set another path, only that file or folder is used. Extensions get the path in the environment variable `NZBOP_CERTSTORE`; one that reads the file needs it on disk.
