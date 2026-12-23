@@ -284,14 +284,6 @@ $(document).ready(function()
 		Util.saveToLocalStorage(name, appearance[name]);
 		applyAppearance(name);
 	});
-
-	$('#AppearanceButton').click(function(e)
-	{
-		e.stopPropagation();
-		var open = !$('#AppearancePanel').is(':visible');
-		$('#AppearancePanel').toggle(open);
-		$(this).attr('aria-expanded', open);
-	});
 });
 
 /*** FRONTEND MAIN PAGE ***********************************************************/

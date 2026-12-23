@@ -151,7 +151,7 @@
     "description": "Button for high table rows"
   },
   "menu_speed_graph": {
-    "message": "Speed graph",
+    "message": "Graph",
     "description": "Header for the small graph behind the download speed in the top bar"
   },
   "speed_graph_off": {
@@ -166,9 +166,13 @@
     "message": "Theme",
     "description": "Header for theme selection menu"
   },
-  "menu_speed_unit": {
-    "message": "Speed Unit",
-    "description": "Header for speed unit selection menu"
+  "menu_speed": {
+    "message": "Speed",
+    "description": "Header for the settings of the speed display in the settings menu"
+  },
+  "menu_unit": {
+    "message": "Unit",
+    "description": "Name of the setting for the unit of the speed, MB/s or Mb/s"
   },
   "menu_language": {
     "message": "Language",
