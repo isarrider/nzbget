@@ -150,6 +150,18 @@
     "message": "Roomy",
     "description": "Button for high table rows"
   },
+  "menu_speed_graph": {
+    "message": "Speed graph",
+    "description": "Header for the small graph behind the download speed in the top bar"
+  },
+  "speed_graph_off": {
+    "message": "Off",
+    "description": "Button that hides the speed graph in the top bar"
+  },
+  "speed_graph_on": {
+    "message": "On",
+    "description": "Button that shows the speed graph in the top bar"
+  },
   "menu_theme": {
     "message": "Theme",
     "description": "Header for theme selection menu"

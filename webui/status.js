@@ -35,6 +35,10 @@ var Status = (new function($)
 	// Properties (public)
 	this.status;
 
+	// speeds of the last refreshes of the page, for the small graph in the top bar
+	var SPEED_HISTORY_LENGTH = 60;
+	var speedHistory = [];
+
 	// Controls
 	var $CHPauseDownload;
 	var $CHPausePostProcess;
@@ -131,6 +135,11 @@ var Status = (new function($)
 				status.DownloadRate = Util.joinInt64(status.DownloadRateHi, status.DownloadRateLo);
 				status.AverageDownloadRate = Util.joinInt64(status.AverageDownloadRateHi, status.AverageDownloadRateLo);
 				_this.status = status;
+				speedHistory.push(status.ServerStandBy ? 0 : status.DownloadRate);
+				if (speedHistory.length > SPEED_HISTORY_LENGTH)
+				{
+					speedHistory.shift();
+				}
 				notifyStatusSubs(status);
 				StatDialog.update();
 			});
@@ -229,6 +238,12 @@ var Status = (new function($)
 		$StatusTime.toggleClass('orange', statWarning);
 		$StatusTimeIcon.toggleClass('icon-time', !statWarning);
 		$StatusTimeIcon.toggleClass('icon-time-orange', statWarning);
+
+		var $SpeedGraph = $('#SpeedGraph');
+		if ($SpeedGraph.is(':visible')) // selected in the menu "Appearance"
+		{
+			LineChart.drawSmall($SpeedGraph, speedHistory, SPEED_HISTORY_LENGTH);
+		}
 
 		redrawCertSeal();
 		updateTitle();
