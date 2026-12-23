@@ -22,9 +22,10 @@
 #ifndef WEBSERVER_H
 #define WEBSERVER_H
 
-#include <string>
-#include "NString.h"
 #include "Connection.h"
+#include "EmbeddedWebUi.h"
+#include "NString.h"
+#include <string>
 
 inline constexpr int TOKEN_SIZE = 48 + 1;
 
@@ -87,7 +88,12 @@ private:
 	void SendErrorResponse(const char* errCode, bool printWarning);
 	void SendSingleFileResponse();
 	void SendMultiFileResponse();
-	void SendBodyResponse(const char* body, int bodyLen, const char* contentType, bool cachable);
+	void SendBodyResponse(const char* body, int bodyLen, const char* contentType, bool cachable,
+						  const char* eTag = nullptr, bool bodyGzipped = false);
+	// Sends a file of the web-interface built into the program (see EmbeddedWebUi.h).
+	void SendEmbeddedFileResponse(const EmbeddedWebUi::Asset& asset);
+	// Loads a file of the web-interface: from WebDir if it is there, else from the built-in copy.
+	bool LoadWebFile(const char* relPath, std::string& content);
 	void SendRedirectResponse(const char* url);
 	const char* DetectContentType(const char* filename);
 	bool IsAuthorizedIp(const char* remoteAddr);
