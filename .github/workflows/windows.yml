@@ -6,9 +6,10 @@ on:
 
 env:
   BUILD_ARCHS: '64' # this fork needs only 64-bit; upstream builds '32 64'
-  BUILD_TYPES: ${{ (github.ref_name == 'develop') && 'Release Debug' || 'Release' }}
+  # Debug and signing only upstream: this fork needs only the release program and has no keys for signing
+  BUILD_TYPES: ${{ (github.repository == 'nzbgetcom/nzbget' && github.ref_name == 'develop') && 'Release Debug' || 'Release' }}
   BUILD_TESTING: ${{ (github.ref_name != 'main') && '-BuildTesting' || '' }}
-  SIGN: ${{ (github.ref_name == 'develop' || github.ref_name == 'main') && 'true' || 'false' }}
+  SIGN: ${{ (github.repository == 'nzbgetcom/nzbget' && (github.ref_name == 'develop' || github.ref_name == 'main')) && 'true' || 'false' }}
   SIGNING_POLICY: 'release-signing'
 
 jobs:
@@ -73,7 +74,17 @@ jobs:
         powershell -ExecutionPolicy Bypass -Command "& platforms\windows\build.ps1 -Build${{ matrix.type }} -Build${{ matrix.arch }} ${{ env.BUILD_TESTING }}; if (-not $?) { exit 1 }"
         if errorlevel 1 exit /b %errorlevel%
 
+    # In this fork: only the program, without a zip around it. The name of the file is the name of the artifact.
+    - name: Upload nzbget.exe
+      if: github.repository != 'nzbgetcom/nzbget'
+      uses: actions/upload-artifact@v7
+      with:
+        path: build/${{ matrix.type }}${{ matrix.arch }}/${{ matrix.type }}/nzbget.exe
+        archive: false
+        if-no-files-found: error
+
     - name: Upload build artifacts
+      if: github.repository == 'nzbgetcom/nzbget'
       uses: actions/upload-artifact@v7
       id: upload-unsigned-artifact
       with:
@@ -113,7 +124,7 @@ jobs:
         retention-days: 5
 
   build-installer:
-    # Not in this fork: only nzbget.exe is needed, which is in the artifact Release64 of the job build-bin. The setup
+    # Not in this fork: only nzbget.exe is needed, which is the artifact of the job build-bin. The setup
     # needs both architectures: with one artifact, download-artifact unpacks it into another folder.
     if: github.repository == 'nzbgetcom/nzbget'
     runs-on: windows-2022
