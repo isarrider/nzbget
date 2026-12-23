@@ -18,6 +18,8 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "nzbget.h"
+
 #include "WebServer.h"
 #include "EmbeddedWebUi.h"
 #include "FileSystem.h"
@@ -25,7 +27,6 @@
 #include "Options.h"
 #include "Util.h"
 #include "XmlRpc.h"
-#include "nzbget.h"
 
 #include <format>
 #include <string>
