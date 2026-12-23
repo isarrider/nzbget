@@ -36,11 +36,11 @@ struct HandleCloser
 };
 using Handle = std::unique_ptr<std::remove_pointer_t<HINTERNET>, HandleCloser>;
 
-// Time limits in milliseconds. The download happens at the start of the program, which waits for it.
-constexpr int RESOLVE_TIMEOUT = 5000;
-constexpr int CONNECT_TIMEOUT = 5000;
-constexpr int SEND_TIMEOUT = 5000;
-constexpr int RECEIVE_TIMEOUT = 10000;
+// Time limits in milliseconds, short because the program waits for the download at every start.
+constexpr int RESOLVE_TIMEOUT = 3000;
+constexpr int CONNECT_TIMEOUT = 3000;
+constexpr int SEND_TIMEOUT = 3000;
+constexpr int RECEIVE_TIMEOUT = 5000;
 
 // Not in the headers of older Windows SDKs.
 constexpr DWORD PROTOCOL_TLS1_2 = 0x00000800;

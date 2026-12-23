@@ -544,6 +544,11 @@ public:
 	const fs::path& GetSecureCertPath() const { return m_secureCertPath; }
 	const fs::path& GetSecureKeyPath() const { return m_secureKeyPath; }
 	const fs::path& GetCertStorePath() const { return m_certStorePath; }
+
+	// Root certificates kept in memory because the file CertStore is missing (CertBundle.h). Empty if the file
+	// is used. Not an option: it is set by the program at the start.
+	void SetCertificates(std::string certificates) { m_certificates = std::move(certificates); }
+	const std::string& GetCertificates() const { return m_certificates; }
 	const fs::path& GetLockFilePath() const { return m_lockFilePath; }
 	const fs::path& GetLogFilePath() const { return m_logFilePath; }
 	const fs::path& GetUnpackPassFilePath() const { return m_unpackPassFilePath; }
@@ -576,6 +581,7 @@ private:
 	fs::path m_secureCertPath;
 	fs::path m_secureKeyPath;
 	fs::path m_certStorePath;
+	std::string m_certificates;
 	fs::path m_lockFilePath;
 	fs::path m_logFilePath;
 	fs::path m_unpackPassFilePath;

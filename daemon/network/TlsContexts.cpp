@@ -20,6 +20,7 @@
 #include "nzbget.h"
 
 #include "TlsContexts.h"
+#include "CertBundle.h"
 #include "Log.h"
 
 #include <algorithm>
@@ -140,7 +141,8 @@ TlsContexts::TlsContexts(Config config, Executor executor)
 
 	if (m_certCheck)
 	{
-		m_certStore = LoadCertStore(config.certStore);
+		m_certStore = config.certificates.empty() ? LoadCertStore(config.certStore)
+												  : CertBundle::MakeStore(config.certificates);
 		if (!m_certStore)
 		{
 			error("Certificate check is enabled but the certificate store is unavailable; TLS connections will fail");

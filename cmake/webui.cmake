@@ -16,6 +16,11 @@
 
 option(EMBED_WEBUI "Build the web-interface into the program" ON)
 
+# Root certificates for a program without cacert.pem next to it (daemon/network/CertBundle.h), used on Windows.
+# platforms/windows/build.ps1 sets this to the file it downloads for the setup. Empty by default: the build
+# itself does not download anything, and other systems do not need it.
+set(EMBED_CERTIFICATES "" CACHE FILEPATH "Root certificates (cacert.pem) to build into the program")
+
 set(EMBEDDED_WEBUI_SOURCE_DIR ${CMAKE_SOURCE_DIR}/webui)
 set(EMBEDDED_WEBUI_OUTPUT ${CMAKE_BINARY_DIR}/generated/EmbeddedWebUiData.cpp)
 
@@ -48,12 +53,18 @@ if(EMBED_WEBUI)
 	file(GLOB_RECURSE EMBEDDED_WEBUI_FILES CONFIGURE_DEPENDS ${EMBEDDED_WEBUI_SOURCE_DIR}/*)
 	list(APPEND EMBEDDED_WEBUI_DEPENDS ${EMBEDDED_WEBUI_FILES} ${EMBEDDED_CONFIG_TEMPLATE})
 endif()
+if(EMBED_CERTIFICATES)
+	# On Windows the path may come with '\' from PowerShell.
+	file(TO_CMAKE_PATH "${EMBED_CERTIFICATES}" EMBED_CERTIFICATES)
+	list(APPEND EMBEDDED_WEBUI_DEPENDS ${EMBED_CERTIFICATES})
+endif()
 
 add_custom_command(
 	OUTPUT ${EMBEDDED_WEBUI_OUTPUT}
 	COMMAND ${CMAKE_COMMAND}
 		-DSOURCE_DIR=${EMBEDDED_WEBUI_SOURCE_DIR}
 		-DCONFIG_TEMPLATE=${EMBEDDED_CONFIG_TEMPLATE}
+		-DCERTIFICATES=${EMBED_CERTIFICATES}
 		-DOUTPUT=${EMBEDDED_WEBUI_OUTPUT}
 		-DWORK_DIR=${CMAKE_BINARY_DIR}/generated/webui-gz
 		-DENABLED=${EMBED_WEBUI}
@@ -69,3 +80,4 @@ target_sources(libnzbget PRIVATE ${EMBEDDED_WEBUI_OUTPUT})
 set_source_files_properties(${EMBEDDED_WEBUI_OUTPUT} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
 message(STATUS "  EMBED WEBUI:       ${EMBED_WEBUI}")
+message(STATUS "  EMBED CERTIFICATES: ${EMBED_CERTIFICATES}")

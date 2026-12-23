@@ -63,6 +63,10 @@ const Asset* FindWebFile(std::string_view path);
 // Windows with the settings for Windows (cmake/WindowsConfigTemplate.cmake), the same file the setup installs.
 const Asset* GetConfigTemplate();
 
+// The built-in root certificates (cacert.pem), or nullptr if the program was built without them. Used on Windows
+// if neither the file nor a download is available, see CertBundle.h.
+const Asset* GetCertificates();
+
 // Writes the built-in configuration template to a file, replacing its content if it exists.
 // Returns false if the program was built without the template or the file cannot be written.
 bool WriteConfigTemplate(const char* filename);
@@ -79,6 +83,8 @@ extern const Asset* const FILES;
 extern const size_t FILE_COUNT;
 // The configuration template, or nullptr.
 extern const Asset* const CONFIG_TEMPLATE;
+// The root certificates, or nullptr.
+extern const Asset* const CERTIFICATES;
 } // namespace Data
 
 } // namespace EmbeddedWebUi

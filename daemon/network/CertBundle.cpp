@@ -20,7 +20,7 @@
 #include "CertBundle.h"
 #include "FileSystem.h"
 
-#include <memory>
+#include <utility>
 
 #include <openssl/bio.h>
 #include <openssl/err.h>
@@ -29,6 +29,39 @@
 
 namespace network::CertBundle
 {
+
+namespace
+{
+
+// Calls use for every certificate in the text. Returns their number, or -1 if one of them is damaged.
+template <typename Use> int ForEachCertificate(std::string_view content, Use use)
+{
+	const std::unique_ptr<BIO, decltype(&BIO_free)> bio(
+		BIO_new_mem_buf(content.data(), static_cast<int>(content.size())), &BIO_free);
+	if (!bio)
+	{
+		return -1;
+	}
+
+	ERR_clear_error();
+	int count = 0;
+	while (X509* certificate = PEM_read_bio_X509(bio.get(), nullptr, nullptr, nullptr))
+	{
+		use(certificate);
+		X509_free(certificate);
+		++count;
+	}
+
+	// The loop always ends with an error. "No start line" means that there is no further certificate, which is
+	// the normal end of the text. Any other error is a damaged certificate, e.g. in a file that was cut off.
+	const unsigned long lastError = ERR_peek_last_error();
+	const bool endOfText = ERR_GET_LIB(lastError) == ERR_LIB_PEM && ERR_GET_REASON(lastError) == PEM_R_NO_START_LINE;
+	ERR_clear_error();
+
+	return endOfText ? count : -1;
+}
+
+} // namespace
 
 bool IsMissing(bool certCheck, const std::string& certStore, const std::string& appDir)
 {
@@ -39,59 +72,35 @@ bool IsMissing(bool certCheck, const std::string& certStore, const std::string& 
 
 bool IsValid(std::string_view content)
 {
-	if (content.empty() || content.size() > MAX_SIZE)
-	{
-		return false;
-	}
-
-	const std::unique_ptr<BIO, decltype(&BIO_free)> bio(BIO_new_mem_buf(content.data(), static_cast<int>(content.size())),
-														&BIO_free);
-	if (!bio)
-	{
-		return false;
-	}
-
-	ERR_clear_error();
-	int count = 0;
-	while (X509* certificate = PEM_read_bio_X509(bio.get(), nullptr, nullptr, nullptr))
-	{
-		X509_free(certificate);
-		++count;
-	}
-
-	// The loop always ends with an error. "No start line" means that there is no further certificate, which is
-	// the normal end of the file. Any other error is a damaged certificate, e.g. in a file that was cut off.
-	const unsigned long lastError = ERR_peek_last_error();
-	const bool endOfFile = ERR_GET_LIB(lastError) == ERR_LIB_PEM && ERR_GET_REASON(lastError) == PEM_R_NO_START_LINE;
-	ERR_clear_error();
-
-	return endOfFile && count >= MIN_CERTIFICATES;
+	return !content.empty() && content.size() <= MAX_SIZE && ForEachCertificate(content, [](X509*) {}) >= MIN_CERTIFICATES;
 }
 
-bool Install(const std::string& path, const Download& download, std::string& error)
+Certificates Load(const Download& download, std::string builtIn)
 {
-	std::string content;
-	if (!download(content, error))
+	Certificates result;
+	if (!download(result.content, result.error))
 	{
-		return false;
+		result.content = std::move(builtIn);
 	}
-	if (!IsValid(content))
+	else if (!IsValid(result.content))
 	{
-		error = "the downloaded file is not a list of root certificates";
-		return false;
+		result.error = "the downloaded file is not a list of root certificates";
+		result.content = std::move(builtIn);
 	}
+	else
+	{
+		result.downloaded = true;
+	}
+	return result;
+}
 
-	const std::string tempPath = path + ".new";
-	if (!FileSystem::SaveBufferIntoFile(tempPath.c_str(), content.data(), static_cast<int>(content.size())) ||
-		!FileSystem::MoveFile(tempPath.c_str(), path.c_str()))
-	{
-		// Read before the cleanup, which would change it.
-		const CString reason = FileSystem::GetLastErrorMessage();
-		error = std::string("could not write the file: ") + (reason ? *reason : "unknown error");
-		FileSystem::DeleteFile(tempPath.c_str());
-		return false;
-	}
-	return true;
+std::shared_ptr<X509_STORE> MakeStore(std::string_view content)
+{
+	std::shared_ptr<X509_STORE> store(X509_STORE_new(), &X509_STORE_free);
+	// The store takes its own reference to each certificate.
+	const int count =
+		store ? ForEachCertificate(content, [&](X509* certificate) { X509_STORE_add_cert(store.get(), certificate); }) : -1;
+	return count > 0 ? store : nullptr;
 }
 
 } // namespace network::CertBundle

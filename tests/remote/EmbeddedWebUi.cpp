@@ -106,6 +106,7 @@ BOOST_AUTO_TEST_CASE(FindWebFileLookups)
 	BOOST_CHECK(!EmbeddedWebUi::FindWebFile("../nzbget.conf"));
 	// the configuration template is built in, but never one of the web files
 	BOOST_CHECK(!EmbeddedWebUi::FindWebFile("nzbget.conf"));
+	BOOST_CHECK(!EmbeddedWebUi::FindWebFile("cacert.pem"));
 }
 
 // Stored files are gzip streams without a time stamp, so builds of the same sources are identical.
