@@ -246,6 +246,23 @@ $(document).ready(function()
 		updateThemeUI();
 	});
 
+	// Icon style: "classic" (default) or "flat", saved in the browser like the theme
+	function setIconStyle(style)
+	{
+		$('html').toggleClass('flat-icons', style === 'flat');
+		$('.icons-btn').each(function() { $(this).toggleClass('btn-active', $(this).attr('data-val') === style); });
+	}
+
+	setIconStyle(Util.getFromLocalStorage('Icons') === 'flat' ? 'flat' : 'classic');
+
+	$('.icons-btn').click(function(e)
+	{
+		e.stopPropagation();
+		var style = $(this).attr('data-val');
+		setIconStyle(style);
+		Util.saveToLocalStorage('Icons', style);
+	});
+
 	function turnOnThemeDependingOnSystemTheme() { if (isSystemThemeDark()) turnOnDarkTheme(); else turnOnLightTheme(); }
 	function turnOnLightTheme() { themeStyleSheet.attr('href', lightThemeStyleSheet); }
 	function turnOnDarkTheme() { themeStyleSheet.attr('href', darkThemeStyleSheet); }
