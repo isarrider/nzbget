@@ -18,6 +18,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | – |
 | [Sharp icons with 125 % and 150 % scaling](#sharp-icons-with-125--and-150--scaling) | +3&nbsp;−14 | [#30](https://github.com/isarrider/nzbget/pull/30) | – |
+| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +54&nbsp;−4 | [#33](https://github.com/isarrider/nzbget/pull/33) | – |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +966&nbsp;−142 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28) | – |
 
@@ -112,6 +113,14 @@ Icons with a screen scaling of 125 % or 150 %:
 - **Upstream:** Blurry, the sharp image is used from 200 % on
 - **This fork:** Always sharp
 - **Lines, code only:** +3 −14
+
+### Icons as SVG, classic or flat
+
+Icons, logo and download animation in the web-interface:
+
+- **Upstream:** PNG images in one style
+- **This fork:** SVG, sharp with every screen scaling. The style "Classic" (default) or "Flat" is selected in the menu with the theme and the language, and saved in the browser. Only the icons for browsers and phones are still PNG
+- **Lines, code only:** +42 −4
 
 ### Web-interface built into the program
 
