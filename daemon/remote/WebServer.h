@@ -93,7 +93,7 @@ private:
 						  const char* eTag = nullptr, bool bodyGzipped = false);
 	// Sends a file of the web-interface built into the program (see EmbeddedWebUi.h).
 	void SendEmbeddedFileResponse(const EmbeddedWebUi::Asset& asset);
-	// Loads a file of the web-interface: from WebDir if it is there, else from the built-in copy.
+	// Loads a file of the web-interface: the built-in copy, or from WebDir if the program has none.
 	bool LoadWebFile(const char* relPath, std::string& content);
 	void SendRedirectResponse(const char* url);
 	const char* DetectContentType(const char* filename);

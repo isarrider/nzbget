@@ -144,7 +144,7 @@ Status WebDirValidator::Validate() const
 	return Validate(path).And(
 		[&]()
 		{
-			if (path.empty()) return Status::Ok();
+			if (path.empty() || EmbeddedWebUi::IsAvailable()) return Status::Ok();
 			return UniquePath(GetName(), m_options.GetWebDirPath(),
 							  {{Options::MAINDIR, m_options.GetMainDirPath()},
 							   {Options::DESTDIR, m_options.GetDestDirPath()},
@@ -156,16 +156,8 @@ Status WebDirValidator::Validate() const
 
 Status WebDirValidator::Validate(const fs::path& path)
 {
-	if (path.empty()) return Status::Ok();
-
-	// With the web-interface built into the program (EMBED_WEBUI) a missing WebDir is not a problem:
-	// every file that is not on disk comes from the built-in copy.
-	std::error_code ec;
-	if (EmbeddedWebUi::IsAvailable() && !fs::exists(path, ec))
-	{
-		return Status::Info("'" + std::string(Options::WEBDIR) + "' (" + fs::u8string(path) +
-							") does not exist, the web-interface built into the program is used");
-	}
+	// With the web-interface built into the program (EMBED_WEBUI) the option is ignored.
+	if (path.empty() || EmbeddedWebUi::IsAvailable()) return Status::Ok();
 
 	return Directory::Exists(path).And(&Directory::Readable, path);
 }

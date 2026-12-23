@@ -883,13 +883,12 @@ void WinConsole::SetupFirstStart(const char* configFilename)
 	auto [mainDir, _] = FileSystem::SplitPathAndFilename(configFilename);
 	FileSystem::CreateDirectory(mainDir.c_str());
 
-	std::string confTemplateFilename = std::format("{}\\nzbget.conf.template", g_Options->GetAppDir());
-	if (!FileSystem::CopyFile(confTemplateFilename.c_str(), configFilename))
+	// The template built into the program is used. Only a program without it (EMBED_WEBUI=OFF) needs the file next to
+	// nzbget.exe. Without any template no file is created, and the program then reports that it has no configuration.
+	if (!EmbeddedWebUi::WriteConfigTemplate(configFilename))
 	{
-		// No template file next to nzbget.exe, e.g. when only the program file was copied to this computer:
-		// use the same template built into the program. Without any template no file is created, and the
-		// program then reports that it has no configuration file, as before.
-		EmbeddedWebUi::WriteConfigTemplate(configFilename);
+		std::string confTemplateFilename = std::format("{}\\nzbget.conf.template", g_Options->GetAppDir());
+		FileSystem::CopyFile(confTemplateFilename.c_str(), configFilename);
 	}
 
 	// Downloads go to the user's Downloads folder only for the per-user config. A service
