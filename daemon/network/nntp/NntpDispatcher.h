@@ -43,8 +43,8 @@ enum class Outcome
 	Disconnected, // session broke or could not be established; a failed dial is reported through DialFailed
 	NotAttempted, // not executed by the server (not sent, or refused as a pipelined command); no attempt is counted;
 				  // only for Settle()
-	ServerFault,	  // the session failed before the article started: not charged, a desired-server article fails;
-					  // only for Settle()
+	ServerFault,	  // the session failed before the article started: not charged, up to MAX_SERVER_FAULTS or
+					  // MAX_SERVER_FAULTS_IN_OUTAGE per article; a desired-server article fails; only for Settle()
 	ConnectionLimited, // the server refused the session at the account's connection limit: not charged, up to
 					   // MAX_LIMIT_REFUSALS in a row per article; only for Settle()
 };
@@ -52,6 +52,18 @@ enum class Outcome
 // Connection-limit answers an article may get in a row before one counts as a failure: the limit is retried, but a
 // server that always answers it must not requeue the article forever.
 inline constexpr int MAX_LIMIT_REFUSALS = 3;
+
+// Server faults an article may get before the server is not asked again for it. A fault is normally the server's
+// problem and not the article's. But some articles always make a server drop the connection or never answer: without
+// a limit such an article is requested forever, its download never ends, and no other server is asked for it.
+//
+// The low limit applies if the article is likely the reason, because the server answered for other articles since the
+// last fault, or if giving up costs nothing, because another server can still be asked.
+inline constexpr int MAX_SERVER_FAULTS = 3;
+// Otherwise it may be an outage of the only server, which must not fail many articles. The gate paces the sessions in
+// an outage (up to 8 x retryInterval), so with the default interval of 10 seconds this many faults take about ten
+// minutes, and only the article in front of the queue gets them.
+inline constexpr int MAX_SERVER_FAULTS_IN_OUTAGE = 10;
 
 /// Next action for an article. Continue after Release means: acquire again.
 enum class Step
@@ -92,6 +104,9 @@ struct ArticleTask
 	int wantServerId{0}; // 0 = any server of the level
 	int remainedRetries{0};
 	int limitRefusals{0}; // consecutive ConnectionLimited answers for this article; any other outcome resets it
+	int serverFaults{0};		// ServerFault outcomes since the last server was given up; see MAX_SERVER_FAULTS
+	int faultsOfWorkingServer{0}; // those of them where the server had answered since the fault before
+	uint64_t lastFaultAt{0};	// value of NntpDispatcher::m_answerCount at the last fault
 	bool force{false};
 	bool extraPriority{false};
 	// Kept when Acquire restarts the task on a new server list, as fileId is.
@@ -162,6 +177,10 @@ private:
 	bool Admitted(const ArticleTask& task) const;
 	// Adds the server to the article's failed list and returns false when no route remains.
 	bool FailServer(ArticleTask& task, int serverId, int64_t now);
+	// Counts a fault before the article started. True when the server is to be given up for this article.
+	bool TooManyFaults(ArticleTask& task, int serverId, int64_t now);
+	// True if another server than serverId may still be asked for the article, now or later.
+	bool HasOtherServer(const ArticleTask& task, int serverId, int64_t now) const;
 	ServerView* Find(int serverId);
 	// The requested server while it is still active or quota-blocked; null when it no longer constrains the task.
 	const ServerView* EffectiveWant(const ArticleTask& task) const;
@@ -169,6 +188,10 @@ private:
 	std::vector<ServerView> m_servers;
 	/// Leases in flight per server id. Kept apart from the snapshot: a snapshot that sets connections to 0 (quota) must not lose them.
 	std::map<int, int> m_busy;
+	/// Counts all answers for articles, and per server id its value at the last answer. Comparing them tells whether a
+	/// server has answered since some earlier moment, without looking at the clock.
+	uint64_t m_answerCount{0};
+	std::map<int, uint64_t> m_lastAnswer;
 	std::vector<size_t> m_candidates;
 	ServerGate m_gate;
 	int m_articleRetries;

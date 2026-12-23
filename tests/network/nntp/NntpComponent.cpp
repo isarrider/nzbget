@@ -511,6 +511,37 @@ BOOST_FIXTURE_TEST_CASE(NntpComponent_ServerFaultBeforeReplyIsNotChargedToTheArt
 	}
 }
 
+// One article always makes the main server drop the connection. It comes from the backup, the others from the main
+// server, and the failed attempt is counted.
+BOOST_FIXTURE_TEST_CASE(NntpComponent_ArticleThatAlwaysDropsTheSessionGoesToTheBackup, DownloadFixture)
+{
+	ScriptedServer primary([](int, std::string_view command)
+		{ return command.find("bad@x") != std::string_view::npos ? Reply{"", true} : Article(); });
+	ScriptedServer backup([](int, std::string_view) { return Article(); });
+
+	const auto results = Download({Plain(1, primary.Port()), Plain(2, backup.Port(), 1)},
+								  {Job(1, "bad@x"), Job(1, "good@x")});
+
+	BOOST_REQUIRE_EQUAL(results.size(), 2U);
+	for (const nntp::ArticleResult& result : results)
+	{
+		BOOST_CHECK(result.report.outcome == nntp::ArticleOutcome::Ok);
+		BOOST_CHECK_EQUAL(Attempts(result), result.messageId.find("bad@x") != std::string::npos ? "1- 2+ " : "1+ ");
+	}
+}
+
+// Without a backup the article fails instead of being requested forever.
+BOOST_FIXTURE_TEST_CASE(NntpComponent_ArticleThatAlwaysDropsTheOnlySessionFails, DownloadFixture)
+{
+	ScriptedServer server([](int, std::string_view) { return Reply{"", true}; });
+
+	const auto results = Download({Plain(1, server.Port())}, {Job(1, "bad@x")});
+
+	BOOST_REQUIRE_EQUAL(results.size(), 1U);
+	BOOST_CHECK(results[0].report.outcome == nntp::ArticleOutcome::Failed);
+	BOOST_CHECK_EQUAL(Attempts(results[0]), "1- ");
+}
+
 BOOST_FIXTURE_TEST_CASE(NntpComponent_DropInsideTheArticleIsStillCharged, DownloadFixture)
 {
 	ScriptedServer server([](int session, std::string_view)
