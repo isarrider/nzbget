@@ -206,6 +206,14 @@ See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for fu
 | `nzbget.conf.template` | – (built in) | The built-in copy is used |
 | `nzbget-command-shell.bat`, `README-WINDOWS.txt`, `ChangeLog.md`, `COPYING` | convenience, information, license | – |
 
+`cacert.pem` holds the root certificates of Mozilla. The build downloads it from <https://curl.se/ca/cacert.pem>, so a missing or old file can be replaced with the one from there. In PowerShell, started as administrator if NZBGet is in `C:\Program Files`:
+
+```powershell
+Invoke-WebRequest https://curl.se/ca/cacert.pem -OutFile "C:\Program Files\NZBGet\cacert.pem"
+```
+
+Restart NZBGet afterwards. NZBGet does not update this file by itself; the setup replaces it with every update.
+
 If `nzbget.exe` is used with files in another folder, set `CertStore`, `UnrarCmd` and `SevenZipCmd` to their paths.
 
 The settings that differ from `nzbget.conf` on Windows are listed in one place, `cmake/WindowsConfigTemplate.cmake`. Both the built-in template and the `nzbget.conf.template` of the setup are made with it.

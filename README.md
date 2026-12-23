@@ -1,5 +1,7 @@
 # NZBGet — Efficient Usenet downloader
 
+> **This is a personal fork of [nzbgetcom/nzbget](https://github.com/nzbgetcom/nzbget).** See [FORK.md](FORK.md) for the differences. The badges, downloads and support links below belong to the official version.
+
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](COPYING)
 [![Release](https://img.shields.io/github/v/release/nzbgetcom/nzbget?include_prereleases&sort=semver)](https://github.com/nzbgetcom/nzbget/releases)
 [![Downloads](https://img.shields.io/github/downloads/nzbgetcom/nzbget/total)](https://github.com/nzbgetcom/nzbget/releases)
