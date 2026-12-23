@@ -15,6 +15,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | RPC requests by POST from a website in the browser, without `Content-Type` | Accepted, so another website could send commands to NZBGet | Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin` | [#11](https://github.com/isarrider/nzbget/pull/11) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
 | Category "Movies" in new Windows installations | Stored in `complete` next to the configuration file | Stored in the folder for all downloads (`DestDir`) | [#6](https://github.com/isarrider/nzbget/pull/6) | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
 | Priorities | While a download has articles in flight, downloads with a lower priority wait, even if most connections are idle | Idle connections are used for the next download. Articles of the higher priority are still served first | [#16](https://github.com/isarrider/nzbget/pull/16) | Not yet |
+| Articles whose connection always fails | Requested without limit, and a backup server with a higher `Level` is not asked | Given up on this server after 3 attempts if it works for other articles or another server can be asked. Then the next server is asked. If the only server does not work at all, the article waits at least 5 minutes before it fails | [#17](https://github.com/isarrider/nzbget/pull/17) | Not yet |
 
 The program is about 1.6 MB larger because of the built-in files. The download engine, the API methods and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion.
 
@@ -30,12 +31,9 @@ Each branch has only this one fix on top of the upstream version:
 
 `feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in #1131.
 
-## Behaviour of the new download engine to know about
+## Memory use of the new download engine
 
-Found while testing the upstream engine (`3e5fe0e5`). The problem with priorities is fixed in this fork, see above.
-
-- **Articles that always fail with a lost connection or a timeout** are retried without limit, and a backup server with a higher `Level` is not asked. `Server<N>.Optional=yes` on the main server avoids this if there is a backup server.
-- **Memory:** `ArticleCache` is by far the largest part. A download of 1 GB with 8 connections used about 210 MB with `ArticleCache=200` and 25 MB with `ArticleCache=0`, at the same speed. This was measured on a RAM disk; on hard disks the cache still helps against fragmentation.
+Measured with the upstream engine (`3e5fe0e5`): `ArticleCache` is by far the largest part. A download of 1 GB with 8 connections used about 210 MB with `ArticleCache=200` and 25 MB with `ArticleCache=0`, at the same speed. This was measured on a RAM disk; on hard disks the cache still helps against fragmentation.
 
 ## Builds
 
