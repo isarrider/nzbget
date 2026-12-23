@@ -780,3 +780,56 @@ html.auth-checking #AuthSpinner .material-icon {
 .chart-dot:not(.chart-dot-marked) {
 	stroke: #333;
 }
+
+/*
+ * Theme "Black": the dark theme with black areas, because the pixels of OLED screens are off there.
+ * index.js sets the class "black-theme" at <html>. The colors for the look "Modern" are in modern.css.
+ */
+.black-theme body,
+.black-theme .navbar-inner,
+.black-theme .navbar .nav .active > a,
+.black-theme .navbar .nav .active > a:hover,
+.black-theme .table-striped tbody tr:nth-child(odd) td,
+.black-theme .table-striped tbody tr:nth-child(odd) th,
+.black-theme .modal,
+.black-theme .modal-header,
+.black-theme .modal-body,
+.black-theme .modal-footer,
+.black-theme .dropdown-menu,
+.black-theme #ConfigNav,
+.black-theme #LoginScreen,
+.black-theme #AuthSpinner,
+.black-theme #LoginScreen .login-card,
+.black-theme .help-block pre.help-desc,
+.black-theme select,
+.black-theme textarea,
+.black-theme input:not(.search-query) {
+	background-color: #000;
+	background-image: none;
+}
+
+/* without the grey areas a line shows the borders */
+.black-theme .modal,
+.black-theme .dropdown-menu,
+.black-theme #LoginScreen .login-card {
+	border: 1px solid #444;
+}
+
+.black-theme .navbar-inner {
+	border-bottom: 1px solid #333;
+}
+
+.black-theme .btn-default:not(.btn-active):not(.btn-primary):not(.btn-danger),
+.black-theme .btn-inverse {
+	background-color: #1a1a1a;
+	background-image: none;
+	border-color: #444;
+}
+
+.black-theme .progress {
+	background: #2a2a2a;
+}
+
+.black-theme tr.checked .progress {
+	background: #003d5c;
+}

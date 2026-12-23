@@ -236,9 +236,10 @@ $(document).ready(function()
 
 		if (name === 'Theme')
 		{
-			var dark = value === 'dark' || (value === 'auto' && systemDark && systemDark.matches);
+			var dark = value === 'dark' || value === 'black' || (value === 'auto' && systemDark && systemDark.matches);
 			themeStyleSheet.attr('href', dark ? darkThemeStyleSheet : lightThemeStyleSheet);
 			$('html').toggleClass('dark-theme', dark); // for modern.css
+			$('html').toggleClass('black-theme', value === 'black'); // the dark theme with black areas
 		}
 		else if (name === 'Icons')
 		{
