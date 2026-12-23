@@ -3106,6 +3106,15 @@ body.phone,
     margin-top: 10px;
 }
 
+/* with the open list "Appearance" the menu is higher than a low window */
+@media (max-height: 720px) {
+    #HeaderSettingsMenu {
+        max-height: calc(100vh - 80px);
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+}
+
 /* menu entry that opens the list with the appearance settings */
 #AppearanceButton {
     display: flex;
