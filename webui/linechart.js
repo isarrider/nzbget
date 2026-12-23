@@ -18,6 +18,7 @@
 /*
  * In this module:
  *   LineChart.draw: a line with filled area, grid lines, one marked point and the point under the mouse, as SVG.
+ *   LineChart.drawSmall: only the filled area, for the speed in the top bar.
  *
  * Used for the speed and the data volumes in statistics.js and status.js. The colors are in style.css and the theme
  * files (classes "chart-..."), so the chart follows the selected theme without being drawn again.
@@ -181,5 +182,29 @@ var LineChart = (new function()
 
 		var previous = $box.data('chart-hover');
 		hover(previous !== undefined && previous < values.length ? previous : null);
+	};
+
+	/*
+	 * Draws only the filled area, over the whole $box. The newest value is on the right. As long as there are fewer
+	 * values than "count", the left side stays empty.
+	 */
+	this.drawSmall = function($box, values, count)
+	{
+		var width = $box.width();
+		var height = $box.height();
+		var highest = Math.max.apply(null, values.concat(1));
+		var points = values.map(function(value, index)
+		{
+			var fromRight = values.length - 1 - index;
+			return (width - width * fromRight / (count - 1)) + ',' + (height - height * value / highest);
+		});
+
+		$box.empty();
+		if (values.length > 1)
+		{
+			var left = width - width * (values.length - 1) / (count - 1);
+			var svg = add($box[0], 'svg', { width: width, height: height, 'aria-hidden': 'true' });
+			add(svg, 'polygon', { points: left + ',' + height + ' ' + points.join(' ') + ' ' + width + ',' + height });
+		}
 	};
 });

@@ -594,6 +594,38 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     padding: 0;
 }
 
+/* small graph behind the speed and the time, selected in the menu "Appearance" */
+#InfoBlock #SpeedGraph {
+    display: none;
+    position: absolute;
+    top: 3px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    height: auto;
+    pointer-events: none; /* clicks go to the speed and the time */
+}
+
+.speed-graph #InfoBlock #SpeedGraph {
+    display: block;
+}
+
+.speed-graph #InfoBlock {
+    position: relative;
+    min-width: 90px; /* keeps its width when the numbers get shorter */
+}
+
+#SpeedGraph svg {
+    display: block;
+    fill: #5bb75b;
+    fill-opacity: 0.45;
+}
+
+.speed-graph #InfoBlock > div:not(#SpeedGraph) {
+    position: relative; /* above the graph */
+}
+
 #InfoBlock i {
     margin-right: 1px;
 }

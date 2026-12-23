@@ -223,7 +223,7 @@ $(document).ready(function()
 	});
 
 	// 4. Appearance: the settings are saved in the browser, these are the values without a saved one
-	var appearance = { Theme: 'auto', Look: 'classic', Rows: 'compact', Icons: 'classic' };
+	var appearance = { Theme: 'auto', Look: 'classic', Rows: 'compact', Icons: 'classic', SpeedGraph: 'off' };
 	var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
 	function applyAppearance(name)
@@ -248,6 +248,10 @@ $(document).ready(function()
 		else if (name === 'Look')
 		{
 			$('html').toggleClass('modern', value === 'modern');
+		}
+		else if (name === 'SpeedGraph')
+		{
+			$('html').toggleClass('speed-graph', value === 'on');
 		}
 		else if (name === 'Rows')
 		{
