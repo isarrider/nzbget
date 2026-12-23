@@ -407,6 +407,31 @@
     box-shadow: none;
 }
 
+/* CHARTS */
+
+.modern .chart-grid {
+    stroke: var(--line);
+}
+
+.modern .chart-label {
+    fill: var(--muted);
+}
+
+.modern .chart-line {
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.modern .chart-area {
+    fill: var(--accent);
+    fill-opacity: 0.18;
+}
+
+.modern .chart-dot:not(.chart-dot-marked) {
+    fill: var(--accent);
+    stroke: var(--page);
+}
+
 /* LOGIN PAGE */
 
 .modern #LoginScreen,
