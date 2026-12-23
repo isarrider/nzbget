@@ -59,8 +59,13 @@ bool IsAvailable();
 // The configuration template is not one of these files, so it can never be requested over HTTP.
 const Asset* FindWebFile(std::string_view path);
 
-// The built-in configuration template (nzbget.conf), or nullptr if the program was built without it.
+// The built-in configuration template, or nullptr if the program was built without it. It is nzbget.conf; on
+// Windows with the settings for Windows (cmake/WindowsConfigTemplate.cmake), the same file the setup installs.
 const Asset* GetConfigTemplate();
+
+// Writes the built-in configuration template to a file, replacing its content if it exists.
+// Returns false if the program was built without the template or the file cannot be written.
+bool WriteConfigTemplate(const char* filename);
 
 // Puts the original content of the file into out: copied, or unpacked if the file is stored gzipped.
 // Returns false if a gzipped file cannot be unpacked (corrupt data, or a build without zlib).

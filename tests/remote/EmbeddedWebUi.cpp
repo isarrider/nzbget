@@ -126,8 +126,9 @@ BOOST_AUTO_TEST_CASE(GzippedFilesHaveNoTimestamp)
 	}
 }
 
-// The settings page falls back to the built-in template when no template file can be read.
-BOOST_AUTO_TEST_CASE(ConfigTemplateIsBuiltInUnchanged)
+// The settings page falls back to the built-in template when no template file can be read. It is nzbget.conf
+// as it is, except on Windows, where it has the settings for Windows.
+BOOST_AUTO_TEST_CASE(ConfigTemplateIsBuiltIn)
 {
 	if (!EmbeddedWebUi::IsAvailable())
 	{
@@ -138,7 +139,41 @@ BOOST_AUTO_TEST_CASE(ConfigTemplateIsBuiltInUnchanged)
 	BOOST_REQUIRE(templ);
 	std::string content;
 	BOOST_REQUIRE(EmbeddedWebUi::Unpack(*templ, content));
+#ifdef WIN32
+	BOOST_CHECK(content.find("\nMainDir=${AppDir}\\downloads") != std::string::npos);
+	BOOST_CHECK(content.find("\nCertStore=${AppDir}\\cacert.pem") != std::string::npos);
+#else
 	BOOST_CHECK(content == ReadFile(SOURCE_DIR / "nzbget.conf"));
+#endif
+}
+
+// The first start on Windows creates the configuration file this way when there is no template file.
+BOOST_AUTO_TEST_CASE(WriteConfigTemplateCreatesFile)
+{
+	const std::filesystem::path file = std::filesystem::temp_directory_path() / "nzbget-test-first-start.conf";
+	std::filesystem::remove(file);
+
+	if (!EmbeddedWebUi::GetConfigTemplate())
+	{
+		// Built without the template: reported as failed, and no empty configuration file is left behind.
+		BOOST_CHECK(!EmbeddedWebUi::WriteConfigTemplate(file.string().c_str()));
+		BOOST_CHECK(!std::filesystem::exists(file));
+		return;
+	}
+
+	std::string expected;
+	BOOST_REQUIRE(EmbeddedWebUi::Unpack(*EmbeddedWebUi::GetConfigTemplate(), expected));
+
+	BOOST_CHECK(EmbeddedWebUi::WriteConfigTemplate(file.string().c_str()));
+	BOOST_CHECK(ReadFile(file) == expected);
+
+	// An existing file is replaced, not appended to.
+	BOOST_CHECK(EmbeddedWebUi::WriteConfigTemplate(file.string().c_str()));
+	BOOST_CHECK(ReadFile(file) == expected);
+	std::filesystem::remove(file);
+
+	const std::filesystem::path noSuchDir = std::filesystem::temp_directory_path() / "nzbget-no-such-dir" / "a.conf";
+	BOOST_CHECK(!EmbeddedWebUi::WriteConfigTemplate(noSuchDir.string().c_str()));
 }
 
 // A damaged gzip stream is reported, not passed on half unpacked.
