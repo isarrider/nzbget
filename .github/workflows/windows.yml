@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 env:
-  BUILD_ARCHS: '32 64'
+  BUILD_ARCHS: '64' # this fork needs only 64-bit; upstream builds '32 64'
   BUILD_TYPES: ${{ (github.ref_name == 'develop') && 'Release Debug' || 'Release' }}
   BUILD_TESTING: ${{ (github.ref_name != 'main') && '-BuildTesting' || '' }}
   SIGN: ${{ (github.ref_name == 'develop' || github.ref_name == 'main') && 'true' || 'false' }}
