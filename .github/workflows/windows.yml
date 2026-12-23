@@ -124,14 +124,18 @@ jobs:
 
     - name: Download release build artifacts
       uses: actions/download-artifact@v8
+      # With a pattern, a single artifact is unpacked into the current folder instead of a folder with its name.
+      # Then build.ps1 does not find nzbget.exe and compiles it again. So name and folder are given here.
       with:
-        pattern: Release*
+        name: Release64
+        path: Release64
 
     - name: Download debug build artifacts
       if: contains(env.BUILD_TYPES, 'Debug')
       uses: actions/download-artifact@v8
       with:
-        pattern: Debug*
+        name: Debug64
+        path: Debug64
 
     - name: Prepare build environment
       run: |
@@ -195,6 +199,6 @@ jobs:
     - name: Delete unneeded platform-specific artifacts
       uses: geekyeggo/delete-artifact@v6
       with:
+        # Release64 stays: it has the bare nzbget.exe, for use without the setup.
         name: |
-          Release*
           Debug*
