@@ -113,6 +113,9 @@ jobs:
         retention-days: 5
 
   build-installer:
+    # Not in this fork: only nzbget.exe is needed, which is in the artifact Release64 of the job build-bin. The setup
+    # needs both architectures: with one artifact, download-artifact unpacks it into another folder.
+    if: github.repository == 'nzbgetcom/nzbget'
     runs-on: windows-2022
     timeout-minutes: 30
     needs: [build-bin, prepare-build-matrix]
@@ -124,18 +127,14 @@ jobs:
 
     - name: Download release build artifacts
       uses: actions/download-artifact@v8
-      # With a pattern, a single artifact is unpacked into the current folder instead of a folder with its name.
-      # Then build.ps1 does not find nzbget.exe and compiles it again. So name and folder are given here.
       with:
-        name: Release64
-        path: Release64
+        pattern: Release*
 
     - name: Download debug build artifacts
       if: contains(env.BUILD_TYPES, 'Debug')
       uses: actions/download-artifact@v8
       with:
-        name: Debug64
-        path: Debug64
+        pattern: Debug*
 
     - name: Prepare build environment
       run: |
@@ -199,6 +198,6 @@ jobs:
     - name: Delete unneeded platform-specific artifacts
       uses: geekyeggo/delete-artifact@v6
       with:
-        # Release64 stays: it has the bare nzbget.exe, for use without the setup.
         name: |
+          Release*
           Debug*
