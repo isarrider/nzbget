@@ -9,11 +9,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 
 | Area | Upstream | This fork | Added in |
 |---|---|---|---|
-| Web-interface | Read from the `webui` folder (`WebDir`) | Built into the program. Files in `WebDir` still have priority | [#5](https://github.com/isarrider/nzbget/pull/5) |
-| Empty `WebDir` | Turns the web-interface off | Serves the built-in one. Build with `-DEMBED_WEBUI=OFF` to get a program without web-interface | [#5](https://github.com/isarrider/nzbget/pull/5) |
-| Missing `WebDir` folder | Error in System Health, no web-interface | Note in System Health, the built-in one is used | [#5](https://github.com/isarrider/nzbget/pull/5) |
-| Settings page | Needs the file from `ConfigTemplate` | Uses a built-in template if the file is missing | [#5](https://github.com/isarrider/nzbget/pull/5) |
-| First start on Windows | Needs `nzbget.conf.template` next to `nzbget.exe` | Uses the built-in template if the file is missing | [#6](https://github.com/isarrider/nzbget/pull/6) |
+| Web-interface and configuration template | Read from files next to the program (`webui` folder, `nzbget.conf`) | Built into the program, so the files are not needed, also not for the first start on Windows. Files on disk still have priority | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6) |
 | Missing `cacert.pem` on Windows | Encrypted connections fail | Root certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9) |
 | Windows defaults | `sed` calls in `build.ps1` | One list in `cmake/WindowsConfigTemplate.cmake`, for the setup and `nzbget.exe` | [#6](https://github.com/isarrider/nzbget/pull/6) |
 | Very long subjects in NZB files | Can crash the program, because the file name is searched with a recursive regular expression | The file name is found without recursion | [#10](https://github.com/isarrider/nzbget/pull/10) |
