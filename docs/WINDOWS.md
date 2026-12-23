@@ -173,6 +173,7 @@ Customize your build with `-D<OPTION>=<VALUE>`:
 | `DISABLE_PARCHECK` | `OFF` | Build without par2-turbo repair support |
 | `DISABLE_GZIP` | `OFF` | Build without zlib compression support |
 | `EMBED_WEBUI` | `ON` | Build the web-interface into `nzbget.exe`, used for files missing in `WebDir`; see [LINUX.md](LINUX.md#built-in-web-interface) |
+| `EMBED_CERTIFICATES` | `""` | Root certificates (`cacert.pem`) to build into `nzbget.exe`; see [Root certificates](#root-certificates-cacertpem). Set by `build.ps1` |
 | `ENABLE_TESTS` | `OFF` | Build unit tests target (`nzbget_tests`) |
 | `ENABLE_LTO` | `OFF` | Enable Link-Time Optimization (`/GL`, `/LTCG`) |
 | `USE_SANITIZERS` | `""` | Enable sanitizers, e.g. `-DUSE_SANITIZERS=address` |
@@ -198,7 +199,7 @@ See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for fu
 | File | Needed for | If it is missing |
 |---|---|---|
 | `nzbget.exe` | everything | – |
-| `cacert.pem` | encrypted connections (news servers with TLS, `https://` downloads and feeds) | Downloaded automatically at the start, see below. If that fails, **encrypted connections fail**, because the configuration for Windows checks certificates (`CertCheck=yes`, `CertStore=${AppDir}\cacert.pem`) |
+| `cacert.pem` | encrypted connections (news servers with TLS, `https://` downloads and feeds) | Downloaded at every start and kept in memory, see below |
 | `unrar.exe` | unpacking of rar archives | Rar archives are not unpacked |
 | `7za.exe` | unpacking of 7-Zip archives and installing extensions | 7-Zip archives are not unpacked, extensions cannot be installed |
 | `webui\package-info.json`, `install-update.bat`, `pubkey.pem` | update check and update from the web-interface | No updates from within the program |
@@ -208,13 +209,17 @@ See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for fu
 
 ### Root certificates (`cacert.pem`)
 
-The file holds the root certificates of Mozilla. The build takes it from <https://curl.se/ca/cacert.pem> for the setup. If it is missing next to `nzbget.exe`, NZBGet downloads it from the same address when it starts:
+NZBGet needs the root certificates of Mozilla to check encrypted connections (`CertCheck=yes`). It takes them from the first of these places that works:
 
-- **Only if it is needed:** `CertCheck` is on, `CertStore` is the default path (`cacert.pem` in the folder of `nzbget.exe`) and there is no file. An existing file is never replaced or updated, and a path chosen by the user is never filled.
-- **Checked:** Windows checks the certificate of the download server. The file is used only if it is a complete list of certificates.
-- **If it fails**, the log shows the reason, and NZBGet tries again at the next start. A usual reason is that `nzbget.exe` is in `C:\Program Files` and runs without administrator rights, so it cannot write there. The setup installs the file, so this happens only if it was deleted.
+1. **The file `cacert.pem` next to `nzbget.exe`**, which the setup installs. An existing file is always used and never changed, so delete it to use the next places.
+2. **Download from <https://curl.se/ca/cacert.pem>** at every start. The certificates are only kept in memory, nothing is written to disk. Windows checks the certificate of the download server, and an incomplete file is refused.
+3. **The copy built into `nzbget.exe`**, e.g. if the computer starts before its network is ready. It is as old as the program. `build.ps1` builds in the same file it downloads for the setup (`-DEMBED_CERTIFICATES=<file>`); programs built in another way have no copy.
 
-To get the file by hand, e.g. to replace an old one, use PowerShell (as administrator for `C:\Program Files`) and restart NZBGet afterwards:
+The log shows which one is used. Without a file the start can take some seconds longer if the network does not answer. A reload does not download again.
+
+Points 2 and 3 apply only to the default path (`CertStore=${AppDir}\cacert.pem`). If you set another path, only that file or folder is used. Extensions get the path in the environment variable `NZBOP_CERTSTORE`; one that reads the file needs it on disk.
+
+To get the file by hand use PowerShell (as administrator for `C:\Program Files`) and restart NZBGet afterwards:
 
 ```powershell
 Invoke-WebRequest https://curl.se/ca/cacert.pem -OutFile "C:\Program Files\NZBGet\cacert.pem"

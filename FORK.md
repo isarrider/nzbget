@@ -14,7 +14,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | Missing `WebDir` folder | Error in System Health, no web-interface | Note in System Health, the built-in one is used | [#5](https://github.com/isarrider/nzbget/pull/5) |
 | Settings page | Needs the file from `ConfigTemplate` | Uses a built-in template if the file is missing | [#5](https://github.com/isarrider/nzbget/pull/5) |
 | First start on Windows | Needs `nzbget.conf.template` next to `nzbget.exe` | Uses the built-in template if the file is missing | [#6](https://github.com/isarrider/nzbget/pull/6) |
-| Missing `cacert.pem` on Windows | Encrypted connections fail | Downloaded from <https://curl.se/ca/cacert.pem> at the start, checked with the certificates of Windows | [#8](https://github.com/isarrider/nzbget/pull/8) |
+| Missing `cacert.pem` on Windows | Encrypted connections fail | Root certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9) |
 | Windows defaults | `sed` calls in `build.ps1` | One list in `cmake/WindowsConfigTemplate.cmake`, for the setup and `nzbget.exe` | [#6](https://github.com/isarrider/nzbget/pull/6) |
 | Category "Movies" in new Windows installations | Stored in `complete` next to the configuration file | Stored in the folder for all downloads (`DestDir`) | [#6](https://github.com/isarrider/nzbget/pull/6) |
 
@@ -30,7 +30,7 @@ These branches are meant for upstream. They are not merged into `develop`:
 |---|---|---|
 | `fix/deobfuscation-stack-overflow` | Very long subjects no longer crash the program: the file name is found without a recursive regular expression | Upstream pull request not opened yet |
 | `fix/rpc-csrf-content-type` | RPC requests from other websites are refused if they have no `Content-Type` | Upstream pull request not opened yet |
-| `fix/windows-movies-category` | Category "Movies" in new Windows installations, see above. `develop` has this fix in another form since #6 | Upstream pull request not opened yet |
+| `fix/windows-movies-category` | Category "Movies" in new Windows installations, see above. `develop` has this fix in another form since #6 | Upstream pull request [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
 | `feature/read-path` | Larger read size in the old download engine | Kept for reference. Upstream removed that engine in #1131 |
 
 ## Behaviour of the new download engine to know about
