@@ -61,7 +61,6 @@ endfunction()
 # it creates the configuration file.
 set_line(MainDir [[MainDir=${AppDir}\downloads]])
 set_line(DestDir [[DestDir=${MainDir}\complete]])
-set_line(Category1.DestDir [[Category1.DestDir=${MainDir}\complete]])
 set_line(InterDir [[InterDir=${MainDir}\intermediate]])
 set_line(ScriptDir [[ScriptDir=${MainDir}\scripts]])
 set_line(LogFile [[LogFile=${MainDir}\nzbget.log]])
