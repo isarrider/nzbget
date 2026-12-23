@@ -22,6 +22,7 @@
 #include "Log.h"
 #include "FileSystem.h"
 #include "Maintenance.h"
+#include "EmbeddedWebUi.h"
 #include "Options.h"
 
 extern void ExitProc();
@@ -144,6 +145,14 @@ bool Maintenance::CheckUpdates(CString& updateInfo)
 
 bool Maintenance::ReadPackageInfoStr(const char* key, CString& value)
 {
+	// The file says which script to run for an update. A program with the built-in web-interface reads nothing from
+	// WebDir, so it cannot be made to run another script by a file there. It is updated by replacing the program.
+	if (EmbeddedWebUi::IsAvailable())
+	{
+		error("This version cannot update itself. Please download the new version and replace the program");
+		return false;
+	}
+
 	BString<1024> fileName("%s%cpackage-info.json", g_Options->GetWebDir(), PATH_SEPARATOR);
 
 	CharBuffer packageInfo;

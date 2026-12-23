@@ -1,18 +1,16 @@
 # Built-in web-interface.
 #
-# With EMBED_WEBUI=ON (default) the files of the "webui" folder are compiled into the program, so it serves
-# the web-interface without any files on disk: when the option WebDir is empty, and for every file that is
-# missing in WebDir. A file that exists in WebDir is still served from there, so installed packages and
-# local changes to the web-interface keep working as before.
+# With EMBED_WEBUI=ON (default) the files of the "webui" folder are compiled into the program, and it serves only
+# these. Files on disk (option WebDir) are ignored for security, see WebProcessor::SendSingleFileResponse. To work on
+# the web-interface without building the program for every change, build it with EMBED_WEBUI=OFF and set WebDir.
 #
 # The files are stored gzip-compressed (about 1.6 MB instead of 5.7 MB) and sent as they are to browsers,
 # which all accept gzip; only builds with DISABLE_GZIP store them uncompressed, because the program then has
 # no zlib to unpack them for clients that do not accept gzip.
 #
-# The configuration template (nzbget.conf) is built in too and used by the settings page when the file
-# from the option ConfigTemplate cannot be read. It is never served over HTTP. On Windows it is the template
-# with the Windows settings (cmake/WindowsConfigTemplate.cmake), and the program also creates its
-# configuration file from it at the first start if there is no template file next to nzbget.exe.
+# The configuration template (nzbget.conf) is built in too, for the settings page; the option ConfigTemplate is
+# ignored then. It is never served over HTTP. On Windows it is the template with the Windows settings
+# (cmake/WindowsConfigTemplate.cmake), and the program also creates its configuration file from it at the first start.
 
 option(EMBED_WEBUI "Build the web-interface into the program" ON)
 

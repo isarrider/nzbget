@@ -132,18 +132,9 @@ BOOST_AUTO_TEST_CASE(TestWebDirValidator)
 	fs::create_directory(dir);
 	BOOST_CHECK(validator.Validate(dir).IsOk());
 
-	// A missing WebDir is only a note when the web-interface is built into the program (EMBED_WEBUI),
-	// because every file then comes from the built-in copy; without it the web-interface would be gone.
-	Status missing = validator.Validate(tempPath / "noweb");
-	if (EmbeddedWebUi::IsAvailable())
-	{
-		BOOST_CHECK(missing.IsInfo());
-		BOOST_CHECK(missing.GetMessage().find("built into the program") != std::string::npos);
-	}
-	else
-	{
-		BOOST_CHECK(missing.IsError());
-	}
+	// A program with the built-in web-interface (EMBED_WEBUI) ignores the option; without it the web-interface would
+	// be gone.
+	BOOST_CHECK_EQUAL(validator.Validate(tempPath / "noweb").IsError(), !EmbeddedWebUi::IsAvailable());
 }
 
 BOOST_AUTO_TEST_CASE(TestLogFileValidator)

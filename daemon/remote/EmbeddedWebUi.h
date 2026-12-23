@@ -21,8 +21,8 @@
 // The web-interface built into the program.
 //
 // At build time cmake/GenerateEmbeddedWebUi.cmake turns every file of the "webui" folder into a byte array
-// (see cmake/webui.cmake, option EMBED_WEBUI). The web-server uses these copies for files it does not find
-// in WebDir, so the program serves its web-interface without any files on disk.
+// (see cmake/webui.cmake, option EMBED_WEBUI). If they are built in, the web-server uses only these copies and
+// ignores WebDir, so files on disk can neither be needed nor change the web-interface.
 //
 // This header is kept free of other project headers: the generated data file includes it without the
 // precompiled header.

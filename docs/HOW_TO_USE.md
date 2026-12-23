@@ -226,10 +226,9 @@ nzbget-client-commands in this terminal.
 NZBGet has a built-in web-server providing the access to the program
 functions via web-interface.
 
-To activate web-interface set the option "WebDir" to the path with
-web-interface files. If you install using "make install-conf" as
-described above the option is set automatically. If you install using
-binary files you should check if the option is set correctly.
+The web-interface is built into the program and always active. Only a
+program built with "EMBED_WEBUI=OFF" needs the option "WebDir" with the
+path to the web-interface files.
 
 To access web-interface from your web-browser use the server address
 and port defined in NZBGet configuration file in options "ControlIP" and

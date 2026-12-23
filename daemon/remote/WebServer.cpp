@@ -545,8 +545,7 @@ void WebProcessor::Dispatch()
 		return;
 	}
 
-	// Without WebDir the web-interface comes from the copy built into the program (EMBED_WEBUI);
-	// a build without it has nothing to serve.
+	// A program without the built-in web-interface (EMBED_WEBUI=OFF) needs WebDir.
 	if (Util::EmptyStr(g_Options->GetWebDir()) && !EmbeddedWebUi::IsAvailable())
 	{
 		SendErrorResponse(ERR_HTTP_SERVICE_UNAVAILABLE, true);
@@ -804,7 +803,13 @@ static void PrepareHtmlForDebug(char* html)
 
 bool WebProcessor::LoadWebFile(const char* relPath, std::string& content)
 {
-	// 1. WebDir on disk: installed packages and local changes to the web-interface keep working as before.
+	// With the web-interface built in, WebDir is never read, see SendSingleFileResponse.
+	if (EmbeddedWebUi::IsAvailable())
+	{
+		const EmbeddedWebUi::Asset* asset = EmbeddedWebUi::FindWebFile(relPath);
+		return asset && EmbeddedWebUi::Unpack(*asset, content);
+	}
+
 	if (!Util::EmptyStr(g_Options->GetWebDir()))
 	{
 		BString<1024> diskFilename("%s%c%s", g_Options->GetWebDir(), PATH_SEPARATOR, relPath);
@@ -816,9 +821,7 @@ bool WebProcessor::LoadWebFile(const char* relPath, std::string& content)
 		}
 	}
 
-	// 2. The copy built into the program, for files that are not in WebDir.
-	const EmbeddedWebUi::Asset* asset = EmbeddedWebUi::FindWebFile(relPath);
-	return asset && EmbeddedWebUi::Unpack(*asset, content);
+	return false;
 }
 
 void WebProcessor::SendSingleFileResponse()
@@ -835,8 +838,19 @@ void WebProcessor::SendSingleFileResponse()
 
 	debug("serving file: %s", *relPath);
 
-	// 1. WebDir on disk: installed packages and local changes to the web-interface keep working as before.
-	if (!Util::EmptyStr(g_Options->GetWebDir()))
+	// Files on disk are used only by a program without the built-in web-interface (EMBED_WEBUI=OFF). Otherwise
+	// WebDir is ignored for security: the web-interface has full control over NZBGet, so somebody who can write to
+	// that folder, but not to the program, could take it over with a changed script. It also rules out that files
+	// of an older version are used.
+	if (EmbeddedWebUi::IsAvailable())
+	{
+		if (const EmbeddedWebUi::Asset* asset = EmbeddedWebUi::FindWebFile(*relPath))
+		{
+			SendEmbeddedFileResponse(*asset);
+			return;
+		}
+	}
+	else if (!Util::EmptyStr(g_Options->GetWebDir()))
 	{
 		BString<1024> filename("%s%s%s", g_Options->GetWebDir(), *m_url, defRes);
 
@@ -857,13 +871,6 @@ void WebProcessor::SendSingleFileResponse()
 			SendBodyResponse(body, len, contentType, true);
 			return;
 		}
-	}
-
-	// 2. The copy built into the program, for files that are not in WebDir (or when WebDir is empty).
-	if (const EmbeddedWebUi::Asset* asset = EmbeddedWebUi::FindWebFile(*relPath))
-	{
-		SendEmbeddedFileResponse(*asset);
-		return;
 	}
 
 	// do not print warnings "404 not found" for certain files
@@ -926,7 +933,6 @@ void WebProcessor::SendMultiFileResponse()
 	Tokenizer tok(filelist, "+");
 	while (const char* filename = tok.Next())
 	{
-		// each file from WebDir if it is there, else from the copy built into the program
 		std::string content;
 		if (!LoadWebFile(filename, content))
 		{

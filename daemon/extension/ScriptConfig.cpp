@@ -174,31 +174,26 @@ bool ScriptConfig::SaveConfig(Options::OptEntries* optEntries)
 
 bool ScriptConfig::LoadConfigTemplates(ConfigTemplates* configTemplates)
 {
-	CharBuffer buffer;
-	if (FileSystem::LoadFileIntoBuffer(g_Options->GetConfigTemplate(), buffer, true))
-	{
-		configTemplates->emplace_back(ConfigTemplate(buffer));
-		return true;
-	}
-
-	// No template file (option ConfigTemplate empty, or the file is missing, e.g. when only the program file
-	// is installed): the settings page uses the template built into the program (EMBED_WEBUI).
+	// The template built into the program always belongs to its version. The option ConfigTemplate is used only by a
+	// program without it (EMBED_WEBUI=OFF); otherwise files on disk are ignored, as for the web-interface.
 	if (const EmbeddedWebUi::Asset* builtIn = EmbeddedWebUi::GetConfigTemplate())
 	{
 		std::string content;
-		if (EmbeddedWebUi::Unpack(*builtIn, content))
+		if (!EmbeddedWebUi::Unpack(*builtIn, content))
 		{
-			if (!Util::EmptyStr(g_Options->GetConfigTemplate()))
-			{
-				warn("Could not read configuration template %s, using the template built into the program",
-					 g_Options->GetConfigTemplate());
-			}
-			configTemplates->emplace_back(ConfigTemplate(content.c_str()));
-			return true;
+			return false;
 		}
+		configTemplates->emplace_back(ConfigTemplate(content.c_str()));
+		return true;
 	}
 
-	return false;
+	CharBuffer buffer;
+	if (!FileSystem::LoadFileIntoBuffer(g_Options->GetConfigTemplate(), buffer, true))
+	{
+		return false;
+	}
+	configTemplates->emplace_back(ConfigTemplate(buffer));
+	return true;
 }
 
 void ScriptConfig::InitConfigTemplates()
