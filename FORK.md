@@ -16,22 +16,24 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | First start on Windows | Needs `nzbget.conf.template` next to `nzbget.exe` | Uses the built-in template if the file is missing | [#6](https://github.com/isarrider/nzbget/pull/6) |
 | Missing `cacert.pem` on Windows | Encrypted connections fail | Root certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9) |
 | Windows defaults | `sed` calls in `build.ps1` | One list in `cmake/WindowsConfigTemplate.cmake`, for the setup and `nzbget.exe` | [#6](https://github.com/isarrider/nzbget/pull/6) |
+| Very long subjects in NZB files | Can crash the program, because the file name is searched with a recursive regular expression | The file name is found without recursion | [#10](https://github.com/isarrider/nzbget/pull/10) |
 | Category "Movies" in new Windows installations | Stored in `complete` next to the configuration file | Stored in the folder for all downloads (`DestDir`) | [#6](https://github.com/isarrider/nzbget/pull/6) |
 
 The program is about 1.6 MB larger because of the built-in files. The download engine, the API and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion.
 
 More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [files needed next to `nzbget.exe`](docs/WINDOWS.md#7-files-needed-next-to-nzbgetexe).
 
-## Not in `develop` yet
+## Branches for upstream
 
-These branches are meant for upstream. They are not merged into `develop`:
+Each of these branches has one fix on top of the upstream version, so it can be proposed there:
 
-| Branch | Change | Status |
-|---|---|---|
-| `fix/deobfuscation-stack-overflow` | Very long subjects no longer crash the program: the file name is found without a recursive regular expression | Upstream pull request not opened yet |
-| `fix/rpc-csrf-content-type` | RPC requests from other websites are refused if they have no `Content-Type` | Upstream pull request not opened yet |
-| `fix/windows-movies-category` | Category "Movies" in new Windows installations, see above. `develop` has this fix in another form since #6 | Upstream pull request [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
-| `feature/read-path` | Larger read size in the old download engine | Kept for reference. Upstream removed that engine in #1131 |
+| Branch | Change | In this fork | Upstream pull request |
+|---|---|---|---|
+| `fix/deobfuscation-stack-overflow` | Very long subjects no longer crash the program | Since #10 | Not opened yet |
+| `fix/rpc-csrf-content-type` | RPC requests from other websites are refused if they have no `Content-Type` | **Not yet** | Not opened yet |
+| `fix/windows-movies-category` | Category "Movies" in new Windows installations | Since #6, in another form | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
+
+`feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in #1131.
 
 ## Behaviour of the new download engine to know about
 
@@ -47,5 +49,6 @@ There are no releases of this fork. A Windows build is made with the workflow *w
 
 ## Keeping this file up to date
 
-- **After a change in `develop`:** add it to the table above.
+- **After a change in `develop`:** add it to the table of differences.
+- **After a pull request to upstream:** add its number to "Branches for upstream".
 - **After a sync with upstream:** update the commit in "Based on", and remove changes that upstream has taken over.
