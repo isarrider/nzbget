@@ -30,8 +30,8 @@ Each of these branches has one fix on top of the upstream version, so it can be 
 
 | Branch | Change | In this fork | Upstream pull request |
 |---|---|---|---|
-| `fix/deobfuscation-stack-overflow` | Very long subjects no longer crash the program | Since #10 | Not opened yet |
-| `fix/rpc-csrf-content-type` | RPC requests from other websites are refused if they have no `Content-Type` | Since #11 | Not opened yet |
+| `fix/deobfuscation-stack-overflow` | Very long subjects no longer crash the program | Since #10 | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
+| `fix/rpc-csrf-content-type` | RPC requests from other websites are refused if they have no `Content-Type` | Since #11 | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
 | `fix/windows-movies-category` | Category "Movies" in new Windows installations | Since #6, in another form | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
 
 `feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in #1131.
