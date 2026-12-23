@@ -71,6 +71,7 @@ With `EMBED_WEBUI=ON` (the default) the files of the `webui` folder are compiled
 - **`WebDir` empty**: the built-in web-interface is served.
 - **`WebDir` set**: a file found in that directory is served from there, every other file from the built-in copy. A missing or incomplete directory therefore still gives a working web-interface (System Health shows a note instead of an error), and files placed there replace the built-in ones, e.g. to try changes without rebuilding.
 - **Settings page**: when the file from `ConfigTemplate` cannot be read, the built-in configuration template (`nzbget.conf`) is used. It is never served over HTTP.
+- **First start on Windows**: `nzbget.exe` creates its configuration file from the built-in template when `nzbget.conf.template` is missing; see [WINDOWS.md](WINDOWS.md#files-needed-next-to-nzbgetexe). On other systems the installer or package creates the configuration file, so `nzbget.conf` is still needed there.
 
 The files are stored gzip-compressed (about 1.6 MB of the program size instead of 5.7 MB) and sent unchanged to clients that accept gzip, which all browsers do; other clients get them unpacked. Builds with `DISABLE_GZIP=ON` store them uncompressed. The build step (`cmake/GenerateEmbeddedWebUi.cmake`) uses plain CMake, so it works the same for native and cross builds, re-runs when a file of the web-interface changes, and gives the same output for the same files (reproducible builds).
 

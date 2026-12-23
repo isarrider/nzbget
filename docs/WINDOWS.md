@@ -188,3 +188,24 @@ To produce official release packages (64-bit and 32-bit executables, debug symbo
 ```
 
 See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for full details on packaging requirements (NSIS plugins, unpackers).
+
+---
+
+## 7. Files Needed Next to `nzbget.exe`
+
+`nzbget.exe` is linked statically and needs no DLLs. The web-interface and the configuration template are built in (`EMBED_WEBUI`), so it starts and creates its configuration file at the first start without any other file. The setup still installs all files; without them:
+
+| File | Needed for | If it is missing |
+|---|---|---|
+| `nzbget.exe` | everything | – |
+| `cacert.pem` | encrypted connections (news servers with TLS, `https://` downloads and feeds) | **Encrypted connections fail**, because the configuration for Windows checks certificates (`CertCheck=yes`, `CertStore=${AppDir}\cacert.pem`) |
+| `unrar.exe` | unpacking of rar archives | Rar archives are not unpacked |
+| `7za.exe` | unpacking of 7-Zip archives and installing extensions | 7-Zip archives are not unpacked, extensions cannot be installed |
+| `webui\package-info.json`, `install-update.bat`, `pubkey.pem` | update check and update from the web-interface | No updates from within the program |
+| other files in `webui` | – (built in) | The built-in copy is used. Files on disk have priority, so files left from an older version are still served: delete the folder or update it together with `nzbget.exe` |
+| `nzbget.conf.template` | – (built in) | The built-in copy is used |
+| `nzbget-command-shell.bat`, `README-WINDOWS.txt`, `ChangeLog.md`, `COPYING` | convenience, information, license | – |
+
+If `nzbget.exe` is used with files in another folder, set `CertStore`, `UnrarCmd` and `SevenZipCmd` to their paths.
+
+The settings that differ from `nzbget.conf` on Windows are listed in one place, `cmake/WindowsConfigTemplate.cmake`. Both the built-in template and the `nzbget.conf.template` of the setup are made with it.
