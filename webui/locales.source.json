@@ -106,6 +106,14 @@
     "message": "Dark",
     "description": "Title for the theme toggle button"
   },
+  "theme_black": {
+    "message": "Black",
+    "description": "Button for the black theme"
+  },
+  "theme_black_title": {
+    "message": "Black, for OLED screens",
+    "description": "Title for the theme button Black"
+  },
   "theme_auto": {
     "message": "Auto",
     "description": "Button for the theme that follows the system"

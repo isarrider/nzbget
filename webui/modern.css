@@ -57,6 +57,18 @@
     --top: #0c0e13;
 }
 
+.modern.black-theme {
+    --page: #000000;
+    --card: #000000;
+    --line: #2a2a2a;
+    --hover: #161616;
+    --selected: #14284a;
+    --track: #222222;
+    --bar-queued: #3c3c3c;
+    --top: #000000;
+    --top-active: #1f1f1f;
+}
+
 .modern body {
     background-color: var(--page);
     color: var(--text);
