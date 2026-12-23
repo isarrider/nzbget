@@ -205,6 +205,8 @@ See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for fu
 | `webui` folder, `nzbget.conf.template`, `install-update.bat`, `pubkey.pem` | – (built in or not used) | Ignored for security, even if they exist |
 | `nzbget-command-shell.bat`, `README-WINDOWS.txt`, `ChangeLog.md`, `COPYING` | convenience, information, license | – |
 
+The folder `scripts` is created at the start if it does not exist. If you do not use extension scripts, set the option `ScriptDir` to an empty value: then the folder is not created, no script is loaded, and none can be installed. Delete an existing folder yourself.
+
 ### Root certificates (`cacert.pem`)
 
 NZBGet needs the root certificates of Mozilla to check encrypted connections (`CertCheck=yes`). It takes them from the first of these places that works:
