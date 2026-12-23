@@ -75,6 +75,11 @@ add_custom_command(
 	VERBATIM
 )
 
+# A target of its own, so the file can be made without building the program: "cmake --build . --target embedded_webui".
+# The cppcheck job needs it, because cppcheck stops if a source file does not exist.
+add_custom_target(embedded_webui DEPENDS ${EMBEDDED_WEBUI_OUTPUT})
+add_dependencies(libnzbget embedded_webui)
+
 target_sources(libnzbget PRIVATE ${EMBEDDED_WEBUI_OUTPUT})
 # The generated file is large and plain data: no precompiled header and no warnings are needed for it.
 set_source_files_properties(${EMBEDDED_WEBUI_OUTPUT} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
