@@ -20,6 +20,7 @@
 
 #include "nzbget.h"
 #include "HistoryCoordinator.h"
+#include "QueuedNzbStore.h"
 #include "Options.h"
 #include "Log.h"
 #include "QueueCoordinator.h"
@@ -94,12 +95,13 @@ void HistoryCoordinator::DeleteDiskFiles(NzbInfo* nzbInfo)
 	}
 	nzbInfo->GetFileList()->clear();
 
-	// delete nzb-file
-	if (!g_Options->GetNzbCleanupDisk())
-	{
-		return;
-	}
+	DeleteNzbFiles(nzbInfo, !g_Options->GetNzbCleanupDisk());
+}
 
+// Deletes the source nzb-file. onlyStored: only if it is in the store of the program (NzbDirKeepQueued=no), and not in
+// NzbDir, where the user may want to keep it.
+void HistoryCoordinator::DeleteNzbFiles(NzbInfo* nzbInfo, bool onlyStored)
+{
 	// QueuedFile may contain one filename or several filenames separated
 	// with "|"-character (for merged groups)
 	CString filename = nzbInfo->GetQueuedFilename();
@@ -110,7 +112,7 @@ void HistoryCoordinator::DeleteDiskFiles(NzbInfo* nzbInfo)
 		end = strchr(name1, '|');
 		if (end) *end = '\0';
 
-		if (FileSystem::FileExists(name1))
+		if ((!onlyStored || QueuedNzbStore::Contains(name1)) && FileSystem::FileExists(name1))
 		{
 			info("Deleting file %s", name1);
 			FileSystem::DeleteFile(name1);
@@ -190,6 +192,13 @@ void HistoryCoordinator::AddToHistory(DownloadQueue* downloadQueue, NzbInfo* nzb
 	nzbInfo->SetDupeHint(NzbInfo::dhNone);
 
 	nzbInfo->PrintMessage(Message::mkInfo, "Collection %s added to history", nzbInfo->GetName());
+
+	// NzbDirKeepQueued=no: after a successful download nothing needs the nzb-file any more, and with many downloads the
+	// store would grow until they leave the history. A failed or skipped download keeps it for "Download again".
+	if (!strncmp(nzbInfo->MakeTextStatus(true), "SUCCESS", 7))
+	{
+		DeleteNzbFiles(nzbInfo, true);
+	}
 }
 
 void HistoryCoordinator::HistoryHide(DownloadQueue* downloadQueue, HistoryInfo* historyInfo, int rindex)

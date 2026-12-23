@@ -120,6 +120,8 @@ public:
 	static constexpr std::string_view WRITEBUFFER = "WriteBuffer";
 	static constexpr std::string_view NZBDIRINTERVAL = "NzbDirInterval";
 	static constexpr std::string_view NZBDIRFILEAGE = "NzbDirFileAge";
+	static constexpr std::string_view NZBDIRSUBDIRS = "NzbDirSubdirs";
+	static constexpr std::string_view NZBDIRKEEPQUEUED = "NzbDirKeepQueued";
 	static constexpr std::string_view NZBDIRARCHIVESCAN = "NzbDirArchiveScan";
 	static constexpr std::string_view NZBDIRARCHIVEACTION = "NzbDirArchiveAction";
 	static constexpr std::string_view DISKSPACE = "DiskSpace";
@@ -475,6 +477,8 @@ public:
 	int GetWriteBuffer() const { return m_writeBuffer; }
 	int GetNzbDirInterval() const { return m_nzbDirInterval; }
 	int GetNzbDirFileAge() const { return m_nzbDirFileAge; }
+	bool GetNzbDirSubdirs() const { return m_nzbDirSubdirs; }
+	bool GetNzbDirKeepQueued() const { return m_nzbDirKeepQueued; }
 	bool GetNzbDirArchiveScan() const { return m_nzbDirArchiveScan; }
 	ENzbDirArchiveAction GetNzbDirArchiveAction() const { return m_nzbDirArchiveAction; }
 	int GetDiskSpace() const { return m_diskSpace; }
@@ -672,6 +676,8 @@ private:
 	int m_writeBuffer = 0;
 	int m_nzbDirInterval = 0;
 	int m_nzbDirFileAge = 0;
+	bool m_nzbDirSubdirs = true;
+	bool m_nzbDirKeepQueued = true;
 	bool m_nzbDirArchiveScan = true;
 	ENzbDirArchiveAction m_nzbDirArchiveAction = ENzbDirArchiveAction::Move;
 	int m_diskSpace = 0;

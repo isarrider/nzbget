@@ -27,6 +27,7 @@
 #include <memory>
 
 #include "Scanner.h"
+#include "QueuedNzbStore.h"
 #include "Options.h"
 #include "WorkState.h"
 #include "Log.h"
@@ -195,6 +196,13 @@ std::vector<fs::path> Scanner::FindArchives(const fs::path& dir)
 			continue;
 		}
 
+		// NzbDirSubdirs=no applies to archives with nzb-files too.
+		if (!g_Options->GetNzbDirSubdirs() && it->is_directory())
+		{
+			it.disable_recursion_pending();
+			continue;
+		}
+
 		if (!it->is_regular_file())
 		{
 			continue;
@@ -258,6 +266,11 @@ void Scanner::CheckIncomingNzbs(const char* directory, const char* category, boo
 
 		if (isDirectory)
 		{
+			// NzbDirSubdirs=no: only the files directly in NzbDir are queued.
+			if (!g_Options->GetNzbDirSubdirs())
+			{
+				continue;
+			}
 			ProcessSubdirectory(fullfilename, filename, category, checkStat);
 		}
 		else if (!isDirectory && CanProcessFile(fullfilename, checkStat))
@@ -622,7 +635,10 @@ bool Scanner::AddFileToQueue(
 	}
 
 	CString bakname2;
-	if (!FileSystem::RenameBak(filename, ok ? "queued" : "error", false, bakname2))
+	// NzbDirKeepQueued=no: the file leaves NzbDir at once. It is moved and not deleted, because "Download again" and
+	// the automatic download of a duplicate read it later, if this download fails or is skipped. A broken file stays in NzbDir, where the user finds it.
+	const bool moved = ok && !g_Options->GetNzbDirKeepQueued() && QueuedNzbStore::Move(filename, bakname2);
+	if (!moved && !FileSystem::RenameBak(filename, ok ? "queued" : "error", false, bakname2))
 	{
 		ok = false;
 		error("Could not rename file %s to %s: %s", filename, *bakname2,
