@@ -106,6 +106,18 @@
     "message": "Dark",
     "description": "Title for the theme toggle button"
   },
+  "theme_auto": {
+    "message": "Auto",
+    "description": "Button for the theme that follows the system"
+  },
+  "theme_auto_title": {
+    "message": "Same as the system",
+    "description": "Title for the theme button Auto"
+  },
+  "menu_appearance": {
+    "message": "Appearance",
+    "description": "Entry in the settings menu with theme, look, rows and icons"
+  },
   "menu_theme": {
     "message": "Theme",
     "description": "Header for theme selection menu"

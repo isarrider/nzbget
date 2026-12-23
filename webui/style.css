@@ -3099,6 +3099,26 @@ body.phone,
     margin-top: 10px;
 }
 
+/* menu entry that opens the list with the appearance settings */
+#AppearanceButton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+#AppearanceButton .caret {
+    margin-top: 0;
+}
+
+#AppearanceButton[aria-expanded="true"] .caret {
+    transform: rotate(180deg);
+}
+
+#AppearancePanel .settings-menu-header {
+    padding-top: 10px;
+}
+
 .settings-user-row {
     display: flex;
     align-items: center;

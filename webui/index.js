@@ -160,7 +160,6 @@ $(document).ready(function()
 	var lightThemeStyleSheet = 'light-theme.css';
 	var darkThemeStyleSheet = 'dark-theme.css';
 	var themeStyleSheet = $('#ThemeStyleSheet');
-	var savedTheme = Util.getFromLocalStorage('Theme');
 
 	// Language elements
 	var $langSelect = $('#LanguageSelect');
@@ -223,59 +222,62 @@ $(document).ready(function()
 		}
 	});
 
-	// 4. Theme Setup (doesn't depend on i18n but needs to run after DOM ready)
-	function updateThemeUI() {
-		$('.theme-btn').removeClass('btn-active');
-		var current = isDarkTheme() ? 'dark' : 'light';
-		$('.theme-btn[data-val="' + current + '"]').addClass('btn-active');
+	// 4. Appearance: the settings are saved in the browser, these are the values without a saved one
+	var appearance = { Theme: 'auto', Icons: 'classic' };
+	var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+
+	function applyAppearance(name)
+	{
+		var value = appearance[name];
+		$('.appearance-btn[data-name="' + name + '"]').each(function()
+		{
+			$(this).toggleClass('btn-active', $(this).attr('data-val') === value);
+		});
+
+		if (name === 'Theme')
+		{
+			var dark = value === 'dark' || (value === 'auto' && systemDark && systemDark.matches);
+			themeStyleSheet.attr('href', dark ? darkThemeStyleSheet : lightThemeStyleSheet);
+		}
+		else if (name === 'Icons')
+		{
+			$('html').toggleClass('flat-icons', value === 'flat');
+		}
 	}
 
-	if (!savedTheme) turnOnThemeDependingOnSystemTheme();
-	else if (savedTheme === 'light') turnOnLightTheme();
-	else turnOnDarkTheme();
-
-	updateThemeUI();
-
-	$('.theme-btn').click(function(e) {
-		e.preventDefault();
-		e.stopPropagation();
-		var selectedTheme = $(this).attr('data-val');
-		if (selectedTheme === 'dark') turnOnDarkTheme();
-		else turnOnLightTheme();
-		Util.saveToLocalStorage('Theme', selectedTheme);
-		updateThemeUI();
+	$.each(appearance, function(name)
+	{
+		var saved = Util.getFromLocalStorage(name);
+		var known = $('.appearance-btn[data-name="' + name + '"]').filter(function() { return $(this).attr('data-val') === saved; });
+		if (known.length > 0)
+		{
+			appearance[name] = saved;
+		}
+		applyAppearance(name);
 	});
 
-	// Icon style: "classic" (default) or "flat", saved in the browser like the theme
-	function setIconStyle(style)
+	// "Auto" follows the system also while the page is open
+	if (systemDark && systemDark.addEventListener)
 	{
-		$('html').toggleClass('flat-icons', style === 'flat');
-		$('.icons-btn').each(function() { $(this).toggleClass('btn-active', $(this).attr('data-val') === style); });
+		systemDark.addEventListener('change', function() { applyAppearance('Theme'); });
 	}
 
-	setIconStyle(Util.getFromLocalStorage('Icons') === 'flat' ? 'flat' : 'classic');
-
-	$('.icons-btn').click(function(e)
+	$('.appearance-btn').click(function(e)
 	{
-		e.stopPropagation();
-		var style = $(this).attr('data-val');
-		setIconStyle(style);
-		Util.saveToLocalStorage('Icons', style);
+		e.stopPropagation(); // keeps the menu open
+		var name = $(this).attr('data-name');
+		appearance[name] = $(this).attr('data-val');
+		Util.saveToLocalStorage(name, appearance[name]);
+		applyAppearance(name);
 	});
 
-	function turnOnThemeDependingOnSystemTheme() { if (isSystemThemeDark()) turnOnDarkTheme(); else turnOnLightTheme(); }
-	function turnOnLightTheme() { themeStyleSheet.attr('href', lightThemeStyleSheet); }
-	function turnOnDarkTheme() { themeStyleSheet.attr('href', darkThemeStyleSheet); }
-
-	function isSystemThemeDark()
+	$('#AppearanceButton').click(function(e)
 	{
-		return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-	}
-
-	function isDarkTheme()
-	{
-		return themeStyleSheet.attr('href') === darkThemeStyleSheet;
-	}
+		e.stopPropagation();
+		var open = !$('#AppearancePanel').is(':visible');
+		$('#AppearancePanel').toggle(open);
+		$(this).attr('aria-expanded', open);
+	});
 });
 
 /*** FRONTEND MAIN PAGE ***********************************************************/
