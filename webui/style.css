@@ -572,11 +572,11 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 }
 
 #PlayAnimation.play {
-    background-image: url("./img/download-anim-green-2x.png");
+    background-image: url("./img/download-anim-green.svg");
 }
 
 #PlayAnimation.pause {
-    background-image: url("./img/download-anim-orange-2x.png");
+    background-image: url("./img/download-anim-orange.svg");
 }
 
 #InfoBlock {
@@ -940,13 +940,19 @@ ul.dropdown-menu > li > a > i {
 }
 
 /* BEGIN: Icons */
-/* The image has twice the size, so the icons are sharp on screens with a scaling of up to 200 %. */
+/* Two images with the same layout, one per icon style. Each icon is a part of 16x16, the logo and buttons are larger. */
 [class^="icon-"],
 [class*=" icon-"],
 [class^="img-"],
 [class*=" img-"] {
-    background-image: url("./img/icons-2x.png");
+    background-image: url("./img/icons-classic.svg");
     background-size: 700px 300px;
+}
+.flat-icons [class^="icon-"],
+.flat-icons [class*=" icon-"],
+.flat-icons [class^="img-"],
+.flat-icons [class*=" img-"] {
+    background-image: url("./img/icons-flat.svg");
 }
 
 [class^="icon-"],
