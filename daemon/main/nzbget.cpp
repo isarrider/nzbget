@@ -68,6 +68,8 @@
 #ifdef WIN32
 #include "WinService.h"
 #include "WinConsole.h"
+#include "CertBundle.h"
+#include "WinHttpDownload.h"
 #include "WebDownloader.h"
 #include "Utf8.h"
 #endif
@@ -266,7 +268,9 @@ private:
 	void DoMainLoop();
 	void AnnounceShutdown();
 	void StopServices();
-#ifndef WIN32
+#ifdef WIN32
+	void DownloadMissingCertificates();
+#else
 	void Daemonize();
 #endif
 };
@@ -330,6 +334,11 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 #endif
 
 	BootConfig();
+
+#ifdef WIN32
+	// Before the system health check and the network code, which both look for the file.
+	DownloadMissingCertificates();
+#endif
 
 	if (g_Options->GetSystemHealthCheck())
 	{
@@ -1182,6 +1191,37 @@ void NZBGet::AddTask(int id, int hours, int minutes, int weekDaysBits,
 }
 
 #ifdef WIN32
+// Gets cacert.pem if it is missing next to nzbget.exe, e.g. when only the program file was copied to this
+// computer. Without it no encrypted connection works, because CertCheck is on in the configuration for Windows.
+void NZBGet::DownloadMissingCertificates()
+{
+	// Only for the running server: the other modes (remote control, checking a signature during an update) must
+	// not wait for a download, and may run while the server is doing the same.
+	const std::string certStore = m_options->GetCertStore();
+	if (!m_commandLineParser->GetServerMode() ||
+		!network::CertBundle::IsMissing(m_options->GetCertCheck(), certStore, m_options->GetAppDir()))
+	{
+		return;
+	}
+
+	info("Root certificates %s are missing, downloading them from %s", certStore.c_str(), network::CertBundle::URL);
+
+	const auto download = [](std::string& content, std::string& reason)
+	{ return WinHttpDownload(network::CertBundle::URL, network::CertBundle::MAX_SIZE, content, reason); };
+
+	std::string reason;
+	if (network::CertBundle::Install(certStore, download, reason))
+	{
+		info("Root certificates downloaded to %s", certStore.c_str());
+	}
+	else
+	{
+		// The usual reason for a failed write: nzbget.exe is in "Program Files" and runs without administrator rights.
+		error("Could not download root certificates: %s. Encrypted connections will fail. Please save %s as %s",
+			  reason.c_str(), network::CertBundle::URL, certStore.c_str());
+	}
+}
+
 void NZBGet::SetupFirstStart(const char* configFilename)
 {
 	m_winConsole->SetupFirstStart(configFilename);

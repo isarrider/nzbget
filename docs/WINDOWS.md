@@ -198,7 +198,7 @@ See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for fu
 | File | Needed for | If it is missing |
 |---|---|---|
 | `nzbget.exe` | everything | – |
-| `cacert.pem` | encrypted connections (news servers with TLS, `https://` downloads and feeds) | **Encrypted connections fail**, because the configuration for Windows checks certificates (`CertCheck=yes`, `CertStore=${AppDir}\cacert.pem`) |
+| `cacert.pem` | encrypted connections (news servers with TLS, `https://` downloads and feeds) | Downloaded automatically at the start, see below. If that fails, **encrypted connections fail**, because the configuration for Windows checks certificates (`CertCheck=yes`, `CertStore=${AppDir}\cacert.pem`) |
 | `unrar.exe` | unpacking of rar archives | Rar archives are not unpacked |
 | `7za.exe` | unpacking of 7-Zip archives and installing extensions | 7-Zip archives are not unpacked, extensions cannot be installed |
 | `webui\package-info.json`, `install-update.bat`, `pubkey.pem` | update check and update from the web-interface | No updates from within the program |
@@ -206,13 +206,21 @@ See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for fu
 | `nzbget.conf.template` | – (built in) | The built-in copy is used |
 | `nzbget-command-shell.bat`, `README-WINDOWS.txt`, `ChangeLog.md`, `COPYING` | convenience, information, license | – |
 
-`cacert.pem` holds the root certificates of Mozilla. The build downloads it from <https://curl.se/ca/cacert.pem>, so a missing or old file can be replaced with the one from there. In PowerShell, started as administrator if NZBGet is in `C:\Program Files`:
+### Root certificates (`cacert.pem`)
+
+The file holds the root certificates of Mozilla. The build takes it from <https://curl.se/ca/cacert.pem> for the setup. If it is missing next to `nzbget.exe`, NZBGet downloads it from the same address when it starts:
+
+- **Only if it is needed:** `CertCheck` is on, `CertStore` is the default path (`cacert.pem` in the folder of `nzbget.exe`) and there is no file. An existing file is never replaced or updated, and a path chosen by the user is never filled.
+- **Checked:** Windows checks the certificate of the download server. The file is used only if it is a complete list of certificates.
+- **If it fails**, the log shows the reason, and NZBGet tries again at the next start. A usual reason is that `nzbget.exe` is in `C:\Program Files` and runs without administrator rights, so it cannot write there. The setup installs the file, so this happens only if it was deleted.
+
+To get the file by hand, e.g. to replace an old one, use PowerShell (as administrator for `C:\Program Files`) and restart NZBGet afterwards:
 
 ```powershell
 Invoke-WebRequest https://curl.se/ca/cacert.pem -OutFile "C:\Program Files\NZBGet\cacert.pem"
 ```
 
-Restart NZBGet afterwards. NZBGet does not update this file by itself; the setup replaces it with every update.
+### Other folders
 
 If `nzbget.exe` is used with files in another folder, set `CertStore`, `UnrarCmd` and `SevenZipCmd` to their paths.
 
