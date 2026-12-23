@@ -436,6 +436,7 @@ struct DownloadFixture : NntpFixture
 		config.sinkFactory = NullSinks();
 		config.articleRetries = 1;
 		config.retryInterval = retryInterval;
+		config.outagePatience = 0;
 		config.onServerBytes = [this](int, size_t bytes) { received += bytes; };
 		config.servers = std::move(servers);
 		async::ExecutorPool downloadControl{1};

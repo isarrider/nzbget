@@ -27,8 +27,8 @@
 namespace network::nntp
 {
 
-NntpDispatcher::NntpDispatcher(int64_t retryInterval, int articleRetries)
-	: m_gate(retryInterval), m_articleRetries(std::max(articleRetries, 1))
+NntpDispatcher::NntpDispatcher(int64_t retryInterval, int articleRetries, int64_t outagePatience)
+	: m_gate(retryInterval), m_articleRetries(std::max(articleRetries, 1)), m_outagePatience(outagePatience)
 {
 }
 
@@ -367,13 +367,21 @@ bool NntpDispatcher::Admits(const ArticleTask& task) const
 bool NntpDispatcher::TooManyFaults(ArticleTask& task, int serverId, int64_t now)
 {
 	const auto answered = m_lastAnswer.find(serverId);
-	const bool works = answered != m_lastAnswer.end() && answered->second > task.lastFaultAt;
-	task.lastFaultAt = m_answerCount;
+	const bool works = answered != m_lastAnswer.end() && answered->second > task.answersAtLastFault;
+	task.answersAtLastFault = m_answerCount;
+	if (task.serverFaults == 0)
+	{
+		task.firstFaultAt = now;
+	}
 	task.serverFaults++;
 	task.faultsOfWorkingServer += works ? 1 : 0;
 
-	return task.faultsOfWorkingServer >= MAX_SERVER_FAULTS || task.serverFaults >= MAX_SERVER_FAULTS_IN_OUTAGE ||
-		(task.serverFaults >= MAX_SERVER_FAULTS && HasOtherServer(task, serverId, now));
+	if (task.serverFaults < MAX_SERVER_FAULTS)
+	{
+		return false;
+	}
+	return task.faultsOfWorkingServer >= MAX_SERVER_FAULTS || HasOtherServer(task, serverId, now) ||
+		now - task.firstFaultAt >= m_outagePatience;
 }
 
 bool NntpDispatcher::HasOtherServer(const ArticleTask& task, int serverId, int64_t now) const

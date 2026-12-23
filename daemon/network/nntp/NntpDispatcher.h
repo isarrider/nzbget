@@ -43,8 +43,8 @@ enum class Outcome
 	Disconnected, // session broke or could not be established; a failed dial is reported through DialFailed
 	NotAttempted, // not executed by the server (not sent, or refused as a pipelined command); no attempt is counted;
 				  // only for Settle()
-	ServerFault,	  // the session failed before the article started: not charged, up to MAX_SERVER_FAULTS or
-					  // MAX_SERVER_FAULTS_IN_OUTAGE per article; a desired-server article fails; only for Settle()
+	ServerFault,	  // the session failed before the article started: not charged until the server is given up
+					  // for it, see MAX_SERVER_FAULTS; a desired-server article fails; only for Settle()
 	ConnectionLimited, // the server refused the session at the account's connection limit: not charged, up to
 					   // MAX_LIMIT_REFUSALS in a row per article; only for Settle()
 };
@@ -57,13 +57,12 @@ inline constexpr int MAX_LIMIT_REFUSALS = 3;
 // problem and not the article's. But some articles always make a server drop the connection or never answer: without
 // a limit such an article is requested forever, its download never ends, and no other server is asked for it.
 //
-// The low limit applies if the article is likely the reason, because the server answered for other articles since the
-// last fault, or if giving up costs nothing, because another server can still be asked.
+// This number is enough if the article is likely the reason, because the server answered for other articles before
+// each of these faults, or if giving up costs nothing, because another server can still be asked.
 inline constexpr int MAX_SERVER_FAULTS = 3;
-// Otherwise it may be an outage of the only server, which must not fail many articles. The gate paces the sessions in
-// an outage (up to 8 x retryInterval), so with the default interval of 10 seconds this many faults take about ten
-// minutes, and only the article in front of the queue gets them.
-inline constexpr int MAX_SERVER_FAULTS_IN_OUTAGE = 10;
+// Otherwise it may be an outage of the only server. Then the article is given up only if its first fault is this
+// many seconds ago, so a shorter outage does not fail any article.
+inline constexpr int64_t OUTAGE_PATIENCE = 300;
 
 /// Next action for an article. Continue after Release means: acquire again.
 enum class Step
@@ -105,8 +104,9 @@ struct ArticleTask
 	int remainedRetries{0};
 	int limitRefusals{0}; // consecutive ConnectionLimited answers for this article; any other outcome resets it
 	int serverFaults{0};		// ServerFault outcomes since the last server was given up; see MAX_SERVER_FAULTS
+	int64_t firstFaultAt{0};	// time of the first of them, in seconds
 	int faultsOfWorkingServer{0}; // those of them where the server had answered since the fault before
-	uint64_t lastFaultAt{0};	// value of NntpDispatcher::m_answerCount at the last fault
+	uint64_t answersAtLastFault{0}; // value of NntpDispatcher::m_answerCount at the last fault
 	bool force{false};
 	bool extraPriority{false};
 	// Kept when Acquire restarts the task on a new server list, as fileId is.
@@ -118,7 +118,8 @@ struct ArticleTask
 class NntpDispatcher
 {
 public:
-	NntpDispatcher(int64_t retryInterval, int articleRetries);
+	/// outagePatience: see OUTAGE_PATIENCE; a parameter for tests.
+	NntpDispatcher(int64_t retryInterval, int articleRetries, int64_t outagePatience = OUTAGE_PATIENCE);
 
 	/// Replaces the snapshot and starts a new config generation; tasks of older generations get Step::Retry.
 	void SetServers(std::vector<ServerView> servers);
@@ -195,6 +196,7 @@ private:
 	std::vector<size_t> m_candidates;
 	ServerGate m_gate;
 	int m_articleRetries;
+	int64_t m_outagePatience;
 	int m_generation{0};
 	Admission m_admission;
 	std::mt19937 m_random{std::random_device{}()};
