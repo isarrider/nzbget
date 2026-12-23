@@ -7,21 +7,21 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 
 ## Differences in `develop`
 
-| Area | Upstream | This fork | Added in | Lines | Proposed upstream |
-|---|---|---|---|---|---|
-| Very long subjects in NZB files | Can crash the program, because the file name is searched with a recursive regular expression | The file name is found without recursion | [#10](https://github.com/isarrider/nzbget/pull/10) | +228 −31<br>code: +158 −22 | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
-| RPC requests by POST from a website in the browser, without `Content-Type` | Accepted, so another website could send commands to NZBGet | Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin` | [#11](https://github.com/isarrider/nzbget/pull/11) | +79 −6<br>code: +51 −3 | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
-| Category "Movies" in new Windows installations | Stored in `complete` next to the configuration file | Stored in the folder for all downloads (`DestDir`) | [#6](https://github.com/isarrider/nzbget/pull/6) | +0 −1 | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
-| Priorities | While a download has articles in flight, downloads with a lower priority wait, even if most connections are idle | Idle connections are used for the next download. Articles of the higher priority are still served first | [#16](https://github.com/isarrider/nzbget/pull/16) | +43 −67<br>code: +14 −38 | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
-| Articles whose connection always fails | Requested without limit, and a backup server with a higher `Level` is not asked | Given up on this server after 3 attempts if it works for other articles or another server can be asked. Then the next server is asked. If the only server does not work at all, the article waits at least 5 minutes before it fails | [#17](https://github.com/isarrider/nzbget/pull/17) | +261 −17<br>code: +109 −12 | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
-| Empty `ScriptDir` or `InterDir` | Gives a warning at every start | Both folders can be turned off without a warning. Empty `ScriptDir`: scripts are off, nothing is loaded or can be installed. Empty `InterDir`: files are downloaded directly into `DestDir` | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | +64 −16<br>code: +22 −10 | Not yet |
-| NZB file after a successful download (`NzbCleanupDisk=yes`) | Kept until the download is deleted from the history | Deleted at once. Kept after a failed or skipped download, so "Download again" works for these | [#26](https://github.com/isarrider/nzbget/pull/26) | +20 −5<br>code: +13 −1 | Not yet |
-| Subfolders of `NzbDir` | Always queued too | New option `NzbDirSubdirs`: `no` ignores them, the default `yes` is as in upstream | [#27](https://github.com/isarrider/nzbget/pull/27) | +23 −2<br>code: +11 −2 | Not yet |
-| Icons with a screen scaling of 125 % or 150 % | Blurry, the sharp image is used from 200 % on | Always sharp | [#30](https://github.com/isarrider/nzbget/pull/30) | +3 −14<br>code: +3 −14 | Not yet |
-| Web-interface, configuration template and updates | Read from files next to the program (`webui` folder, `nzbget.conf`). An update from within the web-interface runs the script named in `webui/package-info.json` | Built into the program. Files on disk are ignored for security, so they cannot change the web-interface or start a script. So there is no update from within the web-interface: replace the program instead | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | +1,057 −179<br>code: +762 −130 | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137): built in, but files on disk are used first and updates still work. The rest only in this fork |
-| Root certificates on Windows (`cacert.pem`) | Read from the file next to `nzbget.exe`, which the setup installs | The file is still used if it exists. Without it the certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used. A seal in the top bar of the web-interface shows which one is in use | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28) | +966 −142<br>code: +684 −85 | No, only in this fork |
+| Change | Lines | Fork | Upstream |
+|---|---|---|---|
+| [Crash with very long subjects fixed](#crash-with-very-long-subjects-fixed) | +228&nbsp;−31 | [#10](https://github.com/isarrider/nzbget/pull/10) | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
+| [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
+| [Folder of the category "Movies" on Windows](#folder-of-the-category-movies-on-windows) | +0&nbsp;−1 | [#6](https://github.com/isarrider/nzbget/pull/6) | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
+| [Priorities do not block other downloads](#priorities-do-not-block-other-downloads) | +43&nbsp;−67 | [#16](https://github.com/isarrider/nzbget/pull/16) | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
+| [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +261&nbsp;−17 | [#17](https://github.com/isarrider/nzbget/pull/17) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
+| [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
+| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
+| [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | – |
+| [Sharp icons with 125 % and 150 % scaling](#sharp-icons-with-125--and-150--scaling) | +3&nbsp;−14 | [#30](https://github.com/isarrider/nzbget/pull/30) | – |
+| [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
+| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +966&nbsp;−142 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28) | – |
 
-**Lines:** added and removed lines of the pull requests in this row, as GitHub counts them. "code" is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
+**Lines:** added and removed lines of the pull requests in the row, as GitHub counts them. "Code only" in the details is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
 
 The program is about 1.6 MB larger because of the built-in files. The download engine, the API methods and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion.
 
@@ -41,6 +41,93 @@ Each branch has only this one fix on top of the upstream version:
 - **#1138:** `bugfix/endless-article-retry`
 
 `feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in #1131.
+
+## Details of the changes
+
+### Crash with very long subjects fixed
+
+Very long subjects in NZB files:
+
+- **Upstream:** Can crash the program, because the file name is searched with a recursive regular expression
+- **This fork:** The file name is found without recursion
+- **Lines, code only:** +158 −22
+
+### Other websites cannot send commands
+
+RPC requests by POST from a website in the browser, without `Content-Type`:
+
+- **Upstream:** Accepted, so another website could send commands to NZBGet
+- **This fork:** Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin`
+- **Lines, code only:** +51 −3
+
+### Folder of the category "Movies" on Windows
+
+Category "Movies" in new Windows installations:
+
+- **Upstream:** Stored in `complete` next to the configuration file
+- **This fork:** Stored in the folder for all downloads (`DestDir`)
+
+### Priorities do not block other downloads
+
+- **Upstream:** While a download has articles in flight, downloads with a lower priority wait, even if most connections are idle
+- **This fork:** Idle connections are used for the next download. Articles of the higher priority are still served first
+- **Lines, code only:** +14 −38
+
+### Articles that always fail are given up
+
+Articles whose connection always fails:
+
+- **Upstream:** Requested without limit, and a backup server with a higher `Level` is not asked
+- **This fork:** Given up on this server after 3 attempts if it works for other articles or another server can be asked. Then the next server is asked. If the only server does not work at all, the article waits at least 5 minutes before it fails
+- **Lines, code only:** +109 −12
+
+### `ScriptDir` and `InterDir` can be empty
+
+Empty `ScriptDir` or `InterDir`:
+
+- **Upstream:** Gives a warning at every start
+- **This fork:** Both folders can be turned off without a warning. Empty `ScriptDir`: scripts are off, nothing is loaded or can be installed. Empty `InterDir`: files are downloaded directly into `DestDir`
+- **Lines, code only:** +22 −10
+
+### NZB file deleted after the download
+
+NZB file after a successful download (`NzbCleanupDisk=yes`):
+
+- **Upstream:** Kept until the download is deleted from the history
+- **This fork:** Deleted at once. Kept after a failed or skipped download, so "Download again" works for these
+- **Lines, code only:** +13 −1
+
+### Subfolders of `NzbDir` can be ignored
+
+Subfolders of `NzbDir`:
+
+- **Upstream:** Always queued too
+- **This fork:** New option `NzbDirSubdirs`: `no` ignores them, the default `yes` is as in upstream
+- **Lines, code only:** +11 −2
+
+### Sharp icons with 125 % and 150 % scaling
+
+Icons with a screen scaling of 125 % or 150 %:
+
+- **Upstream:** Blurry, the sharp image is used from 200 % on
+- **This fork:** Always sharp
+- **Lines, code only:** +3 −14
+
+### Web-interface built into the program
+
+- **Upstream:** Read from files next to the program (`webui` folder, `nzbget.conf`). An update from within the web-interface runs the script named in `webui/package-info.json`
+- **This fork:** Built into the program. Files on disk are ignored for security, so they cannot change the web-interface or start a script. So there is no update from within the web-interface: replace the program instead
+- **Lines, code only:** +762 −130
+- **Proposed upstream:** [#1137](https://github.com/nzbgetcom/nzbget/pull/1137): built in, but files on disk are used first and updates still work. The rest only in this fork
+
+### Root certificates downloaded, with a seal
+
+Root certificates on Windows (`cacert.pem`):
+
+- **Upstream:** Read from the file next to `nzbget.exe`, which the setup installs
+- **This fork:** The file is still used if it exists. Without it the certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used. A seal in the top bar of the web-interface shows which one is in use
+- **Lines, code only:** +684 −85
+- **Proposed upstream:** No, only in this fork
 
 ## Memory use of the new download engine
 
@@ -63,6 +150,6 @@ There are no releases of this fork. A Windows build is made with the workflow *w
 
 ## Keeping this file up to date
 
-- **After a change in `develop`:** add it to the table of differences, with its number of lines.
-- **After a pull request to upstream:** add its number to the column "Proposed upstream".
+- **After a change in `develop`:** add it to the table of differences, with its number of lines, and to the details.
+- **After a pull request to upstream:** add its number to the column "Upstream".
 - **After a sync with upstream:** update the commit in "Based on", and remove changes that upstream has taken over.
