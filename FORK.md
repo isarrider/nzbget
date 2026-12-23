@@ -35,7 +35,18 @@ Each branch has only this one fix on top of the upstream version:
 
 ## Memory use of the new download engine
 
-Measured with the upstream engine (`3e5fe0e5`): `ArticleCache` is by far the largest part. A download of 1 GB with 8 connections used about 210 MB with `ArticleCache=200` and 25 MB with `ArticleCache=0`, at the same speed. This was measured on a RAM disk; on hard disks the cache still helps against fragmentation.
+Measured with the upstream engine (`3e5fe0e5`): `ArticleCache` is by far the largest part. A download of 1 GB with 8 connections used about 210 MB with `ArticleCache=200` and 25 MB with `ArticleCache=0`, at the same speed. This was measured on a RAM disk.
+
+On a real disk the cache also decides how much is written, because without it the system writes parts of a file several times. Measured on Linux 6.18 (ext4) with `DirectWrite=yes`, 430 MB of articles and 20 connections:
+
+| `ArticleCache` | Written at 12 MB/s | Written at 48 MB/s |
+|---|---|---|
+| 0 | 620 MB (1.45×) | 552 MB (1.28×) |
+| 50 | 440–457 MB (1.02–1.06×) | not measured |
+| 200 | 440–465 MB (1.02–1.08×) | 452 MB (1.05×) |
+| 500 | 440 MB (1.02×) | not measured |
+
+So a cache is better for an SSD if there is enough memory. More than 99% of the data went to the disk in requests of at least 512 KB, all aligned to 4 KB. Not measured on Windows.
 
 ## Builds
 
