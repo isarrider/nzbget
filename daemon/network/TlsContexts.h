@@ -50,6 +50,7 @@ public:
 	{
 		fs::path certStore; // CA file or directory; required when certCheck is enabled
 		bool certCheck{true};
+		std::string certificates{}; // root certificates as PEM text; if not empty they are used instead of certStore
 	};
 
 	/** The executor pool that owns @p executor must outlive this object: the executor's implementation lives in its io_context. */

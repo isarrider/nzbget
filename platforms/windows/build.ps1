@@ -162,7 +162,8 @@ Function BuildTarget($Type, $Bits) {
             $Preset = "ci-windows-$Arch"
         }
 
-        $CMakeArgs = @("-S", ".", "--preset", $Preset, "-B", $TargetDir)
+        # The root certificates downloaded for the setup are built in too, see daemon\network\CertBundle.h.
+        $CMakeArgs = @("-S", ".", "--preset", $Preset, "-B", $TargetDir, "-DEMBED_CERTIFICATES=$SrcDir\$PackageDir\cacert.pem")
 
         if ($BuildTesting) {
             $CMakeArgs += "-DVERSION_SUFFIX=$VersionSuffix"

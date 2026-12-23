@@ -21,7 +21,6 @@
 
 #include <filesystem>
 #include <fstream>
-#include <sstream>
 
 #include <openssl/ec.h>
 #include <openssl/evp.h>
@@ -29,6 +28,7 @@
 #include <openssl/x509.h>
 
 #include "daemon/network/CertBundle.h"
+#include "daemon/network/TlsContexts.h"
 
 using namespace network;
 
@@ -78,14 +78,6 @@ std::string Bundle(int count)
 	return text;
 }
 
-std::string ReadFile(const std::filesystem::path& path)
-{
-	std::ifstream in(path, std::ios::binary);
-	std::ostringstream content;
-	content << in.rdbuf();
-	return content.str();
-}
-
 // An empty directory that stands in for the program folder.
 struct ProgramFolder
 {
@@ -98,19 +90,13 @@ struct ProgramFolder
 		std::filesystem::create_directories(dir);
 	}
 	~ProgramFolder() { std::filesystem::remove_all(dir); }
-
-	size_t FileCount() const
-	{
-		return static_cast<size_t>(
-			std::distance(std::filesystem::directory_iterator(dir), std::filesystem::directory_iterator()));
-	}
 };
 
 } // namespace
 
 BOOST_AUTO_TEST_SUITE(NetworkTest)
 
-// Downloaded only if certificates are checked, the path is the default one, and nothing is there.
+// Taken from elsewhere only if certificates are checked, the path is the default one, and nothing is there.
 BOOST_AUTO_TEST_CASE(CertBundle_IsMissing)
 {
 	ProgramFolder folder;
@@ -145,41 +131,51 @@ BOOST_AUTO_TEST_CASE(CertBundle_IsValid)
 	BOOST_CHECK(!CertBundle::IsValid(good + std::string(CertBundle::MAX_SIZE, '\n')));
 }
 
-BOOST_AUTO_TEST_CASE(CertBundle_InstallWritesTheFile)
+// The download is preferred: it is newer than the copy built into the program.
+BOOST_AUTO_TEST_CASE(CertBundle_LoadPrefersDownload)
 {
-	ProgramFolder folder;
 	const std::string good = Bundle(CertBundle::MIN_CERTIFICATES);
-	std::string error;
-
-	BOOST_CHECK(CertBundle::Install(
-		folder.file.string(), [&](std::string& content, std::string&) { content = good; return true; }, error));
-	BOOST_CHECK_EQUAL(error, "");
-	BOOST_CHECK(ReadFile(folder.file) == good);
-	BOOST_CHECK_EQUAL(folder.FileCount(), 1U); // no temporary file is left
+	const auto result = CertBundle::Load([&](std::string& content, std::string&) { content = good; return true; }, "built-in");
+	BOOST_CHECK(result.downloaded);
+	BOOST_CHECK(result.content == good);
+	BOOST_CHECK_EQUAL(result.error, "");
 }
 
-// Whatever goes wrong, there is a reason to show and no file, so the next start tries again.
-BOOST_AUTO_TEST_CASE(CertBundle_InstallFailures)
+// Whatever goes wrong with the download, the built-in copy is used and there is a reason for the log.
+BOOST_AUTO_TEST_CASE(CertBundle_LoadFallsBackToBuiltIn)
 {
-	ProgramFolder folder;
-	std::string error;
+	const auto failed = CertBundle::Load(
+		[](std::string& content, std::string& error) { content = "part"; error = "no connection"; return false; }, "built-in");
+	BOOST_CHECK(!failed.downloaded);
+	BOOST_CHECK_EQUAL(failed.content, "built-in");
+	BOOST_CHECK_EQUAL(failed.error, "no connection");
 
-	BOOST_CHECK(!CertBundle::Install(
-		folder.file.string(), [](std::string&, std::string& reason) { reason = "no connection"; return false; }, error));
-	BOOST_CHECK_EQUAL(error, "no connection");
+	const auto invalid =
+		CertBundle::Load([](std::string& content, std::string&) { content = "<html>"; return true; }, "built-in");
+	BOOST_CHECK(!invalid.downloaded);
+	BOOST_CHECK_EQUAL(invalid.content, "built-in");
+	BOOST_CHECK(!invalid.error.empty());
 
-	error.clear();
-	BOOST_CHECK(!CertBundle::Install(
-		folder.file.string(), [](std::string& content, std::string&) { content = "<html>"; return true; }, error));
-	BOOST_CHECK(!error.empty());
-	BOOST_CHECK_EQUAL(folder.FileCount(), 0U);
+	// without a built-in copy nothing is left, never the refused download
+	const auto nothing = CertBundle::Load([](std::string& content, std::string&) { content = "<html>"; return true; }, "");
+	BOOST_CHECK_EQUAL(nothing.content, "");
+}
 
-	error.clear();
-	BOOST_CHECK(!CertBundle::Install(
-		(folder.dir / "missing" / "cacert.pem").string(),
-		[](std::string& content, std::string&) { content = Bundle(CertBundle::MIN_CERTIFICATES); return true; }, error));
-	BOOST_CHECK(error.starts_with("could not write the file: "));
-	BOOST_CHECK_EQUAL(folder.FileCount(), 0U);
+BOOST_AUTO_TEST_CASE(CertBundle_MakeStore)
+{
+	BOOST_CHECK(CertBundle::MakeStore(Bundle(1)));
+	BOOST_CHECK(!CertBundle::MakeStore(""));
+	BOOST_CHECK(!CertBundle::MakeStore("no certificate"));
+}
+
+// The network code takes the certificates from memory, although the file does not exist.
+BOOST_AUTO_TEST_CASE(CertBundle_TlsContextsUsesMemory)
+{
+	asio::io_context ctx;
+	TlsContexts contexts{
+		{.certStore = "/nonexistent/cacert.pem", .certCheck = true, .certificates = Bundle(1)}, ctx.get_executor()};
+	BOOST_REQUIRE(contexts.GetCertStore());
+	BOOST_CHECK_EQUAL(sk_X509_OBJECT_num(X509_STORE_get0_objects(contexts.GetCertStore().get())), 1);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

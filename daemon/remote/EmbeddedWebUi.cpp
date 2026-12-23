@@ -54,6 +54,8 @@ const Asset* FindWebFile(std::string_view path)
 
 const Asset* GetConfigTemplate() { return Data::CONFIG_TEMPLATE; }
 
+const Asset* GetCertificates() { return Data::CERTIFICATES; }
+
 bool WriteConfigTemplate(const char* filename)
 {
 	const Asset* configTemplate = GetConfigTemplate();

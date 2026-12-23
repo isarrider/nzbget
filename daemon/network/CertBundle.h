@@ -22,15 +22,21 @@
 #include <string>
 #include <string_view>
 
-// Installs the file with the root certificates (cacert.pem) if it is missing.
+#include <openssl/x509.h>
+
+#include <memory>
+
+// The root certificates for a program without the file cacert.pem.
 //
 // NZBGet checks the certificates of news servers and websites against this file (options CertCheck and
 // CertStore). The Windows setup puts it next to nzbget.exe. If only nzbget.exe was copied to a computer the
-// file is missing, and then every encrypted connection fails.
+// file is missing, and then every encrypted connection would fail. In that case the certificates are
+// downloaded at every start and kept in memory only; nothing is written to disk. If the download fails,
+// e.g. because the computer starts before its network is ready, a copy built into the program is used.
 //
-// The download itself is passed in as a function: it cannot use the network code of NZBGet, which needs this
-// file to check the certificate of the download server. On Windows it is WinHttpDownload, which uses the
-// certificates of Windows. This also allows to test everything else on every system.
+// The download itself is passed in as a function: it cannot use the network code of NZBGet, which needs the
+// certificates to check the download server. On Windows it is WinHttpDownload, which uses the certificates of
+// Windows. This also allows to test everything else on every system.
 namespace network::CertBundle
 {
 
@@ -47,21 +53,34 @@ inline constexpr int MIN_CERTIFICATES = 50;
 // Gets the file from the network. Returns false and sets error if that is not possible.
 using Download = std::function<bool(std::string& content, std::string& error)>;
 
-// True if the file should be downloaded. All of this must be true:
+// True if the certificates have to come from somewhere else than the file. All of this must be true:
 //   - certificates are checked at all (certCheck)
 //   - certStore is the default of NZBGet, "cacert.pem" in the program folder. A path chosen by the user is
-//     never filled: it may be a store with other certificates on a drive that is not connected right now, and
+//     never replaced: it may be a store with other certificates on a drive that is not connected right now, and
 //     the program must not start to trust other certificates because of that.
-//   - there is nothing at that path. An existing file is never replaced, not even an empty one.
+//   - there is nothing at that path. An existing file is always used, not even an empty one is ignored.
 bool IsMissing(bool certCheck, const std::string& certStore, const std::string& appDir);
 
 // True if the text is a complete list of certificates: every entry can be read, and there are enough of them.
 // This refuses error pages and files cut off in the middle of a certificate.
 bool IsValid(std::string_view content);
 
-// Downloads the file, checks it and writes it to path. The file appears there complete or not at all: it is
-// written under another name first and then renamed. Returns false and sets error if anything fails.
-bool Install(const std::string& path, const Download& download, std::string& error);
+struct Certificates
+{
+	// The certificates as text, the content of cacert.pem. Empty if there are none at all.
+	std::string content;
+	// True if content was downloaded, false if it is the built-in copy.
+	bool downloaded = false;
+	// Why the download was not used. Empty if it was.
+	std::string error;
+};
+
+// Downloads the certificates. If that fails, or if the result is not a valid list, takes the built-in copy.
+// builtIn may be empty: programs not built by platforms/windows/build.ps1 have no copy.
+Certificates Load(const Download& download, std::string builtIn);
+
+// Makes the store for OpenSSL from the text. Returns nullptr if it contains no certificate.
+std::shared_ptr<X509_STORE> MakeStore(std::string_view content);
 
 } // namespace network::CertBundle
 

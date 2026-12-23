@@ -269,6 +269,12 @@ Status LogFileValidator::Validate(const fs::path& path, Options::EWriteLog write
 
 Status CertStoreValidator::Validate() const
 {
+	if (!m_options.GetCertificates().empty())
+	{
+		return Status::Info("'" + std::string(Options::CERTSTORE) + "' (" + fs::u8string(m_options.GetCertStorePath()) +
+							") does not exist, root certificates kept in memory are used");
+	}
+
 	return Validate(m_options.GetCertStore(), m_options.GetCertCheck())
 		.And(
 			[&]()

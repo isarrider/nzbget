@@ -69,6 +69,7 @@
 #include "WinService.h"
 #include "WinConsole.h"
 #include "CertBundle.h"
+#include "EmbeddedWebUi.h"
 #include "WinHttpDownload.h"
 #include "WebDownloader.h"
 #include "Utf8.h"
@@ -269,7 +270,7 @@ private:
 	void AnnounceShutdown();
 	void StopServices();
 #ifdef WIN32
-	void DownloadMissingCertificates();
+	void LoadMissingCertificates();
 #else
 	void Daemonize();
 #endif
@@ -336,8 +337,8 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 	BootConfig();
 
 #ifdef WIN32
-	// Before the system health check and the network code, which both look for the file.
-	DownloadMissingCertificates();
+	// Before the system health check and the network code, which both need the certificates.
+	LoadMissingCertificates();
 #endif
 
 	if (g_Options->GetSystemHealthCheck())
@@ -415,7 +416,8 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 	m_networkPool = std::make_unique<async::ExecutorPool>(threads.network);
 	network::NetworkComponent& networkComponent = runtime.AddComponent<network::NetworkComponent>(
 		network::NetworkComponent::Config{.certStore = m_options->GetCertStorePath(),
-										  .certCheck = m_options->GetCertCheck()},
+										  .certCheck = m_options->GetCertCheck(),
+										  .certificates = m_options->GetCertificates()},
 		m_networkPool->Next());
 	auto certStore = networkComponent.GetCertStore();
 	if (!certStore && m_options->GetCertCheck())
@@ -1191,12 +1193,13 @@ void NZBGet::AddTask(int id, int hours, int minutes, int weekDaysBits,
 }
 
 #ifdef WIN32
-// Gets cacert.pem if it is missing next to nzbget.exe, e.g. when only the program file was copied to this
-// computer. Without it no encrypted connection works, because CertCheck is on in the configuration for Windows.
-void NZBGet::DownloadMissingCertificates()
+// Gets the root certificates if cacert.pem is missing next to nzbget.exe, e.g. when only the program file was
+// copied to this computer. Without them no encrypted connection works, because CertCheck is on in the
+// configuration for Windows. They are only kept in memory, so this happens at every start.
+void NZBGet::LoadMissingCertificates()
 {
 	// Only for the running server: the other modes (remote control, checking a signature during an update) must
-	// not wait for a download, and may run while the server is doing the same.
+	// not wait for a download.
 	const std::string certStore = m_options->GetCertStore();
 	if (!m_commandLineParser->GetServerMode() ||
 		!network::CertBundle::IsMissing(m_options->GetCertCheck(), certStore, m_options->GetAppDir()))
@@ -1204,22 +1207,43 @@ void NZBGet::DownloadMissingCertificates()
 		return;
 	}
 
-	info("Root certificates %s are missing, downloading them from %s", certStore.c_str(), network::CertBundle::URL);
-
-	const auto download = [](std::string& content, std::string& reason)
-	{ return WinHttpDownload(network::CertBundle::URL, network::CertBundle::MAX_SIZE, content, reason); };
-
-	std::string reason;
-	if (network::CertBundle::Install(certStore, download, reason))
+	// Kept until the program ends: a reload after changed settings creates everything else again, but must not
+	// download the certificates once more. Nothing is kept after a failed download, so a reload tries again.
+	static std::string downloaded;
+	if (!downloaded.empty())
 	{
-		info("Root certificates downloaded to %s", certStore.c_str());
+		m_options->SetCertificates(downloaded);
+		return;
+	}
+
+	info("%s not found, downloading root certificates from %s", certStore.c_str(), network::CertBundle::URL);
+
+	std::string builtIn;
+	if (const EmbeddedWebUi::Asset* asset = EmbeddedWebUi::GetCertificates())
+	{
+		EmbeddedWebUi::Unpack(*asset, builtIn);
+	}
+	network::CertBundle::Certificates certificates = network::CertBundle::Load(
+		[](std::string& content, std::string& reason)
+		{ return WinHttpDownload(network::CertBundle::URL, network::CertBundle::MAX_SIZE, content, reason); },
+		std::move(builtIn));
+
+	if (certificates.downloaded)
+	{
+		info("Root certificates downloaded, they are kept in memory");
+		downloaded = certificates.content;
+	}
+	else if (!certificates.content.empty())
+	{
+		warn("Could not download root certificates: %s. Using the copy built into the program",
+			 certificates.error.c_str());
 	}
 	else
 	{
-		// The usual reason for a failed write: nzbget.exe is in "Program Files" and runs without administrator rights.
 		error("Could not download root certificates: %s. Encrypted connections will fail. Please save %s as %s",
-			  reason.c_str(), network::CertBundle::URL, certStore.c_str());
+			  certificates.error.c_str(), network::CertBundle::URL, certStore.c_str());
 	}
+	m_options->SetCertificates(std::move(certificates.content));
 }
 
 void NZBGet::SetupFirstStart(const char* configFilename)
