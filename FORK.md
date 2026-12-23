@@ -7,28 +7,25 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 
 ## Differences in `develop`
 
-| Area | Upstream | This fork | Added in |
-|---|---|---|---|
-| Web-interface and configuration template | Read from files next to the program (`webui` folder, `nzbget.conf`) | Built into the program, so the files are not needed, also not for the first start on Windows. Files on disk still have priority | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6) |
-| Missing `cacert.pem` on Windows | Encrypted connections fail | Root certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9) |
-| Windows defaults | `sed` calls in `build.ps1` | One list in `cmake/WindowsConfigTemplate.cmake`, for the setup and `nzbget.exe` | [#6](https://github.com/isarrider/nzbget/pull/6) |
-| Very long subjects in NZB files | Can crash the program, because the file name is searched with a recursive regular expression | The file name is found without recursion | [#10](https://github.com/isarrider/nzbget/pull/10) |
-| RPC requests by POST from a website in the browser, without `Content-Type` | Accepted, so another website could send commands to NZBGet | Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin` | [#11](https://github.com/isarrider/nzbget/pull/11) |
-| Category "Movies" in new Windows installations | Stored in `complete` next to the configuration file | Stored in the folder for all downloads (`DestDir`) | [#6](https://github.com/isarrider/nzbget/pull/6) |
+| Area | Upstream | This fork | Added in | Proposed upstream |
+|---|---|---|---|---|
+| Web-interface and configuration template | Read from files next to the program (`webui` folder, `nzbget.conf`) | Built into the program, so the files are not needed, also not for the first start on Windows. Files on disk still have priority | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6) | No, only in this fork |
+| Missing `cacert.pem` on Windows | Encrypted connections fail | Root certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9) | No, only in this fork |
+| Very long subjects in NZB files | Can crash the program, because the file name is searched with a recursive regular expression | The file name is found without recursion | [#10](https://github.com/isarrider/nzbget/pull/10) | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
+| RPC requests by POST from a website in the browser, without `Content-Type` | Accepted, so another website could send commands to NZBGet | Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin` | [#11](https://github.com/isarrider/nzbget/pull/11) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
+| Category "Movies" in new Windows installations | Stored in `complete` next to the configuration file | Stored in the folder for all downloads (`DestDir`) | [#6](https://github.com/isarrider/nzbget/pull/6) | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
 
 The program is about 1.6 MB larger because of the built-in files. The download engine, the API methods and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion.
 
 More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [files needed next to `nzbget.exe`](docs/WINDOWS.md#7-files-needed-next-to-nzbgetexe).
 
-## Branches for upstream
+### Branches of the upstream pull requests
 
-Each of these branches has one fix on top of the upstream version, so it can be proposed there:
+Each branch has only this one fix on top of the upstream version:
 
-| Branch | Change | In this fork | Upstream pull request |
-|---|---|---|---|
-| `fix/deobfuscation-stack-overflow` | Very long subjects no longer crash the program | Since #10 | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
-| `fix/rpc-csrf-content-type` | RPC requests from other websites are refused if they have no `Content-Type` | Since #11 | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
-| `fix/windows-movies-category` | Category "Movies" in new Windows installations | Since #6, in another form | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
+- **#1133:** `fix/windows-movies-category`. This fork has the fix in another form, so expect a conflict in `platforms/windows/build.ps1` after upstream has merged it: keep the version of this fork.
+- **#1134:** `fix/deobfuscation-stack-overflow`
+- **#1135:** `fix/rpc-csrf-content-type`
 
 `feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in #1131.
 
@@ -47,5 +44,5 @@ There are no releases of this fork. A Windows build is made with the workflow *w
 ## Keeping this file up to date
 
 - **After a change in `develop`:** add it to the table of differences.
-- **After a pull request to upstream:** add its number to "Branches for upstream".
+- **After a pull request to upstream:** add its number to the column "Proposed upstream".
 - **After a sync with upstream:** update the commit in "Based on", and remove changes that upstream has taken over.
