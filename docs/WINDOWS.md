@@ -205,7 +205,9 @@ See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for fu
 | `webui` folder, `nzbget.conf.template`, `install-update.bat`, `pubkey.pem` | – (built in or not used) | Ignored for security, even if they exist |
 | `nzbget-command-shell.bat`, `README-WINDOWS.txt`, `ChangeLog.md`, `COPYING` | convenience, information, license | – |
 
-The folder `scripts` is created at the start if it does not exist. If you do not use extension scripts, set the option `ScriptDir` to an empty value: then the folder is not created, no script is loaded, and none can be installed. Delete an existing folder yourself.
+The folder `scripts` is created at the start if it does not exist. If you do not use extension scripts, set the option `ScriptDir` to an empty value: then the folder is not created, no script is loaded, and none can be installed. Delete an existing folder yourself. This is also safer: a file that somebody puts into this folder cannot run. It does not lock the setting: whoever can change the settings can turn scripts on again, or start a program with a scheduler task (`TaskX.Command=Process`), `UnrarCmd` or `SevenZipCmd`.
+
+The folder for unfinished downloads (`InterDir`) can be turned off in the same way. Then the files are downloaded directly into `DestDir` and get the permissions of that folder, which helps if it is shared. Unfinished and failed downloads are visible there too.
 
 ### Root certificates (`cacert.pem`)
 
