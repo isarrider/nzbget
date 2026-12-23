@@ -43,6 +43,7 @@ var Status = (new function($)
 	var $StatusSpeedIcon;
 	var $StatusTimeIcon;
 	var $StatusTime;
+	var $CertSeal;
 	var $PlayBlock;
 	var $PlayButton;
 	var $PauseButton;
@@ -87,6 +88,7 @@ var Status = (new function($)
 		$StatusSpeedIcon = $('#StatusSpeedIcon');
 		$StatusTimeIcon = $('#StatusTimeIcon');
 		$StatusTime = $('#StatusTime');
+		$CertSeal = $('#CertSeal');
 		$ScheduledPauseDialog = $('#ScheduledPauseDialog');
 		$PauseForInput = $('#PauseForInput');
 		$PauseForPreview = $('#PauseForPreview');
@@ -228,7 +230,28 @@ var Status = (new function($)
 		$StatusTimeIcon.toggleClass('icon-time', !statWarning);
 		$StatusTimeIcon.toggleClass('icon-time-orange', statWarning);
 
+		redrawCertSeal();
 		updateTitle();
+	}
+
+	// The seal tells where the root certificates come from. It is about their age, not about the security of each
+	// connection. Nothing is shown if they are read from the file as usual.
+	function redrawCertSeal()
+	{
+		var seals = {
+			Downloaded: ['ok', 'cert_seal_downloaded'],
+			BuiltIn: ['warning', 'cert_seal_builtin'],
+			Missing: ['error', 'cert_seal_missing'],
+			Off: ['error', 'cert_seal_off']
+		};
+		var seal = seals[status.RootCertificates];
+		$CertSeal.toggle(!!seal);
+		if (seal)
+		{
+			var text = I18n.translate(seal[1], Util.formatDateTime(status.RootCertificatesTime));
+			$CertSeal.find('use').attr('href', Util.iconUrl(seal[0] === 'error' ? 'error' : 'verified'));
+			$CertSeal.attr({ 'class': 'cert-seal--' + seal[0], 'title': text, 'aria-label': text });
+		}
 	}
 
 	function updatePlayButton()

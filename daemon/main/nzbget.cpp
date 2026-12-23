@@ -1210,9 +1210,10 @@ void NZBGet::LoadMissingCertificates()
 	// Kept until the program ends: a reload after changed settings creates everything else again, but must not
 	// download the certificates once more. Nothing is kept after a failed download, so a reload tries again.
 	static std::string downloaded;
+	static time_t downloadTime;
 	if (!downloaded.empty())
 	{
-		m_options->SetCertificates(downloaded);
+		m_options->SetCertificates(downloaded, "Downloaded", downloadTime);
 		return;
 	}
 
@@ -1232,6 +1233,7 @@ void NZBGet::LoadMissingCertificates()
 	{
 		info("Root certificates downloaded, they are kept in memory");
 		downloaded = certificates.content;
+		downloadTime = Util::CurrentTime();
 	}
 	else if (!certificates.content.empty())
 	{
@@ -1243,7 +1245,8 @@ void NZBGet::LoadMissingCertificates()
 		error("Could not download root certificates: %s. Encrypted connections will fail. Please save %s as %s",
 			  certificates.error.c_str(), network::CertBundle::URL, certStore.c_str());
 	}
-	m_options->SetCertificates(std::move(certificates.content));
+	const char* source = certificates.downloaded ? "Downloaded" : certificates.content.empty() ? "Missing" : "BuiltIn";
+	m_options->SetCertificates(std::move(certificates.content), source, downloadTime);
 }
 
 void NZBGet::SetupFirstStart(const char* configFilename)

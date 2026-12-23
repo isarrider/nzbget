@@ -70,6 +70,22 @@
     "message": "Remaining time (click for more statistics) $1",
     "description": "Tooltip for time indicator. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
   },
+  "cert_seal_downloaded": {
+    "message": "Root certificates are up to date: downloaded $1 and kept in memory",
+    "description": "Tooltip for the green seal in the top bar. $1 is a placeholder for date and time"
+  },
+  "cert_seal_builtin": {
+    "message": "Root certificates could not be downloaded. The copy built into the program is used, it may be out of date",
+    "description": "Tooltip for the orange seal in the top bar"
+  },
+  "cert_seal_missing": {
+    "message": "There are no root certificates. Encrypted connections will fail, see Messages",
+    "description": "Tooltip for the red seal in the top bar. Messages is the name of a tab"
+  },
+  "cert_seal_off": {
+    "message": "Certificates of servers are not checked, see the options CertCheck and CertStore",
+    "description": "Tooltip for the red seal in the top bar. DO NOT translate the option names CertCheck and CertStore"
+  },
   "theme_light_title": {
     "message": "Light",
     "description": "Title for the theme toggle button"
