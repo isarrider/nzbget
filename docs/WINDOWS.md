@@ -172,7 +172,7 @@ Customize your build with `-D<OPTION>=<VALUE>`:
 | `BUILD_BOOST_FROM_SOURCE` | `OFF` | When `ON`, ignores system/vcpkg Boost and builds the pinned Boost 1.92 via FetchContent |
 | `DISABLE_PARCHECK` | `OFF` | Build without par2-turbo repair support |
 | `DISABLE_GZIP` | `OFF` | Build without zlib compression support |
-| `EMBED_WEBUI` | `ON` | Build the web-interface into `nzbget.exe`, used for files missing in `WebDir`; see [LINUX.md](LINUX.md#built-in-web-interface) |
+| `EMBED_WEBUI` | `ON` | Build the web-interface into `nzbget.exe`; `WebDir` is ignored then; see [LINUX.md](LINUX.md#built-in-web-interface) |
 | `EMBED_CERTIFICATES` | `""` | Root certificates (`cacert.pem`) to build into `nzbget.exe`; see [Root certificates](#root-certificates-cacertpem). Set by `build.ps1` |
 | `ENABLE_TESTS` | `OFF` | Build unit tests target (`nzbget_tests`) |
 | `ENABLE_LTO` | `OFF` | Enable Link-Time Optimization (`/GL`, `/LTCG`) |
@@ -202,9 +202,7 @@ See [platforms/windows/build-info.md](../platforms/windows/build-info.md) for fu
 | `cacert.pem` | encrypted connections (news servers with TLS, `https://` downloads and feeds) | Downloaded at every start and kept in memory, see below |
 | `unrar.exe` | unpacking of rar archives | Rar archives are not unpacked |
 | `7za.exe` | unpacking of 7-Zip archives and installing extensions | 7-Zip archives are not unpacked, extensions cannot be installed |
-| `webui\package-info.json`, `install-update.bat`, `pubkey.pem` | update check and update from the web-interface | No updates from within the program |
-| other files in `webui` | – (built in) | The built-in copy is used. Files on disk have priority, so files left from an older version are still served: delete the folder or update it together with `nzbget.exe` |
-| `nzbget.conf.template` | – (built in) | The built-in copy is used |
+| `webui` folder, `nzbget.conf.template`, `install-update.bat`, `pubkey.pem` | – (built in or not used) | Ignored for security, even if they exist |
 | `nzbget-command-shell.bat`, `README-WINDOWS.txt`, `ChangeLog.md`, `COPYING` | convenience, information, license | – |
 
 ### Root certificates (`cacert.pem`)

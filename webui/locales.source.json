@@ -3751,7 +3751,7 @@
     "description": "Description for the option LogFile DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges."
   },
   "config_desc_configtemplate": {
-    "message": "Configuration file template.\n\nPut the path to the example configuration file which comes with\nNZBGet. Web-interface needs this file to read option descriptions.\n\nDo not put here your actual configuration file (typically stored\nin your home directory or in /etc/nzbget.conf) but instead the unchanged\nexample configuration file (typically installed to\n/usr/local/share/nzbget/nzbget.conf).\n\nExample: /usr/local/share/nzbget/nzbget.conf.",
+    "message": "Configuration file template.\n\nPut the path to the example configuration file which comes with\nNZBGet. Web-interface needs this file to read option descriptions.\n\nDo not put here your actual configuration file (typically stored\nin your home directory or in /etc/nzbget.conf) but instead the unchanged\nexample configuration file (typically installed to\n/usr/local/share/nzbget/nzbget.conf).\n\nExample: /usr/local/share/nzbget/nzbget.conf.\n\nNOTE: Programs with the built-in web-interface have the template built in too\nand ignore this option.",
     "description": "Description for the option ConfigTemplate"
   },
   "config_desc_requireddir": {
