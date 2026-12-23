@@ -50,3 +50,9 @@ add_test(NAME SystemTest       COMMAND ${TESTS_TARGET} --run_test=SystemTest --l
 add_test(NAME PostprocessTest  COMMAND ${TESTS_TARGET} --run_test=PostprocessTest --log_level=message)
 add_test(NAME SystemHealthTest COMMAND ${TESTS_TARGET} --run_test=SystemHealthTest --log_level=message)
 add_test(NAME RemoteTest       COMMAND ${TESTS_TARGET} --run_test=RemoteTest --log_level=message)
+# Makes the configuration template for Windows on every system: it fails if an option with a Windows setting is
+# renamed or removed in nzbget.conf, so this is noticed before the next Windows build.
+add_test(NAME WindowsConfigTemplateTest COMMAND ${CMAKE_COMMAND}
+	-DSOURCE=${CMAKE_SOURCE_DIR}/nzbget.conf
+	-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/nzbget.conf.template
+	-P ${CMAKE_SOURCE_DIR}/cmake/WindowsConfigTemplate.cmake)

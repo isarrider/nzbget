@@ -45,7 +45,6 @@ If (-not $BuildDebug -and
 
 # tools locations
 $ToolsRoot="C:\nzbget"
-$Sed="$ToolsRoot\sed\sed.exe"
 $Nsis="$ToolsRoot\nsis"
 
 # global ps params
@@ -136,27 +135,9 @@ Function PrepareFiles {
     Invoke-WebRequest -Uri "https://curl.se/ca/cacert.pem" -OutFile "$PackageDir\cacert.pem"
 
     Write-Host "Adjusting config file"
-    $Config="$PackageDir\nzbget.conf.template"
-    Copy-Item "$SrcDir\nzbget.conf" $Config
-    & $Sed -e 's|MainDir=.*|MainDir=${AppDir}\\downloads|' -i $Config
-    & $Sed -e 's|DestDir=.*|DestDir=${MainDir}\\complete|' -i $Config
-    & $Sed -e 's|InterDir=.*|InterDir=${MainDir}\\intermediate|' -i $Config
-    & $Sed -e 's|ScriptDir=.*|ScriptDir=${MainDir}\\scripts|' -i $Config
-    & $Sed -e 's|LogFile=.*|LogFile=${MainDir}\\nzbget.log|' -i $Config
-    & $Sed -e 's|AuthorizedIP=.*|AuthorizedIP=127.0.0.1|' -i $Config
-    & $Sed -e 's|UnrarCmd=.*|UnrarCmd=${AppDir}\\unrar.exe|' -i $Config
-    & $Sed -e 's|SevenZipCmd=.*|SevenZipCmd=${AppDir}\\7za.exe|' -i $Config
-    & $Sed -e 's|ParBuffer=.*|ParBuffer=250|' -i $Config
-    & $Sed -e 's|CertStore=.*|CertStore=${AppDir}\\cacert.pem|' -i $Config
-    & $Sed -e 's|CertCheck=.*|CertCheck=yes|' -i $Config
-    & $Sed -e 's|DirectRename=.*|DirectRename=yes|' -i $Config
-    & $Sed -e 's|DirectUnpack=.*|DirectUnpack=yes|' -i $Config
-    # Hide certain options from web-interface settings page
-    & $Sed -e 's|WebDir=.*|# WebDir=${AppDir}\\webui|' -i $Config
-    & $Sed -e 's|LockFile=.*|# LockFile=|' -i $Config
-    & $Sed -e 's|ConfigTemplate=.*|# ConfigTemplate=${AppDir}\\nzbget.conf.template|' -i $Config
-    & $Sed -e 's|DaemonUsername=.*|# DaemonUsername=|' -i $Config
-    & $Sed -e 's|UMask=.*|# UMask=|' -i $Config
+    # The list of the Windows settings is in this CMake script: nzbget.exe has the same template built in.
+    & cmake "-DSOURCE=$SrcDir\nzbget.conf" "-DOUTPUT=$PackageDir\nzbget.conf.template" -P cmake\WindowsConfigTemplate.cmake
+    If (-not $?) { Exit 1 }
 
     Copy-Item "$ToolsRoot\image\32\*" "$PackageDir\32"
     Copy-Item "$ToolsRoot\image\64\*" "$PackageDir\64"
