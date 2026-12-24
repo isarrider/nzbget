@@ -46,53 +46,6 @@ namespace
 constexpr size_t MAX_SPEEDS = 64; // one per second, more than the widest icon has columns
 constexpr int64_t MIN_TOP_SPEED = 1024 * 1024; // so that the first bytes of a download do not fill the icon
 
-// The order is the one of the enums, the position is saved in the registry.
-constexpr const char* TRAY_ICONS_TEXTS[] = { "NZBGet", "NZBGet and speed", "Speed", "Speed while downloading, otherwise NZBGet" };
-constexpr const char* SPEED_STYLE_TEXTS[] = { "Graph", "Graph with number", "Bar", "Number (MB/s)", "NZBGet arrow with bar",
-	"NZBGet arrow that fills up" };
-constexpr const char* SPEED_COLOR_TEXTS[] = { "By speed", "Green", "Orange", "Blue", "White" };
-
-template <size_t N>
-void FillComboBox(HWND dialog, int id, const char* const (&texts)[N], int selected)
-{
-	for (const char* text : texts)
-	{
-		SendDlgItemMessage(dialog, id, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(text));
-	}
-	SendDlgItemMessage(dialog, id, CB_SETCURSEL, selected, 0);
-}
-
-template <typename T>
-void ReadComboBox(HWND dialog, int id, T& value)
-{
-	const LRESULT selected = SendDlgItemMessage(dialog, id, CB_GETCURSEL, 0, 0);
-	if (selected != CB_ERR)
-	{
-		value = static_cast<T>(selected);
-	}
-}
-
-// Leaves the value as it is if it is missing in the registry or unknown.
-template <typename T, size_t N>
-void LoadChoice(HKEY key, const char* name, const char* const (&)[N], T& value)
-{
-	DWORD number = 0;
-	DWORD size = sizeof(number);
-	DWORD type = 0;
-	if (RegQueryValueEx(key, name, nullptr, &type, reinterpret_cast<LPBYTE>(&number), &size) == ERROR_SUCCESS &&
-		type == REG_DWORD && number < N)
-	{
-		value = static_cast<T>(number);
-	}
-}
-
-template <typename T>
-void SaveChoice(HKEY key, const char* name, T value)
-{
-	const DWORD number = static_cast<DWORD>(value);
-	RegSetValueEx(key, name, 0, REG_DWORD, reinterpret_cast<const BYTE*>(&number), sizeof(number));
-}
-
 // Real size of a tray icon in pixels. Windows tells a program like this one always 16 and enlarges its icons, which
 // makes them blurry. So the thread asks as a program that knows the scaling. The functions exist since Windows 10.
 int TrayIconSize()
@@ -290,6 +243,8 @@ void WinConsole::Run()
 	CreateTrayIcon();
 
 	LoadPrefs();
+	m_trayIcons = g_Options->GetTrayIcons();
+	m_speedSettings = g_Options->GetTraySpeed();
 	ApplyPrefs();
 
 	BuildMenu();
@@ -681,9 +636,6 @@ INT_PTR WinConsole::PrefsDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPAR
 			SendDlgItemMessage(hwndDlg, IDC_PREF_WEBUI, BM_SETCHECK, m_showWebUI, 0);
 			SendDlgItemMessage(hwndDlg, IDC_PREF_TRAYPAUSE, BM_SETCHECK, !m_doubleClick, 0);
 			SendDlgItemMessage(hwndDlg, IDC_PREF_TRAYWEBUI, BM_SETCHECK, m_doubleClick, 0);
-			FillComboBox(hwndDlg, IDC_PREF_TRAYICONS, TRAY_ICONS_TEXTS, static_cast<int>(m_trayIcons));
-			FillComboBox(hwndDlg, IDC_PREF_SPEEDSTYLE, SPEED_STYLE_TEXTS, static_cast<int>(m_speedSettings.style));
-			FillComboBox(hwndDlg, IDC_PREF_SPEEDCOLOR, SPEED_COLOR_TEXTS, static_cast<int>(m_speedSettings.color));
 
 			return FALSE;
 
@@ -699,9 +651,6 @@ INT_PTR WinConsole::PrefsDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPAR
 				m_showConsole = SendDlgItemMessage(hwndDlg, IDC_PREF_CONSOLE, BM_GETCHECK, 0, 0) == BST_CHECKED;
 				m_showWebUI = SendDlgItemMessage(hwndDlg, IDC_PREF_WEBUI, BM_GETCHECK, 0, 0) == BST_CHECKED;
 				m_doubleClick = SendDlgItemMessage(hwndDlg, IDC_PREF_TRAYWEBUI, BM_GETCHECK, 0, 0) == BST_CHECKED;
-				ReadComboBox(hwndDlg, IDC_PREF_TRAYICONS, m_trayIcons);
-				ReadComboBox(hwndDlg, IDC_PREF_SPEEDSTYLE, m_speedSettings.style);
-				ReadComboBox(hwndDlg, IDC_PREF_SPEEDCOLOR, m_speedSettings.color);
 
 				SavePrefs();
 				if (!m_running)
@@ -739,10 +688,6 @@ void WinConsole::SavePrefs()
 
 	val = m_doubleClick;
 	RegSetValueEx(hKey, "TrayDoubleClick", 0, REG_DWORD, (BYTE*)&val, sizeof(val));
-
-	SaveChoice(hKey, "TrayIcons", m_trayIcons);
-	SaveChoice(hKey, "TraySpeedStyle", m_speedSettings.style);
-	SaveChoice(hKey, "TraySpeedColor", m_speedSettings.color);
 
 	RegCloseKey(hKey);
 
@@ -790,10 +735,6 @@ void WinConsole::LoadPrefs()
 		{
 			m_doubleClick = val;
 		}
-
-		LoadChoice(hKey, "TrayIcons", TRAY_ICONS_TEXTS, m_trayIcons);
-		LoadChoice(hKey, "TraySpeedStyle", SPEED_STYLE_TEXTS, m_speedSettings.style);
-		LoadChoice(hKey, "TraySpeedColor", SPEED_COLOR_TEXTS, m_speedSettings.color);
 
 		RegCloseKey(hKey);
 	}
@@ -897,7 +838,7 @@ INT_PTR WinConsole::RunningDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LP
 // is a new icon.
 bool WinConsole::UpdateSpeedIcon(SpeedIcon::State state)
 {
-	if (m_trayIcons == TrayIcons::Standard)
+	if (m_trayIcons == Options::tiNzbget)
 	{
 		return false;
 	}
@@ -958,8 +899,8 @@ void WinConsole::ShowTrayIcon(NOTIFYICONDATA* iconData, bool& visible, bool show
 
 void WinConsole::ShowTrayIcons(bool standardChanged, bool speedChanged)
 {
-	const bool speed = m_trayIcons == TrayIcons::Speed || m_trayIcons == TrayIcons::StandardAndSpeed;
-	ShowTrayIcon(m_iconData, m_iconVisible, m_showTrayIcon && m_trayIcons != TrayIcons::Speed, standardChanged);
+	const bool speed = m_trayIcons == Options::tiSpeed || m_trayIcons == Options::tiBoth;
+	ShowTrayIcon(m_iconData, m_iconVisible, m_showTrayIcon && m_trayIcons != Options::tiSpeed, standardChanged);
 	ShowTrayIcon(m_speedIconData, m_speedIconVisible, m_showTrayIcon && speed, speedChanged);
 }
 
@@ -1029,7 +970,7 @@ void WinConsole::UpdateTrayIcon()
 	const SpeedIcon::State state = m_iconData->hIcon == m_pausedIcon ? SpeedIcon::State::Paused :
 		m_iconData->hIcon == m_workingIcon ? SpeedIcon::State::Working : SpeedIcon::State::Idle;
 	const bool speedDrawn = UpdateSpeedIcon(state);
-	const bool speedInStandardIcon = m_trayIcons == TrayIcons::SpeedWhileDownloading && downloading && m_speedIcon;
+	const bool speedInStandardIcon = m_trayIcons == Options::tiAuto && downloading && m_speedIcon;
 	if (speedInStandardIcon)
 	{
 		m_iconData->hIcon = m_speedIcon;
