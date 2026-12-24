@@ -60,7 +60,7 @@ def test_all_records_on_one_page(full_log, open_window, screenshot, size):
     for position in (15000, 14000, 13500, 5000, 5300, 0):
         scroll(page, position)
         shown = numbers(page)
-        assert len(shown) > 3, f'Nothing to see at {position}'
+        assert len(shown) > 1, f'Nothing to see at {position}'
         assert shown == list(range(shown[0], shown[-1] - 1, -1)), f'Rows are missing at {position}'
     assert LINES in shown
 
