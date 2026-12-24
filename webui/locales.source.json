@@ -810,6 +810,54 @@
     "message": "Since start",
     "description": "Amount of data downloaded since the start of the program"
   },
+  "stat_done_at": {
+    "message": "done at $1",
+    "description": "Behind the remaining size: time at which the download queue is finished. $1 is a time"
+  },
+  "stat_disk_free": {
+    "message": "$1 free",
+    "description": "Free disk space inside a bar. $1 is a size"
+  },
+  "stat_disk_too_small": {
+    "message": "The queue does not fit on the disk",
+    "description": "Warning below the disk space"
+  },
+  "stat_disk_tight": {
+    "message": "Could get tight while unpacking",
+    "description": "Warning below the disk space, because unpacking needs the space a second time"
+  },
+  "stat_monthly_quota": {
+    "message": "Monthly quota",
+    "description": "Name of the option for the quota per month"
+  },
+  "stat_daily_quota": {
+    "message": "Daily quota",
+    "description": "Name of the option for the quota per day"
+  },
+  "stat_quota_used_up": {
+    "message": "Used up",
+    "description": "Below a quota that is reached"
+  },
+  "stat_quota_until": {
+    "message": "Lasts until about $1",
+    "description": "Below a quota: estimated day on which it is used up. $1 is a date"
+  },
+  "stat_change_title": {
+    "message": "Compared with the same days of the last month",
+    "description": "Tooltip for the change in percent behind the data of this month"
+  },
+  "stat_average_day": {
+    "message": "Average per day",
+    "description": "Average amount of data per day"
+  },
+  "stat_best_day": {
+    "message": "Best day",
+    "description": "Day with the most data"
+  },
+  "stat_best_month": {
+    "message": "Best month",
+    "description": "Month with the most data"
+  },
   "stat_nzbget_version": {
     "message": "NZBGet version",
     "description": "Label for the NZBGet version stat"

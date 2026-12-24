@@ -613,6 +613,63 @@ var StatusPage = (new function($)
 			I18n.translate(disabled ? 'label_disabled' : paused ? 'label_paused' : 'label_active') + '</span>';
 	}
 
+	// "185 MB (done at 03:20)", with the day if it is not today. Without the time if nothing is downloaded. From the
+	// current speed, like the remaining time in the top bar.
+	function remainingText(status)
+	{
+		var text = Util.formatSizeMB(status.RemainingSizeMB);
+		if (!(status.DownloadRate > 0 && status.RemainingSizeMB > 0) || status.DownloadPaused)
+		{
+			return text;
+		}
+		var end = new Date(Date.now() + status.RemainingSizeMB * 1024 * 1024 / status.DownloadRate * 1000);
+		var time = new Intl.DateTimeFormat(I18n.getLocale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(end);
+		if (end.toDateString() !== new Date().toDateString())
+		{
+			time = Util.formatDay(end) + ', ' + time;
+		}
+		return text + ' (' + I18n.translate('stat_done_at', time) + ')';
+	}
+
+	// Bar with the used part of the disk, and a warning if the queue does not fit.
+	function diskBar(status)
+	{
+		var free = status.FreeDiskSpaceMB;
+		var total = status.TotalDiskSpaceMB;
+		if (!(total > 0))
+		{
+			return Util.formatSizeMB(free);
+		}
+
+		// NZBGet pauses if less than the option "DiskSpace" is free. Unpacking needs the space a second time.
+		var usable = free - (parseInt(Options.option('DiskSpace')) || 0);
+		var queue = status.RemainingSizeMB;
+		var level = queue > usable ? 'danger' : queue * 2 > usable ? 'warning' : 'none';
+		var html = Util.bar((total - free) * 100 / total, level,
+			I18n.translate('stat_disk_free', Util.formatSizeMB(free)), Util.formatSizeMB(total));
+		if (level !== 'none')
+		{
+			html += '<div class="txt-' + (level === 'danger' ? 'important' : 'warning') + '">' +
+				I18n.translate(level === 'danger' ? 'stat_disk_too_small' : 'stat_disk_tight') + '</div>';
+		}
+		return html;
+	}
+
+	// Bar for the options "MonthlyQuota" and "DailyQuota", null without a quota.
+	function quotaBar(option, usedMB, usedLo, resetDate)
+	{
+		var quota = parseInt(Options.option(option)) || 0;
+		return quota > 0 ? Statistics.quotaBar(quota, usedMB, usedLo, 0, resetDate) : null;
+	}
+
+	// First day of the next month of the option "QuotaStartDay"
+	function nextQuotaMonth()
+	{
+		var day = parseInt(Options.option('QuotaStartDay')) || 1;
+		var now = new Date();
+		return new Date(now.getFullYear(), now.getMonth() + (now.getDate() >= day ? 1 : 0), day);
+	}
+
 	this.redraw = function()
 	{
 		var status = Status.status;
@@ -634,17 +691,20 @@ var StatusPage = (new function($)
 		setRow(table, 'stat_current_speed', Util.formatSpeed(status.DownloadRate));
 		setRow(table, 'stat_average_speed', Util.formatSpeed(status.AverageDownloadRate));
 		setRow(table, 'stat_speed_limit', status.DownloadLimit > 0 ? Util.formatSpeed(status.DownloadLimit) : '-');
-		setRow(table, 'stat_remaining', Util.formatSizeMB(status.RemainingSizeMB));
+		setRow(table, 'stat_remaining', remainingText(status));
 		setRow(table, 'stat_downloaded_since_start', Util.formatSizeMB(status.DownloadedSizeMB));
 		// from the option "QuotaStartDay", without it this is the calendar month below
 		setRow(table, 'stat_dialog_billing_month', Options.option('QuotaStartDay') == '1' ? null :
 			Util.formatSizeMB(status.MonthSizeMB, status.MonthSizeLo));
+		setRow(table, 'stat_monthly_quota', quotaBar('MonthlyQuota', status.MonthSizeMB, status.MonthSizeLo, nextQuotaMonth()));
+		// starts again at midnight, so a day on which it is used up makes no sense here
+		setRow(table, 'stat_daily_quota', quotaBar('DailyQuota', status.DaySizeMB, status.DaySizeLo, new Date()));
 
 		table = '#StatusTable_Program';
 		setRow(table, 'stat_nzbget_version', Util.textToHtml(Options.option('Version')));
 		setRow(table, 'stat_uptime', Util.formatTimeHMS(status.UpTimeSec));
 		setRow(table, 'stat_download_time', Util.formatTimeHMS(status.DownloadTimeSec));
-		setRow(table, 'stat_disk_space', Util.formatSizeMB(status.FreeDiskSpaceMB));
+		setRow(table, 'stat_disk_space', diskBar(status));
 		setRow(table, 'stat_cache', status.ArticleCacheMB > 0 || status.ArticleCacheLo > 0 ?
 			Util.formatSizeMB(status.ArticleCacheMB, status.ArticleCacheLo) : null);
 		setRow(table, 'stat_threads', status.ThreadCount);
