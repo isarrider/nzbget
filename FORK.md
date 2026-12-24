@@ -9,18 +9,24 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 
 | Change | Lines | Fork | Upstream |
 |---|---|---|---|
-| [Crash with very long subjects fixed](#crash-with-very-long-subjects-fixed) | +228&nbsp;−31 | [#10](https://github.com/isarrider/nzbget/pull/10) | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
+| [Crash with very long subjects fixed](#crash-with-very-long-subjects-fixed) | +228&nbsp;−31 | [#10](https://github.com/isarrider/nzbget/pull/10) | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134), merged |
 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
-| [Folder of the category "Movies" on Windows](#folder-of-the-category-movies-on-windows) | +0&nbsp;−1 | [#6](https://github.com/isarrider/nzbget/pull/6) | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
+| [Folder of the category "Movies" on Windows](#folder-of-the-category-movies-on-windows) | +0&nbsp;−1 | [#6](https://github.com/isarrider/nzbget/pull/6) | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133), merged |
 | [Priorities do not block other downloads](#priorities-do-not-block-other-downloads) | +43&nbsp;−67 | [#16](https://github.com/isarrider/nzbget/pull/16) | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +261&nbsp;−17 | [#17](https://github.com/isarrider/nzbget/pull/17) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
+| [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | [#52](https://github.com/isarrider/nzbget/pull/52) | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
+| [No crash while starting with a quota](#no-crash-while-starting-with-a-quota) | +7&nbsp;−5 | [#53](https://github.com/isarrider/nzbget/pull/53) | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
+| [Daily backup of the statistics](#daily-backup-of-the-statistics) | +362&nbsp;−22 | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
 | [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | – |
-| [Sharp icons with 125 % and 150 % scaling](#sharp-icons-with-125--and-150--scaling) | +3&nbsp;−14 | [#30](https://github.com/isarrider/nzbget/pull/30) | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) |
-| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +54&nbsp;−4 | [#33](https://github.com/isarrider/nzbget/pull/33) | – |
+| [Sharp icons with 125 % and 150 % scaling](#sharp-icons-with-125--and-150--scaling) | +3&nbsp;−14 | [#30](https://github.com/isarrider/nzbget/pull/30) | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139), merged |
+| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
 | [Appearance and speed graph](#appearance-and-speed-graph) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
-| [Page "Status and Statistics"](#page-status-and-statistics) | +239&nbsp;−1,149 | [#50](https://github.com/isarrider/nzbget/pull/50) | – |
+| [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
+| [Strip with live graph](#strip-with-live-graph) | +686&nbsp;−2 | [#59](https://github.com/isarrider/nzbget/pull/59) | – |
+| [New options of each version](#new-options-of-each-version) | +264&nbsp;−2 | [#56](https://github.com/isarrider/nzbget/pull/56) | – |
+| [Speed in the Windows tray](#speed-in-the-windows-tray) | +839&nbsp;−16 | [#57](https://github.com/isarrider/nzbget/pull/57) | – |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – |
@@ -46,6 +52,8 @@ Each branch has only this one fix on top of the upstream version:
 - **#1136:** `bugfix/priority-idle-connections`
 - **#1137:** `feature/built-in-webui`. This fork ignores the files on disk, so expect conflicts, e.g. in `daemon/remote/WebServer.cpp`, after upstream has merged it: keep the version of this fork.
 - **#1138:** `bugfix/endless-article-retry`
+- **#1141:** `bugfix/keep-state-files-on-full-disk`
+- **#1142:** `bugfix/crash-with-quota-on-startup`
 
 `feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in #1131.
 
@@ -88,6 +96,30 @@ Articles whose connection always fails:
 - **This fork:** Given up on this server after 3 attempts if it works for other articles or another server can be asked. Then the next server is asked. If the only server does not work at all, the article waits at least 5 minutes before it fails
 - **Lines, code only:** +109 −12
 
+### A full disk does not destroy saved data
+
+Queue, history, feeds and statistics (`QueueDir`) when the disk is full:
+
+- **Upstream:** The failed write is not noticed, and the empty file replaces the good one. After a restart everything is gone
+- **This fork:** The old files stay until the new ones are written completely, and the save is repeated once there is space
+- **Lines, code only:** +73 −9
+
+### No crash while starting with a quota
+
+With `MonthlyQuota` or `DailyQuota`:
+
+- **Upstream:** Can crash while starting, because the quota is checked before the counters are prepared. Only since the new download engine, not in version 26.3
+- **This fork:** The counters are prepared first
+- **Lines, code only:** the same
+
+### Daily backup of the statistics
+
+The file with the data volumes (`stats` in `QueueDir`):
+
+- **Upstream:** Replaced with zeros if it is damaged or from a newer version
+- **This fork:** Saved once a day as `stats.bak`. A file that cannot be read is kept as `stats.unreadable-<date>-<time>`, and the backup is used
+- **Lines, code only:** +197 −22
+
 ### `ScriptDir` and `InterDir` can be empty
 
 Empty `ScriptDir` or `InterDir`:
@@ -125,8 +157,8 @@ Icons with a screen scaling of 125 % or 150 %:
 Icons, logo and download animation in the web-interface:
 
 - **Upstream:** PNG images in one style
-- **This fork:** SVG, sharp with every screen scaling. The style "Classic" (default) or "Flat" is selected in the menu at the top right. Only one icon for phones is still PNG
-- **Lines, code only:** +42 −4
+- **This fork:** SVG, sharp with every screen scaling, and one file for each icon. The style "Classic" (default) or "Flat" is selected in the menu at the top right. Only one icon for phones is still PNG. All icons are loaded when the page opens; this takes about 0.6 seconds longer than with few large images, measured on the same computer
+- **Lines, code only:** +422 −512
 
 ### Appearance and speed graph
 
@@ -141,8 +173,30 @@ Settings for the web-interface, in the menu at the top right. They are saved in 
 Status of the program and data volumes:
 
 - **Upstream:** The page "Statistics" for each server, and an overlay with the status and a second graph, opened with a click on the remaining time
-- **This fork:** Everything on one page. The status is at the top and updated live, a click on the remaining time opens the page. New: the sum of all servers, and the data volumes for this year and for all time. Questions before an action show the names again, for example which server is reset
-- **Lines, code only:** +210 −1,080
+- **This fork:** Everything on one page. The status is at the top and updated live, a click on the remaining time opens the page. New: the sum of all servers, and the data volumes for this year and for all time. Questions before an action show the names again, for example which server is reset. Also new: the time at which the queue is finished, disk space and quotas as bars with warnings, this month compared with the same days of the last month, and records
+- **Lines, code only:** +412 −1,090
+
+### Strip with live graph
+
+Next to the button "RSS Feeds":
+
+- **Upstream:** Nothing
+- **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off
+- **Lines, code only:** +610 −2
+
+### New options of each version
+
+Page "New options" in the settings:
+
+- **Upstream:** A label "new" at options that are missing in the own configuration file
+- **This fork:** Also a page that shows for each version which options are new, which have another default value and which are gone, next to the own value
+- **Lines, code only:** +216 −2
+
+### Speed in the Windows tray
+
+- **Upstream:** One icon for the state
+- **This fork:** Also the speed: as a graph, a bar, a number or inside the arrow, in a color that depends on the speed or a fixed one. The icons, the kind and the color are chosen in the preferences of the tray icon
+- **Lines, code only:** +685 −16
 
 ### Dark theme without white parts
 
