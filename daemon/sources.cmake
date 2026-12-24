@@ -10,6 +10,7 @@ target_sources(libnzbget PRIVATE
 	${CMAKE_SOURCE_DIR}/daemon/connect/NetworkSpeedTest.cpp
 
 	${CMAKE_SOURCE_DIR}/daemon/network/CertBundle.cpp
+	${CMAKE_SOURCE_DIR}/daemon/network/CertMonitor.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/TcpTransport.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/TlsTransport.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ArticleAttempt.cpp
@@ -79,6 +80,7 @@ target_sources(libnzbget PRIVATE
 	${CMAKE_SOURCE_DIR}/daemon/main/DiskService.cpp
 	${CMAKE_SOURCE_DIR}/daemon/main/Maintenance.cpp
 	${CMAKE_SOURCE_DIR}/daemon/main/Options.cpp
+	${CMAKE_SOURCE_DIR}/daemon/main/RootCertificates.cpp
 	${CMAKE_SOURCE_DIR}/daemon/main/Scheduler.cpp
 	${CMAKE_SOURCE_DIR}/daemon/main/StackTrace.cpp
 	${CMAKE_SOURCE_DIR}/daemon/main/WorkState.cpp

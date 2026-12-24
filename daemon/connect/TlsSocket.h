@@ -22,6 +22,7 @@
 #define TLSSOCKET_H
 
 #include <memory>
+#include <mutex>
 #include <string_view>
 #include "OpenSSL.h"
 
@@ -63,6 +64,11 @@ protected:
 
 private:
 	static std::shared_ptr<X509_STORE> m_X509Store;
+	static std::mutex m_X509StoreMutex; // the store can be replaced while the program runs
+
+	// The certificate that was refused; OpenSSL itself does not keep it. Only for CertMonitor.
+	OpenSSL::X509Ptr m_refused{ nullptr, &X509_free };
+	static int VerifyCallback(int accepted, X509_STORE_CTX* context);
 
 	/**
 	 * This function configures the allowed ciphers for both TLSv1.3 and

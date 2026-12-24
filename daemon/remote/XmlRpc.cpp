@@ -25,6 +25,7 @@
 #include "AsyncRuntime.h"
 #include "Benchmark.h"
 #include "CommandScript.h"
+#include "CertMonitor.h"
 #include "DiskState.h"
 #include "ExtensionManager.h"
 #include "FeedCoordinator.h"
@@ -36,6 +37,7 @@
 #include "Options.h"
 #include "GroupStatus.h"
 #include "QueueScript.h"
+#include "RootCertificates.h"
 #include "Scanner.h"
 #include "ScriptConfig.h"
 #include "ServerPool.h"
@@ -466,6 +468,25 @@ private:
 			return std::nullopt;
 		}
 	}
+};
+
+class CertificatesXmlCommand final : public RestrictedSafeXmlCommand
+{
+public:
+	void Execute() override;
+};
+
+// Both change something or open connections, so they are only for the main user (XmlCommand).
+class DownloadCertificatesXmlCommand final : public XmlCommand
+{
+public:
+	void Execute() override;
+};
+
+class CheckCertificatesXmlCommand final : public XmlCommand
+{
+public:
+	void Execute() override;
 };
 
 class TestServerSpeedXmlCommand final: public XmlCommand
@@ -1024,6 +1045,18 @@ std::unique_ptr<XmlCommand> XmlRpcProcessor::CreateCommand(const char* methodNam
 	else if (!strcasecmp(methodName, "testserver"))
 	{
 		command = std::make_unique<TestServerXmlCommand>();
+	}
+	else if (!strcasecmp(methodName, "certificates"))
+	{
+		command = std::make_unique<CertificatesXmlCommand>();
+	}
+	else if (!strcasecmp(methodName, "downloadcertificates"))
+	{
+		command = std::make_unique<DownloadCertificatesXmlCommand>();
+	}
+	else if (!strcasecmp(methodName, "checkcertificates"))
+	{
+		command = std::make_unique<CheckCertificatesXmlCommand>();
 	}
 	else if (!strcasecmp(methodName, "testserverspeed"))
 	{
@@ -1748,6 +1781,7 @@ void StatusXmlCommand::Execute()
 	int resumeTime = (int)g_WorkState->GetResumeTime();
 	bool feedActive = g_FeedCoordinator->HasActiveDownloads();
 	int queuedScripts = g_QueueScriptCoordinator->GetQueueSize();
+	const network::CertMonitor::Roots rootCertificates = network::CertMonitor::Instance().GetRoots();
 
 	AppendFmtResponse(IsJson() ? JSON_STATUS_START : XML_STATUS_START,
 		remainingSizeLo, remainingSizeHi, remainingMBytes, forcedSizeLo,
@@ -1780,8 +1814,8 @@ void StatusXmlCommand::Execute()
 		resumeTime,
 		BoolToStr(feedActive),
 		queuedScripts,
-		g_Options->GetCertificatesSource(),
-		static_cast<int>(g_Options->GetCertificatesTime())
+		network::CertMonitor::SourceName(rootCertificates.source),
+		static_cast<int>(rootCertificates.downloaded)
 	);
 
 	int index = 0;
@@ -4116,6 +4150,134 @@ void TestServerXmlCommand::PrintError(const char* errMsg)
 	{
 		m_errText = EncodeStr(errMsg);
 	}
+}
+
+// struct certificates()
+void CertificatesXmlCommand::Execute()
+{
+	using network::CertMonitor;
+
+	const char* XML_START =
+		"<struct>\n"
+		"<member><name>Source</name><value><string>%s</string></value></member>\n"
+		"<member><name>File</name><value><string>%s</string></value></member>\n"
+		"<member><name>DownloadTime</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>ListTime</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Count</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Expired</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Connections</name><value><array><data>\n";
+	const char* JSON_START =
+		"{\n"
+		"\"Source\" : \"%s\",\n"
+		"\"File\" : \"%s\",\n"
+		"\"DownloadTime\" : %i,\n"
+		"\"ListTime\" : %i,\n"
+		"\"Count\" : %i,\n"
+		"\"Expired\" : %i,\n"
+		"\"Connections\" : [\n";
+
+	const char* XML_CONNECTION =
+		"<value><struct>\n"
+		"<member><name>Host</name><value><string>%s</string></value></member>\n"
+		"<member><name>Status</name><value><string>%s</string></value></member>\n"
+		"<member><name>Issuer</name><value><string>%s</string></value></member>\n"
+		"<member><name>ValidUntilLo</name><value><i4>%u</i4></value></member>\n"
+		"<member><name>ValidUntilHi</name><value><i4>%u</i4></value></member>\n"
+		"<member><name>Protocol</name><value><string>%s</string></value></member>\n"
+		"<member><name>Reason</name><value><string>%s</string></value></member>\n"
+		"<member><name>Time</name><value><i4>%i</i4></value></member>\n"
+		"</struct></value>\n";
+	const char* JSON_CONNECTION =
+		"{\n"
+		"\"Host\" : \"%s\",\n"
+		"\"Status\" : \"%s\",\n"
+		"\"Issuer\" : \"%s\",\n"
+		"\"ValidUntilLo\" : %u,\n"
+		"\"ValidUntilHi\" : %u,\n"
+		"\"Protocol\" : \"%s\",\n"
+		"\"Reason\" : \"%s\",\n"
+		"\"Time\" : %i\n"
+		"}";
+
+	const char* XML_EVENT =
+		"<value><struct>\n"
+		"<member><name>Time</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Kind</name><value><string>%s</string></value></member>\n"
+		"<member><name>Text</name><value><string>%s</string></value></member>\n"
+		"</struct></value>\n";
+	const char* JSON_EVENT =
+		"{\n"
+		"\"Time\" : %i,\n"
+		"\"Kind\" : \"%s\",\n"
+		"\"Text\" : \"%s\"\n"
+		"}";
+
+	CertMonitor::State state = CertMonitor::Instance().GetState();
+	const char* file = "";
+	if (state.roots.source == CertMonitor::Source::File)
+	{
+		// Read when somebody looks at it: the file can be replaced while the program runs, and the start stays fast.
+		// It can also be a directory, then there is nothing to count.
+		file = g_Options->GetCertStore();
+		CharBuffer content;
+		if (FileSystem::FileSize(file) <= static_cast<int64>(network::CertBundle::MAX_SIZE) &&
+			FileSystem::LoadFileIntoBuffer(file, content, false))
+		{
+			state.roots.facts = network::CertBundle::Describe(
+				std::string_view(static_cast<const char*>(content), static_cast<size_t>(content.Size())), Util::CurrentTime());
+		}
+	}
+
+	AppendFmtResponse(IsJson() ? JSON_START : XML_START, CertMonitor::SourceName(state.roots.source), *EncodeStr(file),
+		static_cast<int>(state.roots.downloaded), static_cast<int>(state.roots.facts.issued), state.roots.facts.count,
+		state.roots.facts.expired);
+
+	int index = 0;
+	for (const CertMonitor::Connection& connection : state.connections)
+	{
+		const char* status = connection.verdict == CertMonitor::Verdict::Accepted ? "Accepted"
+			: connection.verdict == CertMonitor::Verdict::Refused				  ? "Refused"
+																				  : "NotChecked";
+		// In two halves like sizes: certificates can be valid beyond 2038.
+		uint32 validUntilHi, validUntilLo;
+		Util::SplitInt64(static_cast<int64>(connection.validUntil), &validUntilHi, &validUntilLo);
+
+		AppendCondResponse(",\n", IsJson() && index++ > 0);
+		AppendFmtResponse(IsJson() ? JSON_CONNECTION : XML_CONNECTION, *EncodeStr(connection.host.c_str()), status,
+			*EncodeStr(connection.issuer.c_str()), validUntilLo, validUntilHi, *EncodeStr(connection.protocol.c_str()),
+			*EncodeStr(connection.reason.c_str()), static_cast<int>(connection.time));
+	}
+
+	AppendResponse(IsJson() ? "\n],\n\"Log\" : [\n"
+							: "</data></array></value></member>\n<member><name>Log</name><value><array><data>\n");
+
+	index = 0;
+	for (const CertMonitor::Event& event : state.events)
+	{
+		const char* kind = event.kind == CertMonitor::Kind::Good ? "Good"
+			: event.kind == CertMonitor::Kind::Bad				 ? "Bad"
+																 : "Info";
+		AppendCondResponse(",\n", IsJson() && index++ > 0);
+		AppendFmtResponse(IsJson() ? JSON_EVENT : XML_EVENT, static_cast<int>(event.time), kind,
+			*EncodeStr(event.text.c_str()));
+	}
+
+	AppendResponse(IsJson() ? "\n]\n}" : "</data></array></value></member>\n</struct>\n");
+}
+
+// string downloadcertificates()
+void DownloadCertificatesXmlCommand::Execute()
+{
+	std::string error;
+	RootCertificates::Refresh(error);
+	AppendFmtResponse(IsJson() ? "\"%s\"" : "<string>%s</string>", *EncodeStr(error.c_str()));
+}
+
+// bool checkcertificates()
+void CheckCertificatesXmlCommand::Execute()
+{
+	RootCertificates::CheckServers();
+	BuildBoolResponse(true);
 }
 
 void TestServerSpeedXmlCommand::Execute()

@@ -24,6 +24,8 @@
 #include <memory>
 #include <optional>
 
+#include <openssl/x509.h>
+
 #include "Network.h"
 #include "SocketTransport.h"
 #include "Transport.h"
@@ -47,6 +49,10 @@ public:
 	~TlsTransport() override = default;
 
 	Awaitable<Result<void>> Handshake();
+
+private:
+	/// The certificate that was refused; OpenSSL itself does not keep it. Only for CertMonitor.
+	std::unique_ptr<X509, decltype(&X509_free)> m_refused{nullptr, &X509_free};
 };
 
 } // namespace network

@@ -563,16 +563,8 @@ public:
 
 	// Root certificates kept in memory because the file CertStore is missing (CertBundle.h). Empty if the file
 	// is used. Not an option: it is set by the program at the start.
-	// source and time are for the seal in the web-interface: "Downloaded" (at that time), "BuiltIn" or "Missing".
-	void SetCertificates(std::string certificates, const char* source, time_t time = 0)
-	{
-		m_certificates = std::move(certificates);
-		m_certificatesSource = source;
-		m_certificatesTime = time;
-	}
+	void SetCertificates(std::string certificates) { m_certificates = std::move(certificates); }
 	const std::string& GetCertificates() const { return m_certificates; }
-	const char* GetCertificatesSource() const { return m_certCheck ? m_certificatesSource : "Off"; }
-	time_t GetCertificatesTime() const { return m_certificatesTime; }
 	const fs::path& GetLockFilePath() const { return m_lockFilePath; }
 	const fs::path& GetLogFilePath() const { return m_logFilePath; }
 	const fs::path& GetUnpackPassFilePath() const { return m_unpackPassFilePath; }
@@ -606,8 +598,6 @@ private:
 	fs::path m_secureKeyPath;
 	fs::path m_certStorePath;
 	std::string m_certificates;
-	const char* m_certificatesSource = "File";
-	time_t m_certificatesTime = 0;
 	fs::path m_lockFilePath;
 	fs::path m_logFilePath;
 	fs::path m_unpackPassFilePath;

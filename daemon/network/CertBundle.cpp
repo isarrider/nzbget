@@ -19,7 +19,9 @@
 
 #include "CertBundle.h"
 #include "FileSystem.h"
+#include "Util.h"
 
+#include <algorithm>
 #include <utility>
 
 #include <openssl/bio.h>
@@ -73,6 +75,45 @@ bool IsMissing(bool certCheck, const std::string& certStore, const std::string& 
 bool IsValid(std::string_view content)
 {
 	return !content.empty() && content.size() <= MAX_SIZE && ForEachCertificate(content, [](X509*) {}) >= MIN_CERTIFICATES;
+}
+
+std::time_t ToTime(const ASN1_TIME* time)
+{
+	tm parts{};
+	return time && ASN1_TIME_to_tm(time, &parts) == 1 ? Util::Timegm(&parts) : 0;
+}
+
+Facts Describe(std::string_view content, std::time_t now)
+{
+	Facts facts;
+	if (content.size() > MAX_SIZE)
+	{
+		return facts;
+	}
+	facts.count = std::max(0, ForEachCertificate(content, [&](X509* certificate)
+		{ facts.expired += ToTime(X509_get0_notAfter(certificate)) < now ? 1 : 0; }));
+
+	// The curl project writes the date at the top: "## Certificate data from Mozilla as of: Tue Dec  2 04:12:02 2026 GMT"
+	constexpr std::string_view INTRO = "from Mozilla as of: ";
+	const size_t start = content.substr(0, 1000).find(INTRO);
+	if (start != std::string_view::npos)
+	{
+		const std::string date(content.substr(start + INTRO.size(), 24));
+		char month[4] = "";
+		tm parts{};
+		if (sscanf(date.c_str(), "%*3s %3s %2d %2d:%2d:%2d %4d", month, &parts.tm_mday, &parts.tm_hour, &parts.tm_min,
+				   &parts.tm_sec, &parts.tm_year) == 6)
+		{
+			const size_t index = std::string_view("JanFebMarAprMayJunJulAugSepOctNovDec").find(month);
+			if (index != std::string_view::npos && index % 3 == 0 && parts.tm_year >= 2000)
+			{
+				parts.tm_mon = static_cast<int>(index / 3);
+				parts.tm_year -= 1900;
+				facts.issued = Util::Timegm(&parts);
+			}
+		}
+	}
+	return facts;
 }
 
 Certificates Load(const Download& download, std::string builtIn)

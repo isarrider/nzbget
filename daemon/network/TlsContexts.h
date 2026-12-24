@@ -61,7 +61,14 @@ public:
 
 	/** Returns the cached context for the key, creating it on first use; Canceled after Close(). */
 	Awaitable<Result<std::shared_ptr<ssl::context>>> Get(CertVerification verification, std::string cipher = {}) override;
+	/// Only during the start: SetCertStore changes it later on another thread.
 	std::shared_ptr<X509_STORE> GetCertStore() const noexcept { return m_certStore; }
+
+	/**
+	 * Uses other root certificates for all new connections; existing connections go on. Without effect if certificates
+	 * are not checked. Must be called on the executor of this object, like everything that touches the contexts.
+	 */
+	void SetCertStore(std::shared_ptr<X509_STORE> store);
 
 	/**
 	 * After Close(), Get returns at once. A call that already passed the check is not cancelled:

@@ -18,6 +18,7 @@
 #ifndef CERTBUNDLE_H
 #define CERTBUNDLE_H
 
+#include <ctime>
 #include <functional>
 #include <string>
 #include <string_view>
@@ -64,6 +65,18 @@ bool IsMissing(bool certCheck, const std::string& certStore, const std::string& 
 // True if the text is a complete list of certificates: every entry can be read, and there are enough of them.
 // This refuses error pages and files cut off in the middle of a certificate.
 bool IsValid(std::string_view content);
+
+// What the panel behind the seal in the web-interface shows about the list.
+struct Facts
+{
+	int count = 0;			// number of certificates, 0 if the list cannot be read
+	int expired = 0;		// how many of them are expired
+	std::time_t issued = 0; // when Mozilla published the list; 0 if the file does not tell
+};
+Facts Describe(std::string_view content, std::time_t now);
+
+// Converts the time in a certificate. Returns 0 if it cannot be read.
+std::time_t ToTime(const ASN1_TIME* time);
 
 struct Certificates
 {

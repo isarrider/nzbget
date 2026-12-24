@@ -144,6 +144,37 @@ BOOST_AUTO_TEST_CASE(TlsContexts_CertStoreDirectoryIsLoaded)
 	BOOST_CHECK(contexts.GetCertStore());
 }
 
+// Root certificates downloaded again: new connections get the new store, whoever holds an old context keeps it.
+BOOST_AUTO_TEST_CASE(TlsContexts_StoreCanBeReplaced)
+{
+	TempDir dir{"nzbget_tls_store_test_"};
+	asio::io_context ctx;
+	TlsContexts contexts{{.certStore = dir.Path(), .certCheck = true}, ctx.get_executor()};
+	auto before = RunBlocking(ctx, contexts.Get(CertVerification::Strict));
+	BOOST_REQUIRE(before.has_value());
+
+	std::shared_ptr<X509_STORE> store(X509_STORE_new(), &X509_STORE_free);
+	contexts.SetCertStore(store);
+	auto after = RunBlocking(ctx, contexts.Get(CertVerification::Strict));
+	BOOST_REQUIRE(after.has_value());
+	BOOST_CHECK(before.value() != after.value());
+	BOOST_CHECK(SSL_CTX_get_cert_store(after.value()->native_handle()) == store.get());
+
+	// nothing instead of a store must not remove the present one
+	contexts.SetCertStore(nullptr);
+	BOOST_CHECK(contexts.GetCertStore() == store);
+}
+
+// There were none at the start (no network), a later download makes connections possible.
+BOOST_AUTO_TEST_CASE(TlsContexts_MissingStoreCanBeAdded)
+{
+	asio::io_context ctx;
+	TlsContexts contexts{{.certStore = "/nonexistent/path/does-not-exist", .certCheck = true}, ctx.get_executor()};
+	BOOST_CHECK(!RunBlocking(ctx, contexts.Get(CertVerification::Strict)).has_value());
+	contexts.SetCertStore(std::shared_ptr<X509_STORE>(X509_STORE_new(), &X509_STORE_free));
+	BOOST_CHECK(RunBlocking(ctx, contexts.Get(CertVerification::Strict)).has_value());
+}
+
 BOOST_AUTO_TEST_CASE(TlsContexts_NoCertCheckHasNoStore)
 {
 	asio::io_context ctx;
