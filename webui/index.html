@@ -125,34 +125,39 @@
 					</div>
 				</div>
 				<div id="PlayAnimation" style="display:none;" onclick="Status.playClick()"></div>
+				<!-- opens the panel to pause and to limit the speed (controlpanel.js) -->
+				<div id="PlayCaretBlock">
+					<button type="button" id="PlayCaretButton" class="dropdown-toggle" data-toggle="dropdown" data-i18n-title="control_title"><span id="PlayCaret" class="caret"></span></button>
+					<div class="dropdown-menu" id="ControlPanel">
+						<div class="control-head">
+							<div><b id="ControlPanel_Title"></b><small id="ControlPanel_Info"></small></div>
+							<button type="button" class="control-main" id="ControlPanel_Main" data-i18n-title="control_main_title" data-i18n-title-arg-1="[Shift+P]"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/pause.svg#icon"></use></svg></i><span></span></button>
+						</div>
+						<h5 id="ControlPanel_TimeTitle"></h5>
+						<div class="control-times">
+							<button type="button" class="control-time" data-minutes="30"></button>
+							<button type="button" class="control-time" data-minutes="60"></button>
+							<button type="button" class="control-time" data-minutes="180"></button>
+							<button type="button" id="ControlPanel_Until" data-i18n="control_until_time" data-i18n-title="btn_temp_pause_title" data-i18n-title-arg-1="[Shift+T]"></button>
+						</div>
+						<h5><span data-i18n="control_tiles"></span><a href="#" id="ControlPanel_Help" data-i18n="btn_quick_help"></a></h5>
+						<div class="control-tiles">
+							<button type="button" class="control-tile" data-what="download"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/download.svg#icon"></use></svg></i><b data-i18n="control_download"></b><small></small></button>
+							<button type="button" class="control-tile" data-what="post"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/manufacturing.svg#icon"></use></svg></i><b data-i18n="control_post"></b><small></small></button>
+							<button type="button" class="control-tile" data-what="scan"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/draft.svg#icon"></use></svg></i><b data-i18n="control_scan"></b><small></small></button>
+						</div>
+						<h5><span data-i18n="control_speed_limit"></span><button type="button" id="ControlPanel_Limit" data-i18n-title="control_limit_title" data-i18n-title-arg-1="[Shift+L]"></button></h5>
+						<input type="range" id="ControlPanel_Slider" min="0" max="100" step="1" aria-labelledby="ControlPanel_Limit">
+						<div class="control-ticks"><span></span><span></span><span></span><span></span><span></span></div>
+						<button type="button" id="ControlPanel_Servers"></button>
+					</div>
+				</div>
 			</div>
 
-			<!-- STATE, opens the panel to pause and to limit the speed (controlpanel.js) -->
+			<!-- SPEED/TIME -->
 			<div id="InfoBlock">
-				<button type="button" class="dropdown-toggle control-button" id="ControlButton" data-toggle="dropdown" data-i18n-title="control_title"><span class="control-dot"></span><b id="StatusSpeed"></b><small id="StatusLimit" data-i18n="control_limited"></small><span id="StatusTime"></span><span class="caret"></span></button>
-				<div class="dropdown-menu" id="ControlPanel">
-					<div class="control-head">
-						<div><b id="ControlPanel_Title"></b><small id="ControlPanel_Info"></small></div>
-						<button type="button" class="control-main" id="ControlPanel_Main" data-i18n-title="control_main_title" data-i18n-title-arg-1="[Shift+P]"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/pause.svg#icon"></use></svg></i><span></span></button>
-					</div>
-					<h5 id="ControlPanel_TimeTitle"></h5>
-					<div class="control-times">
-						<button type="button" class="control-time" data-minutes="30"></button>
-						<button type="button" class="control-time" data-minutes="60"></button>
-						<button type="button" class="control-time" data-minutes="180"></button>
-						<button type="button" id="ControlPanel_Until" data-i18n="control_until_time" data-i18n-title="btn_temp_pause_title" data-i18n-title-arg-1="[Shift+T]"></button>
-					</div>
-					<h5><span data-i18n="control_tiles"></span><a href="#" id="ControlPanel_Help" data-i18n="btn_quick_help"></a></h5>
-					<div class="control-tiles">
-						<button type="button" class="control-tile" data-what="download"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/download.svg#icon"></use></svg></i><b data-i18n="control_download"></b><small></small></button>
-						<button type="button" class="control-tile" data-what="post"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/manufacturing.svg#icon"></use></svg></i><b data-i18n="control_post"></b><small></small></button>
-						<button type="button" class="control-tile" data-what="scan"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/draft.svg#icon"></use></svg></i><b data-i18n="control_scan"></b><small></small></button>
-					</div>
-					<h5><span data-i18n="control_speed_limit"></span><button type="button" id="ControlPanel_Limit" data-i18n-title="control_limit_title" data-i18n-title-arg-1="[Shift+L]"></button></h5>
-					<input type="range" id="ControlPanel_Slider" min="0" max="100" step="1" aria-labelledby="ControlPanel_Limit">
-					<div class="control-ticks"><span></span><span></span><span></span><span></span><span></span></div>
-					<button type="button" id="ControlPanel_Servers"></button>
-				</div>
+				<div href="#" onclick="LimitDialog.clicked(event)" data-i18n-title="status_speed_title" data-i18n-title-arg-1="[Shift+L]"><i class="icon-plane" id="StatusSpeedIcon"></i> <span id="StatusSpeed">--- <span data-i18n="unit_kb_s">KB/s</span></span></div>
+				<div href="#" onclick="Status.statDialogClick()" data-i18n-title="status_time_title" data-i18n-title-arg-1="[Shift+A]"><i class="icon-time" id="StatusTimeIcon"></i> <span id="StatusTime">--h --m</span></div>
 			</div>
 			<!-- seal for the root certificates, see Status.redrawCertSeal -->
 			<button type="button" id="CertSeal" style="display:none"><svg aria-hidden="true"><use href="img/icons/verified.svg#icon"></use></svg></button>

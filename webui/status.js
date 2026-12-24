@@ -37,6 +37,8 @@ var Status = (new function($)
 
 	// Controls
 	var $StatusSpeed;
+	var $StatusSpeedIcon;
+	var $StatusTimeIcon;
 	var $StatusTime;
 	var $CertSeal;
 	var $PlayBlock;
@@ -77,6 +79,8 @@ var Status = (new function($)
 		$PauseButton = $('#PauseButton');
 		$PlayAnimation = $('#PlayAnimation');
 		$StatusSpeed = $('#StatusSpeed');
+		$StatusSpeedIcon = $('#StatusSpeedIcon');
+		$StatusTimeIcon = $('#StatusTimeIcon');
 		$StatusTime = $('#StatusTime');
 		$CertSeal = $('#CertSeal');
 		$ScheduledPauseDialog = $('#ScheduledPauseDialog');
@@ -149,6 +153,71 @@ var Status = (new function($)
 	{
 		updatePlayAnim();
 		updatePlayButton();
+
+		var useBits = (I18n.getSpeedUnit() === 'Mb/s');
+		var unitEmpty = '--- ' + I18n.translate(useBits ? 'unit_mbit_s' : 'unit_mb_s');
+		var h = I18n.translate('time_hours_short');
+		var m = I18n.translate('time_minutes_short');
+		var timeEmpty = '--' + h + ' --' + m;
+		var timeZero = '0' + h + ' 0' + m;
+
+		if (status.ServerStandBy)
+		{
+			$StatusSpeed.html(unitEmpty);
+			if (status.ResumeTime > 0)
+			{
+				$StatusTime.html(Util.formatTimeLeft(status.ResumeTime - status.ServerTime));
+			}
+			else if (status.RemainingSizeMB > 0 || status.RemainingSizeLo > 0)
+			{
+				if (status.AverageDownloadRate > 0)
+				{
+					$StatusTime.html(Util.formatTimeLeft(status.RemainingSizeMB*1024/(status.AverageDownloadRate/1024)));
+				}
+				else
+				{
+					$StatusTime.html(timeEmpty);
+				}
+			}
+			else
+			{
+				$StatusTime.html(timeZero);
+			}
+		}
+		else
+		{
+			$StatusSpeed.html(Util.formatSpeed(status.DownloadRate));
+			if (status.DownloadRate > 0)
+			{
+				$StatusTime.html(Util.formatTimeLeft(
+					(status.DownloadPaused ? status.ForcedSizeMB : status.RemainingSizeMB) *1024/(status.DownloadRate/1024)));
+			}
+			else
+			{
+				$StatusTime.html(timeEmpty);
+			}
+		}
+
+		var limit = status.DownloadLimit > 0;
+		if (!limit && status.NewsServers)
+		{
+			for (var i=0; i < status.NewsServers.length; i++)
+			{
+				limit = !status.NewsServers[i].Active;
+				if (limit)
+				{
+					break;
+				}
+			}
+		}
+
+		$StatusSpeedIcon.toggleClass('icon-plane', !limit);
+		$StatusSpeedIcon.toggleClass('icon-truck', limit);
+
+		var statWarning = (status.ServerStandBy && status.ResumeTime > 0) || status.QuotaReached;
+		$StatusTime.toggleClass('orange', statWarning);
+		$StatusTimeIcon.toggleClass('icon-time', !statWarning);
+		$StatusTimeIcon.toggleClass('icon-time-orange', statWarning);
 
 		ControlPanel.redraw(status);
 		redrawCertSeal();

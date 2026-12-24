@@ -16,9 +16,9 @@
  */
 
 /*
- * The button next to the big button in the top bar and the panel that it opens. The button shows the state in a few words:
- * speed and remaining time, or that NZBGet is paused and until when. In the panel all activities can be paused, also for
- * some time, or only one of them, and the speed can be limited.
+ * The panel behind the arrow at the big button in the top bar. It shows the state in a few words: speed and what is left,
+ * or that NZBGet is paused and until when. All activities can be paused, also for some time, or only one of them, and the
+ * speed can be limited.
  */
 
 /*** CONTROL PANEL ******************************************************/
@@ -35,7 +35,6 @@ var ControlPanel = (new function($)
 
 	// Controls
 	var $Block;
-	var $Button;
 	var $Panel;
 	var $Slider;
 
@@ -43,17 +42,15 @@ var ControlPanel = (new function($)
 	var status = null;
 	var speeds = [];          // of the slider, in the unit of the user
 	var sliding = false;      // the user holds the slider
-	var lastLook = '';
 
 	this.init = function()
 	{
-		$Block = $('#InfoBlock');
-		$Button = $('#ControlButton');
+		$Block = $('#PlayCaretBlock');
 		$Panel = $('#ControlPanel');
 		$Slider = $('#ControlPanel_Slider');
 
 		$Panel.on('click', function(e) { e.stopPropagation(); }); // keeps the panel open
-		$Button.on('click', function()
+		$('#PlayCaretButton').on('click', function()
 		{
 			sliding = false;
 			speeds = findSpeeds();
@@ -101,7 +98,6 @@ var ControlPanel = (new function($)
 		status = newStatus;
 		if (status)
 		{
-			drawButton();
 			drawPanel();
 		}
 	};
@@ -109,6 +105,13 @@ var ControlPanel = (new function($)
 	function close()
 	{
 		$Block.removeClass('open');
+	}
+
+	// The headline of the panel
+	function stateText(state)
+	{
+		// Downloads with the priority "force" are loaded also while it is paused.
+		return state === 'running' || !status.ServerStandBy ? currentSpeed() : I18n.translate('control_' + state);
 	}
 
 	/*** STATE **********************************************************/
@@ -160,47 +163,6 @@ var ControlPanel = (new function($)
 		}
 	}
 
-	/*** BUTTON IN THE TOP BAR ******************************************/
-
-	function drawButton()
-	{
-		var state = stateOf();
-		var speed, time;
-		switch (state)
-		{
-			case 'paused':
-			case 'quota':
-				// Downloads with the priority "force" are loaded also while it is paused
-				speed = status.ServerStandBy ? I18n.translate(state === 'quota' ? 'control_quota' : 'control_paused') : currentSpeed();
-				time = isWaiting() ? I18n.translate('control_until', clock(status.ResumeTime - status.ServerTime)) : '';
-				break;
-			case 'running':
-				speed = currentSpeed();
-				time = status.DownloadRate > 0 ? Util.formatTimeLeft(secondsLeft()) : '';
-				break;
-			default:
-				speed = I18n.translate(state === 'busy' ? 'control_busy' : 'control_idle');
-				time = '';
-		}
-		setText($('#StatusSpeed'), speed);
-		setText($('#StatusTime'), time);
-		$('#StatusTime').toggle(time !== '');
-		$('#StatusLimit').toggle(status.DownloadLimit > 0 && state === 'running');
-		var kind = 'dropdown-toggle control-button control--' + state;
-		if ($Button.attr('class') !== kind)
-		{
-			$Button.attr('class', kind);
-		}
-
-		// The width has changed, so the links in the top bar have to be placed again.
-		var look = state + $('#StatusTime').is(':visible') + (status.DownloadLimit > 0);
-		if (look !== lastLook)
-		{
-			lastLook = look;
-			$(window).trigger('resize');
-		}
-	}
-
 	function setText($element, text)
 	{
 		if ($element.text() !== text)
@@ -222,7 +184,7 @@ var ControlPanel = (new function($)
 		var paused = status.DownloadPaused;
 		var waiting = isWaiting();
 
-		setText($('#ControlPanel_Title'), $('#StatusSpeed').text());
+		setText($('#ControlPanel_Title'), stateText(state));
 		var wait = status.ResumeTime - status.ServerTime;
 		var size = Util.formatSizeMB(status.RemainingSizeMB);
 		setText($('#ControlPanel_Info'),

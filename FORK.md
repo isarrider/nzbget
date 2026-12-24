@@ -65,7 +65,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | [#77](https://github.com/isarrider/nzbget/pull/77) | – | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – | – |
-| [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | +832&nbsp;−242 | [#92](https://github.com/isarrider/nzbget/pull/92) | – | – |
+| [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | +705&nbsp;−90 | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – | – |
 | [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,664&nbsp;−271 | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79) | – | – |
 | [Actions as buttons](#actions-as-buttons) | +92&nbsp;−37 | [#82](https://github.com/isarrider/nzbget/pull/82) | – | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – | – |
@@ -212,8 +212,8 @@ Next to the button "RSS Feeds":
 Next to the big button in the top bar:
 
 - **Upstream:** Speed and remaining time, and a small arrow with a menu. A tick there means that something is stopped
-- **This fork:** One button with the state: speed and remaining time, or "Paused until 18:00" in orange. It opens a panel: pause or continue, pause for some time or longer, download, unpacking and NZB folder one by one (green means running), and a slider for the speed limit. The steps of the slider depend on how fast the connection is
-- **Lines, code only:** +832 −242
+- **This fork:** The arrow opens a panel instead of the menu: the state in a few words, such as "Paused, continues at 18:00", pause or continue, pause for some time or longer, download, unpacking and NZB folder one by one (green means running), and a slider for the speed limit. The steps of the slider depend on how fast the connection is
+- **Lines, code only:** +705 −90
 
 ### Files in the list of downloads
 
