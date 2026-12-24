@@ -526,9 +526,10 @@ var Util = (new function($)
 		return text.replace(/ |\/|\\|\.|\$|\:|\*/g, '_');
 	}
 
+	// Not with "<<": JavaScript shifts only numbers with 32 bits, and "hi << 32" is just "hi".
 	this.joinInt64 = function(hi, lo)
 	{
-		return (hi << 32) + lo;
+		return hi * 4294967296 + lo;
 	}
 
 	// Address of a symbol from the folder "img/icons"; without a name nothing is shown
