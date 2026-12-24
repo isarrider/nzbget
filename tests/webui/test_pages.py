@@ -58,17 +58,34 @@ def test_links_that_open_a_dialog(nzbget, open_window):
     page.wait_for_function("$('.modal-backdrop').length === 0")
 
 
-def test_all_menus_open(nzbget, open_window):
-    page = open_window(nzbget)
+# Points of a menu where something else is on top of it, or that are outside of the window
+COVERED = '''menu => {
+    const box = menu.getBoundingClientRect(), wrong = new Set();
+    for (let x = box.left + 6; x < box.right - 4; x += 12)
+        for (let y = box.top + 6; y < box.bottom - 4; y += 8) {
+            const element = document.elementFromPoint(x, y);
+            if (!element) wrong.add('outside of the window');
+            else if (!menu.contains(element)) wrong.add(element.tagName + '#' + element.id + '.' + element.className);
+        }
+    return [...wrong];
+}'''
+
+
+@pytest.mark.parametrize('size', [DESKTOP, (660, 720), PHONE], ids=['desktop', 'narrow', 'phone'])
+def test_all_menus_open(nzbget, open_window, size):
+    # The lists are empty, so the line with the pages is high up and close to the menus of the top bar.
+    page = open_window(nzbget, size)
     for tab in ('Downloads', 'History'):
         page.locator(f'#{tab}TabLink').click()
-        page.wait_for_timeout(500)
+        page.wait_for_timeout(700)
         buttons = page.locator('[data-toggle=dropdown]:visible')
         assert buttons.count() > 0
         for index in range(buttons.count()):
             buttons.nth(index).click()
             page.wait_for_function("$('.open').length === 1")
-            page.keyboard.press('Escape')
+            menu = page.locator('.open > .dropdown-menu:visible')
+            menu.wait_for()
+            assert menu.evaluate(COVERED) == [], f'{tab}: {menu.inner_text()[:60]}'
             page.evaluate("$('body').click()")
             page.wait_for_function("$('.open').length === 0")
 
