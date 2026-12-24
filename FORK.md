@@ -75,6 +75,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | – |
+| [One library for regular expressions](#one-library-for-regular-expressions) | +113&nbsp;−11,278 | [#91](https://github.com/isarrider/nzbget/pull/91) | – | – |
 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | +112&nbsp;−23 | [#85](https://github.com/isarrider/nzbget/pull/85) | – | – |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +3,072&nbsp;−618 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | – | [⚠️](#breaking-changes-compared-to-upstream) |
@@ -287,6 +288,14 @@ Icons for tabs and for the home screen of phones:
 - **Upstream:** Two PNG images and one ICO, 91 KB
 - **This fork:** `nzbget.svg` for tabs, one small PNG for phones and the ICO for older browsers, 21 KB in addition to the SVG that was already there
 - **Lines, code only:** +4 −14
+
+### One library for regular expressions
+
+For RSS filters, the selection of downloads by name, archives and obfuscated names:
+
+- **Upstream:** Two libraries: on Windows a copy of the one of Linux from 2005 (`lib/regex`), and the one of C++, which can crash with long names
+- **This fork:** Only Boost.Regex, which is part of Boost and needs no other files. All patterns of the program give the same results. In own patterns `\d` (a digit) works too. A pattern that would take too much time finds nothing instead of blocking the program
+- **Lines, code only:** +63 −11,278
 
 ### Less CPU for the web-interface
 
