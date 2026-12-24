@@ -108,9 +108,9 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
 | 🟡 | [Parts of each file](#parts-of-each-file) | Stands alone and few conflicts, but about 700 lines and a new API method | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
 | 🟡 | [Lists without pages](#lists-without-pages) | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
-| 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +489&nbsp;−1,159 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
+| 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
 | 🔴 | [Steps and result of the repair](#steps-and-result-of-the-repair) | Changes the par-check and the list, and needs a new API method | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – |
-| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Needs "Parts of each file" and "Steps and result of the repair" first | +1,749&nbsp;−282 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107) | – |
+| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Needs "Parts of each file" and "Steps and result of the repair" first | +1,845&nbsp;−294 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112) | – |
 | 🔴 | [Strip with live graph](#strip-with-live-graph) | Needs "Status and Statistics" first. Its quota is offered: 🟡 [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | +980&nbsp;−122 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – |
 | 🔴 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | Needs the strip first, and replaces the menu in the top bar | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – |
 
@@ -368,8 +368,8 @@ Downloads, history and messages:
 Status of the program and data volumes:
 
 - **Upstream:** The page "Statistics" for each server, and an overlay with the status and a second graph, opened with a click on the remaining time
-- **This fork:** Everything on one page. The status is at the top and updated live, a click on the remaining time opens the page. New: the sum of all servers, and the data volumes for this year and for all time. Questions before an action show the names again, for example which server is reset. Also new: the time at which the queue is finished, disk space and quotas as bars with warnings, this month compared with the same days of the last month, and records
-- **Lines, code only:** +412 −1,090
+- **This fork:** Everything on one page. The status is at the top and updated live, a click on the remaining time opens the page. New: the sum of all servers, and the data volumes for this year and for all time. Questions before an action show the names again, for example which server is reset. Also new: the time at which the queue is finished, disk space and quotas as bars with warnings, this month compared with the same days of the last month, and records. It starts with all data for all news servers together, and with the speed of the last 60 minutes for each server
+- **Lines, code only:** +438 −1,103
 
 ### Steps and result of the repair
 
@@ -386,9 +386,9 @@ Downloads in post-processing, in the list of downloads:
 List of downloads:
 
 - **Upstream:** Only the downloads. The files are in the dialog behind the name
-- **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there. "On disk", "In memory", "Downloading" and "Waiting" show the number of parts, their size and the percentage
+- **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there. "On disk", "In memory", "Downloading" and "Waiting" show the number of parts, their size and the percentage. The repair files (par2) are in one line, e.g. "8 repair files · 2.87 GB · 255 blocks · enough for about 12 % damage", and only those that are needed are listed
 - **API:** New method [`completedfiles`](docs/api/COMPLETEDFILES.md)
-- **Lines, code only:** +1,371 −249
+- **Lines, code only:** +1,418 −254
 
 ### Strip with live graph
 
