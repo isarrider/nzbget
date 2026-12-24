@@ -21,6 +21,7 @@
 #ifndef WINCONSOLE_H
 #define WINCONSOLE_H
 
+#include "SpeedIcon.h"
 #include "Thread.h"
 
 class WinConsole : public Thread
@@ -36,12 +37,30 @@ protected:
 	virtual void Run();
 
 private:
+	/// Which icons are in the tray. The values are saved in the registry and are the order in the preferences dialog.
+	enum class TrayIcons
+	{
+		Standard, // as in older versions
+		StandardAndSpeed,
+		Speed,
+		SpeedWhileDownloading // one icon that shows the speed while downloading, otherwise the standard icon
+	};
+
 	bool m_appMode = false;
 	char** m_defaultArguments = nullptr;
 	char** m_initialArguments = nullptr;
 	int m_initialArgumentCount = 0;
 	HWND m_trayWindow = 0;
 	NOTIFYICONDATA* m_iconData = nullptr;
+	NOTIFYICONDATA* m_speedIconData = nullptr;
+	bool m_iconVisible = false;
+	bool m_speedIconVisible = false;
+	TrayIcons m_trayIcons = TrayIcons::StandardAndSpeed;
+	SpeedIcon::Settings m_speedSettings;
+	HICON m_speedIcon = nullptr; // drawn anew each second, the previous one is destroyed
+	std::vector<int64_t> m_speeds;
+	int64_t m_topSpeed = 0;
+	std::chrono::steady_clock::time_point m_lastSpeed{};
 	UINT m_taskbarCreatedMessage;
 	HMENU m_menu;
 	HINSTANCE m_instance;
@@ -79,6 +98,9 @@ private:
 	void ShowRunningDialog();
 	void CheckRunning();
 	void UpdateTrayIcon();
+	bool UpdateSpeedIcon();
+	void ShowTrayIcons(bool standardChanged, bool speedChanged);
+	static void ShowTrayIcon(NOTIFYICONDATA* iconData, bool& visible, bool show, bool changed);
 	void BuildMenu();
 	void ShowCategoryDir(int catIndex);
 	void ShowFactoryResetDialog();
