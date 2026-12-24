@@ -63,10 +63,6 @@ body {
     display: flex;
 }
 
-.justify-content-center {
-    justify-content: center;
-}
-
 .flex-center {
     display: flex;
     align-items: center;
@@ -106,19 +102,9 @@ th {
     overflow-x: auto;
 }
 
-.dropdown-menu__lang-menu {
-    min-width: 80px;
-}
-
 .test-server-dropdwon-menu {
     min-width: 210px;
     left: -110px;
-}
-
-.approx-speed-txt {
-    padding-left: 3px;
-    color: darkgray;
-    font-style: italic;
 }
 
 .statistics__spinner-container,
@@ -146,28 +132,12 @@ th {
     height: 128px;
 }
 
-.system-health-badge {
-    vertical-align: text-bottom;
-}
-
 .text-uppercase {
     text-transform: uppercase;
 }
 
 .text-lowercase {
     text-transform: lowercase;
-}
-
-.system-health-badge--important {
-    color: #b94a48;
-}
-
-.system-health-badge--warning {
-    color: #f89406;
-}
-
-.system-health-badge--info {
-    color: #468847;
 }
 
 .system-health__err-icon {
@@ -290,24 +260,10 @@ th {
 
 .spinner {
     color: #0088cc;
-    -webkit-animation: spin 1s linear infinite;
-    -moz-animation: spin 1s linear infinite;
     animation: spin 1s linear infinite;
-}
-
-@-moz-keyframes spin {
-    100% {
-        -moz-transform: rotate(360deg);
-    }
-}
-@-webkit-keyframes spin {
-    100% {
-        -webkit-transform: rotate(360deg);
-    }
 }
 @keyframes spin {
     100% {
-        -webkit-transform: rotate(360deg);
         transform: rotate(360deg);
     }
 }
@@ -429,12 +385,6 @@ body.navfixed .navbar-fixed-top {
 }
 
 body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
-    -webkit-box-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.25),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-    -moz-box-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.25),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.1);
     box-shadow:
         0 1px 3px rgba(0, 0, 0, 0.25),
         inset 0 -1px 0 rgba(0, 0, 0, 0.1);
@@ -454,7 +404,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 #Logo i,
 #Logo i:hover {
     opacity: 1;
-    filter: alpha(opacity=100);
 }
 
 .img-logo {
@@ -480,8 +429,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     margin-top: 0px;
     cursor: pointer;
     position: absolute;
-    -webkit-border-radius: 18px;
-    -moz-border-radius: 18px;
     border-radius: 18px;
 }
 
@@ -541,48 +488,27 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 
 #PlayCaretButton:hover #PlayCaret {
     opacity: 1;
-    filter: alpha(opacity=100);
 }
 
-@-webkit-keyframes play-rotate {
+@keyframes play-rotate {
     0% {
-        -webkit-transform: rotate(0);
+        transform: rotate(0);
     }
     100% {
-        -webkit-transform: rotate(360deg);
-    }
-}
-@-moz-keyframes play-rotate {
-    0% {
-        -moz-transform: rotate(0);
-    }
-    100% {
-        -moz-transform: rotate(360deg);
-    }
-}
-@-ms-keyframes play-rotate {
-    0% {
-        -ms-transform: rotate(0);
-    }
-    100% {
-        -ms-transform: rotate(360deg);
+        transform: rotate(360deg);
     }
 }
 
 #PlayAnimation {
     position: absolute;
     z-index: 4;
-    -webkit-background-size: 70px 70px;
-    -moz-background-size: 70px 70px;
     background-size: 70px 70px;
     background-position: center;
     width: 50px;
     height: 50px;
     cursor: pointer;
     pointer-events: none;
-    -webkit-animation: play-rotate 1s linear infinite;
-    -moz-animation: play-rotate 1s linear infinite;
-    -ms-animation: play-rotate 1s linear infinite;
+    animation: play-rotate 1s linear infinite;
 }
 
 #PlayAnimation.play {
@@ -646,12 +572,10 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 
 .navbar-inner i {
     opacity: 0.8;
-    filter: alpha(opacity=80);
 }
 
 #InfoBlock div:hover i {
     opacity: 1;
-    filter: alpha(opacity=100);
 }
 
 #CertSeal {
@@ -686,7 +610,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 
 .navbar-inner .btn:hover i {
     opacity: 1;
-    filter: alpha(opacity=100);
 }
 
 #NavLinks {
@@ -735,17 +658,11 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 }
 
 /* for checkboxes in dropdown menu */
-.menu-refresh td:first-child,
 .menu-check td:first-child {
     width: 18px;
 }
 
 /* for checkboxes in dropdown menu "Refresh" */
-.menu-refresh td:nth-child(2) {
-    width: 20px;
-    text-align: right;
-    padding-right: 5px;
-}
 
 /* Search box */
 .navbar-search {
@@ -756,8 +673,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 .navbar-search .search-query:focus,
 .navbar-search .search-query.focused {
     padding: 3px 28px 3px 25px;
-    -webkit-border-radius: 12px;
-    -moz-border-radius: 12px;
     border-radius: 12px;
 }
 
@@ -772,7 +687,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     right: 9px;
     cursor: pointer;
     opacity: 0.65;
-    filter: alpha(opacity=65);
 }
 
 .search-caret-block {
@@ -793,24 +707,12 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 
 .search-caret-button:hover .caret {
     opacity: 1;
-    filter: alpha(opacity=100);
 }
 
 /* MENUS */
-#RefreshMenu {
-    min-width: 160px;
-}
-
-#SettingsMenu {
-    min-width: 190px;
-}
 
 #PlayMenu {
     min-width: 190px;
-}
-
-#ToolbarOptMenu {
-    min-width: 215px;
 }
 
 #RssMenu {
@@ -910,7 +812,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
         box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35);
         overflow-x: hidden;
         overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
         z-index: 1050;
     }
 
@@ -965,11 +866,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 #FilterMenu::before {
     left: 12px;
     right: auto;
-}
-
-#DownloadsEdit_ActionsMenu,
-#HistoryEdit_ActionsMenu {
-    min-width: 120px;
 }
 
 ul.dropdown-menu > li > a {
@@ -1309,10 +1205,6 @@ h2 {
 }
 
 /* remove focus border */
-.nav-tabs > .active > a,
-.nav-tabs > .active > a:hover,
-.nav-pills > .active > a,
-.nav-pills > .active > a:hover,
 .nav-list > .active > a,
 .nav-list > .active > a:hover,
 .btn,
@@ -1321,18 +1213,12 @@ h2 {
 .btn-toolbar .btn,
 .control-group .btn,
 .modal-footer .btn,
-.form-search .btn,
 .btn:focus {
     outline: 0;
 }
 
 form {
     margin-bottom: 0px;
-}
-
-#DownloadsEdit_PostParamData,
-#HistoryEdit_PostParamData {
-    padding-bottom: 1px;
 }
 
 #DownloadsEdit_FileTable_filter,
@@ -1563,8 +1449,6 @@ td.dropdown-cell > div {
 
 td.dropdown-cell > div:hover {
     -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
     user-select: none;
 }
 
@@ -1590,7 +1474,6 @@ td.dropdown-cell > div:not(.dropdown-disabled):hover {
     margin: 0;
     max-height: calc(100vh - 40px);
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
     z-index: 4000;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
@@ -1768,18 +1651,8 @@ td span.none-category {
 /* controls */
 input[readonly],
 select[readonly],
-textarea[readonly],
-.uneditable-input {
+textarea[readonly] {
     cursor: inherit;
-}
-
-.input-prepend .add-on-small,
-.input-append .add-on-small {
-    font-size: 11px;
-}
-
-.toolbtn {
-    min-width: 56px;
 }
 
 /* BEGIN: override bootstrap styles for modals */
@@ -1789,13 +1662,11 @@ textarea[readonly],
 
 .modal-header .close {
     opacity: 0.6;
-    filter: alpha(opacity=60);
     outline: 0;
 }
 
 .modal-header .close:hover {
     opacity: 0.9;
-    filter: alpha(opacity=90);
 }
 
 .modal-header .back {
@@ -1806,14 +1677,12 @@ textarea[readonly],
     font-weight: bold;
     line-height: 18px;
     opacity: 0.6;
-    filter: alpha(opacity=60);
     outline: 0;
 }
 
 .modal-header .back:hover {
     cursor: pointer;
     opacity: 0.9;
-    filter: alpha(opacity=90);
 }
 
 .modal-header .back-hidden:hover {
@@ -1862,10 +1731,6 @@ textarea[readonly],
     width: 335px;
 }
 
-.modal.modal-padded .input-xxlarge {
-    width: 470px;
-}
-
 /* END: override bootstrap styles for modals */
 
 .modal-bottom-toolbar .btn {
@@ -1873,19 +1738,10 @@ textarea[readonly],
 }
 
 /* based on uneditable-input */
-.input-medium.uneditable-input,
-.uneditable-mulitline-input {
-    margin-bottom: -4px;
-}
 
 .modal-small {
     width: 480px;
     margin-left: -240px;
-}
-
-.modal-large {
-    width: 700px;
-    margin-left: -350px;
 }
 
 .modal-padded-small .modal-body {
@@ -1896,16 +1752,6 @@ textarea[readonly],
 .modal-padded .modal-body {
     padding-left: 40px;
     padding-right: 40px;
-}
-
-.modal-tab-padded {
-    padding-left: 25px;
-    padding-right: 25px;
-}
-
-.modal-tab-padded-small {
-    padding-left: 10px;
-    padding-right: 10px;
 }
 
 ul.help > li {
@@ -1920,17 +1766,10 @@ ul.help > li {
     width: 0;
     height: 0;
     opacity: 0;
-    filter: alpha(opacity=0);
 }
 
 /* Ensure left alignment for first two columns on small screens */
 @media (max-width: 768px) {
-    .data-table td:first-child,
-    .data-table td:nth-child(2),
-    .data-table th:first-child,
-    .data-table th:nth-child(2) {
-        text-align: left;
-    }
     /* Reset Category column width on small screens */
     #DownloadsTable_Category,
     #HistoryTable_Category {
@@ -1950,7 +1789,6 @@ ul.help > li {
     overflow: auto;
     text-align: center;
     opacity: 0.9;
-    filter: alpha(opacity=90);
 }
 
 .alert-center-small {
@@ -1988,10 +1826,6 @@ ul.help > li {
     margin-left: 0;
 }
 
-.input-prepend .add-on:first-child {
-    margin-left: 0;
-}
-
 /* important for group of buttons with different colors like toggle switch */
 .btn-group > .btn:hover,
 .btn-group > .btn:focus,
@@ -2006,16 +1840,8 @@ ul.help > li {
 #ConfigLoadInfo,
 #ConfigLoadServerTemplateError,
 #ConfigLoadError,
-#ConfigSaved,
-.unsupported-browser {
+#ConfigSaved {
     margin: 15px 20px 0 15px;
-}
-
-.confirm-menu {
-    text-align: left;
-    min-width: 10px;
-    right: 0;
-    left: auto;
 }
 
 .modal-center {
@@ -2163,19 +1989,6 @@ ul.help > li {
 
 .stat-size {
     font-weight: bold;
-}
-
-.statistics__counter-block {
-    padding-right: 20px;
-}
-
-.statistics__counters {
-    margin-top: 8px;
-    text-align: center;
-}
-
-.statistics__counters .span3 {
-    min-height: 0;
 }
 
 /*** CONFIG PAGE */
@@ -2361,10 +2174,6 @@ ul.help > li {
     padding-bottom: 3px;
 }
 
-#ConfigNav.nav .nav-header {
-    font-size: 12px;
-}
-
 .phone #ConfigNav {
     display: flex;
     flex-direction: column;
@@ -2445,14 +2254,6 @@ ul.help > li {
 
 #ConfigContent table.editor input {
     width: calc(100% - 10px);
-}
-
-.ConfigFooter hr {
-    margin: 6px 0 15px;
-}
-
-div.ConfigFooter {
-    padding-bottom: 15px;
 }
 
 #ConfigContent hr {
@@ -2575,8 +2376,7 @@ div.multiset-toolbar button {
 /* UPDATE DIALOG */
 
 #UpdateDialog_InstallStable,
-#UpdateDialog_InstallTesting,
-#UpdateDialog_InstallDevel {
+#UpdateDialog_InstallTesting {
     margin-top: 5px;
 }
 
@@ -2620,11 +2420,7 @@ div.multiset-toolbar button {
     outline: none;
     border: none;
     font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
-    -webkit-box-shadow: none;
-    -moz-box-shadow: none;
     box-shadow: none;
-    -webkit-border-radius: 0;
-    -moz-border-radius: 0;
     border-radius: 0;
 }
 
@@ -2696,9 +2492,7 @@ table.table-drag > tbody > tr:hover > td:first-child,
 }
 
 table.table-drag > tbody > tr > td:first-child {
-    cursor: move;
-    cursor: -moz-grab;
-    cursor: -webkit-grab;
+    cursor: grab;
 }
 
 table.table-drag > tbody > tr > td:first-child > div.check {
@@ -2707,9 +2501,7 @@ table.table-drag > tbody > tr > td:first-child > div.check {
 
 #TableDragBox table.table-drag > tbody > tr > td:first-child,
 #TableDragBox table.table-drag > tbody > tr > td:first-child > div.check {
-    cursor: move;
-    cursor: -moz-grabbing;
-    cursor: -webkit-grabbing;
+    cursor: grabbing;
 }
 
 tr.drag-source > td > * {
@@ -2793,8 +2585,7 @@ body.phone,
 .phone label,
 .phone button,
 .phone .btn,
-.phone .btn-toolbar .btn,
-.phone .uneditable-input {
+.phone .btn-toolbar .btn {
     font-size: 18px;
     line-height: 24px;
     height: inherit;
@@ -2900,8 +2691,6 @@ body.phone,
     width: 85%;
     padding: 4px 28px 4px 28px;
     font-size: 16px;
-    -webkit-border-radius: 16px;
-    -moz-border-radius: 16px;
     border-radius: 16px;
     margin-bottom: 5px;
     margin-top: 1px;
@@ -2968,8 +2757,6 @@ body.phone,
     display: block;
     position: absolute;
     border-width: 2px;
-    -webkit-border-radius: 3px;
-    -moz-border-radius: 3px;
     border-radius: 3px;
 }
 
@@ -3097,28 +2884,8 @@ body.phone,
     display: none;
 }
 
-.phone #RefreshMenu {
-    min-width: 200px;
-}
-
-.phone #SettingsMenu {
-    min-width: 230px;
-}
-
 .phone #PlayMenu {
     min-width: 250px;
-}
-
-.phone #ToolbarOptMenu {
-    min-width: 270px;
-}
-
-.phone .dropdown-context:hover {
-    cursor: inherit;
-}
-
-.phone .dropdown-context:hover::after {
-    display: none;
 }
 
 /* TOOLBAR AND INPUTS */
@@ -3226,12 +2993,6 @@ body.phone,
     line-height: 1;
 }
 
-.switch-container {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
 #HeaderSettingsMenu .switch-group {
     display: flex;
     width: 100%;
@@ -3254,12 +3015,6 @@ body.phone,
     vertical-align: middle;
 }
 
-.scrollable-menu {
-    max-height: 300px;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
 .switch-btn {
     flex: 1 1 0;
     padding-left: 0;
@@ -3272,15 +3027,13 @@ body.phone,
     vertical-align: text-bottom;
 }
 
-.phone .btn-toolbar .input-prepend .add-on,
 .phone .btn-toolbar .input-append .add-on {
     padding: 6px;
     min-width: 45px;
 }
 
 .phone input,
-.phone textarea,
-.phone .uneditable-input {
+.phone textarea {
     height: 24px;
 }
 
@@ -3288,7 +3041,6 @@ body.phone,
     height: inherit;
 }
 
-.phone .input-prepend .add-on,
 .phone .input-append .add-on {
     height: 24px;
     line-height: 22px;
@@ -3333,28 +3085,10 @@ body.phone,
     padding-bottom: 5px;
 }
 
-.phone .modal-footer .confirm-menu {
-    text-align: center;
-    right: inherit;
-    left: inherit;
-    float: none;
-    width: 100%;
-}
-
-.phone .modal-footer .confirm-menu .menu-header {
-    text-align: center;
-}
-
 .phone .modal-padded .modal-body,
 .phone .modal-padded-small .modal-body {
     padding-left: 15px;
     padding-right: 15px;
-}
-
-.phone .modal-tab-padded,
-.phone .modal-tab-padded-small {
-    padding-left: 0;
-    padding-right: 0;
 }
 
 .phone .modal-max .modal-body {
@@ -3372,9 +3106,7 @@ body.phone,
     padding-right: 0;
 }
 
-.phone .data-statistics,
-.phone .data-statistics-wide,
-.phone .data-statistics-full {
+.phone .data-statistics {
     width: 100%;
 }
 
@@ -3398,19 +3130,11 @@ body.phone,
     font-size: 18px;
 }
 
-.phone #ConfigNav.nav .nav-header {
-    font-size: 20px;
-}
-
 .phone #ConfigContent .config-header {
     font-size: 20px;
 }
 
 .phone .config-settitle {
-    font-size: 18px;
-}
-
-.phone #TableDragTip {
     font-size: 18px;
 }
 
@@ -3427,11 +3151,6 @@ input[type="date"] {
         float: none;
         width: auto;
         margin-left: 0;
-    }
-
-    .modal-large {
-        width: 600px;
-        margin-left: -300px;
     }
 }
 
@@ -3461,19 +3180,7 @@ input[type="date"] {
         margin-left: 0;
     }
 
-    .form-horizontal .control-list {
-        padding-top: 0;
-    }
-
-    .form-horizontal .form-actions {
-        padding-right: 10px;
-        padding-left: 10px;
-    }
-
-    .modal .input-xlarge,
-    .modal .input-xxlarge,
-    .modal.modal-padded .input-xxlarge,
-    .uneditable-mulitline-input {
+    .modal .input-xlarge {
         width: 95%;
     }
 
@@ -3523,7 +3230,6 @@ input[type="date"] {
         box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35);
         overflow-x: hidden;
         overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
         z-index: 1050;
     }
 
@@ -3601,7 +3307,6 @@ input[type="date"] {
         border-bottom: none;
         overflow-x: hidden;
         overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
     }
 
     .modal .modal-footer {
@@ -3675,14 +3380,8 @@ input[type="date"] {
 }
 
 html.auth-checking #AuthSpinner {
-    display: -webkit-box;
-    display: -webkit-flex;
     display: flex;
-    -webkit-box-align: center;
-    -webkit-align-items: center;
     align-items: center;
-    -webkit-box-pack: center;
-    -webkit-justify-content: center;
     justify-content: center;
     position: fixed;
     top: 0;
@@ -3692,7 +3391,6 @@ html.auth-checking #AuthSpinner {
     z-index: 5000;
     background-color: #f5f5f5;
     /* Fades in with a short delay: a fast session check shows no spinner at all. */
-    -webkit-animation: auth-spinner-appear 0.2s ease 0.15s both;
     animation: auth-spinner-appear 0.2s ease 0.15s both;
 }
 
@@ -3700,11 +3398,6 @@ html.auth-checking #AuthSpinner .material-icon {
     width: 40px;
     height: 40px;
     color: #333333;
-}
-
-@-webkit-keyframes auth-spinner-appear {
-    from { opacity: 0; }
-    to { opacity: 1; }
 }
 
 @keyframes auth-spinner-appear {
@@ -3731,7 +3424,6 @@ html.auth-pending body {
     z-index: 5000;
     padding: 20px;
     box-sizing: border-box;
-    -webkit-box-sizing: border-box;
     overflow: hidden;
     overscroll-behavior: none;
     touch-action: none;
@@ -3739,14 +3431,8 @@ html.auth-pending body {
 }
 
 html.auth-pending #LoginScreen {
-    display: -webkit-box;
-    display: -webkit-flex;
     display: flex;
-    -webkit-box-align: center;
-    -webkit-align-items: center;
     align-items: center;
-    -webkit-box-pack: center;
-    -webkit-justify-content: center;
     justify-content: center;
 }
 
@@ -3762,12 +3448,10 @@ html.auth-pending #MainContent {
     max-width: 320px;
     padding: 24px 20px;
     border-radius: 10px;
-    -webkit-border-radius: 10px;
     text-align: center;
     background-color: #ffffff;
     color: #333333;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
-    -webkit-box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
 }
 
 /* The logo and the title share one compact row, so the card stays small. */
@@ -3795,12 +3479,10 @@ html.auth-pending #MainContent {
     display: block;
     width: 100%;
     box-sizing: border-box;
-    -webkit-box-sizing: border-box;
     height: 44px;
     margin-bottom: 12px;
     padding: 0 12px;
     border-radius: 6px;
-    -webkit-border-radius: 6px;
     /* 16px prevents iOS Safari from zooming in when the field is focused */
     font-size: 16px;
     -webkit-appearance: none;
@@ -3813,43 +3495,30 @@ html.auth-pending #MainContent {
 
 /* The password input and the Show checkbox form one control, as in Settings. */
 #LoginScreen .login-password-append {
-    display: -webkit-box;
-    display: -webkit-flex;
     display: flex;
-    -webkit-box-align: stretch;
-    -webkit-align-items: stretch;
     align-items: stretch;
     margin-bottom: 12px;
 }
 
 #LoginScreen .login-password-append #Login_Password {
-    -webkit-box-flex: 1;
-    -webkit-flex: 1 1 auto;
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
     height: 44px;
     margin-bottom: 0;
     border-radius: 6px 0 0 6px;
-    -webkit-border-radius: 6px 0 0 6px;
 }
 
 #LoginScreen .login-password-append .add-on {
-    display: -webkit-box;
-    display: -webkit-flex;
     display: flex;
-    -webkit-box-align: center;
-    -webkit-align-items: center;
     align-items: center;
     /* No fixed height: the box stretches to the height of the input. */
     height: auto;
     padding: 0 10px;
     box-sizing: border-box;
-    -webkit-box-sizing: border-box;
     border: 1px solid #ccc;
     border-left-width: 0;
     border-radius: 0 6px 6px 0;
-    -webkit-border-radius: 0 6px 6px 0;
     background-color: #eeeeee;
     text-align: left;
     text-shadow: none;
@@ -3857,11 +3526,7 @@ html.auth-pending #MainContent {
 }
 
 #LoginScreen .login-show-password {
-    display: -webkit-box;
-    display: -webkit-flex;
     display: flex;
-    -webkit-box-align: center;
-    -webkit-align-items: center;
     align-items: center;
     margin: 0;
     padding-left: 0;
@@ -3903,15 +3568,12 @@ html.auth-pending #MainContent {
     }
 
     html.auth-pending #LoginScreen {
-        -webkit-box-align: end;
-        -webkit-align-items: flex-end;
         align-items: flex-end;
     }
 
     #LoginScreen .login-card {
         max-width: none;
         border-radius: 16px 16px 0 0;
-        -webkit-border-radius: 16px 16px 0 0;
         padding: 20px;
         padding-bottom: 20px;
         padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
