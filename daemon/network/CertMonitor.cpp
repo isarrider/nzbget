@@ -108,7 +108,7 @@ const char* CertMonitor::SourceName(Source source)
 	}
 }
 
-void CertMonitor::SetRoots(Roots roots)
+void CertMonitor::SetRoots(const Roots& roots)
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
 	m_state.roots = roots;

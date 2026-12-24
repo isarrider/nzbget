@@ -110,7 +110,7 @@ public:
 	static CertMonitor& Instance();
 	static const char* SourceName(Source source);
 
-	void SetRoots(Roots roots);
+	void SetRoots(const Roots& roots);
 	Roots GetRoots() const;
 
 	/// Adds a line to the log.
