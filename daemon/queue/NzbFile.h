@@ -51,6 +51,7 @@ private:
 	void AddFileInfo(std::unique_ptr<FileInfo> fileInfo);
 	std::vector<std::string> ParseFilenames();
 	void BuildFilenames();
+	void CountUnlistedArticles();
 	void ProcessFiles();
 	void CalcHashes();
 	bool HasDuplicateFilenames(const std::vector<std::string>& names);
