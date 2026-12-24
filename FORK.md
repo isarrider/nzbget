@@ -2,19 +2,35 @@
 
 This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork of [nzbgetcom/nzbget](https://github.com/nzbgetcom/nzbget). It follows the upstream branch `develop` and adds the changes below. It is not an official version: please report problems with these changes here, not upstream.
 
-- **Based on:** upstream `develop` at [`4122fe6f`](https://github.com/nzbgetcom/nzbget/commit/4122fe6f) (24 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
-- **Taken over by upstream:** [#1133](https://github.com/nzbgetcom/nzbget/pull/1133), [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) and [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) came from this fork
+- **Based on:** upstream `develop` at [`5a23e253`](https://github.com/nzbgetcom/nzbget/commit/5a23e253) (24 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
 - **All differences:** [compare the fork with upstream](https://github.com/nzbgetcom/nzbget/compare/develop...isarrider:nzbget:develop)
+
+## Status in upstream
+
+Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/nzbgetcom/nzbget): ✅ merged, 🟡 open, waiting for a review.
+
+| | Change | Upstream |
+|---|---|---|
+| ✅ | Windows: no separate folder for the category "Movies" in a new configuration | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
+| ✅ | File names are found in very long subjects without a crash | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
+| ✅ | Lower priorities use the idle connections of a download that waits for its last articles | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
+| ✅ | Sharp icons in the web-interface with a screen scaling of 125 % and 150 % | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) |
+| 🟡 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
+| 🟡 | [Web-interface built into the program](#web-interface-built-into-the-program) | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
+| 🟡 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
+| 🟡 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
+| 🟡 | [No crash while starting with a quota](#no-crash-while-starting-with-a-quota) | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
 
 ## Differences in `develop`
 
+Merged changes are not listed here any more, because they are no difference. In the last column 🟡 marks an open pull request in upstream.
+
 | Change | Lines | Fork | Upstream |
 |---|---|---|---|
-| [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
-| [Priorities do not block other downloads](#priorities-do-not-block-other-downloads) | +38&nbsp;−5 | [#16](https://github.com/isarrider/nzbget/pull/16), [#66](https://github.com/isarrider/nzbget/pull/66) | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
-| [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +205&nbsp;−7 | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
-| [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | [#52](https://github.com/isarrider/nzbget/pull/52) | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
-| [No crash while starting with a quota](#no-crash-while-starting-with-a-quota) | +7&nbsp;−5 | [#53](https://github.com/isarrider/nzbget/pull/53) | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
+| [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
+| [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +205&nbsp;−7 | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
+| [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | [#52](https://github.com/isarrider/nzbget/pull/52) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
+| [No crash while starting with a quota](#no-crash-while-starting-with-a-quota) | +7&nbsp;−5 | [#53](https://github.com/isarrider/nzbget/pull/53) | 🟡 [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | +362&nbsp;−22 | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
 | [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
@@ -30,7 +46,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
-| [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
+| [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +966&nbsp;−142 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28) | – |
 
 **Lines:** added and removed lines of the pull requests in the row, as GitHub counts them. "Code only" in the details is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
@@ -50,7 +66,6 @@ More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [f
 Each branch has only this one fix on top of the upstream version:
 
 - **#1135:** `fix/rpc-csrf-content-type`
-- **#1136:** `bugfix/priority-idle-connections`
 - **#1137:** `feature/built-in-webui`. This fork ignores the files on disk, so expect conflicts, e.g. in `daemon/remote/WebServer.cpp`, after upstream has merged it: keep the version of this fork.
 - **#1138:** `bugfix/endless-article-retry`
 - **#1141:** `bugfix/keep-state-files-on-full-disk`
@@ -67,12 +82,6 @@ RPC requests by POST from a website in the browser, without `Content-Type`:
 - **Upstream:** Accepted, so another website could send commands to NZBGet
 - **This fork:** Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin`
 - **Lines, code only:** +51 −3
-
-### Priorities do not block other downloads
-
-- **Upstream:** While a download has articles in flight, downloads with a lower priority wait, even if most connections are idle
-- **This fork:** Idle connections are used for the next download. Articles of the higher priority are still served first. Only a download with the priority "Force" keeps the others waiting until it is finished, as in upstream
-- **Lines, code only:** +7 −5
 
 ### Articles that always fail are given up
 
