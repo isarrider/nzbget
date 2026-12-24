@@ -235,6 +235,12 @@ public:
 	void Execute() override;
 };
 
+class CompletedFilesXmlCommand final : public RestrictedSafeXmlCommand
+{
+public:
+	void Execute() override;
+};
+
 class ListGroupsXmlCommand final : public NzbInfoXmlCommand
 {
 public:
@@ -916,6 +922,10 @@ std::unique_ptr<XmlCommand> XmlRpcProcessor::CreateCommand(const char* methodNam
 	else if (!strcasecmp(methodName, "repairinfo"))
 	{
 		command = std::make_unique<RepairInfoXmlCommand>();
+	}
+	else if (!strcasecmp(methodName, "completedfiles"))
+	{
+		command = std::make_unique<CompletedFilesXmlCommand>();
 	}
 	else if (!strcasecmp(methodName, "listgroups"))
 	{
@@ -2129,6 +2139,8 @@ void RepairInfoXmlCommand::Execute()
 		"<member><name>RepairBlocks</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>MoreRepairBlocks</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>GoodFiles</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>CheckedFiles</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>TotalFiles</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>DamagedFiles</name><value><array><data>\n";
 	const char* JSON_START =
 		"{\n"
@@ -2140,6 +2152,8 @@ void RepairInfoXmlCommand::Execute()
 		"\"RepairBlocks\" : %i,\n"
 		"\"MoreRepairBlocks\" : %i,\n"
 		"\"GoodFiles\" : %i,\n"
+		"\"CheckedFiles\" : %i,\n"
+		"\"TotalFiles\" : %i,\n"
 		"\"DamagedFiles\" : [\n";
 	const char* XML_FILE =
 		"<value><struct>\n"
@@ -2156,8 +2170,9 @@ void RepairInfoXmlCommand::Execute()
 		"\"States\" : \"%s\"\n"
 		"}";
 
-	AppendFmtResponse(IsJson() ? JSON_START : XML_START, BoolToStr(info != nullptr), BoolToStr(repair.repaired),
-		blockSizeLo, blockSizeHi, repair.missingBlocks, repair.repairBlocks, moreRepairBlocks, repair.goodFiles);
+	AppendFmtResponse(IsJson() ? JSON_START : XML_START, BoolToStr(info && info->finished), BoolToStr(repair.repaired),
+		blockSizeLo, blockSizeHi, repair.missingBlocks, repair.repairBlocks, moreRepairBlocks, repair.goodFiles,
+		repair.checkedFiles, repair.totalFiles);
 	int index = 0;
 	for (const RepairInfo::File& file : repair.damagedFiles)
 	{
@@ -2166,6 +2181,51 @@ void RepairInfoXmlCommand::Execute()
 			file.missingBlocks, file.states.c_str());
 	}
 	AppendResponse(IsJson() ? "]\n}" : "</data></array></value></member>\n</struct>\n");
+}
+
+// struct[] completedfiles(int NZBID)
+// The files that are finished and therefore no longer in "listfiles".
+void CompletedFilesXmlCommand::Execute()
+{
+	int nzbId = 0;
+	if (!NextParamAsInt(&nzbId) || nzbId <= 0)
+	{
+		BuildErrorResponse(2, "Invalid parameter");
+		return;
+	}
+
+	const char* XML_ITEM =
+		"<value><struct>\n"
+		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Filename</name><value><string>%s</string></value></member>\n"
+		"<member><name>Status</name><value><string>%s</string></value></member>\n"
+		"</struct></value>\n";
+
+	const char* JSON_ITEM =
+		"{\n"
+		"\"ID\" : %i,\n"
+		"\"Filename\" : \"%s\",\n"
+		"\"Status\" : \"%s\"\n"
+		"}";
+
+	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
+	int index = 0;
+
+	GuardedDownloadQueue downloadQueue = DownloadQueue::Guard();
+	if (NzbInfo* nzbInfo = downloadQueue->GetQueue()->Find(nzbId))
+	{
+		for (CompletedFile& file : *nzbInfo->GetCompletedFiles())
+		{
+			const char* status = file.GetStatus() == CompletedFile::cfSuccess ? "SUCCESS"
+				: file.GetStatus() == CompletedFile::cfPartial				  ? "PARTIAL"
+				: file.GetStatus() == CompletedFile::cfFailure				  ? "FAILURE"
+																			  : "NONE";
+			AppendCondResponse(",\n", IsJson() && index++ > 0);
+			AppendFmtResponse(IsJson() ? JSON_ITEM : XML_ITEM, file.GetId(), *EncodeStr(file.GetFilename()), status);
+		}
+	}
+
+	AppendResponse(IsJson() ? "\n]" : "</data></array>\n");
 }
 
 void NzbInfoXmlCommand::AppendNzbInfoFields(NzbInfo* nzbInfo)

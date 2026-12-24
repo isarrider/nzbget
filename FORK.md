@@ -44,6 +44,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Appearance](#appearance) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – |
+| [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,599&nbsp;−245 | [#75](https://github.com/isarrider/nzbget/pull/75) | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
 | [Steps and result of the repair](#steps-and-result-of-the-repair) | +696&nbsp;−11 | [#70](https://github.com/isarrider/nzbget/pull/70) | – |
 | [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) |
@@ -61,7 +62,7 @@ The program is about 1.6 MB larger because of the built-in files. The download e
 
 **Going back to upstream:** delete the options `NzbDirSubdirs`, `TrayIcons`, `TraySpeedStyle` and `TraySpeedColor` from `nzbget.conf` first. Upstream does not know them and pauses all downloads as long as they are there.
 
-The API has five methods more: [`fileparts`](docs/api/FILEPARTS.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`checkcertificates`](docs/api/CHECKCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md).
+The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`checkcertificates`](docs/api/CHECKCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md).
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
@@ -176,6 +177,15 @@ Next to the button "RSS Feeds":
 - **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "By height" the graph is green at full speed, by the same rule as the icon in the Windows tray
 - **Lines, code only:** +782 −106
 
+### Files in the list of downloads
+
+List of downloads:
+
+- **Upstream:** Only the downloads. The files are in the dialog behind the name
+- **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there
+- **API:** New method [`completedfiles`](docs/api/COMPLETEDFILES.md)
+- **Lines, code only:** +1,323 −240
+
 ### Parts of each file
 
 Page "Files" of a download:
@@ -190,7 +200,7 @@ Page "Files" of a download:
 Downloads in post-processing, in the list of downloads:
 
 - **Upstream:** Only the current status and a percentage
-- **This fork:** A line below the name shows all steps: check, get blocks, repair, verify, unpack, finish. A click on it shows how many blocks are missing, how many repair blocks are there and on the server, whether they are enough, and the damaged files with the places of the missing blocks. If a download has several sets of par2-files, it is the set checked last
+- **This fork:** A line shows all steps: check, get blocks, repair, verify, unpack, finish. It is below the name or in the panel with the files, which opens with a click on it and shows how many blocks are missing, how many repair blocks are there and on the server, whether they are enough, and the damaged files with the places of the missing blocks. If a download has several sets of par2-files, it is the set checked last
 - **API:** New method [`repairinfo`](docs/api/REPAIRINFO.md)
 - **Lines, code only:** +576 −9
 

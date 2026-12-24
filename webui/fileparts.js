@@ -33,7 +33,8 @@ var FileParts = (new function($)
 	var REFRESH_MS = 1000;
 	var BAR_HEIGHT = 6;
 	var MAX_ROWS = 24;            // of the map; with more parts the squares get smaller
-	var SQUARES = [[11, 2], [8, 1], [5, 1]]; // size and gap in pixels
+	var SQUARES = [[15, 2], [11, 2], [8, 1], [5, 1]]; // size and gap in pixels
+	var FIRST_SQUARE = { large: 0, normal: 1, small: 2 };
 	var MB = 1024 * 1024;
 
 	// In the order of the legend. If a square stands for several parts, the state with the highest rank is shown.
@@ -42,11 +43,24 @@ var FileParts = (new function($)
 		{ key: 'm', color: '#4aa8ff', text: 'parts_memory', rank: 2 },
 		{ key: 'r', color: '#f0920f', text: 'parts_running', rank: 4 },
 		{ key: 'w', color: null, text: 'parts_waiting', rank: 3 }, // depends on the theme: CSS variable --parts-waiting
-		{ key: 'f', color: '#d9403a', text: 'parts_failed', rank: 6 },
-		{ key: 'n', color: '#8c4a9e', text: 'parts_missing', rank: 5 }
+		{ key: 'f', color: '#d9403a', text: 'parts_failed', rank: 6, optional: true },
+		{ key: 'n', color: '#8c4a9e', text: 'parts_missing', rank: 5, optional: true }
 	];
-	var STATE = {};
-	STATES.forEach(function(state) { STATE[state.key] = state; });
+	// The same for the blocks of the par-check (repairview.js)
+	var BLOCKS = [
+		{ key: 'g', color: '#3f9d4b', text: 'blocks_good', rank: 1 },
+		{ key: 'm', color: '#d9403a', text: 'blocks_missing', rank: 3, optional: true },
+		{ key: 'p', color: '#4aa8ff', text: 'blocks_repaired', rank: 2, optional: true },
+		{ key: 'u', color: null, text: 'blocks_unknown', rank: 0, optional: true }
+	];
+	var SETS = { parts: byKey(STATES), blocks: byKey(BLOCKS) };
+
+	function byKey(states)
+	{
+		var set = { list: states };
+		states.forEach(function(state) { set[state.key] = state; });
+		return set;
+	}
 
 	// Controls
 	var $Table;
@@ -58,6 +72,21 @@ var FileParts = (new function($)
 	var timer = 0;
 	var files = {};               // by ID of the file: runs [state, count], number of parts, size in bytes
 	var openFile = 0;             // the file with the map
+	var firstSquare = FIRST_SQUARE.normal;
+
+	// Also used by the files in the list of downloads (fileslist.js)
+	this.parse = parse;
+	this.drawBar = drawBar;
+	this.drawMap = drawMap;
+	this.tipHtml = tipHtml;
+	this.countsOf = countsOf;
+	this.legendHtml = legendHtml;
+
+	this.setSquares = function(size)
+	{
+		firstSquare = FIRST_SQUARE[size];
+		this.redraw();
+	};
 
 	this.init = function($table)
 	{
@@ -145,9 +174,10 @@ var FileParts = (new function($)
 		draw();
 	}
 
-	function parse(text)
+	// "set" is "parts" or "blocks"
+	function parse(text, set)
 	{
-		var file = { runs: [], count: 0, text: text };
+		var file = { runs: [], count: 0, text: text, set: SETS[set || 'parts'] };
 		text.replace(/(\d+)([a-z])/g, function(all, count, state)
 		{
 			file.runs.push([state, +count]);
@@ -209,7 +239,7 @@ var FileParts = (new function($)
 
 	function color(state)
 	{
-		return STATE[state].color || getComputedStyle($Table[0]).getPropertyValue('--parts-waiting') || '#ccc';
+		return state.color || getComputedStyle(document.documentElement).getPropertyValue('--parts-waiting') || '#ccc';
 	}
 
 	function drawBar($bar, file)
@@ -222,10 +252,10 @@ var FileParts = (new function($)
 			var start = 0;
 			file.runs.forEach(function(run)
 			{
-				var failed = run[0] === 'f' || run[0] === 'n';
+				var failed = !!file.set[run[0]].optional && run[0] !== 'u';
 				if (failed === onlyFailed)
 				{
-					context.fillStyle = color(run[0]);
+					context.fillStyle = color(file.set[run[0]]);
 					var x = start / file.count * width;
 					context.fillRect(x, 0, Math.max(run[1] / file.count * width, failed ? 2 : 0), BAR_HEIGHT);
 				}
@@ -241,7 +271,7 @@ var FileParts = (new function($)
 	{
 		var width = $map.width();
 		var layout, columns;
-		for (var i = 0; i < SQUARES.length; i++)
+		for (var i = firstSquare; i < SQUARES.length; i++)
 		{
 			layout = { square: SQUARES[i][0], step: SQUARES[i][0] + SQUARES[i][1], perSquare: 1 };
 			columns = layout.columns = Math.max(Math.floor((width + SQUARES[i][1]) / layout.step), 1);
@@ -259,7 +289,7 @@ var FileParts = (new function($)
 			var last = Math.floor((part + run[1] - 1) / layout.perSquare);
 			for (var n = Math.floor(part / layout.perSquare); n <= last; n++)
 			{
-				if (!shown[n] || STATE[run[0]].rank > STATE[shown[n]].rank)
+				if (!shown[n] || file.set[run[0]].rank > file.set[shown[n]].rank)
 				{
 					shown[n] = run[0];
 				}
@@ -271,7 +301,7 @@ var FileParts = (new function($)
 		var canvas = $('canvas', $map)[0];
 		var context = prepare(canvas, width, rows * layout.step);
 		var colors = {};
-		STATES.forEach(function(state) { colors[state.key] = color(state.key); });
+		file.set.list.forEach(function(state) { colors[state.key] = color(state); });
 		shown.forEach(function(state, n)
 		{
 			context.fillStyle = colors[state];
@@ -279,25 +309,36 @@ var FileParts = (new function($)
 		});
 		$(canvas).data('layout', layout).data('shown', shown).data('size', size);
 
+		$('.parts-legend', $map).html(legendHtml(file.set, countsOf(file), size / MB / file.count));
+	}
+
+	// How many parts of a file are in which state
+	function countsOf(file)
+	{
 		var counts = {};
 		file.runs.forEach(function(run) { counts[run[0]] = (counts[run[0]] || 0) + run[1]; });
-		$('.parts-legend', $map).html(STATES.map(function(state)
+		return counts;
+	}
+
+	// "partSize" in MB, or 0 to show no sizes
+	function legendHtml(set, counts, partSize)
+	{
+		return (set || SETS.parts).list.map(function(state)
 		{
 			// Failures only if there are any
-			if (!counts[state.key] && (state.key === 'f' || state.key === 'n'))
+			var count = counts[state.key] || 0;
+			if (!count && state.optional)
 			{
 				return '';
 			}
-			var count = counts[state.key] || 0;
-			return '<span><i style="background:' + colors[state.key] + '"></i>' + I18n.translate(state.text) + ' <b>' + count +
-				'</b>' + (count ? ' <small>' + Util.formatSizeMB(size / MB * count / file.count) + '</small>' : '') + '</span>';
-		}).join(''));
+			return '<span><i style="background:' + color(state) + '"></i>' + I18n.translate(state.text) + ' <b>' + count +
+				'</b>' + (count && partSize ? ' <small>' + Util.formatSizeMB(partSize * count) + '</small>' : '') + '</span>';
+		}).join('');
 	}
 
-	function showTip(e)
+	// Text for the square under the mouse, empty if there is none
+	function tipHtml(e, canvas, file)
 	{
-		var canvas = $(e.target).closest('.parts-map').find('canvas')[0];
-		var file = files[fileOf(canvas)];
 		var layout = $(canvas).data('layout');
 		var box = canvas.getBoundingClientRect();
 		var column = Math.floor((e.clientX - box.left) / layout.step);
@@ -305,16 +346,24 @@ var FileParts = (new function($)
 		var state = $(canvas).data('shown')[n];
 		if (!state || !file || column < 0 || column >= layout.columns || e.clientY < box.top)
 		{
-			$Tip.hide();
-			return;
+			return '';
 		}
 		// All parts but the last one have the same size, so the average is close enough.
 		var first = n * layout.perSquare + 1;
 		var last = Math.min(first + layout.perSquare - 1, file.count);
-		var title = first === last ? I18n.translate('parts_part', first, file.count) :
-			I18n.translate('parts_range', first, last, file.count);
-		$Tip.html('<b>' + title + '</b><br>' + I18n.translate(STATE[state].text) + ', ' +
-			Util.formatSizeMB($(canvas).data('size') / MB * (last - first + 1) / file.count)).show();
+		var name = file.set === SETS.blocks ? 'blocks' : 'parts';
+		var title = first === last ? I18n.translate(name + '_part', first, file.count) :
+			I18n.translate(name + '_range', first, last, file.count);
+		return '<b>' + title + '</b><br>' + I18n.translate(file.set[state].text) + ', ' +
+			Util.formatSizeMB($(canvas).data('size') / MB * (last - first + 1) / file.count);
+	}
+
+	function showTip(e)
+	{
+		var canvas = $(e.target).closest('.parts-map').find('canvas')[0];
+		var file = files[fileOf(canvas)];
+		var html = file ? tipHtml(e, canvas, file) : '';
+		$Tip.html(html).toggle(!!html);
 
 		// The dialog can be moved by a CSS transformation, so the position is relative to it.
 		var dialog = $Tip.parent()[0].getBoundingClientRect();

@@ -24,6 +24,7 @@
 
 #ifndef DISABLE_PARCHECK
 
+#include <map>
 #include <atomic>
 #include <string>
 #include <vector>
@@ -209,6 +210,10 @@ private:
 	// including of libpar2-headers into this header-file we use an empty abstract class.
 	std::unique_ptr<AbstractRepairer> m_repairer;
 
+	// The result of the files checked so far, while the check is running. Both are guarded by m_signalMtx.
+	std::unique_ptr<RepairInfo> m_runningInfo;
+	std::map<std::string, std::string> m_quickStates; // blocks of the damaged files from the quick check, by file name
+
 	std::atomic<bool> m_parQuick{false};
 	std::atomic<bool> m_parFull{false};
 
@@ -225,6 +230,9 @@ private:
 	EStatus RunParCheck(std::string parFilename);
 	int CheckIfRepairable();
 	std::shared_ptr<RepairInfo> CollectRepairInfo();
+	void StartRunningInfo();
+	void StopRunningInfo();
+	void AddToRunningInfo(const std::string& fileName, int available, int total);
 	int PreProcessPar();
 	bool LoadMainParBak();
 	int ProcessMorePars();

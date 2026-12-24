@@ -5117,5 +5117,253 @@
   "repair_good_files": {
     "message": "Good files: $1",
     "description": "Number of files without missing blocks"
+  },
+  "menu_files": {
+    "message": "Files in the list",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_show": {
+    "message": "Show the files",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_hide": {
+    "message": "Hide the files",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_loading": {
+    "message": "Loading …",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_ready": {
+    "message": "$1 files ready",
+    "description": "Files of a download in the list of downloads. $1 is a placeholder for numbers or sizes"
+  },
+  "files_ready_one": {
+    "message": "1 file ready",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_incomplete": {
+    "message": "($1 with missing parts)",
+    "description": "Files of a download in the list of downloads. $1 is a placeholder for numbers or sizes"
+  },
+  "files_partial": {
+    "message": "parts missing",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_failure": {
+    "message": "all parts missing",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_more_waiting": {
+    "message": "$1 more files waiting, $2",
+    "description": "Files of a download in the list of downloads. $1 and $2 are placeholders for numbers or sizes"
+  },
+  "files_fewer": {
+    "message": "Show fewer files",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_pars_paused": {
+    "message": "$1 repair files (par2), only loaded if needed, $2",
+    "description": "Files of a download in the list of downloads. $1 and $2 are placeholders for numbers or sizes"
+  },
+  "files_pars": {
+    "message": "$1 repair files (par2), $2",
+    "description": "Files of a download in the list of downloads. $1 and $2 are placeholders for numbers or sizes"
+  },
+  "files_part_missing": {
+    "message": "1 part missing",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_parts_missing": {
+    "message": "$1 parts missing",
+    "description": "Files of a download in the list of downloads. $1 is a placeholder for numbers or sizes"
+  },
+  "files_paused": {
+    "message": "paused",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_waiting": {
+    "message": "waiting",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_left": {
+    "message": "$1 left",
+    "description": "Files of a download in the list of downloads. $1 is a placeholder for numbers or sizes"
+  },
+  "files_first": {
+    "message": "Load this file first",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_pause": {
+    "message": "Pause this file",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_resume": {
+    "message": "Resume this file",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_delete": {
+    "message": "Delete this file from the download",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_delete_sure": {
+    "message": "Click again to delete this file",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_open": {
+    "message": "Open",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_open_title": {
+    "message": "Which downloads show their files without a click",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_open_none": {
+    "message": "None",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_open_running": {
+    "message": "Running",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_open_all": {
+    "message": "All",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_repair": {
+    "message": "Repair",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_repair_title": {
+    "message": "Open during check and repair: never, only if something is damaged, or always",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_repair_damage": {
+    "message": "Damage",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_map": {
+    "message": "Map",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_map_title": {
+    "message": "Show each part of a file as a square",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_map_click": {
+    "message": "After a click",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_map_loading": {
+    "message": "By itself",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_squares": {
+    "message": "Squares",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_squares_title": {
+    "message": "Size of the squares in the map",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_small": {
+    "message": "Small",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_normal": {
+    "message": "Normal",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_large": {
+    "message": "Large",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_done": {
+    "message": "Ready",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_done_title": {
+    "message": "Files that are finished",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_queue": {
+    "message": "Waiting",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_queue_title": {
+    "message": "How many waiting files are shown",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_all": {
+    "message": "All",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_par2": {
+    "message": "Par2",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_par2_title": {
+    "message": "Repair files",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_line": {
+    "message": "One line",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_each": {
+    "message": "Each file",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_buttons": {
+    "message": "Buttons",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_buttons_title": {
+    "message": "Buttons to load a file first, pause and delete it: never, only under the mouse, or always",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_buttons_mouse": {
+    "message": "Mouse",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_never": {
+    "message": "Never",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_always": {
+    "message": "Always",
+    "description": "Files of a download in the list of downloads"
+  },
+  "blocks_good": {
+    "message": "Good",
+    "description": "State of a block in the par-check"
+  },
+  "blocks_missing": {
+    "message": "Needs repair",
+    "description": "State of a block in the par-check"
+  },
+  "blocks_repaired": {
+    "message": "Repaired",
+    "description": "State of a block in the par-check"
+  },
+  "blocks_unknown": {
+    "message": "Place not known yet",
+    "description": "State of a block in the par-check"
+  },
+  "blocks_part": {
+    "message": "Block $1 of $2",
+    "description": "State of a block in the par-check. $1 and $2 are placeholders for numbers or sizes"
+  },
+  "blocks_range": {
+    "message": "Blocks $1 to $2 of $3",
+    "description": "State of a block in the par-check. $1 and $2 are placeholders for numbers or sizes"
+  },
+  "repair_progress": {
+    "message": "$1 of $2 files checked",
+    "description": "Par-check while it is running. $1 and $2 are placeholders for numbers or sizes"
+  },
+  "repair_so_far": {
+    "message": "missing blocks so far: $1",
+    "description": "Par-check while it is running. $1 is a placeholder for numbers or sizes"
   }
 }

@@ -224,7 +224,9 @@ $(document).ready(function()
 
 	// 4. Appearance: the settings are saved in the browser, these are the values without a saved one
 	var appearance = { Theme: 'auto', Look: 'classic', Rows: 'compact', Icons: 'classic', Volumes: 'speed',
-		StripBars: 'wide', StripNumbers: 'all', StripColor: 'blue' };
+		StripBars: 'wide', StripNumbers: 'all', StripColor: 'blue',
+		FilesOpen: 'running', FilesRepair: 'damage', FilesMap: 'loading', FilesSquares: 'normal', FilesReady: 'line',
+		FilesWaiting: '3', FilesPars: 'line', FilesButtons: 'mouse' };
 	var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
 	// Loads the colored icons that are not visible at first, so that they do not appear with a delay, for example when the
@@ -239,7 +241,7 @@ $(document).ready(function()
 		$.each(common, function(i, name) { new Image().src = 'img/common/' + name + '.svg'; });
 	}
 
-	function applyAppearance(name)
+	function applyAppearance(name, changed)
 	{
 		var value = appearance[name];
 		$('.appearance-btn[data-name="' + name + '"]').each(function()
@@ -274,6 +276,10 @@ $(document).ready(function()
 		{
 			VolumeStrip.setOption(name, value);
 		}
+		else if (name.indexOf('Files') === 0)
+		{
+			FilesList.setOption(name, value, changed);
+		}
 		else if (name === 'Rows')
 		{
 			$('html').toggleClass('roomy-rows', value === 'roomy');
@@ -303,7 +309,7 @@ $(document).ready(function()
 		var name = $(this).attr('data-name');
 		appearance[name] = $(this).attr('data-val');
 		Util.saveToLocalStorage(name, appearance[name]);
-		applyAppearance(name);
+		applyAppearance(name, true);
 	});
 });
 
@@ -993,6 +999,7 @@ var Refresher = (new function($)
 			'history', 
 			'listfiles',
 			'fileparts',
+			'completedfiles',
 			'repairinfo',
 			'log', 
 			'loadlog', 
