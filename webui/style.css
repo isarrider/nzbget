@@ -1117,8 +1117,7 @@ ul.dropdown-menu > li > a > i {
 
 /* BEGIN: Icons */
 /* One file per icon: "img/classic" and "img/flat" for the two icon styles, "img/common" for icons that look the same in
-   both. The symbols in one color (see "material-icon") stay together in "img/icons.svg": the browser loads them all when
-   the page opens, and 50 single files would take longer. */
+   both. The symbols in one color are in "img/icons" and shown with "material-icon". */
 [class^="icon-"],
 [class*=" icon-"] {
     display: inline-block;

@@ -141,15 +141,17 @@ Use `snake_case` and keep keys short but descriptive.
 1. Find the icon name on https://fonts.google.com/icons (Material Symbols, Outlined).
 2. Download the SVG:
    `https://raw.githubusercontent.com/google/material-design-icons/master/symbols/web/<name>/materialsymbolsoutlined/<name>_24px.svg`
-3. Take the `<path d="..."/>` from it and append to `webui/img/icons.svg`:
-   `<symbol id="<name>" viewBox="0 -960 960 960"><path d="..."/></symbol>`
-4. Use it: `<i class="material-icon"><svg aria-hidden="true"><use href="img/icons.svg#<name>"></use></svg></i>`
+3. Save it as `webui/img/icons/<name>.svg`, with `id="icon"` and without `width` and `height`:
+   `<svg xmlns="http://www.w3.org/2000/svg" id="icon" viewBox="0 -960 960 960"><path d="..."/></svg>`
+4. Use it: `<i class="material-icon"><svg aria-hidden="true"><use href="img/icons/<name>.svg#icon"></use></svg></i>`,
+   or `Util.iconUrl('<name>')` in scripts. If only scripts use it, also add it to `ScriptSymbols` in `index.html`, so
+   that it is loaded when the page opens.
 
 Icons with their own colors are single files: `webui/img/classic` and `webui/img/flat` for the two icon styles, and
 `webui/img/common` for icons that look the same in both. They are assigned in the section "Icons" of `style.css`.
 
 The icon is sized by CSS (`.material-icon` is 16x16) — `font-size` no longer has any effect.
-Keep `aria-hidden="true"` on the `<svg>`: the sprite dropped the ligature text node that used to
+Keep `aria-hidden="true"` on the `<svg>`: the SVG icons dropped the ligature text node that used to
 act as a fallback accessible name. If the icon is the only content of a control, give the control
 a `title` / `data-i18n-title` (and, for JS-built markup, an `aria-label`) and add the new key to
 `webui/locales.source.json`.

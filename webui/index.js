@@ -226,6 +226,18 @@ $(document).ready(function()
 	var appearance = { Theme: 'auto', Look: 'classic', Rows: 'compact', Icons: 'classic', SpeedGraph: 'off', Volumes: 'speed' };
 	var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
+	// Loads the colored icons that are not visible at first, so that they do not appear with a delay, for example when the
+	// mouse is over the big button. The symbols in one color are all in index.html, there the browser does it by itself.
+	function loadIcons(style)
+	{
+		var icons = ['clear', 'clear-focus', 'download-active', 'download-active-hover', 'download-paused',
+			'download-paused-hover', 'plane', 'time', 'time-orange', 'truck'];
+		var common = ['check', 'check-dark', 'check-phone', 'check-remove', 'check-remove-dark', 'priority-force',
+			'priority-high', 'priority-low', 'priority-normal', 'priority-very-high', 'priority-very-low'];
+		$.each(icons, function(i, name) { new Image().src = 'img/' + style + '/' + name + '.svg'; });
+		$.each(common, function(i, name) { new Image().src = 'img/common/' + name + '.svg'; });
+	}
+
 	function applyAppearance(name)
 	{
 		var value = appearance[name];
@@ -246,6 +258,7 @@ $(document).ready(function()
 		else if (name === 'Icons')
 		{
 			$('html').toggleClass('flat-icons', value === 'flat');
+			loadIcons(value);
 		}
 		else if (name === 'Look')
 		{
