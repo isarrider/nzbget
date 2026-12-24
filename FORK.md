@@ -33,6 +33,9 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [One library for regular expressions](#one-library-for-regular-expressions) | [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) |
 | 🟡 | [Speed in the Windows tray](#speed-in-the-windows-tray) | [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) |
 | 🟡 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) |
+| 🟡 | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) |
+| 🟡 | [Buttons stay visible](#buttons-stay-visible) | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) |
+| 🟡 | Volume of today and what is left of the daily quota, part of the [strip](#strip-with-live-graph) | [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) |
 
 ## Breaking changes compared to upstream
 
@@ -67,7 +70,7 @@ Downloads that work, and data that stays.
 | Change | Lines | Size | Fork | Upstream | Breaking |
 |---|---|---|---|---|---|
 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – | – |
-| [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – | – |
+| [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | 🟡 [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) | – |
 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | – |
 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | – |
 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | +362&nbsp;−22 | +4&nbsp;KB | [#54](https://github.com/isarrider/nzbget/pull/54) | – | – |
@@ -83,9 +86,9 @@ What you see and can set.
 | [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,749&nbsp;−282 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107) | – | – |
 | [Steps and result of the repair](#steps-and-result-of-the-repair) | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – | – |
 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – | – |
-| [Strip with live graph](#strip-with-live-graph) | +980&nbsp;−122 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – | – |
+| [Strip with live graph](#strip-with-live-graph) | +980&nbsp;−122 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | 🟡 [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | – |
 | [Lists without pages](#lists-without-pages) | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – | – |
-| [Buttons stay visible](#buttons-stay-visible) | +48&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – | – |
+| [Buttons stay visible](#buttons-stay-visible) | +48&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | 🟡 [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | +8&nbsp;KB | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | 🟡 [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) | [↩️](#breaking-changes-compared-to-upstream) |
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | 🟡 [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | – |
@@ -150,6 +153,9 @@ Each branch has only this one change on top of the upstream version, except #115
 - **#1155:** `feature/single-regex-library`
 - **#1156:** `feature/tray-speed-icon`. Off by default there (`TrayIcons=nzbget`), in this fork it is on.
 - **#1157:** `feature/svg-icons-files`. Only the classic icons, in `webui/img/icons`. This fork has them in `webui/img/classic`, so after upstream has merged it: keep the version of this fork and delete the second copies.
+- **#1158:** `bugfix/unlisted-segments-health`. The same code as in this fork
+- **#1159:** `feature/list-buttons-stay-visible`. Other code than in this fork, because the page selection is above the list there. After upstream has merged it: keep the version of this fork
+- **#1160:** `feature/show-daily-quota`. Only the volume of today and the daily quota, in the top bar and the statistics dialog, because upstream has no strip. After upstream has merged it: keep the version of this fork
 
 `feature/statistics-backup` (daily backup of the statistics) needs the code of #1141. It can be offered after upstream has merged that one.
 
