@@ -238,18 +238,6 @@
     "message": "Modern",
     "description": "Button for the flat look with rounded tables"
   },
-  "menu_rows": {
-    "message": "Rows",
-    "description": "Header for the row height of the tables in the settings menu"
-  },
-  "rows_compact": {
-    "message": "Compact",
-    "description": "Button for low table rows"
-  },
-  "rows_roomy": {
-    "message": "Roomy",
-    "description": "Button for high table rows"
-  },
   "menu_volumes": {
     "message": "Strip",
     "description": "Header in the menu for the settings of the strip with speed and volumes next to the button \"RSS Feeds\""
