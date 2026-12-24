@@ -62,11 +62,12 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | [↩️](#breaking-changes-compared-to-upstream) |
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – | – |
 | [Appearance](#appearance) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – | – |
+| [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | [#77](https://github.com/isarrider/nzbget/pull/77) | – | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – | – |
 | [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,599&nbsp;−245 | [#75](https://github.com/isarrider/nzbget/pull/75) | – | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – | – |
-| [Steps and result of the repair](#steps-and-result-of-the-repair) | +696&nbsp;−11 | [#70](https://github.com/isarrider/nzbget/pull/70) | – | – |
+| [Steps and result of the repair](#steps-and-result-of-the-repair) | +934&nbsp;−14 | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – | – |
 | [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | – |
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – | [↩️](#breaking-changes-compared-to-upstream) |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | – |
@@ -179,6 +180,13 @@ Settings for the web-interface, in the menu at the top right. They are saved in 
 - **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), table rows (compact or roomy), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
 - **Lines, code only:** +794 −102
 
+### Remaining time in the browser tab
+
+Title of the browser tab, option `WindowTitle` of the web-interface:
+
+- **Upstream:** Number of downloads and speed
+- **This fork:** Remaining time first, then speed and number of downloads, e.g. `4m 35s - 61.2 MB/s - [3] NZBGet`. An own title is kept
+
 ### Page "Status and Statistics"
 
 Status of the program and data volumes:
@@ -219,8 +227,9 @@ Downloads in post-processing, in the list of downloads:
 
 - **Upstream:** Only the current status and a percentage
 - **This fork:** A line shows all steps: check, get blocks, repair, verify, unpack, finish. It is below the name or in the panel with the files, which opens with a click on it and shows how many blocks are missing, how many repair blocks are there and on the server, whether they are enough, and the damaged files with the places of the missing blocks. If a download has several sets of par2-files, it is the set checked last
+- **Memory and CPU:** Before the repair it shows how much memory it needs, how often it has to read the files, and which `ParBuffer` would be faster. During the repair it shows the use of CPU and memory
 - **API:** New method [`repairinfo`](docs/api/REPAIRINFO.md)
-- **Lines, code only:** +576 −9
+- **Lines, code only:** +746 −12
 
 ### New options of each version
 

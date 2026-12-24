@@ -600,6 +600,9 @@ std::shared_ptr<RepairInfo> ParChecker::CollectRepairInfo()
 	info->blockSize = repairer->mainpacket ? static_cast<int64_t>(repairer->mainpacket->BlockSize()) : 0;
 	info->missingBlocks = static_cast<int>(repairer->missingblockcount);
 	info->repairBlocks = static_cast<int>(repairer->recoverypacketmap.size());
+	info->plan = RepairPlan::Calc(info->blockSize, info->missingBlocks, repairer->sourceblockcount,
+		static_cast<int64_t>(repairer->m_commandLine.GetMemoryLimit()));
+	info->threads = repairer->m_threadsToUse;
 
 	for (Par2::Par2RepairerSourceFile* sourceFile : repairer->sourcefiles)
 	{

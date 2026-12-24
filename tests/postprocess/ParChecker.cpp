@@ -317,4 +317,30 @@ BOOST_AUTO_TEST_CASE(ParCheckerGetBlockSizeTest)
 	BOOST_CHECK_EQUAL(parChecker.GetBlockSize(), 0u);
 }
 
+BOOST_AUTO_TEST_CASE(RepairPlanTest)
+{
+	constexpr int64_t MB = 1024 * 1024;
+
+	// 21 missing blocks of 700,000 bytes, 47 buffers
+	RepairPlan plan = RepairPlan::Calc(700000, 21, 380, 250 * MB);
+	BOOST_CHECK_EQUAL(plan.passes, 1);
+	BOOST_CHECK_EQUAL(plan.memory, 700000 * 47);
+	BOOST_CHECK_EQUAL(plan.memoryForBestPlan, plan.memory);
+
+	plan = RepairPlan::Calc(700000, 21, 380, 16 * MB);
+	BOOST_CHECK_EQUAL(plan.passes, 2);
+	BOOST_CHECK(plan.memory <= 16 * MB);
+	BOOST_CHECK_EQUAL(plan.bestPasses, 1);
+	BOOST_CHECK_EQUAL(RepairPlan::Calc(700000, 21, 380, plan.memoryForBestPlan).passes, 1);
+
+	// larger blocks than the library handles at once
+	plan = RepairPlan::Calc(100 * MB, 1, 3, 100000 * MB);
+	BOOST_CHECK_EQUAL(plan.passes, 4);
+	BOOST_CHECK_EQUAL(plan.bestPasses, 4);
+
+	BOOST_CHECK_EQUAL(RepairPlan::Calc(700000, 0, 380, 16 * MB).passes, 0);
+	BOOST_CHECK_EQUAL(RepairPlan::Calc(0, 0, 0, 0).passes, 0);
+	BOOST_CHECK_EQUAL(RepairPlan::Calc(700000, 21, 380, 1).passes, 0);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

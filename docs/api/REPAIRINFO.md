@@ -20,6 +20,16 @@ checked last.
   check is running, the other fields are about the files checked so far.
 - **CheckedFiles**, **TotalFiles** `(int)` - Progress of the check. Both are `0` before it has started.
 - **Repaired** `(bool)` - `true` if the missing blocks have been repaired.
+- **Threads** `(int)` - Threads used for the repair.
+- **Passes** `(int)` - How often the repair reads all files. More than once if the option `ParBuffer` is too small for
+  the missing blocks. `0` if there is nothing to repair.
+- **MemoryMB** `(int)` - Memory needed by the repair.
+- **BestPasses**, **BestMemoryMB** `(int)` - The smallest possible number of passes, and the value of `ParBuffer` for it.
+- **CpuCores** `(int)` - Number of logical cores.
+- **CpuTimeMs**, **ClockMs** `(int)` - CPU time used by all threads of NZBGet, and the current time, both in milliseconds.
+  The use of the CPU between two calls is the difference of the first divided by the difference of the second: `1` is one
+  core. Both have 31 bits and start again at `0`.
+- **ProcessMemoryMB** `(int)` - Memory used by NZBGet in total, `0` if unknown (not on Windows and Linux).
 - **BlockSizeLo**, **BlockSizeHi** `(int)` - Size of a block in bytes, low and high 32-bits of 64-bit value.
 - **MissingBlocks** `(int)` - Blocks that are missing or damaged in all files.
 - **RepairBlocks** `(int)` - Repair blocks in the par2-files loaded so far. A repair needs at least as many as there are

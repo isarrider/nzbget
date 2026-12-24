@@ -22,6 +22,43 @@
 #include <string>
 #include <vector>
 
+/// What a repair needs. The same calculation as in Par2Repairer::AllocateBuffers of par2cmdline-turbo: the repair keeps all
+/// missing blocks in memory and some buffers for reading. If that is more than the option ParBuffer allows, it works on
+/// a part of each block only and reads all files again for the next part.
+struct RepairPlan
+{
+	int64_t memory = 0;			  // in bytes
+	int64_t memoryForBestPlan = 0; // with as few passes as possible
+	int passes = 0;				  // how often all files are read, 0 if there is nothing to repair
+	int bestPasses = 0;
+
+	static constexpr RepairPlan Calc(int64_t blockSize, int64_t missingBlocks, int64_t sourceBlocks, int64_t limit)
+	{
+		constexpr int64_t TRANSFER_BUFFERS = 2;					  // NUM_TRANSFER_BUFFERS
+		constexpr int64_t STAGING_BUFFERS = int64_t{12} * 2;	  // NUM_PARPAR_BUFFERS * 2
+		constexpr int64_t MAX_CHUNK = int64_t{32} * 1024 * 1024; // MAX_CHUNK_SIZE
+
+		RepairPlan plan;
+		if (blockSize <= 0 || missingBlocks <= 0)
+		{
+			return plan;
+		}
+		const int64_t buffers = missingBlocks + TRANSFER_BUFFERS + (sourceBlocks + 1 < STAGING_BUFFERS ? sourceBlocks + 1 : STAGING_BUFFERS);
+		const int64_t bestChunk = blockSize < MAX_CHUNK ? blockSize : MAX_CHUNK;
+		int64_t chunk = blockSize * buffers > limit ? (limit / buffers) & ~int64_t{3} : blockSize;
+		chunk = chunk < bestChunk ? chunk : bestChunk;
+		if (chunk <= 0)
+		{
+			return plan;
+		}
+		plan.memory = chunk * buffers;
+		plan.memoryForBestPlan = bestChunk * buffers;
+		plan.passes = static_cast<int>((blockSize + chunk - 1) / chunk);
+		plan.bestPasses = static_cast<int>((blockSize + bestChunk - 1) / bestChunk);
+		return plan;
+	}
+};
+
 /// What the par-check has found, for the web-interface. Written once and then only read, so it is shared between the
 /// threads without a lock.
 struct RepairInfo
@@ -45,6 +82,8 @@ struct RepairInfo
 	int checkedFiles = 0;
 	int totalFiles = 0;
 	bool repaired = false;
+	RepairPlan plan;
+	int threads = 0;
 	std::vector<File> damagedFiles;
 };
 
