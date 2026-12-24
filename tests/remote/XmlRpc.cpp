@@ -326,7 +326,7 @@ BOOST_AUTO_TEST_CASE(TestMethodDeniedForRestrictedUser)
 		"downloadextension", "updateextension", "deleteextension", "testextension",
 		"startscript", "logscript",
 		// "previewfeed" and "testserver" accept client-supplied targets/credentials: administrators only.
-		"previewfeed", "testserver", "checkcertificates", "downloadcertificates",
+		"previewfeed", "testserver", "downloadcertificates",
 		// Diagnostic and speed-test operations that write to disk, run scripts, pause downloads, or fetch arbitrary URLs.
 		"readurl", "checkupdates", "testserverspeed", "testdiskspeed", "testnetworkspeed",
 	};

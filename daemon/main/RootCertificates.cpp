@@ -23,6 +23,7 @@
 #include <chrono>
 #include <future>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <utility>
 #include <vector>
@@ -58,8 +59,9 @@ std::mutex g_downloadMutex;
 std::string g_downloaded;
 time_t g_downloadTime = 0;
 
-// Longer than a server needs to answer, shorter than a person wants to wait for the button.
-constexpr std::chrono::seconds CHECK_TIMEOUT{10};
+// For each step of a connection. Much longer than a server needs to answer. The start of the program waits for the check,
+// so a server that is down must not hold it up for long.
+constexpr std::chrono::seconds CHECK_TIMEOUT{4};
 
 void SetSource(CertMonitor::Source source, const std::string& content, time_t downloaded, const std::string& file = "")
 {
@@ -126,6 +128,46 @@ void KeepDownloaded(const std::string& content)
 	CertMonitor::Instance().AddEvent(CertMonitor::Kind::Good,
 		"Downloaded: " + std::to_string(content.size() / 1024) + " KB, " +
 		std::to_string(CertMonitor::Instance().GetRoots().facts.count) + " certificates");
+}
+
+// A proxy on the same computer, which does the encryption itself.
+bool IsThisComputer(const std::string& host)
+{
+	return host == "localhost" || host == "::1" || host.starts_with("127.");
+}
+
+// Returns true if an encrypted connection was possible, with a certificate that was accepted or does not have to be.
+bool CheckServer(const network::nntp::ServerCheck& check, const std::string& name)
+{
+	const network::nntp::SessionOutcome result =
+		g_App.load()->GetComponent<network::nntp::NntpComponent>().TestServer(check);
+	// The later phases are reached only after the encryption has started.
+	if (result.Ok() || result.phase != network::nntp::Phase::Connect)
+	{
+		return true;
+	}
+
+	const std::string text = result.Describe("news server " + name, check.host);
+	if (result.error == network::Error::TlsVerifyFailed)
+	{
+		// Already remembered with the reason, see TlsTransport.
+		const std::optional<CertMonitor::Connection> last = CertMonitor::Instance().GetEncrypted(check.host);
+		warn("The certificate of news server %s (%s) was refused, nothing is downloaded from it: %s", name.c_str(),
+			check.host.c_str(), last && !last->reason.empty() ? last->reason.c_str() : text.c_str());
+	}
+	else if (result.error == network::Error::TlsHandshakeFailed)
+	{
+		CertMonitor::Instance().OnFailed(check.host, "the server does not offer it on port " + std::to_string(check.port));
+		warn("News server %s (%s) offers no encrypted connection on port %i, nothing is downloaded from it", name.c_str(),
+			check.host.c_str(), check.port);
+	}
+	else
+	{
+		// Not reachable: this says nothing about its encryption.
+		CertMonitor::Instance().AddEvent(CertMonitor::Kind::Bad, text);
+		warn("%s", text.c_str());
+	}
+	return false;
 }
 
 } // namespace
@@ -230,18 +272,37 @@ bool Refresh(std::string& error)
 
 void CheckServers()
 {
-	std::vector<std::future<void>> checks;
+	CertMonitor& monitor = CertMonitor::Instance();
+	monitor.ForgetPlain();
+
+	std::vector<std::future<bool>> checks;
 	std::set<std::string> hosts;
+	int plain = 0;
 	for (const auto& server : *g_ServerPool->GetServers())
 	{
 		const std::string host = server->GetHost();
+		if (!server->GetActive() || host.empty())
+		{
+			continue;
+		}
+		if (!server->GetTls())
+		{
+			if (!IsThisComputer(host))
+			{
+				++plain;
+				monitor.OnPlain(host);
+				warn("News server %s (%s) is used without encryption: user name, password and downloads can be read on the "
+					"way. Turn on the option \"Encryption\" of this server", server->GetName(), host.c_str());
+			}
+			continue;
+		}
 		// Often two servers in the settings have the same address, e.g. with different accounts.
-		if (!server->GetActive() || !server->GetTls() || host.empty() || !hosts.insert(host).second)
+		if (!hosts.insert(host).second)
 		{
 			continue;
 		}
 
-		// Without user name and password: only the certificate is of interest, and a login could go over the limit of
+		// Without user name and password: only the encryption is of interest, and a login could go over the limit of
 		// connections of the account. The answer of the server after the encryption has started does not matter.
 		network::nntp::ServerCheck check{
 			.host = host,
@@ -253,25 +314,52 @@ void CheckServers()
 			.tls = true};
 		// One thread each: a server that does not answer must not hold up the others.
 		checks.push_back(std::async(std::launch::async,
-			[check = std::move(check)]
-			{
-				const network::nntp::SessionOutcome result =
-					g_App.load()->GetComponent<network::nntp::NntpComponent>().TestServer(check);
-				// A refused certificate is already in the log, see TlsTransport.
-				if (result.phase == network::nntp::Phase::Connect && !result.Ok() &&
-					result.error != network::Error::TlsVerifyFailed)
-				{
-					CertMonitor::Instance().AddEvent(CertMonitor::Kind::Bad,
-						result.Describe("server", check.host));
-				}
-			}));
+			[check = std::move(check), name = std::string(server->GetName())] { return CheckServer(check, name); }));
 	}
-	for (std::future<void>& check : checks)
+
+	int encrypted = 0;
+	for (std::future<bool>& check : checks)
 	{
-		check.get();
+		encrypted += check.get() ? 1 : 0;
 	}
-	CertMonitor::Instance().AddEvent(CertMonitor::Kind::Info,
-		checks.empty() ? "No active news server uses encryption" : "Servers checked: " + std::to_string(checks.size()));
+
+	const int all = static_cast<int>(checks.size()) + plain;
+	if (all > 0)
+	{
+		const std::string text = "News servers checked: " + std::to_string(encrypted) + " of " + std::to_string(all) +
+			" with an encrypted connection";
+		info("%s", text.c_str());
+		monitor.AddEvent(encrypted == all ? CertMonitor::Kind::Good : CertMonitor::Kind::Bad, text);
+	}
+}
+
+int CountUnsafeServers()
+{
+	const CertMonitor& monitor = CertMonitor::Instance();
+	std::set<std::string> plain;
+	std::set<std::string> broken;
+	for (const auto& server : *g_ServerPool->GetServers())
+	{
+		const std::string host = server->GetHost();
+		if (!server->GetActive() || host.empty())
+		{
+			continue;
+		}
+		if (!server->GetTls())
+		{
+			if (!IsThisComputer(host))
+			{
+				plain.insert(host);
+			}
+			continue;
+		}
+		const std::optional<CertMonitor::Connection> last = monitor.GetEncrypted(host);
+		if (last && (last->verdict == CertMonitor::Verdict::Refused || last->verdict == CertMonitor::Verdict::Failed))
+		{
+			broken.insert(host);
+		}
+	}
+	return static_cast<int>(plain.size() + broken.size());
 }
 
 } // namespace RootCertificates

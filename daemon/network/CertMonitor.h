@@ -21,6 +21,7 @@
 #include <ctime>
 #include <deque>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -66,10 +67,12 @@ public:
 	{
 		Accepted,
 		Refused,
-		NotChecked // connected, but checking is off for this server or for all
+		NotChecked, // connected, but checking is off for this server or for all
+		Failed,		// the server does not offer encryption, or none that works here
+		Plain		// encryption is off in the settings of this server
 	};
 
-	/// The last encrypted connection to one server.
+	/// The last connection to one server. The names of the verdicts are used in the API too.
 	struct Connection
 	{
 		std::string host;
@@ -77,7 +80,7 @@ public:
 		std::string issuer;		   // who signed the certificate, e.g. "Let's Encrypt R12"
 		std::time_t validUntil{0}; // 0 if the server sent no certificate
 		std::string protocol;	   // "TLSv1.3"; empty if refused
-		std::string reason;		   // why it was refused
+		std::string reason;		   // why it was refused or has failed
 		std::time_t time{0};
 	};
 
@@ -109,6 +112,7 @@ public:
 
 	static CertMonitor& Instance();
 	static const char* SourceName(Source source);
+	static const char* VerdictName(Verdict verdict);
 
 	void SetRoots(Roots roots);
 	Roots GetRoots() const;
@@ -122,6 +126,18 @@ public:
 	/// Call if the certificate of a server was refused. OpenSSL does not keep the certificate in this case, the caller
 	/// gets it from the verify callback; nullptr if the server sent none.
 	void OnRefused(const std::string& host, X509* certificate, const std::string& reason);
+
+	/// Call if encryption was not possible for another reason than the certificate.
+	void OnFailed(const std::string& host, const std::string& reason);
+
+	/// Call for a news server that is used without encryption.
+	void OnPlain(const std::string& host);
+
+	/// Removes the servers without encryption from the list, before they are added again: the settings may have changed.
+	void ForgetPlain();
+
+	/// The last encrypted connection to this server, nothing if there was none.
+	std::optional<Connection> GetEncrypted(const std::string& host) const;
 
 	State GetState() const;
 

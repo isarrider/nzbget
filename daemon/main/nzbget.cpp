@@ -871,6 +871,12 @@ void NZBGet::Run()
 {
 	ProcessDirect();
 
+	if (m_options->GetServerMode())
+	{
+		// Before the remote server too: a program that adds a download must not find an empty queue meanwhile.
+		RootCertificates::CheckServers();
+	}
+
 	StartRemoteServer();
 	StartFrontend();
 

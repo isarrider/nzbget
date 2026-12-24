@@ -35,9 +35,15 @@ void Load(Options& options, bool serverMode);
 // did not work, then the present ones stay in use. Not possible if a file is used or if checking is off.
 bool Refresh(std::string& error);
 
-// Connects to all active news servers with encryption, without logging in, and waits until all of them have answered.
-// The results are in CertMonitor.
+// Connects to all active news servers, without logging in, and waits until all of them have answered. Warns about every
+// server without a protected connection. The results are in CertMonitor. Called at the start and after every reload before
+// anything is downloaded, and after the certificates were downloaded again.
+// This is an early warning only: the certificate of a server is checked again for every single connection.
 void CheckServers();
+
+// Number of active news servers that have no protected connection: encryption is off or not possible, or the certificate
+// was refused.
+int CountUnsafeServers();
 
 } // namespace RootCertificates
 
