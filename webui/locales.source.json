@@ -323,7 +323,7 @@
     "description": "Button for bars with a color that depends on the speed or the volume"
   },
   "strip_color_speed_title": {
-    "message": "Red if low, then orange and yellow, green at the top",
+    "message": "Red if slow, then orange and yellow, green at full speed",
     "description": "Tooltip of the button for bars with a color that depends on the speed or the volume"
   },
   "volumes_speed": {
