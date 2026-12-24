@@ -180,6 +180,7 @@ void Options::Init(const char* exeName, const char* configFilename, bool noConfi
 	m_appDir = *filename;
 
 	SetOption(APPVERSION.data(), Util::VersionRevision());
+	SetOption(APPBUILD.data(), Util::BuildInfo());
 
 	InitDefaults();
 
@@ -1608,7 +1609,8 @@ bool Options::SplitOptionString(const char* option, CString& optName, CString& o
 bool Options::ValidateOptionName(const char* optname, const char* optvalue)
 {
 	if (!strcasecmp(optname, CONFIGFILE.data()) || !strcasecmp(optname, APPBIN.data()) ||
-		!strcasecmp(optname, APPDIR.data()) || !strcasecmp(optname, APPVERSION.data()))
+		!strcasecmp(optname, APPDIR.data()) || !strcasecmp(optname, APPVERSION.data()) ||
+		!strcasecmp(optname, APPBUILD.data()))
 	{
 		// read-only options
 		return false;

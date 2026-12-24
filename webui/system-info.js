@@ -673,7 +673,8 @@ var SystemInfo = (new function($)
 
 	function renderAppVersion(version)
 	{
-		$SysInfo_AppVersion.text(version);
+		var build = Options.option('Build');
+		$SysInfo_AppVersion.text(version + (build ? ' (' + build + ')' : ''));
 		var updateBtn = $('<button type="button" class="btn btn-default" data-i18n="btn_updates"></button>');
 		updateBtn.css('margin-left', '5px');
 		updateBtn.on('click', Config.checkUpdates);

@@ -245,6 +245,13 @@ public:
 	*/
 	static const char* VersionRevision() { return VersionRevisionBuf; }
 
+	/*
+	* Returns the commit the program is built from, formatted like "#102, 2026-12-24, 4e26e97d":
+	* the last merged pull request or the branch, the date and the hash. Empty if it was built without git.
+	* Separate from the version, because other programs read that one.
+	*/
+	static const char* BuildInfo();
+
 	static char VersionRevisionBuf[100];
 
 	static void Init();

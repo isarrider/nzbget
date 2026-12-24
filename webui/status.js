@@ -578,6 +578,8 @@ var StatusPage = (new function($)
 {
 	'use strict';
 
+	var COMMIT_URL = 'https://github.com/isarrider/nzbget/commit/';
+
 	// Writes a value into the row with the text "key" of a table, the row is made if it does not exist yet.
 	// With null as value the row is hidden. Only changed values are written, so that text can be selected.
 	function setRow(table, key, value)
@@ -661,6 +663,16 @@ var StatusPage = (new function($)
 		return new Date(now.getFullYear(), now.getMonth() + (now.getDate() >= day ? 1 : 0), day);
 	}
 
+	// The commit the program is built from, e.g. "#102, 2026-12-24, 4e26e97d", with a link to it. null if it is not known.
+	function buildInfo()
+	{
+		var build = Options.option('Build');
+		return !build ? null : Util.textToHtml(build).replace(/[0-9a-f]{8,}$/, function(hash)
+		{
+			return '<a href="' + COMMIT_URL + hash + '" target="_blank" rel="noopener">' + hash + '</a>';
+		});
+	}
+
 	this.redraw = function()
 	{
 		var status = Status.status;
@@ -693,6 +705,7 @@ var StatusPage = (new function($)
 
 		table = '#StatusTable_Program';
 		setRow(table, 'stat_nzbget_version', Util.textToHtml(Options.option('Version')));
+		setRow(table, 'stat_build', buildInfo());
 		setRow(table, 'stat_uptime', Util.formatTimeHMS(status.UpTimeSec));
 		setRow(table, 'stat_download_time', Util.formatTimeHMS(status.DownloadTimeSec));
 		setRow(table, 'stat_disk_space', diskBar(status));

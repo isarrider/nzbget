@@ -88,6 +88,19 @@ configure_file(
 	${CMAKE_BINARY_DIR}/config.h
 )
 
+# The commit the program is built from, for the web-interface and the log
+find_package(Git QUIET)
+add_custom_target(build_info
+	COMMAND ${CMAKE_COMMAND}
+		-DGIT=${GIT_EXECUTABLE}
+		-DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+		-DOUTPUT=${CMAKE_BINARY_DIR}/build_info.h
+		-P ${CMAKE_SOURCE_DIR}/cmake/BuildInfo.cmake
+	BYPRODUCTS ${CMAKE_BINARY_DIR}/build_info.h
+	VERBATIM
+)
+add_dependencies(libnzbget build_info)
+
 if(EXTERNAL_DEPS)
 	add_dependencies(libnzbget ${EXTERNAL_DEPS})
 endif()

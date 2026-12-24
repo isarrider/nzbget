@@ -1194,6 +1194,10 @@
     "message": "Best month",
     "description": "Month with the most data"
   },
+  "stat_build": {
+    "message": "Build",
+    "description": "Label for the commit the program is built from, e.g. #102, 2026-12-24, 4e26e97d"
+  },
   "stat_nzbget_version": {
     "message": "NZBGet version",
     "description": "Label for the NZBGet version stat"

@@ -39,6 +39,7 @@ public:
 	static constexpr std::string_view APPBIN = "AppBin";
 	static constexpr std::string_view APPDIR = "AppDir";
 	static constexpr std::string_view APPVERSION = "Version";
+	static constexpr std::string_view APPBUILD = "Build";
 	static constexpr std::string_view MAINDIR = "MainDir";
 	static constexpr std::string_view DESTDIR = "DestDir";
 	static constexpr std::string_view INTERDIR = "InterDir";

@@ -2349,7 +2349,7 @@ var Config = (new function($)
 	// Checks if there are obsolete or invalid options
 	function invalidOptionsExist()
 	{
-		var hiddenOptions = ['ConfigFile', 'AppBin', 'AppDir', 'Version'];
+		var hiddenOptions = ['ConfigFile', 'AppBin', 'AppDir', 'Version', 'Build'];
 
 		for (var i=0; i < Options.options.length; i++)
 		{
