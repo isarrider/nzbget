@@ -2,7 +2,7 @@
 
 This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork of [nzbgetcom/nzbget](https://github.com/nzbgetcom/nzbget). It follows the upstream branch `develop` and adds the changes below. It is not an official version: please report problems with these changes here, not upstream.
 
-- **Based on:** upstream `develop` at [`5a23e253`](https://github.com/nzbgetcom/nzbget/commit/5a23e253) (24 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
+- **Based on:** upstream `develop` at [`8d4290b6`](https://github.com/nzbgetcom/nzbget/commit/8d4290b6) (24 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
 - **All differences:** [compare the fork with upstream](https://github.com/nzbgetcom/nzbget/compare/develop...isarrider:nzbget:develop)
 
 ## Status in upstream
@@ -15,11 +15,17 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | ✅ | File names are found in very long subjects without a crash | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
 | ✅ | Lower priorities use the idle connections of a download that waits for its last articles | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
 | ✅ | Sharp icons in the web-interface with a screen scaling of 125 % and 150 % | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) |
+| ✅ | No crash while starting if a quota is set | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
 | 🟡 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
 | 🟡 | [Web-interface built into the program](#web-interface-built-into-the-program) | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
 | 🟡 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
 | 🟡 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
-| 🟡 | [No crash while starting with a quota](#no-crash-while-starting-with-a-quota) | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
+| 🟡 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) |
+| 🟡 | [New options of each version](#new-options-of-each-version) | [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) |
+| 🟡 | [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) |
+| 🟡 | [Dark theme without white parts](#dark-theme-without-white-parts) | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) |
+| 🟡 | [Smaller browser icons](#smaller-browser-icons) | [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) |
+| 🟡 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
 
 ## Differences in `develop`
 
@@ -30,23 +36,22 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +205&nbsp;−7 | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | [#52](https://github.com/isarrider/nzbget/pull/52) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
-| [No crash while starting with a quota](#no-crash-while-starting-with-a-quota) | +7&nbsp;−5 | [#53](https://github.com/isarrider/nzbget/pull/53) | 🟡 [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | +362&nbsp;−22 | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
-| [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
-| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
-| [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | – |
+| [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) |
+| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) |
+| [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
 | [Appearance](#appearance) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
 | [Steps and result of the repair](#steps-and-result-of-the-repair) | +696&nbsp;−11 | [#70](https://github.com/isarrider/nzbget/pull/70) | – |
-| [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | – |
+| [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) |
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – |
-| [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
+| [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) |
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – |
-| [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
+| [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +2,608&nbsp;−232 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71) | – |
 
@@ -64,13 +69,20 @@ More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [f
 
 ### Branches of the upstream pull requests
 
-Each branch has only this one fix on top of the upstream version:
+Each branch has only this one change on top of the upstream version:
 
 - **#1135:** `fix/rpc-csrf-content-type`
 - **#1137:** `feature/built-in-webui`. This fork ignores the files on disk, so expect conflicts, e.g. in `daemon/remote/WebServer.cpp`, after upstream has merged it: keep the version of this fork.
 - **#1138:** `bugfix/endless-article-retry`
 - **#1141:** `bugfix/keep-state-files-on-full-disk`
-- **#1142:** `bugfix/crash-with-quota-on-startup`
+- **#1144:** `feature/delete-nzb-after-success`
+- **#1145:** `feature/new-options-page`
+- **#1146:** `feature/allow-empty-script-and-inter-dir`
+- **#1147:** `bugfix/dark-theme-white-parts`
+- **#1148:** `feature/svg-favicon`
+- **#1149:** `feature/nzbdir-ignore-subdirs`
+
+`feature/statistics-backup` (daily backup of the statistics) needs the code of #1141. It can be offered after upstream has merged that one.
 
 `feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in #1131.
 
@@ -99,14 +111,6 @@ Queue, history, feeds and statistics (`QueueDir`) when the disk is full:
 - **Upstream:** The failed write is not noticed, and the empty file replaces the good one. After a restart everything is gone
 - **This fork:** The old files stay until the new ones are written completely, and the save is repeated once there is space
 - **Lines, code only:** +73 −9
-
-### No crash while starting with a quota
-
-With `MonthlyQuota` or `DailyQuota`:
-
-- **Upstream:** Can crash while starting, because the quota is checked before the counters are prepared. Only since the new download engine, not in version 26.3
-- **This fork:** The counters are prepared first
-- **Lines, code only:** the same
 
 ### Daily backup of the statistics
 
@@ -197,6 +201,7 @@ Page "New options" in the settings:
 - **Upstream:** A label "new" at options that are missing in the own configuration file
 - **This fork:** Also a page that shows for each version which options are new, which have another default value, which work differently and which are gone, next to the own value
 - **Lines, code only:** +231 −7
+- **Proposed upstream:** [#1145](https://github.com/nzbgetcom/nzbget/pull/1145): without the options that only this fork has
 
 ### Speed in the Windows tray
 
