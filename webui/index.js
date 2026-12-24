@@ -1004,6 +1004,10 @@ var Refresher = (new function($)
 	var refreshNeeded = false;
 	var refreshErrors = 0;
 
+	// In the background only the title of the tab is visible, so it is updated at this interval (seconds).
+	var BACKGROUND_INTERVAL = 10;
+	var backgroundTimer = null; // worker, see startBackgroundTimer
+
 	// Update error message when language changes
 	function updateErrorMessage()
 	{
@@ -1046,6 +1050,7 @@ var Refresher = (new function($)
 		$('#RefreshSelect').change(refreshIntervalChange);
 		$('#RefreshButton').click(refreshClick);
 		$(document).on('visibilitychange', visibilityChange);
+		startBackgroundTimer();
 		updateRefreshMenu();
 	}
 
@@ -1072,6 +1077,31 @@ var Refresher = (new function($)
 		{
 			loadQueue += 2; // options and configtemplates
 			Options.update();
+		}
+	}
+
+	// Browsers slow down the timers of a tab in the background: first to one step per second, after some minutes to one
+	// per minute. The timers of a worker keep their speed.
+	function startBackgroundTimer()
+	{
+		try
+		{
+			var code = 'setInterval(function() { postMessage(0); }, ' + BACKGROUND_INTERVAL * 1000 + ');';
+			backgroundTimer = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+			backgroundTimer.onmessage = backgroundRefresh;
+		}
+		catch (e)
+		{
+			backgroundTimer = null; // not possible, then the usual timer has to do
+		}
+	}
+
+	function backgroundRefresh()
+	{
+		if (document.hidden && !firstLoad && !refreshing && refreshPaused === 0 && UISettings.refreshInterval > 0 &&
+			!UISettings.connectionError)
+		{
+			refresh();
 		}
 	}
 
@@ -1195,6 +1225,10 @@ var Refresher = (new function($)
 	function scheduleNextRefresh()
 	{
 		clearTimeout(refreshTimer);
+		if (document.hidden && !firstLoad && !refreshing && !refreshNeeded && backgroundTimer)
+		{
+			return; // the worker does it, see backgroundRefresh
+		}
 		secondsToUpdate = refreshNeeded ? 0 : UISettings.refreshInterval;
 		if (secondsToUpdate > 0 || refreshNeeded)
 		{
