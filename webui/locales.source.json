@@ -3547,8 +3547,8 @@
     "description": "Details of several parts of a file when the mouse is over a square that stands for them"
   },
   "parts_size": {
-    "message": "(part size $1)",
-    "description": "Follows the number of parts. $1 is a placeholder for a size"
+    "message": "Part size $1",
+    "description": "At the end of the numbers of the parts. $1 is a placeholder for a size"
   },
   "parts_scale": {
     "message": "1 square = $1 parts",

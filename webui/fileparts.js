@@ -314,9 +314,23 @@ var FileParts = (new function($)
 		return counts;
 	}
 
-	// "partSize" in MB, or 0 to show no sizes. With "total" the waiting parts are shown as "471 / 666 (part size 1.00 MB)".
+	// Whole numbers, but "100 %" only if nothing is missing and "0 %" only if there is nothing.
+	function percentOf(count, all)
+	{
+		var percent = Math.floor(count / all * 100);
+		return (percent === 0 && count > 0 ? '< 1' : percent) + ' %';
+	}
+
+	// Each state with the number of its parts, their size and the percentage: "On disk 150 (150 MB, 22 %)".
+	// "partSize" in MB, or 0 to show no sizes. With "total" the waiting parts are shown as "471 / 666", and at the end is
+	// the size of a part.
 	function legendHtml(set, counts, partSize, total)
 	{
+		var all = 0;
+		for (var key in counts)
+		{
+			all += counts[key];
+		}
 		return (set || SETS.parts).list.map(function(state)
 		{
 			// Failures only if there are any
@@ -325,14 +339,11 @@ var FileParts = (new function($)
 			{
 				return '';
 			}
-			if (total && state.key === 'w')
-			{
-				return '<span><i style="background:' + color(state) + '"></i>' + I18n.translate(state.text) + ' <b>' + count + ' / ' +
-					total + '</b> <small>' + I18n.translate('parts_size', Util.formatSizeMB(partSize)) + '</small></span>';
-			}
 			return '<span><i style="background:' + color(state) + '"></i>' + I18n.translate(state.text) + ' <b>' + count +
-				'</b>' + (count && partSize && !total ? ' <small>' + Util.formatSizeMB(partSize * count) + '</small>' : '') + '</span>';
-		}).join('');
+				(total && state.key === 'w' ? ' / ' + total : '') + '</b>' +
+				(count && partSize ? ' <small>(' + Util.formatSizeMB(partSize * count) + ', ' + percentOf(count, all) + ')</small>' : '') +
+				'</span>';
+		}).join('') + (total && partSize ? '<small>' + I18n.translate('parts_size', Util.formatSizeMB(partSize)) + '</small>' : '');
 	}
 
 	// Text for the square under the mouse, empty if there is none

@@ -451,6 +451,33 @@ td:hover span.none-category {
 	background-color: #414141;
 }
 
+/* Messages in the page, e.g. "Download queue is empty". Those that pop up have their own colors. */
+.alert:not(.alert-center):not(.alert-inverse) {
+	color: #dcb56a;
+	text-shadow: none;
+	background-color: #35301f;
+	border-color: #55491f;
+}
+
+.alert.alert-info:not(.alert-center) {
+	color: #8dbfdb;
+	background-color: #1c2c36;
+	border-color: #2b4656;
+}
+
+.alert.alert-success:not(.alert-center) {
+	color: #86c991;
+	background-color: #1e3123;
+	border-color: #2f4f37;
+}
+
+.alert.alert-danger:not(.alert-center),
+.alert.alert-error:not(.alert-center) {
+	color: #ee918b;
+	background-color: #3a2221;
+	border-color: #5c3331;
+}
+
 .alert-inverse {
 	color: #f5f5f5;
 	text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
