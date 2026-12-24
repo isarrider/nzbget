@@ -498,13 +498,13 @@ var Frontend = (new function($)
 	{
 		$('.navbar-search .search-query').on('focus', function()
 		{
-			$(this).next().removeClass('icon-remove-white').addClass('icon-remove');
+			$(this).next().removeClass('icon-clear').addClass('icon-clear-focus');
 			$('#SearchBlock_Caret').addClass('focused');
 		});
 
 		$('.navbar-search .search-query').on('blur', function()
 		{
-			$(this).next().removeClass('icon-remove').addClass('icon-remove-white');
+			$(this).next().removeClass('icon-clear-focus').addClass('icon-clear');
 			$('#SearchBlock_Caret').removeClass('focused');
 		});
 

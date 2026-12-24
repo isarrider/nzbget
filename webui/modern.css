@@ -537,3 +537,9 @@
     border-color: var(--line);
     border-radius: 7px;
 }
+
+/* the search box of this look stays dark while typing */
+.modern .focused .search-caret-button .caret {
+	border-top-color: #f5f5f5;
+	border-bottom-color: #f5f5f5;
+}

@@ -209,11 +209,11 @@ input {
 }
 
 table.table-cancheck tr.checked div.img-check {
-    background-position: -467px -19px;
+    background: url("img/common/check-dark.svg") -3px -3px no-repeat;
 }
 
 table.table-cancheck tr.checkremove div.img-check {
-	background-position: -466px -114px;
+	background: url("img/common/check-remove-dark.svg") -2px -2px no-repeat;
 }
 
 /* phone view: the check mark is black in the image, and the lines between the rows are light grey in style.css */
@@ -317,10 +317,11 @@ select {
 	filter: alpha(opacity=75);
 }
 
+/* the search box is white while typing */
 .focused .search-caret-button .caret {
 	margin-left: 5px;
-	border-top-color: #f5f5f5;
-	border-bottom-color: #f5f5f5;
+	border-top-color: #000;
+	border-bottom-color: #000;
 }
 
 .badge-active {

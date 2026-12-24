@@ -928,12 +928,12 @@ var DownloadsUI = (new function($)
 		var priority = group.MaxPriority;
 		var text;
 
-		if (priority >= 900) text = ' <div class="icon-circle-red" title="' + I18n.translate('priority_force') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
-		else if (priority > 50) text = ' <div class="icon-ring-fill-red" title="' + I18n.translate('priority_very_high') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
-		else if (priority > 0) text = ' <div class="icon-ring-red" title="' + I18n.translate('priority_high') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
-		else if (priority == 0) text = ' <div class="icon-ring-ltgrey" title="' + I18n.translate('priority_normal') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
-		else if (priority >= -50) text = ' <div class="icon-ring-blue" title="' + I18n.translate('priority_low') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
-		else text = ' <div class="icon-ring-fill-blue" title="' + I18n.translate('priority_very_low') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
+		if (priority >= 900) text = ' <div class="icon-priority-force" title="' + I18n.translate('priority_force') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
+		else if (priority > 50) text = ' <div class="icon-priority-very-high" title="' + I18n.translate('priority_very_high') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
+		else if (priority > 0) text = ' <div class="icon-priority-high" title="' + I18n.translate('priority_high') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
+		else if (priority == 0) text = ' <div class="icon-priority-normal" title="' + I18n.translate('priority_normal') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
+		else if (priority >= -50) text = ' <div class="icon-priority-low" title="' + I18n.translate('priority_low') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
+		else text = ' <div class="icon-priority-very-low" title="' + I18n.translate('priority_very_low') + ' ' + I18n.translate('edit_priority').toLowerCase() + '"></div>';
 
 		if ([900, 100, 50, 0, -50, -100].indexOf(priority) == -1)
 		{
