@@ -18,6 +18,22 @@ def test_strip(nzbget, open_window):
         assert page.locator('#VolumePanel_Graph rect').count() > 0
 
 
+def test_quota_in_strip(start_nzbget, open_window, screenshot):
+    nzbget = start_nzbget('quota', 'DailyQuota=20', 'MonthlyQuota=102400')
+    nzbget.add('Small', [('movie.mkv', 20, 'ok')])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'The download did not finish')
+    page = open_window(nzbget, Volumes='speed')
+    today = page.locator('#VolumeStrip_Text span', has_text='Today')
+    today.filter(has_text='of 20.0 MB').wait_for()
+    assert today.get_attribute('title').endswith(' MB left')
+    page.locator('#VolumeStrip_Text span', has_text='This month').filter(has_text='of 100 GB').wait_for()
+    screenshot(page, 'quota')
+    # more than the quota
+    nzbget.add('Large', [('movie.mkv', 260, 'ok')])
+    page.locator('#VolumeStrip_Text .txt-important', has_text='Today').wait_for()
+    assert today.get_attribute('title') == 'Used up'
+
+
 def test_statistics(nzbget, open_window):
     page = open_window(nzbget)
     page.locator('#StatisticsTabLink').click()
