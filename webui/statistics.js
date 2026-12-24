@@ -57,7 +57,7 @@ var Statistics = new (function ($) {
 		this.activeChart = this.SPEED_CHART;
 
 		this.speedChartData = {
-			range: "MIN",
+			range: "HOUR",
 			data: null,
 			dataMB: null,
 			dataBits: null,
@@ -184,6 +184,8 @@ var Statistics = new (function ($) {
 			if (id > 2) {
 				var allServers = new Server();
 				allServers.id = 0;
+				// Starts with everything downloaded so far, see renderServer. The servers start with their speed.
+				allServers.volumeChartData.range = "ALL";
 				serverStats[0] = allServers;
 			}
 
@@ -316,6 +318,14 @@ var Statistics = new (function ($) {
 			server.$volumeChart
 		);
 		$StatisticsTable.append($container, "<hr>");
+
+		// The buttons of the ranges that are shown first
+		markRange(server, server.SPEED_CHART, server.speedChartData.range);
+		markRange(server, server.VOLUME_CHART, server.volumeChartData.range);
+		if (server.id === 0) {
+			server.toggleChart(); // from speed to data
+			server.hideChart();   // until the numbers are loaded
+		}
 	}
 
 	function serverTitle(server) {
@@ -1223,16 +1233,19 @@ var Statistics = new (function ($) {
 	}
 
 	function updateRangeButtons(server, range, prevRange) {
-		var chartId = server.activeChart;
-		var prevTab = $(
-			"#" + server.makeId(chartId + "_" + prevRange) + "," +
-			"#" + server.makeId(chartId + "_" + prevRange) + "2"
-		);
-		var newTab = $(
+		rangeButtons(server, server.activeChart, prevRange).removeClass("btn-active");
+		markRange(server, server.activeChart, range);
+	}
+
+	function markRange(server, chartId, range) {
+		rangeButtons(server, chartId, range).addClass("btn-active");
+	}
+
+	// There are two for each range, one has a shorter text for narrow windows.
+	function rangeButtons(server, chartId, range) {
+		return $(
 			"#" + server.makeId(chartId + "_" + range) + "," +
 			"#" + server.makeId(chartId + "_" + range) + "2"
 		);
-		prevTab.removeClass("btn-active");
-		newTab.addClass("btn-active");
 	}
 })(jQuery);

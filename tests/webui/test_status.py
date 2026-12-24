@@ -40,6 +40,22 @@ def test_statistics(nzbget, open_window):
     page.locator('#StatisticsTab .statistics__chart svg').locator('visible=true').first.wait_for()
 
 
+def test_statistics_start_with(start_nzbget, open_window, screenshot):
+    """All servers together: everything downloaded so far. Each server: the speed of the last hour."""
+    nzbget = start_nzbget('servers', 'Server2.Host=localhost', 'Server2.Level=1')
+    page = open_window(nzbget)
+    page.locator('#StatisticsTabLink').click()
+    page.locator('#Server_0_1_CHART svg').wait_for()  # 0: speed, 1: data
+    page.locator('#Server_1_0_CHART svg').wait_for()
+    assert not page.locator('#Server_0_0_CHART').is_visible() and not page.locator('#Server_1_1_CHART').is_visible()
+    active = "ids => ids.map(id => $('#' + id).hasClass('btn-active'))"
+    assert page.evaluate(active, ['Server_0_1_ALL', 'Server_0_1_MONTH', 'Server_1_0_HOUR', 'Server_1_0_MIN']) == [True, False, True, False]
+    screenshot(page, 'statistics')
+    # and the buttons still work
+    page.locator('#Server_1_0_MIN').click()
+    assert page.evaluate(active, ['Server_1_0_HOUR', 'Server_1_0_MIN']) == [False, True]
+
+
 def test_build_is_shown(nzbget, open_window):
     build = next(option['Value'] for option in nzbget.call('config') if option['Name'] == 'Build')
     page = open_window(nzbget)
