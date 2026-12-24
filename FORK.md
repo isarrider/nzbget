@@ -209,7 +209,7 @@ So a cache is better for an SSD if there is enough memory. More than 99% of the 
 
 ## Builds
 
-There are no releases of this fork. A Windows build is made with the workflow *windows build* on GitHub (*Actions* → *windows build* → *Run workflow*). It cannot sign the files, so do not run it on `develop` or `main`, where signing is part of the workflow. Use a feature branch with the same content.
+There are no releases of this fork. A Windows build is made with the workflow *windows build* on GitHub (*Actions* → *windows build* → *Run workflow*). It also works on `develop`. The files are not signed, because only upstream has the keys for it.
 
 ## Keeping this file up to date
 
