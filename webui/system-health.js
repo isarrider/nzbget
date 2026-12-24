@@ -29,10 +29,6 @@ function SectionHealth(issues_, options_, sectionName) {
 
 	init(issues_, options_);
 
-	this.getIssues = function () {
-		return issues;
-	}
-
 	this.getErrorsCount = function () {
 		return health.errors.length;
 	}

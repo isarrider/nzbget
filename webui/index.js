@@ -1226,13 +1226,6 @@ var Refresher = (new function($)
 }(jQuery));
 
 
-function TODO(text)
-{
-	$('#Notif_NotImplemented_Param').html(text === undefined ? '' : ': ' + text);
-	PopupNotification.show('#Notif_NotImplemented');
-}
-
-
 /*** CONFIRMATION DIALOG *****************************************************/
 
 var ConfirmDialog = (new function($)
