@@ -30,45 +30,9 @@
     "message": "Download active (click to pause) $1",
     "description": "Tooltip for the play button when active. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
   },
-  "menu_pause_activities": {
-    "message": "Pause activities",
-    "description": "Header for individual activity pause menu"
-  },
-  "btn_pause_download": {
-    "message": "Pause Download",
-    "description": "Label for pausing/resuming download activity"
-  },
-  "btn_pause_post_process": {
-    "message": "Pause Post-Processing",
-    "description": "Label for pausing/resuming post-processing activity"
-  },
-  "btn_pause_scan": {
-    "message": "Pause NZB-directory scan",
-    "description": "Label for pausing/resuming nzb-directory scan activity"
-  },
-  "time_30_minutes": {
-    "message": "30 minutes",
-    "description": "Label for 30 minutes timed pause"
-  },
-  "time_3_hours": {
-    "message": "3 hours",
-    "description": "Label for 3 hours timed pause"
-  },
-  "btn_custom": {
-    "message": "Custom...",
-    "description": "Button to set a custom pause time"
-  },
   "btn_quick_help": {
     "message": "Quick help",
     "description": "Button label for quick help (usually related to search/filter syntax)"
-  },
-  "status_speed_title": {
-    "message": "Current speed (click to set speed limit) $1",
-    "description": "Tooltip for speed indicator. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
-  },
-  "status_time_title": {
-    "message": "Remaining time (click for more statistics) $1",
-    "description": "Tooltip for time indicator. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
   },
   "cert_seal_downloaded": {
     "message": "Root certificates are up to date: downloaded $1 and kept in memory",
@@ -1629,10 +1593,6 @@
   "msg_please_wait": {
     "message": "Please wait.",
     "description": "Instructions message when content is being loaded"
-  },
-  "menu_pause_for": {
-    "message": "Pause for...",
-    "description": "Header for timed pause menu"
   },
   "limit_dialog_title": {
     "message": "Speed Limit",
@@ -5437,5 +5397,133 @@
   "repair_pass": {
     "message": "Pass $1 of $2",
     "description": "The par-repair reads the files several times. $1 and $2 are numbers"
+  },
+  "control_title": {
+    "message": "Pause and speed limit",
+    "description": "Tooltip of the button in the top bar"
+  },
+  "control_main_title": {
+    "message": "Pause or continue everything $1",
+    "description": "Tooltip. $1 is a placeholder for the keyboard shortcut"
+  },
+  "control_paused": {
+    "message": "Paused",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_quota": {
+    "message": "Quota reached",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_busy": {
+    "message": "Unpacking",
+    "description": "State in the top bar: nothing is downloaded, but files are repaired or unpacked"
+  },
+  "control_idle": {
+    "message": "Idle",
+    "description": "State in the top bar: nothing to do"
+  },
+  "control_until": {
+    "message": "until $1",
+    "description": "Panel that opens with the button in the top bar, follows the word \"Paused\". $1 is a placeholder for a time"
+  },
+  "control_limited": {
+    "message": "limited",
+    "description": "In the top bar next to the speed if there is a speed limit"
+  },
+  "control_continues": {
+    "message": "continues at $1, in $2",
+    "description": "Panel that opens with the button in the top bar. $1 is a placeholder for a time of day, $2 for a duration"
+  },
+  "control_until_click": {
+    "message": "until you continue",
+    "description": "Panel that opens with the button in the top bar, below the word \"Paused\""
+  },
+  "control_done_at": {
+    "message": "$1 left, done at $2",
+    "description": "Panel that opens with the button in the top bar. $1 is a placeholder for a size, $2 for a time of day"
+  },
+  "control_left": {
+    "message": "$1 left",
+    "description": "Panel that opens with the button in the top bar. $1 is a placeholder for a size"
+  },
+  "control_queue_empty": {
+    "message": "nothing to download",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_continue": {
+    "message": "Continue",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_pause_for": {
+    "message": "Pause for",
+    "description": "Panel that opens with the button in the top bar, heading above some times"
+  },
+  "control_pause_longer": {
+    "message": "Pause longer",
+    "description": "Panel that opens with the button in the top bar, heading above some times"
+  },
+  "control_continue_in": {
+    "message": "Continue in",
+    "description": "Panel that opens with the button in the top bar, heading above some times"
+  },
+  "control_min": {
+    "message": "min",
+    "description": "Panel that opens with the button in the top bar, short for minutes"
+  },
+  "control_until_time": {
+    "message": "Until …",
+    "description": "Panel that opens with the button in the top bar, button that asks for a time"
+  },
+  "control_tiles": {
+    "message": "Click to stop or start",
+    "description": "Panel that opens with the button in the top bar, heading above the activities"
+  },
+  "control_download": {
+    "message": "Download",
+    "description": "Panel that opens with the button in the top bar, name of an activity"
+  },
+  "control_post": {
+    "message": "Unpack",
+    "description": "Panel that opens with the button in the top bar, name of an activity: repair, unpack and scripts"
+  },
+  "control_scan": {
+    "message": "NZB folder",
+    "description": "Panel that opens with the button in the top bar, name of an activity: looking for new files in NzbDir"
+  },
+  "control_in_queue": {
+    "message": "$1 in queue",
+    "description": "Panel that opens with the button in the top bar. $1 is a placeholder for a number"
+  },
+  "control_nothing": {
+    "message": "nothing to do",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_every": {
+    "message": "every $1 s",
+    "description": "Panel that opens with the button in the top bar. $1 is a placeholder for seconds"
+  },
+  "control_scan_off": {
+    "message": "off in the settings",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_stopped": {
+    "message": "stopped",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_speed_limit": {
+    "message": "Speed limit",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_no_limit": {
+    "message": "no limit",
+    "description": "Panel that opens with the button in the top bar"
+  },
+  "control_limit_title": {
+    "message": "Enter an exact value, switch servers off $1",
+    "description": "Tooltip. $1 is a placeholder for the keyboard shortcut"
+  },
+  "control_servers_off": {
+    "message": "News servers switched off: $1",
+    "description": "Panel that opens with the button in the top bar. $1 is a placeholder for a number"
   }
 }

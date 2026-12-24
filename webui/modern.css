@@ -73,6 +73,7 @@
 
 html.modern {
     --page-background: var(--page);
+    --panel-text: var(--text);
 }
 
 .modern body {

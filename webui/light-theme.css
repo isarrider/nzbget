@@ -78,18 +78,6 @@ html {
 	color: #bbb;
 }
 
-#PlayCaret {
-	margin-top: 3px;
-	margin-left: 9px;
-	border-top-color: #ffffff;
-	border-bottom-color: #ffffff;
-	opacity: 0.75;
-}
-
-#InfoBlock div:hover {
-	color: #fff;
-}
-
 .navbar .nav .active > a,
 .navbar .nav .active > a:hover {
 	outline: 0;

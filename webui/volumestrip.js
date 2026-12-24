@@ -277,6 +277,20 @@ var VolumeStrip = (new function($)
 		return full;
 	}
 
+	// In bytes per second, for the steps of the speed limit (controlpanel.js). It is kept in the browser, because nobody can
+	// tell how fast the connection is while there is a limit.
+	this.highestSpeed = function()
+	{
+		var highest = +Util.getFromLocalStorage('HighestSpeed') || 0;
+		var status = Status.getStatus();
+		if (volume && !(status && status.DownloadLimit > 0) && fullSpeed() > highest)
+		{
+			highest = Math.round(fullSpeed());
+			Util.saveToLocalStorage('HighestSpeed', highest);
+		}
+		return highest;
+	};
+
 	// Size of a day in MB. "SizeLo" is exact but only for small sizes, see "size64" in statistics.js.
 	function sizeOf(day)
 	{
