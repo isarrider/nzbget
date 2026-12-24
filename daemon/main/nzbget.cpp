@@ -409,8 +409,7 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 		   cores, connections);
 	m_networkPool = std::make_unique<async::ExecutorPool>(threads.network);
 	network::NetworkComponent& networkComponent = runtime.AddComponent<network::NetworkComponent>(
-		network::NetworkComponent::Config{.certStore = m_options->GetCertStorePath(),
-										  .certCheck = m_options->GetCertCheck(),
+		network::NetworkComponent::Config{.certCheck = m_options->GetCertCheck(),
 										  .certificates = m_options->GetCertificates()},
 		m_networkPool->Next());
 	auto certStore = networkComponent.GetCertStore();

@@ -41,7 +41,6 @@ PathsValidator::PathsValidator(const Options& options, const ::Log& log)
 	m_validators.push_back(std::make_unique<ScriptDirValidator>(options));
 	m_validators.push_back(std::make_unique<ConfigTemplateValidator>(options));
 	m_validators.push_back(std::make_unique<LogFileValidator>(options, log));
-	m_validators.push_back(std::make_unique<CertStoreValidator>(options, log));
 	m_validators.push_back(std::make_unique<RequiredDirValidator>(options));
 #ifndef _WIN32
 	m_validators.push_back(std::make_unique<LockFileValidator>(options, log));
@@ -263,50 +262,6 @@ Status LogFileValidator::Validate(const fs::path& path, Options::EWriteLog write
 	return File::Exists(path).And(&File::Writable, path);
 }
 
-Status CertStoreValidator::Validate() const
-{
-	if (!m_options.GetCertificates().empty())
-	{
-		return Status::Info("'" + std::string(Options::CERTSTORE) + "' (" + fs::u8string(m_options.GetCertStorePath()) +
-							") does not exist, root certificates kept in memory are used");
-	}
-
-	return Validate(m_options.GetCertStore(), m_options.GetCertCheck())
-		.And(
-			[&]()
-			{
-				return UniquePath(GetName(), m_options.GetCertStorePath(),
-								  {{Options::MAINDIR, m_options.GetMainDirPath()},
-								   {Options::DESTDIR, m_options.GetDestDirPath()},
-								   {Options::INTERDIR, m_options.GetInterDirPath()},
-								   {Options::NZBDIR, m_options.GetNzbDirPath()},
-								   {Options::QUEUEDIR, m_options.GetQueueDirPath()},
-								   {Options::WEBDIR, m_options.GetWebDirPath()},
-								   {Options::TEMPDIR, m_options.GetTempDirPath()},
-								   {Options::CONFIGTEMPLATE, m_options.GetConfigTemplatePath()},
-								   {Options::LOGFILE, m_log.GetLogFilePath()},
-								   {Options::CONFIGFILE, m_options.GetConfigFilePath()}});
-			});
-}
-
-Status CertStoreValidator::Validate(const fs::path& path, bool certCheck)
-{
-	if (path.empty() && !certCheck) return Status::Ok();
-
-	if (path.empty() && certCheck)
-		return Status::Error("'" + std::string(Options::CERTCHECK) +
-							 "' requires proper configuration of option '" +
-							 std::string(Options::CERTSTORE) + "'");
-
-	const auto file = File::Exists(path);
-	if (!file.IsError()) return File::Readable(path);
-
-	const auto dir = Directory::Exists(path);
-	if (!dir.IsError()) return Directory::Readable(path);
-
-	return Status::Error("'" + std::string(Options::CERTSTORE) + "' must be a file or a directory");
-}
-
 Status RequiredDirValidator::Validate() const { return Status::Ok(); }
 
 #ifndef _WIN32
@@ -320,7 +275,6 @@ Status LockFileValidator::Validate() const
 								  {{Options::MAINDIR, m_options.GetMainDirPath()},
 								   {Options::CONFIGTEMPLATE, m_options.GetConfigTemplatePath()},
 								   {Options::LOGFILE, m_log.GetLogFilePath()},
-								   {Options::CERTSTORE, m_options.GetCertStorePath()},
 								   {Options::CONFIGFILE, m_options.GetConfigFilePath()}});
 			});
 }

@@ -78,45 +78,11 @@ std::string Bundle(int count)
 	return text;
 }
 
-// An empty directory that stands in for the program folder.
-struct ProgramFolder
-{
-	std::filesystem::path dir = std::filesystem::temp_directory_path() / "nzbget-test-certbundle";
-	std::filesystem::path file = dir / "cacert.pem";
-
-	ProgramFolder()
-	{
-		std::filesystem::remove_all(dir);
-		std::filesystem::create_directories(dir);
-	}
-	~ProgramFolder() { std::filesystem::remove_all(dir); }
-};
-
 } // namespace
 
 BOOST_AUTO_TEST_SUITE(NetworkTest)
 
 // Taken from elsewhere only if certificates are checked, the path is the default one, and nothing is there.
-BOOST_AUTO_TEST_CASE(CertBundle_IsMissing)
-{
-	ProgramFolder folder;
-	const std::string dir = folder.dir.string();
-
-	BOOST_CHECK(CertBundle::IsMissing(true, folder.file.string(), dir));
-
-	BOOST_CHECK(!CertBundle::IsMissing(false, folder.file.string(), dir));
-	BOOST_CHECK(!CertBundle::IsMissing(true, "", dir));
-	// paths chosen by the user
-	BOOST_CHECK(!CertBundle::IsMissing(true, (folder.dir / "company.pem").string(), dir));
-	BOOST_CHECK(!CertBundle::IsMissing(true, (folder.dir / "certs" / "cacert.pem").string(), dir));
-
-	std::ofstream(folder.file).close(); // an existing file is left alone, even if it is empty
-	BOOST_CHECK(!CertBundle::IsMissing(true, folder.file.string(), dir));
-	std::filesystem::remove(folder.file);
-	std::filesystem::create_directory(folder.file);
-	BOOST_CHECK(!CertBundle::IsMissing(true, folder.file.string(), dir));
-}
-
 BOOST_AUTO_TEST_CASE(CertBundle_IsValid)
 {
 	const std::string good = Bundle(CertBundle::MIN_CERTIFICATES);

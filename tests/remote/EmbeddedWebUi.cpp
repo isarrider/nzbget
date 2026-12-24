@@ -142,7 +142,7 @@ BOOST_AUTO_TEST_CASE(ConfigTemplateIsBuiltIn)
 	BOOST_REQUIRE(EmbeddedWebUi::Unpack(*templ, content));
 #ifdef WIN32
 	BOOST_CHECK(content.find("\nMainDir=${AppDir}\\downloads") != std::string::npos);
-	BOOST_CHECK(content.find("\nCertStore=${AppDir}\\cacert.pem") != std::string::npos);
+	BOOST_CHECK(content.find("\nCertStore=") == std::string::npos);
 #else
 	BOOST_CHECK(content == ReadFile(SOURCE_DIR / "nzbget.conf"));
 #endif

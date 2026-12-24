@@ -65,13 +65,6 @@ template <typename Use> int ForEachCertificate(std::string_view content, Use use
 
 } // namespace
 
-bool IsMissing(bool certCheck, const std::string& certStore, const std::string& appDir)
-{
-	const std::string defaultPath = appDir + PATH_SEPARATOR + "cacert.pem";
-	return certCheck && FileSystem::SameFilename(certStore.c_str(), defaultPath.c_str()) &&
-		   !FileSystem::FileExists(certStore.c_str()) && !FileSystem::DirectoryExists(certStore.c_str());
-}
-
 bool IsValid(std::string_view content)
 {
 	return !content.empty() && content.size() <= MAX_SIZE && ForEachCertificate(content, [](X509*) {}) >= MIN_CERTIFICATES;

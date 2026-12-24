@@ -27,13 +27,11 @@
 
 #include <memory>
 
-// The root certificates for a program without the file cacert.pem.
+// The root certificates, with which NZBGet checks the certificates of news servers and websites (option CertCheck).
 //
-// NZBGet checks the certificates of news servers and websites against this file (options CertCheck and
-// CertStore). The Windows setup puts it next to nzbget.exe. If only nzbget.exe was copied to a computer the
-// file is missing, and then every encrypted connection would fail. In that case the certificates are
-// downloaded at every start and kept in memory only; nothing is written to disk. If the download fails,
-// e.g. because the computer starts before its network is ready, a copy built into the program is used.
+// On Windows they are downloaded at every start and kept in memory only: nothing is written to disk, and no file is read,
+// so nobody can exchange them there. If the download fails, e.g. because the computer starts before its network is
+// ready, a copy built into the program is used. Other systems have the certificates already, see RootCertificates.cpp.
 //
 // The download itself is passed in as a function: it cannot use the network code of NZBGet, which needs the
 // certificates to check the download server. On Windows it is WinHttpDownload, which uses the certificates of
@@ -53,14 +51,6 @@ inline constexpr int MIN_CERTIFICATES = 50;
 
 // Gets the file from the network. Returns false and sets error if that is not possible.
 using Download = std::function<bool(std::string& content, std::string& error)>;
-
-// True if the certificates have to come from somewhere else than the file. All of this must be true:
-//   - certificates are checked at all (certCheck)
-//   - certStore is the default of NZBGet, "cacert.pem" in the program folder. A path chosen by the user is
-//     never replaced: it may be a store with other certificates on a drive that is not connected right now, and
-//     the program must not start to trust other certificates because of that.
-//   - there is nothing at that path. An existing file is always used, not even an empty one is ignored.
-bool IsMissing(bool certCheck, const std::string& certStore, const std::string& appDir);
 
 // True if the text is a complete list of certificates: every entry can be read, and there are enough of them.
 // This refuses error pages and files cut off in the middle of a certificate.

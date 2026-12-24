@@ -317,7 +317,7 @@ Status SecureControlValidator::Validate() const
 
 Status CertCheckValidator::Validate() const
 {
-	if (!m_options.GetCertCheck() && !m_options.GetCertStorePath().empty())
+	if (!m_options.GetCertCheck())
 	{
 		return Status::Warning("'" + std::string(Options::CERTCHECK) +
 							   "' is disabled. TLS connections may be insecure");
