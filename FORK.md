@@ -19,9 +19,11 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | – |
 | [Sharp icons with 125 % and 150 % scaling](#sharp-icons-with-125--and-150--scaling) | +3&nbsp;−14 | [#30](https://github.com/isarrider/nzbget/pull/30) | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) |
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +54&nbsp;−4 | [#33](https://github.com/isarrider/nzbget/pull/33) | – |
-| [Menu "Appearance"](#menu-appearance) | +720&nbsp;−57 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41) | – |
+| [Appearance and speed graph](#appearance-and-speed-graph) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
+| [Page "Status and Statistics"](#page-status-and-statistics) | +239&nbsp;−1,149 | [#50](https://github.com/isarrider/nzbget/pull/50) | – |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
+| [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +966&nbsp;−142 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28) | – |
@@ -123,16 +125,24 @@ Icons with a screen scaling of 125 % or 150 %:
 Icons, logo and download animation in the web-interface:
 
 - **Upstream:** PNG images in one style
-- **This fork:** SVG, sharp with every screen scaling. The style "Classic" (default) or "Flat" is selected in the menu "Appearance". Only one icon for phones is still PNG
+- **This fork:** SVG, sharp with every screen scaling. The style "Classic" (default) or "Flat" is selected in the menu at the top right. Only one icon for phones is still PNG
 - **Lines, code only:** +42 −4
 
-### Menu "Appearance"
+### Appearance and speed graph
 
-Settings for the look of the web-interface, in the menu at the top right. They are saved in the browser:
+Settings for the web-interface, in the menu at the top right. They are saved in the browser:
 
 - **Upstream:** Theme light or dark
-- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system), look (classic or modern), table rows (compact or roomy) and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
-- **Lines, code only:** +676 −57
+- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), table rows (compact or roomy), icons (classic or flat), and a small speed graph behind the speed in the top bar. Without a selection only the theme follows the system, everything else looks like upstream
+- **Lines, code only:** +794 −102
+
+### Page "Status and Statistics"
+
+Status of the program and data volumes:
+
+- **Upstream:** The page "Statistics" for each server, and an overlay with the status and a second graph, opened with a click on the remaining time
+- **This fork:** Everything on one page. The status is at the top and updated live, a click on the remaining time opens the page. New: the sum of all servers, and the data volumes for this year and for all time. Questions before an action show the names again, for example which server is reset
+- **Lines, code only:** +210 −1,080
 
 ### Dark theme without white parts
 
@@ -146,9 +156,17 @@ Progress bars, active tab, page buttons, dividing lines, and the check marks on 
 
 Graphs for speed and data volumes:
 
-- **Upstream:** Elycharts and Raphael, 160 KB, no longer maintained. The dialog "Downloaded Volumes" does not show the value under the mouse
-- **This fork:** Own code in `linechart.js`, about 190 lines. The colors follow the theme, and the dialog shows the value
+- **Upstream:** Elycharts and Raphael, 160 KB, no longer maintained. The overlay "Downloaded Volumes" does not show the value under the mouse
+- **This fork:** Own code in `linechart.js`, about 190 lines. The colors follow the theme
 - **Lines, code only:** +293 −10,154
+
+### Current jQuery, smaller Bootstrap
+
+Libraries of the web-interface:
+
+- **Upstream:** jQuery 1.7.2 from 2012, which gets no security fixes anymore, and the complete Bootstrap 2.0.3
+- **This fork:** jQuery 4.1.0, and only the parts of Bootstrap that are used: 5 of 12 script parts and 73 instead of 99 KB of styles
+- **Lines, code only:** the same, nearly all of them are from the two libraries
 
 ### Smaller browser icons
 
@@ -191,7 +209,7 @@ So a cache is better for an SSD if there is enough memory. More than 99% of the 
 
 ## Builds
 
-There are no releases of this fork. A Windows build is made with the workflow *windows build* on GitHub (*Actions* → *windows build* → *Run workflow*). It cannot sign the files, so do not run it on `develop` or `main`, where signing is part of the workflow. Use a feature branch with the same content.
+There are no releases of this fork. A Windows build is made with the workflow *windows build* on GitHub (*Actions* → *windows build* → *Run workflow*). It also works on `develop`. The files are not signed, because only upstream has the keys for it.
 
 ## Keeping this file up to date
 
