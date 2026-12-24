@@ -43,6 +43,7 @@ var Messages = (new function($)
 	var notification = null;
 	var curFilter = 'ALL';
 	var activeTab = false;
+	var changed = true;    // there are messages that are not drawn yet
 
 	this.init = function(options)
 	{
@@ -75,12 +76,12 @@ var Messages = (new function($)
 				updateInfoCallback: updateInfo
 			});
 
-		I18n.subscribe(Messages.redraw);
+		I18n.subscribe(function() { Messages.redraw(true); });
 	}
 
 	this.applyTheme = function()
 	{
-		this.redraw();
+		this.redraw(true);
 		$MessagesTable.fasttable('setPageSize', UISettings.read('MessagesRecordsPerPage', 10),
 			UISettings.miniTheme ? 1 : 5, !UISettings.miniTheme);
 	}
@@ -88,7 +89,7 @@ var Messages = (new function($)
 	this.show = function()
 	{
 		activeTab = true;
-		this.redraw();
+		this.redraw(true);
 	}
 
 	this.hide = function()
@@ -103,6 +104,7 @@ var Messages = (new function($)
 
 	function loaded(newMessages)
 	{
+		changed = changed || newMessages.length > 0 || lastID === 0;
 		merge(newMessages);
 		RPC.next();
 	}
@@ -125,8 +127,13 @@ var Messages = (new function($)
 		}
 	}
 
-	this.redraw = function()
+	this.redraw = function(force)
 	{
+		if (!changed && !force)
+		{
+			return;
+		}
+
 		if (maxMessages === null || isNaN(maxMessages))
 		{
 			var logBuffer = Options.option('LogBuffer');
@@ -153,6 +160,7 @@ var Messages = (new function($)
 		}
 
 		$MessagesTable.fasttable('update', data);
+		changed = false;
 
 		Util.show($MessagesTabBadge, messages.length > 0);
 		Util.show($MessagesTabBadgeEmpty, messages.length === 0 && UISettings.miniTheme);
@@ -283,7 +291,7 @@ var Messages = (new function($)
 	this.filter = function(type)
 	{
 		curFilter = type;
-		Messages.redraw();
+		Messages.redraw(true);
 	}
 
 	this.clearClick = function()

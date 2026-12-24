@@ -48,6 +48,8 @@ var Downloads = (new function($)
 	var nameColumnWidth = null;
 	var cached = false;
 	var lastDownloadRate;
+	var drawnCount = -1;   // number of downloads in the table when it was drawn last
+	var activeTab = true;
 	var listGroupsSubs = [];
 
 	var statusData = {
@@ -133,6 +135,17 @@ var Downloads = (new function($)
 			UISettings.miniTheme ? 1 : 5, !UISettings.miniTheme);
 	}
 
+	this.show = function()
+	{
+		activeTab = true;
+		this.redraw(true);
+	}
+
+	this.hide = function()
+	{
+		activeTab = false;
+	}
+
 	this.update = function()
 	{
 		RPC.call('listgroups', [], groups_loaded, null, { prefer_cached: true });
@@ -188,10 +201,12 @@ var Downloads = (new function($)
 			return;
 		}
 
-		if (!Refresher.isPaused())
+		// On the other pages only the number in the tab is visible. It comes from the table too.
+		if (!Refresher.isPaused() && (activeTab || force || groups.length !== drawnCount))
 		{
 			redraw_table();
 			lastDownloadRate = Status.status.DownloadRate;
+			drawnCount = groups.length;
 		}
 
 		Util.show($DownloadsTabBadge, groups.length > 0);

@@ -164,6 +164,8 @@ var Util = (new function($)
 		return new Intl.DateTimeFormat(I18n.getLocale(), options).format(date);
 	}
 
+	var timeFormat = null; // of formatDateTime
+
 	this.formatDateTime = function(unixTime)
 	{
 		if (!Util.isNumber(unixTime) || unixTime < 0)
@@ -171,8 +173,14 @@ var Util = (new function($)
 			return '';
 		}
 
-		var dt = new Date(unixTime * 1000);
-		return new Intl.DateTimeFormat(I18n.getLocale(), I18n.getTimeFormatOptions()).format(dt);
+		// Making a formatter takes much longer than using it.
+		var options = I18n.getTimeFormatOptions();
+		var key = I18n.getLocale() + JSON.stringify(options);
+		if (!timeFormat || timeFormat.key !== key)
+		{
+			timeFormat = { key: key, format: new Intl.DateTimeFormat(I18n.getLocale(), options) };
+		}
+		return timeFormat.format.format(new Date(unixTime * 1000));
 	}
 
 	this.formatSizeMB = function(sizeMB, sizeLo)

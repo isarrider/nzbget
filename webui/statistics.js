@@ -152,6 +152,7 @@ var Statistics = new (function ($) {
 	var options = null;
 	var servervolumes = null;
 	var serverVolumesLoaded = false;
+	var loadTime = 0;
 	var optionsHandler = {
 		update: function update(options_) {
 			if (options || !options_) return;
@@ -210,6 +211,9 @@ var Statistics = new (function ($) {
 	this.redraw = function () {
 		if ($StatisticsTable && $StatisticsTable.is(":visible")) {
 			I18n.translatePage($StatisticsTable);
+			if (servervolumes) {
+				updateServersDetails(serverStats);
+			}
 			for (var key in serverStats) {
 				if (Object.prototype.hasOwnProperty.call(serverStats, key)) {
 					redrawChart(serverStats[key]);
@@ -219,7 +223,9 @@ var Statistics = new (function ($) {
 	}
 
 	this.update = function () {
-		if (serverVolumesLoaded) {
+		// In a background tab nothing is drawn. The server has the speeds of the last minute, so this leaves no gap.
+		if (serverVolumesLoaded && !(document.hidden && Date.now() - loadTime < 20000)) {
+			loadTime = Date.now();
 			RPC.call("servervolumes", [], servervolumesLoaded);
 		}
 	};
@@ -739,8 +745,11 @@ var Statistics = new (function ($) {
 		}
 
 		VolumeStrip.update(volumes);
-		updateServersDetails(serverStats);
-		redrawCharts(serverStats);
+		// On another page nothing is visible; "redraw" is called when the page is opened.
+		if ($StatisticsTable.is(":visible") && !document.hidden) {
+			updateServersDetails(serverStats);
+			redrawCharts(serverStats);
+		}
 	}
 
 	function redrawCharts(serverStats) {
