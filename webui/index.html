@@ -176,48 +176,54 @@
 							</li>
 							<li class="divider settings-menu-divider" id="HeaderUserDivider" style="display: none;"></li>
 
-							<!-- Appearance: opens and closes the list below, the values are applied in index.js -->
-							<li>
-								<button type="button" class="btn btn-default" id="AppearanceButton" aria-expanded="false" aria-controls="AppearancePanel"><span data-i18n="menu_appearance"></span><span class="caret"></span></button>
-							</li>
-							<li id="AppearancePanel" style="display: none;">
-								<div class="menu-header settings-menu-header" data-i18n="menu_theme"></div>
+							<!-- Appearance and speed: the values are applied in index.js -->
+							<li class="menu-header settings-menu-header" data-i18n="menu_appearance"></li>
+							<li class="settings-menu-row">
+								<span data-i18n="menu_theme"></span>
 								<div class="btn-group switch-group">
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="light" data-i18n-title="theme_light_title"><i class="material-icon switch-btn-icon"><svg aria-hidden="true"><use href="img/icons.svg#light_mode"></use></svg></i></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="dark" data-i18n-title="theme_dark_title"><i class="material-icon switch-btn-icon"><svg aria-hidden="true"><use href="img/icons.svg#dark_mode"></use></svg></i></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="black" data-i18n="theme_black" data-i18n-title="theme_black_title"></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Theme" data-val="auto" data-i18n="theme_auto" data-i18n-title="theme_auto_title"></button>
 								</div>
-								<div class="menu-header settings-menu-header" data-i18n="menu_look"></div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="menu_look"></span>
 								<div class="btn-group switch-group">
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Look" data-val="classic" data-i18n="look_classic"></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Look" data-val="modern" data-i18n="look_modern"></button>
 								</div>
-								<div class="menu-header settings-menu-header" data-i18n="menu_rows"></div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="menu_rows"></span>
 								<div class="btn-group switch-group">
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Rows" data-val="compact" data-i18n="rows_compact"></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Rows" data-val="roomy" data-i18n="rows_roomy"></button>
 								</div>
-								<div class="menu-header settings-menu-header" data-i18n="menu_icons"></div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="menu_icons"></span>
 								<div class="btn-group switch-group">
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Icons" data-val="classic" data-i18n="icons_classic"></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Icons" data-val="flat" data-i18n="icons_flat"></button>
-								</div>
-								<div class="menu-header settings-menu-header" data-i18n="menu_speed_graph"></div>
-								<div class="btn-group switch-group">
-									<button class="btn btn-default switch-btn appearance-btn" data-name="SpeedGraph" data-val="off" data-i18n="speed_graph_off"></button>
-									<button class="btn btn-default switch-btn appearance-btn" data-name="SpeedGraph" data-val="on" data-i18n="speed_graph_on"></button>
 								</div>
 							</li>
 
 							<li class="divider settings-menu-divider"></li>
 
-							<!-- Unit Toggle Switch -->
-							<li class="menu-header settings-menu-header" data-i18n="menu_speed_unit"></li>
-							<li>
+							<li class="menu-header settings-menu-header" data-i18n="menu_speed"></li>
+							<li class="settings-menu-row">
+								<span data-i18n="menu_unit"></span>
 								<div class="btn-group switch-group">
 									<button class="btn btn-default switch-btn unit-btn" data-val="MB/s" data-i18n-html="unit_bytes"></button>
 									<button class="btn btn-default switch-btn unit-btn" data-val="Mb/s" data-i18n-html="unit_bits"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="menu_speed_graph"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="SpeedGraph" data-val="off" data-i18n="speed_graph_off"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="SpeedGraph" data-val="on" data-i18n="speed_graph_on"></button>
 								</div>
 							</li>
 							

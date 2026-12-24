@@ -3135,7 +3135,7 @@ body.phone,
 }
 
 .settings-menu-panel {
-    width: 220px;
+    width: 270px;
     padding: 12px;
 }
 
@@ -3148,8 +3148,8 @@ body.phone,
     margin-top: 10px;
 }
 
-/* with the open list "Appearance" the menu is higher than a low window */
-@media (max-height: 720px) {
+/* the menu is higher than a low window */
+@media (max-height: 640px) {
     #HeaderSettingsMenu {
         max-height: calc(100vh - 80px);
         overflow-x: hidden;
@@ -3157,24 +3157,15 @@ body.phone,
     }
 }
 
-/* menu entry that opens the list with the appearance settings */
-#AppearanceButton {
+/* one line per setting: name on the left, buttons on the right */
+.settings-menu-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: 100%;
+    padding: 2px 0;
 }
 
-#AppearanceButton .caret {
-    margin-top: 0;
-}
-
-#AppearanceButton[aria-expanded="true"] .caret {
-    transform: rotate(180deg);
-}
-
-#AppearancePanel .settings-menu-header {
-    padding-top: 10px;
+.settings-menu-row > span {
+    flex: 0 0 70px;
 }
 
 .settings-user-row {
