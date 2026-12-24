@@ -11,8 +11,8 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | Change | Lines | Fork | Upstream |
 |---|---|---|---|
 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
-| [Priorities do not block other downloads](#priorities-do-not-block-other-downloads) | +43&nbsp;−67 | [#16](https://github.com/isarrider/nzbget/pull/16) | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
-| [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +261&nbsp;−17 | [#17](https://github.com/isarrider/nzbget/pull/17) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
+| [Priorities do not block other downloads](#priorities-do-not-block-other-downloads) | +38&nbsp;−5 | [#16](https://github.com/isarrider/nzbget/pull/16), [#66](https://github.com/isarrider/nzbget/pull/66) | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
+| [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +205&nbsp;−7 | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | [#52](https://github.com/isarrider/nzbget/pull/52) | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
 | [No crash while starting with a quota](#no-crash-while-starting-with-a-quota) | +7&nbsp;−5 | [#53](https://github.com/isarrider/nzbget/pull/53) | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | +362&nbsp;−22 | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
@@ -67,16 +67,16 @@ RPC requests by POST from a website in the browser, without `Content-Type`:
 ### Priorities do not block other downloads
 
 - **Upstream:** While a download has articles in flight, downloads with a lower priority wait, even if most connections are idle
-- **This fork:** Idle connections are used for the next download. Articles of the higher priority are still served first
-- **Lines, code only:** +14 −38
+- **This fork:** Idle connections are used for the next download. Articles of the higher priority are still served first. Only a download with the priority "Force" keeps the others waiting until it is finished, as in upstream
+- **Lines, code only:** +7 −5
 
 ### Articles that always fail are given up
 
 Articles whose connection always fails:
 
 - **Upstream:** Requested without limit, and a backup server with a higher `Level` is not asked
-- **This fork:** Given up on this server after 3 attempts if it works for other articles or another server can be asked. Then the next server is asked. If the only server does not work at all, the article waits at least 5 minutes before it fails
-- **Lines, code only:** +109 −12
+- **This fork:** If the server drops the connection for an article 3 times after the login, or does not answer, the next server is asked. Without another server the article fails. If a server cannot be reached or refuses the login, nothing is counted: the articles wait until it works again
+- **Lines, code only:** +66 −7
 
 ### A full disk does not destroy saved data
 
