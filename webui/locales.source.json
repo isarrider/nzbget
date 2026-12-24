@@ -210,6 +210,22 @@
     "message": "Flat",
     "description": "Button for the flat, modern icon style"
   },
+  "menu_lists": {
+    "message": "Lists",
+    "description": "Setting in the menu \"Appearance\": how long lists are shown"
+  },
+  "lists_title": {
+    "message": "Downloads, history and messages on several pages or all on one page",
+    "description": "Tooltip of the setting \"Lists\""
+  },
+  "lists_pages": {
+    "message": "Pages",
+    "description": "Value of the setting \"Lists\""
+  },
+  "lists_all": {
+    "message": "All on one page",
+    "description": "Value of the setting \"Lists\""
+  },
   "theme_light_title": {
     "message": "Light",
     "description": "Title for the theme toggle button"
@@ -1081,6 +1097,14 @@
   "info_filtered_total": {
     "message": "filtered (total $1)",
     "description": "Information text indicating how many records are shown after filtering, along with the total count. $1 is a dynamic value/HTML tag."
+  },
+  "info_all_records": {
+    "message": "All records ($1 / $2)",
+    "description": "Information text next to the buttons if all records are on one page. $1 is the number of shown records, $2 the total"
+  },
+  "info_some_records": {
+    "message": "Filtered records ($1 / $2)",
+    "description": "Information text next to the buttons if all records are on one page and a filter is active. $1 is the number of shown records, $2 the total"
   },
   "msg_server_stats_not_available": {
     "message": "Server stats are not available.",

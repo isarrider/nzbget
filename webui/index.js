@@ -227,7 +227,7 @@ $(document).ready(function()
 	});
 
 	// 4. Appearance: the settings are saved in the browser, these are the values without a saved one
-	var appearance = { Theme: 'auto', Look: 'classic', Icons: 'classic', Volumes: 'speed',
+	var appearance = { Theme: 'auto', Look: 'classic', Icons: 'classic', Lists: 'pages', Volumes: 'speed',
 		StripBars: 'wide', StripNumbers: 'all', StripColor: 'speed',
 		FilesOpen: 'running', FilesRepair: 'damage', FilesMap: 'loading', FilesSquares: 'normal', FilesReady: 'line',
 		FilesWaiting: '3', FilesPars: 'line', FilesButtons: 'mouse' };
@@ -270,6 +270,17 @@ $(document).ready(function()
 		else if (name === 'Look')
 		{
 			$('html').toggleClass('modern', value === 'modern');
+		}
+		else if (name === 'Lists')
+		{
+			// Without pages the line below the lists is not needed, the number of records is next to the buttons then.
+			var all = value === 'all';
+			$('html').toggleClass('all-records', all);
+			$.each({ Downloads: '#DownloadsToolbar', History: '#HistoryTab_Toolbar', Messages: '#MessagesTab_Toolbar' }, function(list, toolbar)
+			{
+				$('#' + list + 'Table_info').appendTo(all ? toolbar : '#' + list + 'TableBottomBlock');
+				$('#' + list + 'Table').fasttable('setAllRows', all);
+			});
 		}
 		else if (name === 'Volumes')
 		{
