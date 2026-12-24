@@ -33,7 +33,7 @@ var NewOptions = (new function($)
 	var VERSIONS = [
 		{
 			version: '27.0',
-			added: ['NzbDirSubdirs', 'PostDownloadRename', 'Server1.Mode', 'Server1.Quota', 'NetworkThreads', 'DiskThreads'],
+			added: ['NzbDirSubdirs', 'TrayIcons', 'TraySpeedStyle', 'TraySpeedColor', 'PostDownloadRename', 'Server1.Mode', 'Server1.Quota', 'NetworkThreads', 'DiskThreads'],
 			changed: [
 				['Server1.Connections', '8', '16'],
 				['FormAuth', 'no', 'yes'],

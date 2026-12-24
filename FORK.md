@@ -25,7 +25,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [Strip with live graph](#strip-with-live-graph) | +686&nbsp;−2 | [#59](https://github.com/isarrider/nzbget/pull/59) | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
 | [New options of each version](#new-options-of-each-version) | +264&nbsp;−2 | [#56](https://github.com/isarrider/nzbget/pull/56) | – |
-| [Speed in the Windows tray](#speed-in-the-windows-tray) | +839&nbsp;−16 | [#57](https://github.com/isarrider/nzbget/pull/57) | – |
+| [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – |
@@ -178,7 +178,7 @@ Page "New options" in the settings:
 ### Speed in the Windows tray
 
 - **Upstream:** One icon for the state
-- **This fork:** Also the speed: as a graph, a bar, a number or inside the arrow, in a color that depends on the speed or a fixed one. The icons, the kind and the color are chosen in the preferences of the tray icon
+- **This fork:** Also the speed: as a graph, a bar, a number or inside the arrow, in a color that depends on the speed or a fixed one. The icons, the kind and the color are options in the settings, section "Windows tray icon" (`TrayIcons`, `TraySpeedStyle`, `TraySpeedColor`)
 - **Lines, code only:** +685 −16
 
 ### Dark theme without white parts

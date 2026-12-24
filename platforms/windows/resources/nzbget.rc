@@ -96,31 +96,25 @@ BEGIN
     LTEXT           ".",IDC_STATIC,151,107,8,8,SS_NOTIFY
 END
 
-IDD_PREFDIALOG DIALOGEX 0, 0, 243, 230
+IDD_PREFDIALOG DIALOGEX 0, 0, 243, 174
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "NZBGet Preferences"
 FONT 8, "Tahoma", 400, 0, 0x0
 BEGIN
-    DEFPUSHBUTTON   "OK",IDOK,132,209,50,14
-    PUSHBUTTON      "Cancel",IDCANCEL,186,209,50,14
-    LTEXT           "*",IDC_STATIC,13,165,8,9
+    DEFPUSHBUTTON   "OK",IDOK,132,153,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,186,153,50,14
+    LTEXT           "*",IDC_STATIC,13,109,8,9
     CONTROL         "Start at login *",IDC_PREF_AUTOSTART,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,13,58,10
     CONTROL         "Show console window",IDC_PREF_CONSOLE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,37,86,10
     CONTROL         "Show in tray (near clock)",IDC_PREF_TRAY,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,25,94,10
     CONTROL         "Show Web-Interface on start",IDC_PREF_WEBUI,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,13,49,108,10
-    LTEXT           "Only Windows-specific options are located here. For all other options see Settings page in Web-Interface.",IDC_STATIC,22,184,214,17
-    LTEXT           "NZBGet can also run as Windows service. See README-WINDOWS.txt for details.",IDC_STATIC,21,163,207,16
+    LTEXT           "Only Windows-specific options are located here. All others, also the look of the tray icon, are on the Settings page of the Web-Interface.",IDC_STATIC,22,128,214,17
+    LTEXT           "NZBGet can also run as Windows service. See README-WINDOWS.txt for details.",IDC_STATIC,21,107,207,16
     CONTROL         "Single click pauses/resumes, double click does nothing",IDC_PREF_TRAYPAUSE,
                     "Button",BS_AUTORADIOBUTTON,13,78,207,10
     CONTROL         "Double click opens web-interface, single click does nothing",IDC_PREF_TRAYWEBUI,
                     "Button",BS_AUTORADIOBUTTON,13,89,202,10
     LTEXT           "Tray icon behavior",IDC_STATIC,13,65,60,8
-    LTEXT           "Icons in tray",IDC_STATIC,13,109,60,8
-    COMBOBOX        IDC_PREF_TRAYICONS,76,107,154,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Speed shown as",IDC_STATIC,13,125,60,8
-    COMBOBOX        IDC_PREF_SPEEDSTYLE,76,123,154,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Color of speed",IDC_STATIC,13,141,60,8
-    COMBOBOX        IDC_PREF_SPEEDCOLOR,76,139,154,80,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 END
 
 IDD_FACTORYRESETDIALOG DIALOGEX 0, 0, 297, 76
@@ -172,7 +166,7 @@ BEGIN
         RIGHTMARGIN, 236
         VERTGUIDE, 13
         TOPMARGIN, 7
-        BOTTOMMARGIN, 223
+        BOTTOMMARGIN, 167
     END
 
     IDD_FACTORYRESETDIALOG, DIALOG
