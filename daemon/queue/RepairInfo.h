@@ -31,7 +31,8 @@ struct RepairInfo
 		std::string name;
 		int blocks = 0;
 		int missingBlocks = 0;
-		/// The blocks in their order, run-length encoded: "120g3m40g" are 120 good, 3 missing and 40 good blocks
+		/// The blocks in their order, run-length encoded: "120g3m40g" are 120 good, 3 missing and 40 good blocks. Empty
+		/// if only their number is known: that is possible while the check is running.
 		std::string states;
 	};
 
@@ -39,6 +40,10 @@ struct RepairInfo
 	int missingBlocks = 0;
 	int repairBlocks = 0; // loaded from the par2-files
 	int goodFiles = 0;
+	/// False while the check is running: then the numbers are about the files checked so far.
+	bool finished = true;
+	int checkedFiles = 0;
+	int totalFiles = 0;
 	bool repaired = false;
 	std::vector<File> damagedFiles;
 };
