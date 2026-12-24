@@ -24,6 +24,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
 | [Strip with live graph](#strip-with-live-graph) | +879&nbsp;−116 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67) | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
+| [Steps and result of the repair](#steps-and-result-of-the-repair) | +696&nbsp;−11 | [#70](https://github.com/isarrider/nzbget/pull/70) | – |
 | [New options of each version](#new-options-of-each-version) | +264&nbsp;−2 | [#56](https://github.com/isarrider/nzbget/pull/56) | – |
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
@@ -39,7 +40,7 @@ The program is about 1.6 MB larger because of the built-in files. The download e
 
 **Going back to upstream:** delete the options `NzbDirSubdirs`, `TrayIcons`, `TraySpeedStyle` and `TraySpeedColor` from `nzbget.conf` first. Upstream does not know them and pauses all downloads as long as they are there.
 
-The API has one method more, [`fileparts`](docs/api/FILEPARTS.md).
+The API has two methods more, [`fileparts`](docs/api/FILEPARTS.md) and [`repairinfo`](docs/api/REPAIRINFO.md).
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
@@ -170,6 +171,15 @@ Page "Files" of a download:
 - **This fork:** A bar below the name of each file shows which of its parts are on disk, in memory, downloading, waiting, failed or missing in the NZB file. A click on the bar opens a map with one square for each part, and the mouse shows its number and size. In files with very many parts a square stands for several of them. Both are updated every second while the page is open. The news server of a part is not shown, because the program does not store it
 - **API:** New method [`fileparts`](docs/api/FILEPARTS.md)
 - **Lines, code only:** +543 −5
+
+### Steps and result of the repair
+
+Downloads in post-processing, in the list of downloads:
+
+- **Upstream:** Only the current status and a percentage
+- **This fork:** A line below the name shows all steps: check, get blocks, repair, verify, unpack, finish. A click on it shows how many blocks are missing, how many repair blocks are there and on the server, whether they are enough, and the damaged files with the places of the missing blocks. If a download has several sets of par2-files, it is the set checked last
+- **API:** New method [`repairinfo`](docs/api/REPAIRINFO.md)
+- **Lines, code only:** +576 −9
 
 ### New options of each version
 
