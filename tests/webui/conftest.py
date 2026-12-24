@@ -89,7 +89,8 @@ class Window:
         self.page.goto(url)
 
     def check_response(self, response):
-        if response.status >= 400 and response.status != 401:
+        # package-info.json only exists in packages, the page asks for it to find out if it is one. 401: before the login.
+        if response.status >= 400 and response.status != 401 and not response.url.endswith('/package-info.json'):
             self.errors.append(f'{response.status} for {response.url}')
 
     def check_request(self, request):
