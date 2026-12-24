@@ -34,6 +34,9 @@ var VolumeStrip = (new function($)
 	var BARS = { thin: [1, 0], medium: [2, 1], wide: [4, 1] };
 	var MAX_DAYS = 370;       // more is not shown, also on very wide pages
 	var MAX_SECONDS = 900;
+	var COLOR_SECONDS = 5;    // before and after a second, their average decides about its color
+	var FULL_SECONDS = 15;    // the same for the highest speed; together the 30 seconds of the speed in the tray
+	var BURST = 1.5;          // of the full speed, higher bars are cut off
 	var MIN_WIDTH = 70;       // of the graph; with less space the button is used
 	var GOOD_WIDTH = 225;     // with less space there are fewer numbers
 	// "By height": the same colors as the speed in the Windows tray
@@ -211,11 +214,53 @@ var VolumeStrip = (new function($)
 	function secondBars(count)
 	{
 		var bars = [];
+		var full = fullSpeed();
 		for (var second = lastSecond - count + 1; second <= lastSecond; second++)
 		{
-			bars.push({ size: speeds[second] === undefined ? null : speeds[second], live: true });
+			var size = speeds[second] === undefined ? null : speeds[second];
+			bars.push({ size: size, live: true, top: full * BURST, level: full > 0 && size > 0 ? Math.min(averageSpeed(second, COLOR_SECONDS) / full, 1) : null });
 		}
 		return bars;
+	}
+
+	// The data arrives in bursts, so one second can have several times the speed of the connection and the next one almost
+	// nothing. The height of a bar shows that, but its color depends on the average around it, and very high bars are cut
+	// off. Otherwise a single burst would make everything else look slow, even at full speed. The icon in the Windows
+	// tray uses an average too.
+	function averageSpeed(second, range)
+	{
+		var sum = 0;
+		var count = 0;
+		for (var i = second - range; i <= second + range; i++)
+		{
+			if (speeds[i] !== undefined)
+			{
+				sum += speeds[i];
+				count++;
+			}
+		}
+		return count > 0 ? sum / count : 0;
+	}
+
+	// What counts as full speed, like in the tray: the speed limit, or the highest speed so far. The program knows the
+	// last hour by minutes, so a page that was just opened does not take a slow download for a fast one.
+	function fullSpeed()
+	{
+		var status = Status.getStatus();
+		if (status && status.DownloadLimit > 0)
+		{
+			return status.DownloadLimit;
+		}
+		var full = 0;
+		for (var second in speeds)
+		{
+			full = Math.max(full, averageSpeed(Number(second), FULL_SECONDS));
+		}
+		(volume.BytesPerMinutes || []).forEach(function(minute)
+		{
+			full = Math.max(full, minute.SizeMB * 1024 * 1024 / 60); // SizeLo is too small for a minute at 1 GBit/s
+		});
+		return full;
 	}
 
 	// Size of a day in MB. "SizeLo" is exact but only for small sizes, see "size64" in statistics.js.
@@ -324,16 +369,20 @@ var VolumeStrip = (new function($)
 	{
 		var highest = 0;
 		bars.forEach(function(bar) { highest = Math.max(highest, bar.size); });
+		if (highest > 0 && bars[0].top > 0)
+		{
+			highest = Math.min(highest, bars[0].top);
+		}
 		var step = (width + gap) / bars.length;
 		var svg = '<svg width="' + width + '" height="' + height + '" aria-hidden="true">';
 		bars.forEach(function(bar, index)
 		{
 			// also a second or day without downloads has a thin line, so that the bars can be counted
-			var barHeight = bar.size === null ? 0 : highest > 0 ? Math.max(bar.size / highest * height, 1) : 1;
+			var barHeight = bar.size === null ? 0 : highest > 0 ? Math.max(Math.min(bar.size / highest, 1) * height, 1) : 1;
 			var x = (index * step).toFixed(2);
 			var now = index === bars.length - 1 && !bar.live;
 			var color = options.StripColor === 'speed' && highest > 0 ?
-				' style="fill:' + (bar.size > 0 ? colorOf(bar.size / highest) : '#999') + '"' : '';
+				' style="fill:' + (bar.size > 0 ? colorOf(bar.live ? bar.level : bar.size / highest) : '#999') + '"' : '';
 			svg += '<rect class="volume-bar' + (now ? ' volume-bar--now' : '') + '"' + color + ' x="' + x + '" y="' +
 				(height - barHeight).toFixed(2) + '" width="' + Math.max(step - gap, 1).toFixed(2) + '" height="' +
 				barHeight.toFixed(2) + '"></rect>';

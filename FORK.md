@@ -38,7 +38,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
 | [Appearance](#appearance) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
-| [Strip with live graph](#strip-with-live-graph) | +879&nbsp;−116 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67) | – |
+| [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
 | [Steps and result of the repair](#steps-and-result-of-the-repair) | +696&nbsp;−11 | [#70](https://github.com/isarrider/nzbget/pull/70) | – |
 | [New options of each version](#new-options-of-each-version) | +264&nbsp;−2 | [#56](https://github.com/isarrider/nzbget/pull/56) | – |
@@ -169,8 +169,8 @@ Status of the program and data volumes:
 Next to the button "RSS Feeds":
 
 - **Upstream:** Nothing
-- **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen
-- **Lines, code only:** +730 −103
+- **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "By height" the graph is green at full speed, by the same rule as the icon in the Windows tray
+- **Lines, code only:** +782 −106
 
 ### Parts of each file
 
