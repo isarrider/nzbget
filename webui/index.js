@@ -362,6 +362,7 @@ var Frontend = (new function($)
 		SystemInfo.init();
 		Statistics.init();
 		VolumeStrip.init();
+		ControlPanel.init();
 		Certificates.init();
 		SystemHealth.init();
 
@@ -592,11 +593,11 @@ var Frontend = (new function($)
 				case 'Shift+M': $('#MessagesTabLink').click(); return false;
 				case 'Shift+S': $('#ConfigTabLink').click(); return false;
 				case 'Shift+I': $('#StatisticsTabLink').click(); return false;
-				case 'Shift+L': $('#StatusSpeed').click(); return false;
-				case 'Shift+A': $('#StatusTime').click(); return false;
+				case 'Shift+L': LimitDialog.clicked(e); return false;
+				case 'Shift+A': Status.statDialogClick(); return false;
 				case 'Shift+R': $('#RefreshButton').click(); return false;
 				case 'Shift+P': $('#PlayPauseButton').click(); return false;
-				case 'Shift+T': $('#ScheduledPauseButton').click(); return false;
+				case 'Shift+T': Status.scheduledPauseDialogClick(); return false;
 			}
 		}
 	}
@@ -629,7 +630,6 @@ var Frontend = (new function($)
 
 		resizeNavbar();
 
-		alignPopupMenu('#PlayMenu');
 		alignPopupMenu('#RssMenu');
 
 		alignCenterDialogs();
@@ -819,7 +819,6 @@ var Frontend = (new function($)
 		$('#DownloadsTable').toggleClass('table-check', !UISettings.miniTheme || UISettings.showEditButtons);
 		$('#HistoryTable').toggleClass('table-check', !UISettings.miniTheme || UISettings.showEditButtons);
 
-		alignPopupMenu('#PlayMenu');
 		alignPopupMenu('#RssMenu');
 
 		if (UISettings.miniTheme)

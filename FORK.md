@@ -65,6 +65,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | [#77](https://github.com/isarrider/nzbget/pull/77) | – | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – | – |
+| [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | +832&nbsp;−242 | [#92](https://github.com/isarrider/nzbget/pull/92) | – | – |
 | [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,664&nbsp;−271 | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79) | – | – |
 | [Actions as buttons](#actions-as-buttons) | +92&nbsp;−37 | [#82](https://github.com/isarrider/nzbget/pull/82) | – | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – | – |
@@ -205,6 +206,14 @@ Next to the button "RSS Feeds":
 - **Upstream:** Nothing
 - **This fork:** A strip below the top bar of all pages, with the speed of each second as a graph, the current speed and the volumes. The graph shows up to one hour, as far as the page is wide enough. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button next to "RSS Feeds" (always on phones), or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "Auto", which is the default, the graph is green at full speed, by the same rule as the icon in the Windows tray
 - **Lines, code only:** +782 −106
+
+### Panel to pause and limit the speed
+
+Next to the big button in the top bar:
+
+- **Upstream:** Speed and remaining time, and a small arrow with a menu. A tick there means that something is stopped
+- **This fork:** One button with the state: speed and remaining time, or "Paused until 18:00" in orange. It opens a panel: pause or continue, pause for some time or longer, download, unpacking and NZB folder one by one (green means running), and a slider for the speed limit. The steps of the slider depend on how fast the connection is
+- **Lines, code only:** +832 −242
 
 ### Files in the list of downloads
 

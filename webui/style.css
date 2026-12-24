@@ -470,26 +470,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     background-image: url("img/flat/download-paused-hover.svg");
 }
 
-#PlayCaretBlock {
-    left: 37px;
-    top: 1px;
-    position: absolute;
-}
-
-#PlayCaretButton {
-    border: 0;
-    background: none;
-    width: 24px;
-    height: 22px;
-    padding: 3px;
-    line-height: 10px;
-    vertical-align: top;
-}
-
-#PlayCaretButton:hover #PlayCaret {
-    opacity: 1;
-}
-
 @keyframes play-rotate {
     0% {
         transform: rotate(0);
@@ -523,29 +503,315 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 
 #InfoBlock {
     float: left;
-    margin-right: 10px;
-    padding-top: 2px;
+    position: relative;
+    margin: 5px 10px 0 0;
+}
+
+/* The button next to the big button and its panel (controlpanel.js) */
+.control-button {
+    --state: 128, 136, 150;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid rgba(var(--state), 0.55);
+    border-radius: 15px;
+    background: rgba(var(--state), 0.16);
+    color: #f0f2f6;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.control--running,
+.control--busy {
+    --state: 79, 194, 95;
+}
+
+.control--paused,
+.control--quota {
+    --state: 240, 146, 15;
+}
+
+.control-button:hover,
+.open > .control-button {
+    background: rgba(var(--state), 0.32);
+}
+
+.control-button .caret {
+    margin: 0;
+    border-top-color: currentColor;
+    opacity: 0.8;
+}
+
+.control-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgb(var(--state));
+}
+
+/* The links next to it must not move with each change of the speed. */
+body:not(.phone) #InfoBlock {
+    min-width: 195px;
+}
+
+#StatusSpeed,
+#StatusTime {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1400px) {
+    #StatusLimit {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1320px) {
+    #StatusTime {
+        display: none !important;
+    }
+
+    body:not(.phone) #InfoBlock {
+        min-width: 0;
+    }
+}
+
+#StatusTime {
+    padding-left: 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.35);
+    line-height: 14px;
+}
+
+#StatusLimit {
+    padding: 0 6px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.2);
+    line-height: 14px;
+}
+
+#ControlPanel {
+    --soft: rgba(128, 136, 150, 0.2);
+    --softer: rgba(128, 136, 150, 0.35);
+    box-sizing: border-box;
+    width: 350px;
+    max-width: none;
+    margin-top: 9px;
+    padding: 14px;
+    color: var(--panel-text); /* the text of the top bar is light in all themes */
+    text-shadow: none;
+}
+
+#ControlPanel button {
+    border: 0;
+    color: inherit;
+    font: inherit;
+}
+
+#ControlPanel small,
+#ControlPanel h5 {
+    opacity: 0.75;
+}
+
+#ControlPanel h5 {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0 7px;
+    font-size: 11px;
+    line-height: 16px;
+    text-transform: uppercase;
+}
+
+#ControlPanel h5 a,
+#ControlPanel #ControlPanel_Limit {
+    color: inherit;
+    padding: 0;
+    background: none;
+    font-weight: bold;
+    text-transform: none;
+}
+
+#ControlPanel h5 a:hover,
+#ControlPanel_Limit:hover,
+#ControlPanel_Servers:hover {
+    text-decoration: underline;
+}
+
+.control-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+#ControlPanel_Title {
+    display: block;
+    font-size: 23px;
+    line-height: 29px;
+}
+
+#ControlPanel_Info {
+    display: block;
+    line-height: 16px;
+}
+
+#ControlPanel .control-main {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    background: #3b74d9;
+    color: #fff;
+    font-weight: bold;
+}
+
+#ControlPanel .control-main--go {
+    background: #37873f;
+}
+
+#ControlPanel .control-main:hover {
+    filter: brightness(1.12);
+}
+
+.control-times {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+}
+
+.control-times button {
+    padding: 6px 2px;
+    border-radius: 8px;
+    background: var(--soft);
+    white-space: nowrap;
+}
+
+.control-times button:hover,
+.control-tile:not(.control-tile--on):not(:disabled):hover {
+    background: var(--softer);
+}
+
+.control-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.control-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    background: var(--soft);
+    text-align: left;
+}
+
+.control-tile .material-icon {
+    height: 22px;
+    font-size: 20px;
+}
+
+.control-tile small {
+    line-height: 14px;
+}
+
+.phone .control-tile {
+    padding: 9px 7px;
+}
+
+.phone .control-tile small {
+    font-size: 12px;
+}
+
+#ControlPanel .control-tile--on {
+    background: #256b31;
+    color: #fff;
+}
+
+.control-tile--on:hover {
+    filter: brightness(1.15);
+}
+
+.control-tile:disabled {
+    opacity: 0.6;
+}
+
+#ControlPanel_Slider {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
     cursor: pointer;
 }
 
-#InfoBlock div {
-    margin-top: 1px;
-    font-size: 12px;
-    font-weight: bold;
-    margin: 0;
-    padding: 0;
+#ControlPanel_Slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, #3b74d9 var(--fill, 100%), var(--softer) var(--fill, 100%));
 }
 
-#InfoBlock i {
-    margin-right: 1px;
+#ControlPanel_Slider::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, #3b74d9 var(--fill, 100%), var(--softer) var(--fill, 100%));
+}
+
+#ControlPanel_Slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+#ControlPanel_Slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Each number is centered below its place, the width of a column is a quarter of the way of the slider. */
+.control-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin: 3px 0 0;
+    font-size: 11px;
+    line-height: 14px;
+    opacity: 0.75;
+}
+
+.control-ticks span {
+    width: 18px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#ControlPanel_Servers {
+    display: none;
+    margin-top: 10px;
+    padding: 0;
+    background: none;
+    color: #f0920f;
 }
 
 .navbar-inner i {
     opacity: 0.8;
-}
-
-#InfoBlock div:hover i {
-    opacity: 1;
 }
 
 #CertSeal {
@@ -707,14 +973,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     float: left;
 }
 
-#StatusTime.orange {
-    color: #f08929;
-}
-
-#StatusTime.orange:hover {
-    color: #ffa15a;
-}
-
 .navbar-inner .btn:hover i {
     opacity: 1;
 }
@@ -817,10 +1075,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 }
 
 /* MENUS */
-
-#PlayMenu {
-    min-width: 190px;
-}
 
 #RssMenu {
     left: auto;
@@ -992,6 +1246,7 @@ ul.dropdown-menu > li > a > i {
 :root {
     --strip-height: 0px;
     --page-background: #fff;
+    --panel-text: #333;
     --volume-bar: #2f7fd1;
     --volume-bar-now: #f0920f;
 }
@@ -1147,6 +1402,19 @@ html.has-strip {
 #StripRow #VolumePanel {
     left: 0;
     right: auto;
+}
+
+.phone #InfoBlock {
+    position: static;
+    margin-top: 8px;
+}
+
+.phone #ControlPanel {
+    top: 58px;
+    left: 0;
+    right: 0;
+    width: auto;
+    margin: 0;
 }
 
 .phone #VolumePanel {
@@ -3071,26 +3339,6 @@ body.phone {
     width: 75px;
 }
 
-.phone #PlayCaretButton {
-    width: 25px;
-    margin-left: 10px;
-}
-
-.phone #InfoBlock {
-    width: 155px;
-    height: 42px;
-    margin-right: 0;
-}
-
-.phone #InfoBlock div {
-    display: inline-block;
-    margin-left: 5px;
-    margin-top: 5px;
-    font-size: 14px;
-    line-height: 32px;
-    height: inherit;
-}
-
 /* GENERAL CLASSES */
 .phone-only,
 .btn-group.phone-only {
@@ -3428,10 +3676,6 @@ body.phone,
 .phone .navbar .dropdown-menu:before,
 .phone .navbar .dropdown-menu:after {
     display: none;
-}
-
-.phone #PlayMenu {
-    min-width: 250px;
 }
 
 /* TOOLBAR AND INPUTS */

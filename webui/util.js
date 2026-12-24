@@ -546,6 +546,17 @@ var Util = (new function($)
 		return name ? 'img/icons/' + name + '.svg#icon' : '#';
 	};
 
+	// Only if it is another one: the browser loads the file again each time, even for the same name.
+	this.setIcon = function($element, name)
+	{
+		var $use = $element.find('use');
+		var url = Util.iconUrl(name);
+		if ($use.attr('href') !== url)
+		{
+			$use.attr('href', url);
+		}
+	};
+
 	// Titles shared by the two reorder button blocks (ScriptListDialog, ExtensionManager)
 	this.rowOrderTitles = function()
 	{
