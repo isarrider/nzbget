@@ -34,6 +34,7 @@
 #include "NetworkSpeedTest.h"
 #include "NntpComponent.h"
 #include "Options.h"
+#include "ParParser.h"
 #include "GroupStatus.h"
 #include "QueueScript.h"
 #include "Scanner.h"
@@ -221,6 +222,12 @@ public:
 };
 
 class FilePartsXmlCommand final : public RestrictedSafeXmlCommand
+{
+public:
+	void Execute() override;
+};
+
+class RepairInfoXmlCommand final : public RestrictedSafeXmlCommand
 {
 public:
 	void Execute() override;
@@ -884,6 +891,10 @@ std::unique_ptr<XmlCommand> XmlRpcProcessor::CreateCommand(const char* methodNam
 	else if (!strcasecmp(methodName, "fileparts"))
 	{
 		command = std::make_unique<FilePartsXmlCommand>();
+	}
+	else if (!strcasecmp(methodName, "repairinfo"))
+	{
+		command = std::make_unique<RepairInfoXmlCommand>();
 	}
 	else if (!strcasecmp(methodName, "listgroups"))
 	{
@@ -2039,6 +2050,88 @@ void FilePartsXmlCommand::Execute()
 	}
 
 	AppendResponse(IsJson() ? "\n]" : "</data></array>\n");
+}
+
+// struct repairinfo(int NZBID)
+void RepairInfoXmlCommand::Execute()
+{
+	int nzbId = 0;
+	if (!NextParamAsInt(&nzbId) || nzbId <= 0)
+	{
+		BuildErrorResponse(2, "Invalid parameter");
+		return;
+	}
+
+	std::shared_ptr<const RepairInfo> info;
+	int moreRepairBlocks = 0;
+	{
+		GuardedDownloadQueue downloadQueue = DownloadQueue::Guard();
+		if (NzbInfo* nzbInfo = downloadQueue->GetQueue()->Find(nzbId))
+		{
+			info = nzbInfo->GetPostInfo() ? nzbInfo->GetPostInfo()->GetRepairInfo() : nullptr;
+			// The par2-files not downloaded yet have the number of their blocks in the name.
+			for (FileInfo* fileInfo : nzbInfo->GetFileList())
+			{
+				int blocks = 0;
+				if (ParParser::ParseParFilename(fileInfo->GetFilename(), fileInfo->GetFilenameConfirmed(), nullptr, &blocks))
+				{
+					moreRepairBlocks += std::max(blocks, 0);
+				}
+			}
+		}
+	}
+	const RepairInfo empty;
+	const RepairInfo& repair = info ? *info : empty;
+	uint32 blockSizeHi, blockSizeLo;
+	Util::SplitInt64(repair.blockSize, &blockSizeHi, &blockSizeLo);
+
+	const char* XML_START =
+		"<struct>\n"
+		"<member><name>Checked</name><value><boolean>%s</boolean></value></member>\n"
+		"<member><name>Repaired</name><value><boolean>%s</boolean></value></member>\n"
+		"<member><name>BlockSizeLo</name><value><i4>%u</i4></value></member>\n"
+		"<member><name>BlockSizeHi</name><value><i4>%u</i4></value></member>\n"
+		"<member><name>MissingBlocks</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>RepairBlocks</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>MoreRepairBlocks</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>GoodFiles</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>DamagedFiles</name><value><array><data>\n";
+	const char* JSON_START =
+		"{\n"
+		"\"Checked\" : %s,\n"
+		"\"Repaired\" : %s,\n"
+		"\"BlockSizeLo\" : %u,\n"
+		"\"BlockSizeHi\" : %u,\n"
+		"\"MissingBlocks\" : %i,\n"
+		"\"RepairBlocks\" : %i,\n"
+		"\"MoreRepairBlocks\" : %i,\n"
+		"\"GoodFiles\" : %i,\n"
+		"\"DamagedFiles\" : [\n";
+	const char* XML_FILE =
+		"<value><struct>\n"
+		"<member><name>Filename</name><value><string>%s</string></value></member>\n"
+		"<member><name>Blocks</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>MissingBlocks</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>States</name><value><string>%s</string></value></member>\n"
+		"</struct></value>\n";
+	const char* JSON_FILE =
+		"{\n"
+		"\"Filename\" : \"%s\",\n"
+		"\"Blocks\" : %i,\n"
+		"\"MissingBlocks\" : %i,\n"
+		"\"States\" : \"%s\"\n"
+		"}";
+
+	AppendFmtResponse(IsJson() ? JSON_START : XML_START, BoolToStr(info != nullptr), BoolToStr(repair.repaired),
+		blockSizeLo, blockSizeHi, repair.missingBlocks, repair.repairBlocks, moreRepairBlocks, repair.goodFiles);
+	int index = 0;
+	for (const RepairInfo::File& file : repair.damagedFiles)
+	{
+		AppendCondResponse(",\n", IsJson() && index++ > 0);
+		AppendFmtResponse(IsJson() ? JSON_FILE : XML_FILE, *EncodeStr(file.name.c_str()), file.blocks,
+			file.missingBlocks, file.states.c_str());
+	}
+	AppendResponse(IsJson() ? "]\n}" : "</data></array></value></member>\n</struct>\n");
 }
 
 void NzbInfoXmlCommand::AppendNzbInfoFields(NzbInfo* nzbInfo)

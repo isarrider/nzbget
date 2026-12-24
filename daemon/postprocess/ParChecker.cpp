@@ -372,7 +372,7 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 	info("Recovery files created by: %s", creator.empty() ? "<unknown program>" : creator.c_str());
 
 	m_stage = ptVerifyingSources;
-	res = GetRepairer()->Process(false);
+	res = static_cast<Par2::Result>(CheckIfRepairable());
 
 	if (!m_parQuick)
 	{
@@ -385,7 +385,7 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 		addedSplittedFragments = AddSplittedFragments();
 		if (addedSplittedFragments)
 		{
-			res = GetRepairer()->Process(false);
+			res = static_cast<Par2::Result>(CheckIfRepairable());
 		}
 	}
 
@@ -396,7 +396,7 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 	{
 		if (AddMissingFiles())
 		{
-			res = GetRepairer()->Process(false);
+			res = static_cast<Par2::Result>(CheckIfRepairable());
 		}
 	}
 
@@ -410,7 +410,7 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 	{
 		if (AddDupeFiles())
 		{
-			res = GetRepairer()->Process(false);
+			res = static_cast<Par2::Result>(CheckIfRepairable());
 			if (!IsStopped() && res == Par2::eRepairNotPossible)
 			{
 				res = static_cast<Par2::Result>(ProcessMorePars());
@@ -447,9 +447,14 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 			m_filesToRepair = static_cast<int>(GetRepairer()->damagedfilecount + GetRepairer()->missingfilecount);
 			UpdateProgress();
 
+			// the repairer changes its data during the repair
+			std::shared_ptr<RepairInfo> repairInfo = CollectRepairInfo();
+
 			res = GetRepairer()->Process(true);
 			if (res == Par2::eSuccess)
 			{
+				repairInfo->repaired = true;
+				RepairInfoChanged(std::move(repairInfo));
 				PrintMessage(Message::mkInfo, "Successfully repaired %s", m_infoName.c_str());
 				status = psRepaired;
 				StatDupeSources(&m_dupeSources);
@@ -493,6 +498,67 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 
 	Cleanup();
 	return status;
+}
+
+// Compares the missing blocks with the repair blocks, without repairing.
+int ParChecker::CheckIfRepairable()
+{
+	const Par2::Result res = GetRepairer()->Process(false);
+	RepairInfoChanged(CollectRepairInfo());
+	return res;
+}
+
+// Only while the repairer is not working: it changes the blocks from several threads.
+std::shared_ptr<RepairInfo> ParChecker::CollectRepairInfo()
+{
+	Repairer* repairer = GetRepairer();
+	auto info = std::make_shared<RepairInfo>();
+	info->blockSize = repairer->mainpacket ? static_cast<int64_t>(repairer->mainpacket->BlockSize()) : 0;
+	info->missingBlocks = static_cast<int>(repairer->missingblockcount);
+	info->repairBlocks = static_cast<int>(repairer->recoverypacketmap.size());
+
+	for (Par2::Par2RepairerSourceFile* sourceFile : repairer->sourcefiles)
+	{
+		if (!sourceFile)
+		{
+			continue;
+		}
+		RepairInfo::File file;
+		file.blocks = static_cast<int>(sourceFile->BlockCount());
+		int runLength = 0;
+		bool runGood = true;
+		const auto endRun = [&]
+		{
+			if (runLength > 0)
+			{
+				file.states += std::to_string(runLength) + (runGood ? 'g' : 'm');
+			}
+			runLength = 0;
+		};
+		auto block = file.blocks > 0 ? sourceFile->SourceBlocks() : std::vector<Par2::DataBlock>::iterator{};
+		for (int i = 0; i < file.blocks; ++i, ++block)
+		{
+			const bool good = block->IsSet();
+			if (good != runGood)
+			{
+				endRun();
+				runGood = good;
+			}
+			++runLength;
+			file.missingBlocks += good ? 0 : 1;
+		}
+		endRun();
+
+		if (file.missingBlocks == 0)
+		{
+			++info->goodFiles;
+			continue;
+		}
+		const std::string targetFileName = sourceFile->TargetFileName();
+		file.name = FileSystem::BaseFileName(targetFileName.c_str());
+		info->damagedFiles.push_back(std::move(file));
+	}
+	return info;
 }
 
 int ParChecker::PreProcessPar()
@@ -676,7 +742,7 @@ int ParChecker::ProcessMorePars()
 		if (moreFilesLoaded)
 		{
 			GetRepairer()->UpdateVerificationResults();
-			res = GetRepairer()->Process(false);
+			res = static_cast<Par2::Result>(CheckIfRepairable());
 		}
 	}
 

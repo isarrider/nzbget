@@ -28,6 +28,7 @@
 #include <string>
 #include <vector>
 #include "NString.h"
+#include "RepairInfo.h"
 #include "Container.h"
 #include "Observer.h"
 #include "Log.h"
@@ -881,6 +882,9 @@ public:
 	const char* GetProgressLabel() { return m_progressLabel; }
 	int GetFileProgress() { return m_fileProgress; }
 	void SetFileProgress(int fileProgress) { m_fileProgress = fileProgress; }
+	/// Null as long as the par-check has not looked at all files.
+	std::shared_ptr<const RepairInfo> GetRepairInfo() const { return m_repairInfo; }
+	void SetRepairInfo(std::shared_ptr<const RepairInfo> repairInfo) { m_repairInfo = std::move(repairInfo); }
 	int GetStageProgress() { return m_stageProgress; }
 	void SetStageProgress(int stageProgress) { m_stageProgress = std::clamp(stageProgress, 0, 1000); }
 	time_t GetStartTime() { return m_startTime; }
@@ -928,6 +932,7 @@ private:
 	CString m_progressLabel = "";
 	int m_fileProgress = 0;
 	std::atomic<int> m_stageProgress{0};
+	std::shared_ptr<const RepairInfo> m_repairInfo;
 	time_t m_startTime = 0;
 	time_t m_stageTime = 0;
 	Thread* m_postThread = nullptr;

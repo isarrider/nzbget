@@ -34,6 +34,12 @@ bool RepairController::PostParChecker::RequestMorePars(int blockNeeded, int* blo
 	return m_owner->RequestMorePars(m_postInfo->GetNzbInfo(), GetParFilename(), blockNeeded, blockFound);
 }
 
+void RepairController::PostParChecker::RepairInfoChanged(std::shared_ptr<const RepairInfo> repairInfo)
+{
+	GuardedDownloadQueue guard = DownloadQueue::Guard();
+	m_postInfo->SetRepairInfo(std::move(repairInfo));
+}
+
 void RepairController::PostParChecker::UpdateProgress()
 {
 	m_owner->UpdateParCheckProgress();
