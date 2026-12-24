@@ -2,16 +2,15 @@
 
 This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork of [nzbgetcom/nzbget](https://github.com/nzbgetcom/nzbget). It follows the upstream branch `develop` and adds the changes below. It is not an official version: please report problems with these changes here, not upstream.
 
-- **Based on:** upstream `develop` at [`3e5fe0e5`](https://github.com/nzbgetcom/nzbget/commit/3e5fe0e5fb30672ce10111238e6463d265f8e7c6) (23 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
+- **Based on:** upstream `develop` at [`4122fe6f`](https://github.com/nzbgetcom/nzbget/commit/4122fe6f) (24 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
+- **Taken over by upstream:** [#1133](https://github.com/nzbgetcom/nzbget/pull/1133), [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) and [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) came from this fork
 - **All differences:** [compare the fork with upstream](https://github.com/nzbgetcom/nzbget/compare/develop...isarrider:nzbget:develop)
 
 ## Differences in `develop`
 
 | Change | Lines | Fork | Upstream |
 |---|---|---|---|
-| [Crash with very long subjects fixed](#crash-with-very-long-subjects-fixed) | +228&nbsp;−31 | [#10](https://github.com/isarrider/nzbget/pull/10) | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134), merged |
 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
-| [Folder of the category "Movies" on Windows](#folder-of-the-category-movies-on-windows) | +0&nbsp;−1 | [#6](https://github.com/isarrider/nzbget/pull/6) | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133), merged |
 | [Priorities do not block other downloads](#priorities-do-not-block-other-downloads) | +43&nbsp;−67 | [#16](https://github.com/isarrider/nzbget/pull/16) | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +261&nbsp;−17 | [#17](https://github.com/isarrider/nzbget/pull/17) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | [#52](https://github.com/isarrider/nzbget/pull/52) | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
@@ -20,7 +19,6 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | – |
-| [Sharp icons with 125 % and 150 % scaling](#sharp-icons-with-125--and-150--scaling) | +3&nbsp;−14 | [#30](https://github.com/isarrider/nzbget/pull/30) | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139), merged |
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
 | [Appearance and speed graph](#appearance-and-speed-graph) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
@@ -46,8 +44,6 @@ More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [f
 
 Each branch has only this one fix on top of the upstream version:
 
-- **#1133:** `fix/windows-movies-category`. This fork has the fix in another form, so expect a conflict in `platforms/windows/build.ps1` after upstream has merged it: keep the version of this fork.
-- **#1134:** `fix/deobfuscation-stack-overflow`
 - **#1135:** `fix/rpc-csrf-content-type`
 - **#1136:** `bugfix/priority-idle-connections`
 - **#1137:** `feature/built-in-webui`. This fork ignores the files on disk, so expect conflicts, e.g. in `daemon/remote/WebServer.cpp`, after upstream has merged it: keep the version of this fork.
@@ -59,14 +55,6 @@ Each branch has only this one fix on top of the upstream version:
 
 ## Details of the changes
 
-### Crash with very long subjects fixed
-
-Very long subjects in NZB files:
-
-- **Upstream:** Can crash the program, because the file name is searched with a recursive regular expression
-- **This fork:** The file name is found without recursion
-- **Lines, code only:** +158 −22
-
 ### Other websites cannot send commands
 
 RPC requests by POST from a website in the browser, without `Content-Type`:
@@ -74,13 +62,6 @@ RPC requests by POST from a website in the browser, without `Content-Type`:
 - **Upstream:** Accepted, so another website could send commands to NZBGet
 - **This fork:** Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin`
 - **Lines, code only:** +51 −3
-
-### Folder of the category "Movies" on Windows
-
-Category "Movies" in new Windows installations:
-
-- **Upstream:** Stored in `complete` next to the configuration file
-- **This fork:** Stored in the folder for all downloads (`DestDir`)
 
 ### Priorities do not block other downloads
 
@@ -144,20 +125,12 @@ Subfolders of `NzbDir`:
 - **This fork:** New option `NzbDirSubdirs`: `no` ignores them, the default `yes` is as in upstream
 - **Lines, code only:** +11 −2
 
-### Sharp icons with 125 % and 150 % scaling
-
-Icons with a screen scaling of 125 % or 150 %:
-
-- **Upstream:** Blurry, the sharp image is used from 200 % on
-- **This fork:** Always sharp
-- **Lines, code only:** +3 −14
-
 ### Icons as SVG, classic or flat
 
 Icons, logo and download animation in the web-interface:
 
 - **Upstream:** PNG images in one style
-- **This fork:** SVG, sharp with every screen scaling, and one file for each icon. The style "Classic" (default) or "Flat" is selected in the menu at the top right. Only one icon for phones is still PNG. All icons are loaded when the page opens; this takes about 0.6 seconds longer than with few large images, measured on the same computer
+- **This fork:** SVG, sharp with every screen scaling, and one file for each icon. The style "Classic" (default) or "Flat" is selected in the menu at the top right. Only one icon for phones is still PNG. All icons are loaded when the page opens; the page needs 0.7 instead of 0.2 seconds for that, measured with a release build on the same computer
 - **Lines, code only:** +422 −512
 
 ### Appearance and speed graph
@@ -219,7 +192,7 @@ Graphs for speed and data volumes:
 Libraries of the web-interface:
 
 - **Upstream:** jQuery 1.7.2 from 2012, which gets no security fixes anymore, and the complete Bootstrap 2.0.3
-- **This fork:** jQuery 4.1.0, and only the parts of Bootstrap that are used: 5 of 12 script parts and 73 instead of 99 KB of styles
+- **This fork:** jQuery 4.1.0, and only the parts of Bootstrap that are used: 5 of 12 script parts and 40 instead of 99 KB of styles. Style rules that never applied and those for browsers from around 2012 are gone
 - **Lines, code only:** the same, nearly all of them are from the two libraries
 
 ### Smaller browser icons
