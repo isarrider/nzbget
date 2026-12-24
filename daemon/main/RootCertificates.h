@@ -22,13 +22,13 @@
 
 class Options;
 
-// Gets the root certificates and hands them over to the network code. What they are for and when they are not read from
-// the file is described in CertBundle.h; what the web-interface shows about them is kept in CertMonitor.
+// Gets the root certificates and hands them over to the network code. What they are for is
+// described in CertBundle.h; what the web-interface shows about them is kept in CertMonitor.
 namespace RootCertificates
 {
 
-// At the start and after every reload, before anything uses the network. If the file is missing (possible on Windows
-// only, everywhere else the certificates belong to the system), they are downloaded and put into options.
+// At the start and after every reload, before anything uses the network. Puts the certificates into options: downloaded
+// or built in on Windows, everywhere else from the system.
 void Load(Options& options, bool serverMode);
 
 // Downloads them again while the program runs; new connections use the new ones. Returns false and sets error if that

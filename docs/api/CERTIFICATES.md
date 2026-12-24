@@ -12,11 +12,11 @@ What is known about certificates since the start of the program: the root certif
 
 ### Return value
 Structure with the fields:
-- **Source** `(string)` - Where the root certificates come from: `File` (option `CertStore`), `Downloaded` (the file is missing, they are kept in memory), `BuiltIn` (the download failed, the copy in the program is used), `Missing` (there are none, encrypted connections fail) or `Off` (option `CertCheck` is off).
-- **File** `(string)` - Path in option `CertStore`, only with `File`.
+- **Source** `(string)` - Where the root certificates come from: `File` (a file of the system, not on Windows), `Downloaded` (at the start, on Windows), `BuiltIn` (the download failed, the copy in the program is used), `Missing` (there are none, encrypted connections fail) or `Off` (option `CertCheck` is off).
+- **File** `(string)` - Path of this file, only with `File`.
 - **DownloadTime** `(int)` - Time of the download in C/Unix format, `0` if they were not downloaded.
 - **ListTime** `(int)` - When Mozilla published the list, in C/Unix format. `0` if the file does not tell.
-- **Count** `(int)` - Number of root certificates. `0` if unknown, e.g. because `CertStore` is a directory.
+- **Count** `(int)` - Number of root certificates.
 - **Expired** `(int)` - How many of them are expired.
 - **Connections** `(struct[])` - One entry per server, at most 50:
   - **Host** `(string)` - Name of the server.

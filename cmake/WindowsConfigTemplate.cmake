@@ -65,10 +65,9 @@ set_line(InterDir [[InterDir=${MainDir}\intermediate]])
 set_line(ScriptDir [[ScriptDir=${MainDir}\scripts]])
 set_line(LogFile [[LogFile=${MainDir}\nzbget.log]])
 
-# The programs and the root certificates, which the setup installs next to nzbget.exe.
+# The programs that the setup installs next to nzbget.exe.
 set_line(UnrarCmd [[UnrarCmd=${AppDir}\unrar.exe]])
 set_line(SevenZipCmd [[SevenZipCmd=${AppDir}\7za.exe]])
-set_line(CertStore [[CertStore=${AppDir}\cacert.pem]])
 set_line(CertCheck [[CertCheck=yes]])
 
 # No password is asked for connections from this computer, e.g. when the tray icon opens the web-interface.

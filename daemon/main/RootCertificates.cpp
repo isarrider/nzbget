@@ -30,6 +30,7 @@
 #include "AsyncRuntime.h"
 #include "CertBundle.h"
 #include "CertMonitor.h"
+#include "FileSystem.h"
 #include "Log.h"
 #include "NetworkComponent.h"
 #include "NntpComponent.h"
@@ -60,10 +61,37 @@ time_t g_downloadTime = 0;
 // Longer than a server needs to answer, shorter than a person wants to wait for the button.
 constexpr std::chrono::seconds CHECK_TIMEOUT{10};
 
-void SetSource(CertMonitor::Source source, const std::string& content, time_t downloaded)
+void SetSource(CertMonitor::Source source, const std::string& content, time_t downloaded, const std::string& file = "")
 {
-	CertMonitor::Instance().SetRoots({source, downloaded, CertBundle::Describe(content, Util::CurrentTime())});
+	CertMonitor::Instance().SetRoots({source, downloaded, CertBundle::Describe(content, Util::CurrentTime()), file});
 }
+
+#ifndef WIN32
+// Reads the root certificates of the system. The first one is the file that the installer of NZBGet puts next to the
+// program, the others are the places in the usual distributions, macOS and BSD.
+std::string LoadFromSystem(const std::string& appDir, std::string& path)
+{
+	for (const std::string& candidate : {appDir + "/cacert.pem", std::string("/usr/share/nzbget/cacert.pem"),
+		std::string("/etc/ssl/certs/ca-certificates.crt"), std::string("/etc/pki/tls/certs/ca-bundle.crt"),
+		std::string("/etc/ssl/ca-bundle.pem"), std::string("/etc/ssl/cert.pem"),
+		std::string("/usr/local/share/certs/ca-root-nss.crt")})
+	{
+		CharBuffer content;
+		if (FileSystem::FileExists(candidate.c_str()) &&
+			FileSystem::FileSize(candidate.c_str()) <= static_cast<int64>(CertBundle::MAX_SIZE) &&
+			FileSystem::LoadFileIntoBuffer(candidate.c_str(), content, false))
+		{
+			std::string text(static_cast<const char*>(content), static_cast<size_t>(content.Size()));
+			if (CertBundle::MakeStore(text))
+			{
+				path = candidate;
+				return text;
+			}
+		}
+	}
+	return {};
+}
+#endif
 
 bool Download(std::string& content, std::string& error)
 {
@@ -112,51 +140,63 @@ void Load(Options& options, bool serverMode)
 	}
 
 #ifdef WIN32
-	// Only for the running server: the other modes (remote control, checking a signature during an update) must
-	// not wait for a download.
-	const std::string certStore = options.GetCertStore();
-	if (serverMode && CertBundle::IsMissing(true, certStore, options.GetAppDir()))
+	// The other modes (remote control, checking a signature during an update) must not wait for a download.
+	if (!serverMode)
 	{
-		std::lock_guard<std::mutex> lock(g_downloadMutex);
-		if (!g_downloaded.empty())
-		{
-			options.SetCertificates(g_downloaded);
-			SetSource(CertMonitor::Source::Downloaded, g_downloaded, g_downloadTime);
-			return;
-		}
-
-		info("%s not found, downloading root certificates from %s", certStore.c_str(), CertBundle::URL);
-		monitor.AddEvent(CertMonitor::Kind::Info, "cacert.pem not found, downloading from " + std::string(CertBundle::URL));
-
-		CertBundle::Certificates certificates = CertBundle::Load(&Download, GetBuiltIn());
-		if (certificates.downloaded)
-		{
-			KeepDownloaded(certificates.content);
-		}
-		else if (!certificates.content.empty())
-		{
-			warn("Could not download root certificates: %s. Using the copy built into the program",
-				 certificates.error.c_str());
-			monitor.AddEvent(CertMonitor::Kind::Bad,
-				"Download failed: " + certificates.error + ". Using the copy built into the program");
-			SetSource(CertMonitor::Source::BuiltIn, certificates.content, 0);
-		}
-		else
-		{
-			error("Could not download root certificates: %s. Encrypted connections will fail. Please save %s as %s",
-				  certificates.error.c_str(), CertBundle::URL, certStore.c_str());
-			monitor.AddEvent(CertMonitor::Kind::Bad, "Download failed: " + certificates.error);
-			SetSource(CertMonitor::Source::Missing, "", 0);
-		}
-		options.SetCertificates(std::move(certificates.content));
+		std::string builtIn = GetBuiltIn();
+		SetSource(builtIn.empty() ? CertMonitor::Source::Missing : CertMonitor::Source::BuiltIn, builtIn, 0);
+		options.SetCertificates(std::move(builtIn));
 		return;
 	}
+
+	std::lock_guard<std::mutex> lock(g_downloadMutex);
+	if (!g_downloaded.empty())
+	{
+		options.SetCertificates(g_downloaded);
+		SetSource(CertMonitor::Source::Downloaded, g_downloaded, g_downloadTime);
+		return;
+	}
+
+	info("Downloading root certificates from %s", CertBundle::URL);
+	monitor.AddEvent(CertMonitor::Kind::Info, "Downloading root certificates from " + std::string(CertBundle::URL));
+
+	CertBundle::Certificates certificates = CertBundle::Load(&Download, GetBuiltIn());
+	if (certificates.downloaded)
+	{
+		KeepDownloaded(certificates.content);
+	}
+	else if (!certificates.content.empty())
+	{
+		warn("Could not download root certificates: %s. Using the copy built into the program", certificates.error.c_str());
+		monitor.AddEvent(CertMonitor::Kind::Bad,
+			"Download failed: " + certificates.error + ". Using the copy built into the program");
+		SetSource(CertMonitor::Source::BuiltIn, certificates.content, 0);
+	}
+	else
+	{
+		error("Could not download root certificates: %s. Encrypted connections will fail until \"Download again\" in the "
+			"web-interface works, click on the seal in the top bar", certificates.error.c_str());
+		monitor.AddEvent(CertMonitor::Kind::Bad, "Download failed: " + certificates.error);
+		SetSource(CertMonitor::Source::Missing, "", 0);
+	}
+	options.SetCertificates(std::move(certificates.content));
 #else
 	(void)serverMode;
-	(void)monitor;
+	std::string file;
+	std::string content = LoadFromSystem(options.GetAppDir(), file);
+	if (content.empty())
+	{
+		error("Could not find root certificates. Encrypted connections will fail. Please install the package "
+			"\"ca-certificates\" of your system");
+		monitor.AddEvent(CertMonitor::Kind::Bad, "No root certificates found on this system");
+		SetSource(CertMonitor::Source::Missing, "", 0);
+	}
+	else
+	{
+		SetSource(CertMonitor::Source::File, content, 0, file);
+	}
+	options.SetCertificates(std::move(content));
 #endif
-
-	SetSource(CertMonitor::Source::File, "", 0);
 }
 
 bool Refresh(std::string& error)

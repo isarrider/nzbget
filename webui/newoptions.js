@@ -40,8 +40,8 @@ var NewOptions = (new function($)
 				['FormAuth', 'no', 'yes'],
 				['RenameIgnoreExt', '.zip, .7z, .rar, .par2', '']
 			],
-			behavior: ['NzbCleanupDisk', 'ScriptDir', 'InterDir', 'WebDir', 'ConfigTemplate', 'CertStore', 'RestrictedUsername'],
-			removed: ['ArticleReadChunkSize']
+			behavior: ['NzbCleanupDisk', 'ScriptDir', 'InterDir', 'WebDir', 'ConfigTemplate', 'RestrictedUsername'],
+			removed: ['ArticleReadChunkSize', 'CertStore']
 		},
 		{ version: '26.3', added: ['Feed1.CertVerification'], changed: [['WriteLog', 'append', 'rotate']] },
 		{ version: '26.1', added: ['NzbDirArchiveScan', 'NzbDirArchiveAction'] },

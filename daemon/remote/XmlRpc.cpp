@@ -4305,23 +4305,9 @@ void CertificatesXmlCommand::Execute()
 		"\"Text\" : \"%s\"\n"
 		"}";
 
-	CertMonitor::State state = CertMonitor::Instance().GetState();
-	const char* file = "";
-	if (state.roots.source == CertMonitor::Source::File)
-	{
-		// Read when somebody looks at it: the file can be replaced while the program runs, and the start stays fast.
-		// It can also be a directory, then there is nothing to count.
-		file = g_Options->GetCertStore();
-		CharBuffer content;
-		if (FileSystem::FileSize(file) <= static_cast<int64>(network::CertBundle::MAX_SIZE) &&
-			FileSystem::LoadFileIntoBuffer(file, content, false))
-		{
-			state.roots.facts = network::CertBundle::Describe(
-				std::string_view(static_cast<const char*>(content), static_cast<size_t>(content.Size())), Util::CurrentTime());
-		}
-	}
-
-	AppendFmtResponse(IsJson() ? JSON_START : XML_START, CertMonitor::SourceName(state.roots.source), *EncodeStr(file),
+	const CertMonitor::State state = CertMonitor::Instance().GetState();
+	AppendFmtResponse(IsJson() ? JSON_START : XML_START, CertMonitor::SourceName(state.roots.source),
+		*EncodeStr(state.roots.file.c_str()),
 		static_cast<int>(state.roots.downloaded), static_cast<int>(state.roots.facts.issued), state.roots.facts.count,
 		state.roots.facts.expired);
 

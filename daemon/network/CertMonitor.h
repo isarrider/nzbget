@@ -47,8 +47,8 @@ public:
 	/// Where the root certificates come from. The names are used in the API, see SourceName.
 	enum class Source
 	{
-		File,		// the file or directory in option CertStore
-		Downloaded, // downloaded at the start, because the file is missing
+		File,		// a file of the system, not on Windows
+		Downloaded, // downloaded at the start
 		BuiltIn,	// the copy in the program, because the download failed
 		Missing,	// there are none, encrypted connections fail
 		Off			// option CertCheck is off, no certificate is checked
@@ -58,7 +58,8 @@ public:
 	{
 		Source source{Source::File};
 		std::time_t downloaded{0}; // 0 if they were not downloaded
-		CertBundle::Facts facts;   // not filled for Source::File, the API method reads the file when it is asked
+		CertBundle::Facts facts;
+		std::string file;		   // only for Source::File
 	};
 
 	enum class Verdict
