@@ -141,7 +141,6 @@
 
 			<!-- SPEED/TIME -->
 			<div id="InfoBlock">
-				<div id="SpeedGraph"></div>
 				<div href="#" onclick="LimitDialog.clicked(event)" data-i18n-title="status_speed_title" data-i18n-title-arg-1="[Shift+L]"><i class="icon-plane" id="StatusSpeedIcon"></i> <span id="StatusSpeed">--- <span data-i18n="unit_kb_s">KB/s</span></span></div>
 				<div href="#" onclick="Status.statDialogClick()" data-i18n-title="status_time_title" data-i18n-title-arg-1="[Shift+A]"><i class="icon-time" id="StatusTimeIcon"></i> <span id="StatusTime">--h --m</span></div>
 			</div>
@@ -211,13 +210,42 @@
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Icons" data-val="flat" data-i18n="icons_flat"></button>
 								</div>
 							</li>
+
+							<li class="divider settings-menu-divider"></li>
+
+							<!-- Strip next to the button "RSS Feeds" (volumestrip.js) -->
+							<li class="menu-header settings-menu-header" data-i18n="menu_volumes"></li>
 							<li class="settings-menu-row">
-								<span data-i18n="menu_volumes"></span>
+								<span data-i18n="strip_shows"></span>
 								<div class="btn-group switch-group">
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Volumes" data-val="speed" data-i18n="volumes_speed" data-i18n-title="volumes_speed_title"></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Volumes" data-val="days" data-i18n="volumes_days" data-i18n-title="volumes_days_title"></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Volumes" data-val="button" data-i18n="volumes_button"></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Volumes" data-val="off" data-i18n="volumes_off"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row strip-option">
+								<span data-i18n="strip_bars"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripBars" data-val="thin" data-i18n="strip_bars_thin" data-i18n-title="strip_bars_thin_title"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripBars" data-val="medium" data-i18n="strip_bars_medium" data-i18n-title="strip_bars_medium_title"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripBars" data-val="wide" data-i18n="strip_bars_wide" data-i18n-title="strip_bars_wide_title"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row strip-option">
+								<span data-i18n="strip_numbers"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripNumbers" data-val="all" data-i18n="strip_numbers_all"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripNumbers" data-val="one" data-i18n="strip_numbers_one" data-i18n-title="strip_numbers_one_title"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripNumbers" data-val="none" data-i18n="strip_numbers_none"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row strip-option">
+								<span data-i18n="strip_color"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripColor" data-val="blue" data-i18n="strip_color_blue"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripColor" data-val="green" data-i18n="strip_color_green"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="StripColor" data-val="speed" data-i18n="strip_color_speed" data-i18n-title="strip_color_speed_title"></button>
 								</div>
 							</li>
 
@@ -229,13 +257,6 @@
 								<div class="btn-group switch-group">
 									<button class="btn btn-default switch-btn unit-btn" data-val="MB/s" data-i18n-html="unit_bytes"></button>
 									<button class="btn btn-default switch-btn unit-btn" data-val="Mb/s" data-i18n-html="unit_bits"></button>
-								</div>
-							</li>
-							<li class="settings-menu-row">
-								<span data-i18n="menu_speed_graph"></span>
-								<div class="btn-group switch-group">
-									<button class="btn btn-default switch-btn appearance-btn" data-name="SpeedGraph" data-val="off" data-i18n="speed_graph_off"></button>
-									<button class="btn btn-default switch-btn appearance-btn" data-name="SpeedGraph" data-val="on" data-i18n="speed_graph_on"></button>
 								</div>
 							</li>
 							
