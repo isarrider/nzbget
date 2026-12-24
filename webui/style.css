@@ -1526,6 +1526,37 @@ table.datatable > tbody > tr > td {
     overflow: visible; /* fix problem with dropdown menus */
 }
 
+/* The buttons above a table and its header stay at the upper edge if the table is longer than the window. Not on phones: there is
+   little space, and the whole page is scrolled. */
+body:not(.phone) .toolbar-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 5; /* menus of the buttons are above the header and the line below the table */
+    margin-bottom: 0;
+    padding: 15px 0 7px;
+    background-color: var(--page-background);
+}
+
+/* The space above the buttons belongs to them, otherwise the rows could be seen in it. */
+body:not(.phone) #DownloadsTab,
+body:not(.phone) #HistoryTab,
+body:not(.phone) #MessagesTab {
+    padding-top: 0;
+}
+
+@media (max-width: 1041px) {
+    body:not(.phone) .toolbar-sticky {
+        padding-top: 7px;
+    }
+}
+
+body:not(.phone) .toolbar-sticky ~ .datatable > thead {
+    position: sticky;
+    top: var(--toolbar-height, 50px); /* depends on the window, more if the buttons need two lines, see index.js */
+    z-index: 2;
+    background-color: var(--page-background);
+}
+
 /* Line below a table: rows per page, pages, number of rows. It stays at the lower edge of the window if the table is longer. */
 .toolbox-bottom {
     display: flex;

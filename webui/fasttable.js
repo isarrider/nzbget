@@ -1458,7 +1458,9 @@
 	{
 		var scroller = $(scrollerOf(data));
 
-		data.scrollStep = (y > $(window).height() - 20 ? 1 : y < 20 ? -1 : 0) * 5;
+		// The rows end below the header of the table, which stays at the upper edge. On phones it is not displayed.
+		var top = Math.max($('thead', data.target)[0].getBoundingClientRect().bottom, 20);
+		data.scrollStep = (y > $(window).height() - 20 ? 1 : y < top ? -1 : 0) * 5;
 		if (data.scrollStep !== 0 && !data.scrollTimer)
 		{
 			var scroll = function()

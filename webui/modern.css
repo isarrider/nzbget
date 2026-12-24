@@ -205,7 +205,7 @@ html.modern {
     border-radius: 10px;
     border-collapse: separate;
     border-spacing: 0;
-    overflow: hidden;
+    overflow: clip; /* not "hidden": then the header of the table could not stay at the upper edge */
     background-color: var(--card);
 }
 

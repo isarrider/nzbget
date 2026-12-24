@@ -70,6 +70,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | 🟡 [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) | – |
 | [Appearance](#appearance) | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – | – |
 | [Lists without pages](#lists-without-pages) | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – | – |
+| [Buttons stay visible](#buttons-stay-visible) | +48&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – | – |
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77) | 🟡 [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96) | – | – |
@@ -210,6 +211,12 @@ Downloads, history and messages:
 - **Upstream:** Pages with 5 to 100 records, 1,000 for messages. Drawing 10,000 messages at once would take about 2 seconds, with each new message
 - **This fork:** With the setting "Lists" in the appearance menu all records are on one page, and their number is next to the buttons. Only the rows on the screen and some above and below really exist, so it takes about 0.02 seconds, no matter how many there are. Because of that the search of the browser finds only those rows, the search box of NZBGet finds all. How many messages there are depends on the option `LogBuffer`. Pages are still the default
 - **Lines, code only:** +426 −56
+
+### Buttons stay visible
+
+- **Upstream:** The buttons above a list and the header of the table scroll away. To move a download from the end of a long list you have to scroll back up first. Requested in [issue #765](https://github.com/nzbgetcom/nzbget/issues/765)
+- **This fork:** They stay at the upper edge, for downloads, history and messages. Not on phones, there is too little space
+- **Lines, code only:** +48 −5
 
 ### Remaining time in the browser tab
 
