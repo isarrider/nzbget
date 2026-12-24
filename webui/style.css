@@ -1968,6 +1968,71 @@ ul.help > li {
     stroke-width: 2.5;
 }
 
+/* parts of the files in the file list of a download (fileparts.js) */
+#DownloadsEdit_FileTable {
+    --parts-waiting: #d5d9de;
+}
+
+.dark-theme #DownloadsEdit_FileTable {
+    --parts-waiting: #3a4047;
+}
+
+.parts {
+    clear: both;
+}
+
+.parts-bar {
+    padding: 4px 0 3px;
+    min-height: 6px;
+    cursor: pointer;
+}
+
+.parts canvas {
+    display: block;
+}
+
+.parts-bar canvas {
+    border-radius: 3px;
+}
+
+.parts-map {
+    padding: 6px 0 4px;
+}
+
+.parts-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+.parts-legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 2px;
+}
+
+.parts-legend small {
+    opacity: 0.7;
+}
+
+.parts-tip {
+    position: absolute;
+    z-index: 10;
+    padding: 6px 10px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    background: #111;
+    color: #fff;
+    font-size: 12px;
+    line-height: 18px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
 .statistics__tooltip {
     float: right;
     margin-top: -3px;

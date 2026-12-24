@@ -71,8 +71,11 @@ var DownloadsEditDialog = (new function($)
 				pagerContainer: '#DownloadsEdit_FileTable_pager',
 				rowSelect: UISettings.rowSelect,
 				pageSize: 10000,
-				renderCellCallback: fileTableRenderCellCallback
+				renderCellCallback: fileTableRenderCellCallback,
+				filterInputCallback: FileParts.redraw,
+				filterClearCallback: FileParts.redraw
 			});
+		FileParts.init($DownloadsFileTable);
 
 		$ServStatsTable = $('#DownloadsEdit_ServStatsTable');
 		$ServStatsTable.fasttable(
@@ -88,6 +91,7 @@ var DownloadsEditDialog = (new function($)
 		{
 			// cleanup
 			LogTab.reset('Downloads');
+			FileParts.hide();
 			$DownloadsFileTable.fasttable('update', []);
 			$DownloadsEdit_ParamData.empty();
 			clearTimeout(refreshTimer);
@@ -351,6 +355,11 @@ var DownloadsEditDialog = (new function($)
 			fillFiles();
 		}
 
+		if (tab === '#DownloadsEdit_FileTab')
+		{
+			FileParts.show(curGroup.NZBID);
+		}
+
 		if (tab === '#DownloadsEdit_ServStatsTab')
 		{
 			scheduleRefresh();
@@ -373,6 +382,7 @@ var DownloadsEditDialog = (new function($)
 			{fullscreen: lastFullscreen, mini: UISettings.miniTheme, back: true});
 
 		clearTimeout(refreshTimer);
+		FileParts.hide();
 	}
 
 	function disableAllButtons()
@@ -579,13 +589,13 @@ var DownloadsEditDialog = (new function($)
 
 			if (!UISettings.miniTheme)
 			{
-				var info = name;
+				var info = name + FileParts.cell(file);
 				fields = ['<div class="check img-check"></div>', status, info, age, size];
 			}
 			else
 			{
 				var info = '<div class="check img-check"></div><span class="row-title">' + name + '</span>' +
-					' ' + (file.status === 'queued' ? '' : status);
+					' ' + (file.status === 'queued' ? '' : status) + FileParts.cell(file);
 				fields = [info];
 			}
 
@@ -601,6 +611,7 @@ var DownloadsEditDialog = (new function($)
 		}
 
 		$DownloadsFileTable.fasttable('update', data);
+		FileParts.redraw();
 	}
 
 	function fileTableRenderCellCallback(cell, index, item)

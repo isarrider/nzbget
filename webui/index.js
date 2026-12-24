@@ -989,6 +989,7 @@ var Refresher = (new function($)
 			'listgroups', 
 			'history', 
 			'listfiles',
+			'fileparts',
 			'log', 
 			'loadlog', 
 			'logscript', 
