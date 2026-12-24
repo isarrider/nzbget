@@ -24,7 +24,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
 | [Strip with live graph](#strip-with-live-graph) | +686&nbsp;−2 | [#59](https://github.com/isarrider/nzbget/pull/59) | – |
 | [New options of each version](#new-options-of-each-version) | +264&nbsp;−2 | [#56](https://github.com/isarrider/nzbget/pull/56) | – |
-| [Speed in the Windows tray](#speed-in-the-windows-tray) | +839&nbsp;−16 | [#57](https://github.com/isarrider/nzbget/pull/57) | – |
+| [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – |
