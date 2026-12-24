@@ -156,9 +156,13 @@ private:
 
 	// data volume
 	std::atomic<bool> m_statChanged{false};
+	// Set when loading has ended. Before that the counters are zero, and saving them would replace the real ones, for
+	// example if the program is stopped while it starts.
+	std::atomic<bool> m_statLoaded{false};
 	ServerVolumes m_serverVolumes;
 	Mutex m_volumeMutex;
-	// Saves run on the coordinator thread only, so this needs no lock.
+	// Saves run on the coordinator thread, only the one after a change of the servers runs on the thread that loads.
+	Mutex m_saveMutex;
 	std::chrono::steady_clock::time_point m_lastSave{};
 
 	void ResetSpeedStat();

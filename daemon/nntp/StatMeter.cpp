@@ -462,10 +462,12 @@ GuardedServerVolumes StatMeter::GuardServerVolumes()
 
 void StatMeter::Save()
 {
-	if (!g_Options->GetServerMode())
+	if (!g_Options->GetServerMode() || !m_statLoaded)
 	{
 		return;
 	}
+
+	Guard saveGuard(m_saveMutex);
 
 	// The copy is taken under the mutex; the fsync-bound save runs without it, so AddServerStats never waits on disk.
 	ServerVolumes volumes;
@@ -494,6 +496,7 @@ bool StatMeter::Load(bool* perfectServerMatch)
 			serverVolume.CalcSlots(serverVolume.GetDataTime() + g_WorkState->GetLocalTimeOffset());
 		}
 	}
+	m_statLoaded = true;
 
 	CheckQuota();
 

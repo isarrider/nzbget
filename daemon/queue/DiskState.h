@@ -21,7 +21,9 @@
 #ifndef DISKSTATE_H
 #define DISKSTATE_H
 
+#include <chrono>
 #include <functional>
+#include <optional>
 
 #include "DownloadInfo.h"
 #include "FeedInfo.h"
@@ -54,7 +56,10 @@ public:
 	void DiscardFiles(NzbInfo* nzbInfo, bool deleteLog = true);
 	bool SaveFeeds(Feeds* feeds, FeedHistory* feedHistory);
 	bool LoadFeeds(Feeds* feeds, FeedHistory* feedHistory);
+	/// Saves the statistics into the file "stats", and once a day also into the backup "stats.bak".
 	bool SaveStats(Servers* servers, ServerVolumes* serverVolumes);
+	/// Loads the statistics. A file that cannot be read is renamed to "stats.unreadable-<time>" and never overwritten;
+	/// the backup is used instead. "serverVolumes" is only changed if everything was read.
 	bool LoadStats(Servers* servers, ServerVolumes* serverVolumes, bool* perfectMatch);
 	void CleanupTempDir(DownloadQueue* downloadQueue);
 	void WriteCacheFlag();
@@ -63,6 +68,22 @@ public:
 	void LoadNzbMessages(int nzbId, MessageList* messages);
 
 private:
+	enum class StatsFile
+	{
+		Loaded,
+		Missing,
+		Unreadable
+	};
+
+	// An unreadable file could not be renamed (for example locked by another program), so it is still in the place of
+	// "stats". Saving waits until renaming works.
+	bool m_unreadableStats = false;
+	std::optional<std::chrono::steady_clock::time_point> m_lastBackupCheck;
+
+	StatsFile ReadStats(const char* filename, Servers* servers, ServerVolumes* serverVolumes, bool* perfectMatch);
+	bool WriteStats(const char* filename, Servers* servers, ServerVolumes* serverVolumes);
+	bool KeepUnreadableStats(const char* filename);
+	void BackupStats(Servers* servers, ServerVolumes* serverVolumes);
 	bool SaveFileInfo(FileInfo* fileInfo, StateDiskFile& outfile, bool articles);
 	bool LoadFileInfo(FileInfo* fileInfo, StateDiskFile& outfile, int formatVersion, bool fileSummary, bool articles);
 	bool SaveFileState(FileInfo* fileInfo, StateDiskFile& outfile, bool completed);

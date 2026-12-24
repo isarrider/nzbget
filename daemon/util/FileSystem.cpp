@@ -1036,6 +1036,22 @@ bool FileSystem::DeleteDirectoryWithContent(const char* dirFilename, CString& er
 	return ok;
 }
 
+std::optional<std::chrono::seconds> FileSystem::FileAge(const char* filename)
+{
+#ifdef WIN32
+	const std::filesystem::path path(static_cast<const wchar_t*>(UtfPathToWidePath(filename)));
+#else
+	const std::filesystem::path path(filename);
+#endif
+	std::error_code ec;
+	const auto changed = std::filesystem::last_write_time(path, ec);
+	if (ec)
+	{
+		return std::nullopt;
+	}
+	return std::chrono::duration_cast<std::chrono::seconds>(std::filesystem::file_time_type::clock::now() - changed);
+}
+
 int64 FileSystem::FileSize(const char* filename)
 {
 #ifdef WIN32
