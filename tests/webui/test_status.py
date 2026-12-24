@@ -18,32 +18,6 @@ def test_strip(nzbget, open_window):
         assert page.locator('#VolumePanel_Graph rect').count() > 0
 
 
-def test_title_in_background(start_nzbget, open_window):
-    nzbget = start_nzbget('title')
-    nzbget.call('pausedownload')
-    page = open_window(nzbget, WindowTitle='%(COUNT)% NZBGet')
-    nzbget.add('First', [('movie.mkv', 20, 'ok')])
-    page.wait_for_function("document.title === '(1) NZBGet'")
-    # As if another tab was opened. Browsers slow down the timers then, here they do not run at all.
-    page.evaluate('''() => {
-        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
-        document.dispatchEvent(new Event('visibilitychange'));
-        window.realTimeout = window.setTimeout;
-        window.setTimeout = () => 0;
-    }''')
-    nzbget.add('Second', [('movie.mkv', 20, 'ok')])
-    page.wait_for_function("document.title === '(2) NZBGet'", polling=200)
-    # Back again: everything is loaded at once.
-    page.evaluate('''() => {
-        delete document.hidden;
-        window.setTimeout = window.realTimeout;
-        document.dispatchEvent(new Event('visibilitychange'));
-    }''')
-    page.locator('#DownloadsTable', has_text='Second').wait_for()
-    nzbget.add('Third', [('movie.mkv', 20, 'ok')])
-    page.locator('#DownloadsTable', has_text='Third').wait_for()
-
-
 def test_statistics(nzbget, open_window):
     page = open_window(nzbget)
     page.locator('#StatisticsTabLink').click()
@@ -91,3 +65,43 @@ def test_login(start_nzbget, open_window):
     page.locator('#Login_Password').fill('secret')
     page.locator('#LoginForm button[type=submit]').click()
     page.locator('#DownloadsTab').wait_for()
+
+
+def test_title_in_background(start_nzbget, open_window):
+    nzbget = start_nzbget('title')
+    nzbget.call('pausedownload')
+    page = open_window(nzbget, WindowTitle='%(COUNT)% NZBGet')
+    nzbget.add('First', [('movie.mkv', 20, 'ok')])
+    page.wait_for_function("document.title === '(1) NZBGet'")
+    # As if another tab was opened. Browsers slow down the timers then, here they do not run at all.
+    page.evaluate('''() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.realTimeout = window.setTimeout;
+        window.setTimeout = () => 0;
+    }''')
+    nzbget.add('Second', [('movie.mkv', 20, 'ok')])
+    page.wait_for_function("document.title === '(2) NZBGet'", polling=200)
+    # Back again: everything is loaded at once.
+    page.evaluate('''() => {
+        delete document.hidden;
+        window.setTimeout = window.realTimeout;
+        document.dispatchEvent(new Event('visibilitychange'));
+    }''')
+    page.locator('#DownloadsTable', has_text='Second').wait_for()
+    nzbget.add('Third', [('movie.mkv', 20, 'ok')])
+    page.locator('#DownloadsTable', has_text='Third').wait_for()
+def test_quota_in_strip(start_nzbget, open_window, screenshot):
+    nzbget = start_nzbget('quota', 'DailyQuota=20', 'MonthlyQuota=102400')
+    nzbget.add('Small', [('movie.mkv', 20, 'ok')])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'The download did not finish')
+    page = open_window(nzbget, Volumes='speed')
+    today = page.locator('#VolumeStrip_Text span', has_text='Today')
+    today.filter(has_text='of 20.0 MB').wait_for()
+    assert today.get_attribute('title').endswith(' MB left')
+    page.locator('#VolumeStrip_Text span', has_text='This month').filter(has_text='of 100 GB').wait_for()
+    screenshot(page, 'quota')
+    # more than the quota
+    nzbget.add('Large', [('movie.mkv', 260, 'ok')])
+    page.locator('#VolumeStrip_Text .txt-important', has_text='Today').wait_for()
+    assert today.get_attribute('title') == 'Used up'
