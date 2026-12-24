@@ -11,6 +11,11 @@ on:
   workflow_call:
   workflow_dispatch:
 
+# In this fork a new run cancels the older one of the same branch or pull request. Upstream each run has its own group.
+concurrency:
+  group: tests-${{ github.repository == 'nzbgetcom/nzbget' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 jobs:
 
   tests-windows:
@@ -124,6 +129,7 @@ jobs:
         retention-days: 5
 
   tests-macos:
+    if: github.repository == 'nzbgetcom/nzbget' # not in this fork, macOS runners are often not available for hours
     runs-on: macos-latest
     steps:
 
@@ -162,6 +168,7 @@ jobs:
         retention-days: 5
 
   tests-openbsd:
+    if: github.repository == 'nzbgetcom/nzbget' # not in this fork
     runs-on: ubuntu-24.04
     steps:
 
@@ -193,6 +200,7 @@ jobs:
         retention-days: 5
 
   tests-freebsd:
+    if: github.repository == 'nzbgetcom/nzbget' # not in this fork
     runs-on: ubuntu-24.04
     steps:
 
@@ -297,6 +305,7 @@ jobs:
         cmake --build . --config Release -j 4
 
   build-openbsd:
+    if: github.repository == 'nzbgetcom/nzbget' # not in this fork
     runs-on: ubuntu-24.04
     steps:
 
@@ -320,7 +329,7 @@ jobs:
 
   build-macos-brew-head:
     runs-on: macos-latest
-    if: github.ref_name == 'develop'
+    if: github.repository == 'nzbgetcom/nzbget' && github.ref_name == 'develop'
     steps:
 
     - name: Build
