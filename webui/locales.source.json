@@ -223,7 +223,7 @@
     "description": "Button for bars with a color that depends on the speed or the volume"
   },
   "strip_color_speed_title": {
-    "message": "Blue if low, green in the middle, orange at the top",
+    "message": "Red if low, then orange and yellow, green at the top",
     "description": "Tooltip of the button for bars with a color that depends on the speed or the volume"
   },
   "volumes_speed": {
@@ -4511,7 +4511,7 @@
     "description": "Description for the option TraySpeedStyle DO NOT translate configuration option values (graph, graph-number, bar, number, arrow-bar, arrow-fill) as they are fixed configuration values."
   },
   "config_desc_trayspeedcolor": {
-    "message": "Color of the speed in the tray.\n\n auto - blue if slow, green in the middle, orange at full speed.",
+    "message": "Color of the speed in the tray.\n\n auto - red if slow, then orange and yellow, green at full speed.",
     "description": "Description for the option TraySpeedColor DO NOT translate configuration option values (auto, green, orange, blue, white) as they are fixed configuration values."
   },
   "config_desc_task_time": {

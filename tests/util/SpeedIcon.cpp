@@ -56,14 +56,17 @@ BOOST_AUTO_TEST_CASE(NumbersHaveAtMostThreeDigits)
 BOOST_AUTO_TEST_CASE(ColorFollowsTheSpeed)
 {
 	using SpeedIcon::Color;
-	const uint32_t slow = SpeedIcon::PickColor(Color::BySpeed, 0, 100);
-	const uint32_t middle = SpeedIcon::PickColor(Color::BySpeed, 50, 100);
-	const uint32_t full = SpeedIcon::PickColor(Color::BySpeed, 100, 100);
-	BOOST_CHECK_EQUAL(slow, SpeedIcon::PickColor(Color::Blue, 0, 100));
-	BOOST_CHECK_EQUAL(middle, SpeedIcon::PickColor(Color::Green, 0, 100));
-	BOOST_CHECK_EQUAL(full, SpeedIcon::PickColor(Color::Orange, 0, 100));
-	BOOST_CHECK_EQUAL(full, SpeedIcon::PickColor(Color::BySpeed, 500, 100)); // faster than the limit
-	BOOST_CHECK_EQUAL(slow, SpeedIcon::PickColor(Color::BySpeed, 50, 0)); // nothing known yet
+	const uint32_t orange = SpeedIcon::PickColor(Color::Orange, 0, 100);
+	const uint32_t green = SpeedIcon::PickColor(Color::Green, 0, 100);
+	const uint32_t none = SpeedIcon::PickColor(Color::BySpeed, 0, 100);
+	const uint32_t slow = SpeedIcon::PickColor(Color::BySpeed, 1, 1000000);
+	BOOST_CHECK(slow != none && slow != orange && slow != green);
+	BOOST_CHECK_EQUAL(SpeedIcon::PickColor(Color::BySpeed, 100, 300), orange);
+	const uint32_t yellow = SpeedIcon::PickColor(Color::BySpeed, 200, 300);
+	BOOST_CHECK(yellow != orange && yellow != green);
+	BOOST_CHECK_EQUAL(SpeedIcon::PickColor(Color::BySpeed, 100, 100), green);
+	BOOST_CHECK_EQUAL(SpeedIcon::PickColor(Color::BySpeed, 500, 100), green); // faster than the limit
+	BOOST_CHECK_EQUAL(SpeedIcon::PickColor(Color::BySpeed, 50, 0), slow); // nothing known yet
 }
 
 BOOST_AUTO_TEST_CASE(GraphAndBarShowTheHeight)
