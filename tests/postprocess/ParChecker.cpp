@@ -34,7 +34,7 @@ static const fs::path TEST_DATA_DIR = CURR_DIR / "parchecker";
 class ParCheckerMock : public ParChecker
 {
 public:
-	ParCheckerMock(const fs::path& workingDir);
+	explicit ParCheckerMock(const fs::path& workingDir, const fs::path& dataDir = TEST_DATA_DIR);
 	void Execute();
 	void CorruptFile(const char* filename, int offset);
 	uint64 GetObservedBlockSize() const { return m_observedBlockSize; }
@@ -57,11 +57,11 @@ private:
 	uint64 m_observedBlockSize = 0;
 };
 
-ParCheckerMock::ParCheckerMock(const fs::path& workingDir) : m_workingDir(workingDir)
+ParCheckerMock::ParCheckerMock(const fs::path& workingDir, const fs::path& dataDir) : m_workingDir(workingDir)
 {
 	SetDestDir(m_workingDir.string().c_str());
 	fs::remove_all(m_workingDir);
-	fs::copy(TEST_DATA_DIR, m_workingDir);
+	fs::copy(dataDir, m_workingDir);
 }
 
 void ParCheckerMock::Execute()
@@ -341,6 +341,46 @@ BOOST_AUTO_TEST_CASE(RepairPlanTest)
 	BOOST_CHECK_EQUAL(RepairPlan::Calc(700000, 0, 380, 16 * MB).passes, 0);
 	BOOST_CHECK_EQUAL(RepairPlan::Calc(0, 0, 0, 0).passes, 0);
 	BOOST_CHECK_EQUAL(RepairPlan::Calc(700000, 21, 380, 1).passes, 0);
+}
+
+// The original has a block that is all zeros, and in the damaged file the last
+// blocks are missing, they are zeros too. The checksum of the empty block then
+// matches at every byte. The hash of a whole block (1 MB) was computed each time,
+// so this test would take more than an hour without the patch of par2cmdline-turbo.
+BOOST_AUTO_TEST_CASE(EmptyBlocksTest)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("ParRepair=no");
+	cmdOpts.push_back("ParScan=extended");
+	Options options(&cmdOpts, nullptr);
+
+	const fs::path testDir = CURR_DIR / "EmptyBlocksTest";
+	ParCheckerMock parChecker(testDir, CURR_DIR / "parcheckerZeros");
+
+	// The same data as in the par2-file: 8 blocks of 1 MB, the third one is empty
+	const size_t blockSize = 1024 * 1024;
+	std::string data(blockSize * 8, '\0');
+	uint32 random = 1098;
+	for (size_t i = 0; i < data.size(); ++i)
+	{
+		random = random * 1664525 + 1013904223;
+		if (i / blockSize != 2) data[i] = static_cast<char>(random >> 24);
+	}
+
+	// Only the first four and a half blocks were downloaded
+	const size_t loaded = blockSize * 4 + blockSize / 2;
+	std::fill(data.begin() + loaded, data.end(), '\0');
+	{
+		std::ofstream file(testDir / "data.bin", std::ios::binary);
+		file.write(data.data(), data.size());
+	}
+
+	const auto start = std::chrono::steady_clock::now();
+	parChecker.Execute();
+	const auto time = std::chrono::steady_clock::now() - start;
+
+	BOOST_CHECK_EQUAL(parChecker.GetStatus(), ParChecker::psFailed);
+	BOOST_CHECK(time < std::chrono::minutes(1));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
