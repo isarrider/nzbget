@@ -71,7 +71,7 @@ public:
 	static constexpr std::string_view SECUREPORT = "SecurePort";
 	static constexpr std::string_view SECURECERT = "SecureCert";
 	static constexpr std::string_view SECUREKEY = "SecureKey";
-	static constexpr std::string_view CERTSTORE = "CertStore";
+	static constexpr std::string_view CERTSTORE = "CertStore"; // not used any more, only to accept old configuration files
 	static constexpr std::string_view CERTCHECK = "CertCheck";
 	static constexpr std::string_view AUTHORIZEDIP = "AuthorizedIP";
 	static constexpr std::string_view ARTICLETIMEOUT = "ArticleTimeout";
@@ -455,7 +455,6 @@ public:
 	int GetSecurePort() const { return m_securePort; }
 	const char* GetSecureCert() const { return m_secureCert; }
 	const char* GetSecureKey() const { return m_secureKey; }
-	const char* GetCertStore() const { return m_certStore; }
 	bool GetCertCheck() const { return m_certCheck; }
 	const char* GetAuthorizedIp() const { return m_authorizedIp; }
 	const char* GetLockFile() const { return m_lockFile; }
@@ -559,10 +558,8 @@ public:
 	const fs::path& GetConfigTemplatePath() const { return m_configTemplatePath; }
 	const fs::path& GetSecureCertPath() const { return m_secureCertPath; }
 	const fs::path& GetSecureKeyPath() const { return m_secureKeyPath; }
-	const fs::path& GetCertStorePath() const { return m_certStorePath; }
 
-	// Root certificates kept in memory because the file CertStore is missing (CertBundle.h). Empty if the file
-	// is used. Not an option: it is set by the program at the start.
+	// Root certificates as PEM text, see RootCertificates.h. Not an option: they are set by the program at the start.
 	void SetCertificates(std::string certificates) { m_certificates = std::move(certificates); }
 	const std::string& GetCertificates() const { return m_certificates; }
 	const fs::path& GetLockFilePath() const { return m_lockFilePath; }
@@ -596,7 +593,6 @@ private:
 	fs::path m_configTemplatePath;
 	fs::path m_secureCertPath;
 	fs::path m_secureKeyPath;
-	fs::path m_certStorePath;
 	std::string m_certificates;
 	fs::path m_lockFilePath;
 	fs::path m_logFilePath;
@@ -652,7 +648,6 @@ private:
 	int m_securePort = 0;
 	CString m_secureCert;
 	CString m_secureKey;
-	CString m_certStore;
 	bool m_certCheck = false;
 	CString m_authorizedIp;
 	CString m_lockFile;

@@ -260,7 +260,6 @@ BOOST_AUTO_TEST_CASE(ParsePathsTest)
 	BOOST_CHECK_EQUAL(options.GetLockFile(), "/usr/etc/nzbget/nzbget.lock");
 	BOOST_CHECK_EQUAL(options.GetLogFile(), "/usr/etc/nzbget/nzbget.log");
 	BOOST_CHECK_EQUAL(options.GetConfigTemplate(), "/usr/etc/nzbget/nzbget.template.conf");
-	BOOST_CHECK_EQUAL(options.GetCertStore(), "/usr/etc/nzbget/cacert.pem");
 	BOOST_CHECK_EQUAL(options.GetSecureCert(), "/usr/etc/nzbget/cert.pem");
 	BOOST_CHECK_EQUAL(options.GetSecureKey(), "/usr/etc/nzbget/key.pem");
 	BOOST_CHECK_EQUAL(options.GetUnpackPassFilePath(), "/usr/etc/nzbget/unpackpass");
@@ -363,7 +362,6 @@ BOOST_AUTO_TEST_CASE(PathOptionsAreTrimmed)
 	BOOST_CHECK_EQUAL(std::string(options.GetConfigTemplate()), "/nzbget-test/nzbget.conf.template");
 	BOOST_CHECK_EQUAL(std::string(options.GetSecureCert()), "/nzbget-test/cert.pem");
 	BOOST_CHECK_EQUAL(std::string(options.GetSecureKey()), "/nzbget-test/key.pem");
-	BOOST_CHECK_EQUAL(std::string(options.GetCertStore()), "/nzbget-test/cacert.pem");
 	BOOST_CHECK_EQUAL(std::string(options.GetLockFile()), "/nzbget-test/nzbget.lock");
 	BOOST_CHECK_EQUAL(std::string(options.GetLogFile()), "/nzbget-test/nzbget.log");
 	BOOST_CHECK_EQUAL(std::string(options.GetUnpackPassFile()), "/nzbget-test/passwords.txt");
@@ -604,6 +602,20 @@ BOOST_AUTO_TEST_CASE(ShippedLocalesNameThePerformanceSection)
 	BOOST_REQUIRE(in.is_open());
 	const std::string locales((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 	BOOST_CHECK(locales.find("\"config_section_performance\"") != std::string::npos);
+}
+
+// The option does not exist any more. Older configuration files have it, with or without a value, and must still work.
+BOOST_AUTO_TEST_CASE(CertStoreIsIgnored)
+{
+	for (const char* certStore : {"CertStore=", "CertStore=/etc/ssl/cert.pem"})
+	{
+		Options::CmdOptList cmdOpts;
+		cmdOpts.push_back("CertCheck=yes");
+		cmdOpts.push_back(certStore);
+		Options options(&cmdOpts, nullptr);
+		BOOST_CHECK(options.GetCertCheck());
+		BOOST_CHECK(!options.GetConfigErrors());
+	}
 }
 
 BOOST_AUTO_TEST_SUITE_END()

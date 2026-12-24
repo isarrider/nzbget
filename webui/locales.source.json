@@ -83,8 +83,8 @@
     "description": "Tooltip for the red seal in the top bar. Messages is the name of a tab"
   },
   "cert_seal_off": {
-    "message": "Certificates of servers are not checked, see the options CertCheck and CertStore",
-    "description": "Tooltip for the red seal in the top bar. DO NOT translate the option names CertCheck and CertStore"
+    "message": "Certificates of servers are not checked, see the option CertCheck",
+    "description": "Tooltip for the red seal in the top bar. DO NOT translate the option name CertCheck"
   },
   "cert_title": {
     "message": "Certificates",
@@ -99,8 +99,8 @@
     "description": "Below the headline in the dialog about certificates"
   },
   "cert_from_file": {
-    "message": "Root certificates are read from the file in option CertStore",
-    "description": "Below the headline in the dialog about certificates. DO NOT translate the option name CertStore"
+    "message": "Root certificates of the system",
+    "description": "Below the headline in the dialog about certificates"
   },
   "cert_maybe_old": {
     "message": "Root certificates could not be downloaded. The copy built into the program may be out of date",
@@ -593,10 +593,6 @@
   "newopt_behavior_configtemplate": {
     "message": "ignored, because the template is built into the program",
     "description": "What is different with the option ConfigTemplate. Follows \"Works differently:\""
-  },
-  "newopt_behavior_certstore": {
-    "message": "on Windows the root certificates are downloaded if cacert.pem is missing next to nzbget.exe",
-    "description": "What is different with the option CertStore. Follows \"Works differently:\""
   },
   "newopt_behavior_restrictedusername": {
     "message": "this user can no longer manage extensions, start scripts or control the program",
@@ -4194,10 +4190,6 @@
     "message": "Required directories.\n\nList of destination directories to be waited for on program start. Directories\nmust be separated with commas or semicolons.\n\nThe list of directories is checked on program start. The program waits\nuntil all directories become available before starting download or\npost-processing. This is useful if the download destination is configured\non network or external drives, which may require some time to mount on boot.\n\nNOTE: Only directories used in option <InterDir> and option <DestDir>\n(global or per-category) can be waited. Other directories, such as\noption <TempDir>, option <NzbDir> and option <QueueDir> must be\navailable on program start.",
     "description": "Description for the option RequiredDir DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges."
   },
-  "config_desc_certstore": {
-    "message": "Certificate store file or directory.\n\nCertificate store contains root certificates used for server certificate\nverification when connecting to servers with encryption (TLS/SSL). This\nincludes communication with news-servers for article downloading and\nwith web-servers (via https) for fetching of rss feeds and nzb-files.\n\nThe option can point either to one big file containing all root\ncertificates or to a directory containing certificate files, in PEM format.\n\nExample: /etc/ssl/certs/ca-certificates.crt.\n\nNOTE: Certificate verification must be enabled separately via option <CertCheck>.\n\nNOTE: For more details visit https://nzbget.com/documentation/certificate-verification/.",
-    "description": "Description for the option CertStore DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
-  },
   "config_desc_server_active": {
     "message": "Use this news server.\n\nSet to \"no\" to disable the server on program start. Servers can be activated\nlater via scheduler tasks or manually via web-interface.\n\nNOTE: Download is not possible when all servers on level 0 are disabled. Servers\non higher levels are used only if at least one server on level 0 was tried.",
     "description": "Description for the option Server1.Active DO NOT translate technical values enclosed in quotes. DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
@@ -4331,7 +4323,7 @@
     "description": "Description for the option AuthorizedIP DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges."
   },
   "config_desc_certcheck": {
-    "message": "TLS certificate verification.\n\nWhen connecting to a news server (for downloading) or a web server\n(for fetching of rss feeds and nzb-files) the authenticity of the server\nshould be validated using server security certificate. If the check\nfails that means the connection cannot be trusted and must be closed\nwith an error message explaining the security issue.\n\nSometimes servers are improperly configured and the certificate verification\nfails even if there is no hacker attack in place. In that case you should\ninform the server owner about the issue. If you still need to connect to\nservers with invalid certificates you can disable the certificate verification\nbut you should know that your connection is insecure and you might be\nconnecting to attacker's server without your awareness.\n\nNOTE: Certificate verification requires a list of trusted root certificates,\nwhich must be configured using option <CertStore>.\n\nNOTE: For more details visit https://nzbget.com/documentation/certificate-verification/.",
+    "message": "TLS certificate verification.\n\nWhen connecting to a news server (for downloading) or a web server\n(for fetching of rss feeds and nzb-files) the authenticity of the server\nshould be validated using server security certificate. If the check\nfails that means the connection cannot be trusted and must be closed\nwith an error message explaining the security issue.\n\nSometimes servers are improperly configured and the certificate verification\nfails even if there is no hacker attack in place. In that case you should\ninform the server owner about the issue. If you still need to connect to\nservers with invalid certificates you can disable the certificate verification\nbut you should know that your connection is insecure and you might be\nconnecting to attacker's server without your awareness.\n\nThe root certificates needed for that are downloaded at every start on\nWindows and only kept in memory. On other systems the ones of the system\nare used.\n\nNOTE: For more details visit https://nzbget.com/documentation/certificate-verification/.",
     "description": "Description for the option CertCheck DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
   "config_desc_updatecheck": {
@@ -5023,7 +5015,7 @@
     "description": "Description for the option RowSelect"
   },
   "webui_config_desc_windowtitle": {
-    "message": "Window-title for browser.\n\nThe following variables can be used within placeholders to insert current data:\n   COUNT - number of items in queue;\n   SPEED - current download speed.\n   TIME - remaining time;\n   PAUSE - \"download paused\"-indicator.\n\nTo form a placeholder surround variable with percent-characters, for example: %COUNT%.\n\nTo improve formating there is a special syntax. If variable value is empty or null then nothing is inserted:\n%(VARNAME)% - show variable value inside parenthesis;\n%[VARNAME]% - show variable value inside square brackets;\n%VARNAME-% - append hyphen to variable value;\n%(VARNAME-)% - show variable value with hyphen inside parenthesis;\n%[VARNAME-]% - show variable value with hyphen inside square brackets.\n\nExamples:\n \"%(COUNT-)% NZBGet\" - show number of downloads in parenthesis followed by a hyphen; don't show \"(0) - \" if queue is empty;\n \"%PAUSE% %(COUNT-)% NZBGet\" - as above but also show pause-indicator if paused;\n \"%[COUNT]% %SPEED-% NZBGet\" - show number of downloads and speed if not null (default setting).",
+    "message": "Window-title for browser.\n\nThe following variables can be used within placeholders to insert current data:\n   COUNT - number of items in queue;\n   SPEED - current download speed.\n   TIME - remaining time;\n   PAUSE - \"download paused\"-indicator.\n\nTo form a placeholder surround variable with percent-characters, for example: %COUNT%.\n\nTo improve formating there is a special syntax. If variable value is empty or null then nothing is inserted:\n%(VARNAME)% - show variable value inside parenthesis;\n%[VARNAME]% - show variable value inside square brackets;\n%VARNAME-% - append hyphen to variable value;\n%(VARNAME-)% - show variable value with hyphen inside parenthesis;\n%[VARNAME-]% - show variable value with hyphen inside square brackets.\n\nExamples:\n \"%(COUNT-)% NZBGet\" - show number of downloads in parenthesis followed by a hyphen; don't show \"(0) - \" if queue is empty;\n \"%PAUSE% %(COUNT-)% NZBGet\" - as above but also show pause-indicator if paused;\n \"%TIME-% %SPEED-% %[COUNT]% NZBGet\" - show remaining time, speed and number of downloads if not null (default setting).",
     "description": "Description for the option WindowTitle"
   },
   "webui_config_desc_refreshretries": {

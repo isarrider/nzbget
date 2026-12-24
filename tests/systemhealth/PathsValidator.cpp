@@ -176,27 +176,6 @@ BOOST_AUTO_TEST_CASE(TestLogFileValidator)
 #endif
 }
 
-BOOST_AUTO_TEST_CASE(TestCertStoreValidator)
-{
-	CertStoreValidator validator(options, *g_Log);
-	fs::path certFile = tempPath / "cacert.pem";
-	fs::path certDir = tempPath / "certs";
-
-	BOOST_CHECK(validator.Validate("", false).IsOk());
-	BOOST_CHECK(validator.Validate("", true).IsError());
-
-	{
-		std::ofstream(certFile.c_str()) << "CERT";
-	}
-	BOOST_CHECK(validator.Validate(certFile, true).IsOk());
-
-	fs::create_directory(certDir);
-	BOOST_CHECK(validator.Validate(certDir, true).IsOk());
-
-	Status s = validator.Validate(tempPath / "missing.pem", true);
-	BOOST_CHECK(s.IsError());
-}
-
 #ifndef _WIN32
 BOOST_AUTO_TEST_CASE(TestLockFileValidator)
 {

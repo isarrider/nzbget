@@ -76,7 +76,6 @@ bool Options::OptEntry::Restricted()
 		!strcasecmp(m_name, SECUREPORT.data()) ||
 		!strcasecmp(m_name, SECURECERT.data()) ||
 		!strcasecmp(m_name, SECUREKEY.data()) ||
-		!strcasecmp(m_name, CERTSTORE.data()) ||
 		!strcasecmp(m_name, CERTCHECK.data()) ||
 		!strcasecmp(m_name, AUTHORIZEDIP.data()) ||
 		!strcasecmp(m_name, DAEMONUSERNAME.data()) ||
@@ -316,7 +315,6 @@ void Options::InitDefaults()
 	SetOption(SECUREPORT.data(), "6791");
 	SetOption(SECURECERT.data(), "");
 	SetOption(SECUREKEY.data(), "");
-	SetOption(CERTSTORE.data(), "");
 	SetOption(CERTCHECK.data(), "no");
 	SetOption(AUTHORIZEDIP.data(), "");
 	SetOption(ARTICLETIMEOUT.data(), "60");
@@ -620,7 +618,6 @@ void Options::InitOptions()
 	m_addPassword			= GetOption(ADDPASSWORD.data());
 	m_secureCert			= GetOption(SECURECERT.data());
 	m_secureKey				= GetOption(SECUREKEY.data());
-	m_certStore				= GetOption(CERTSTORE.data());
 	m_authorizedIp			= GetOption(AUTHORIZEDIP.data());
 	m_lockFile				= GetOption(LOCKFILE.data());
 	m_daemonUsername		= GetOption(DAEMONUSERNAME.data());
@@ -635,7 +632,6 @@ void Options::InitOptions()
 	m_configTemplatePath = fs::u8path(*m_configTemplate);
 	m_secureCertPath = fs::u8path(*m_secureCert);
 	m_secureKeyPath = fs::u8path(*m_secureKey);
-	m_certStorePath = fs::u8path(*m_certStore);
 	m_lockFilePath = fs::u8path(*m_lockFile);
 	m_logFilePath = fs::u8path(*m_logFile);
 	m_unpackPassFilePath = fs::u8path(*m_unpackPassFile);
@@ -876,7 +872,7 @@ namespace
 {
 constexpr std::array PATH_OPTIONS = {Options::MAINDIR, Options::DESTDIR, Options::INTERDIR,
 	Options::TEMPDIR, Options::QUEUEDIR, Options::WEBDIR, Options::NZBDIR, Options::SCRIPTDIR,
-	Options::CONFIGTEMPLATE, Options::SECURECERT, Options::SECUREKEY, Options::CERTSTORE,
+	Options::CONFIGTEMPLATE, Options::SECURECERT, Options::SECUREKEY,
 	Options::LOCKFILE, Options::LOGFILE, Options::UNPACKPASSFILE};
 
 // Category<N>.DestDir, N is one or more digits
@@ -1723,6 +1719,17 @@ bool Options::ValidateOptionName(const char* optname, const char* optvalue)
 		return true;
 	}
 
+	if (!strcasecmp(optname, CERTSTORE.data()))
+	{
+		// Every older configuration file has it, so this is no reason for a warning. The root certificates do not need an
+		// option, see RootCertificates.h.
+		if (!Util::EmptyStr(optvalue))
+		{
+			info("Option \"%s\" is not used any more, NZBGet gets the root certificates by itself", optname);
+		}
+		return true;
+	}
+
 	if (!strcasecmp(optname, CREATELOG.data()) || !strcasecmp(optname, RESETLOG.data()))
 	{
 		ConfigWarn("Option \"%s\" is obsolete, ignored, use \"%s\" instead", optname, WRITELOG.data());
@@ -1870,13 +1877,6 @@ void Options::CheckOptions()
 			"was compiled with older OpenSSL version not supporting hostname validation (at least OpenSSL 1.0.2d is required)", CERTCHECK.data());
 	}
 #endif
-
-	if (m_certCheck && m_certStore.Empty())
-	{
-		LocateOptionSrcPos(CERTCHECK.data());
-		ConfigError("Option \"%s\" requires proper configuration of option \"%s\"", CERTCHECK.data(), CERTSTORE.data());
-		m_certCheck = false;
-	}
 
 	if (m_rawArticle)
 	{

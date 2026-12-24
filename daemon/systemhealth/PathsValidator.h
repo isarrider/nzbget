@@ -171,22 +171,6 @@ private:
 	const ::Log& m_log;
 };
 
-class CertStoreValidator final : public Validator
-{
-public:
-	explicit CertStoreValidator(const Options& options, const ::Log& log)
-		: m_options(options)
-		, m_log(log) {}
-
-	std::string_view GetName() const override { return Options::CERTSTORE; }
-	Status Validate() const override;
-	static Status Validate(const fs::path& path, bool certCheck);
-
-private:
-	const Options& m_options;
-	const ::Log& m_log;
-};
-
 class RequiredDirValidator final : public Validator
 {
 public:
