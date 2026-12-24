@@ -28,8 +28,13 @@
 #include <algorithm>
 #include "Util.h"
 
+#ifndef WIN32
+#include <sys/resource.h>
+#endif
+
 #ifdef WIN32
 #include "utf8.h"
+#include <psapi.h>
 
 // getopt for WIN32:
 // from http://www.codeproject.com/cpp/xgetopt.asp
@@ -958,6 +963,46 @@ void Util::SetStandByMode([[maybe_unused]] bool standBy)
 int Util::NumberOfCpuCores()
 {
 	return std::thread::hardware_concurrency();
+}
+
+Util::ProcessUsage Util::GetProcessUsage()
+{
+	ProcessUsage usage;
+#ifdef WIN32
+	FILETIME created, exited, kernel, user;
+	if (GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
+	{
+		// in units of 100 nanoseconds
+		const auto toMs = [](const FILETIME& time)
+			{ return static_cast<int64>((static_cast<uint64>(time.dwHighDateTime) << 32 | time.dwLowDateTime) / 10000); };
+		usage.cpuTimeMs = toMs(kernel) + toMs(user);
+	}
+	PROCESS_MEMORY_COUNTERS counters{};
+	if (K32GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters)))
+	{
+		usage.memory = static_cast<int64>(counters.WorkingSetSize);
+	}
+#else
+	rusage resources{};
+	if (getrusage(RUSAGE_SELF, &resources) == 0)
+	{
+		const auto toMs = [](const timeval& time) { return static_cast<int64>(time.tv_sec) * 1000 + time.tv_usec / 1000; };
+		usage.cpuTimeMs = toMs(resources.ru_utime) + toMs(resources.ru_stime);
+	}
+#ifdef __linux__
+	if (FILE* file = fopen("/proc/self/statm", "r"))
+	{
+		long long total = 0;
+		long long resident = 0;
+		if (fscanf(file, "%lld %lld", &total, &resident) == 2)
+		{
+			usage.memory = resident * sysconf(_SC_PAGESIZE);
+		}
+		fclose(file);
+	}
+#endif
+#endif
+	return usage;
 }
 
 int64 Util::CurrentTicks()

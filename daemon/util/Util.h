@@ -272,6 +272,14 @@ public:
 	* Returns number of available CPU cores or -1 if it could not be determined
 	*/
 	static int NumberOfCpuCores();
+
+	/// What this process uses. 0 on systems where it is not known.
+	struct ProcessUsage
+	{
+		int64 cpuTimeMs = 0; // of all threads since the start
+		int64 memory = 0;	 // in bytes, in the main memory
+	};
+	static ProcessUsage GetProcessUsage();
 };
 
 class WebUtil

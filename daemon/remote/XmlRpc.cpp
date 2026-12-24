@@ -2128,6 +2128,10 @@ void RepairInfoXmlCommand::Execute()
 	const RepairInfo& repair = info ? *info : empty;
 	uint32 blockSizeHi, blockSizeLo;
 	Util::SplitInt64(repair.blockSize, &blockSizeHi, &blockSizeLo);
+	// Two answers together give the use of the CPU. The two times start again at 0 after 24 days, see REPAIRINFO.md.
+	const Util::ProcessUsage usage = Util::GetProcessUsage();
+	// Rounded up: a ParBuffer with this value has to be enough.
+	const auto toMB = [](int64 bytes) { return static_cast<int>((bytes + 1024 * 1024 - 1) / (1024 * 1024)); };
 
 	const char* XML_START =
 		"<struct>\n"
@@ -2141,6 +2145,15 @@ void RepairInfoXmlCommand::Execute()
 		"<member><name>GoodFiles</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>CheckedFiles</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>TotalFiles</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Threads</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Passes</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>MemoryMB</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>BestPasses</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>BestMemoryMB</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>CpuCores</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>CpuTimeMs</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>ClockMs</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>ProcessMemoryMB</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>DamagedFiles</name><value><array><data>\n";
 	const char* JSON_START =
 		"{\n"
@@ -2154,6 +2167,15 @@ void RepairInfoXmlCommand::Execute()
 		"\"GoodFiles\" : %i,\n"
 		"\"CheckedFiles\" : %i,\n"
 		"\"TotalFiles\" : %i,\n"
+		"\"Threads\" : %i,\n"
+		"\"Passes\" : %i,\n"
+		"\"MemoryMB\" : %i,\n"
+		"\"BestPasses\" : %i,\n"
+		"\"BestMemoryMB\" : %i,\n"
+		"\"CpuCores\" : %i,\n"
+		"\"CpuTimeMs\" : %i,\n"
+		"\"ClockMs\" : %i,\n"
+		"\"ProcessMemoryMB\" : %i,\n"
 		"\"DamagedFiles\" : [\n";
 	const char* XML_FILE =
 		"<value><struct>\n"
@@ -2172,7 +2194,10 @@ void RepairInfoXmlCommand::Execute()
 
 	AppendFmtResponse(IsJson() ? JSON_START : XML_START, BoolToStr(info && info->finished), BoolToStr(repair.repaired),
 		blockSizeLo, blockSizeHi, repair.missingBlocks, repair.repairBlocks, moreRepairBlocks, repair.goodFiles,
-		repair.checkedFiles, repair.totalFiles);
+		repair.checkedFiles, repair.totalFiles, repair.threads, repair.plan.passes, toMB(repair.plan.memory),
+		repair.plan.bestPasses, toMB(repair.plan.memoryForBestPlan), Util::NumberOfCpuCores(),
+		static_cast<int>(usage.cpuTimeMs & 0x7fffffff), static_cast<int>((Util::CurrentTicks() / 1000) & 0x7fffffff),
+		toMB(usage.memory));
 	int index = 0;
 	for (const RepairInfo::File& file : repair.damagedFiles)
 	{
