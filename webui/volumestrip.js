@@ -16,10 +16,10 @@
  */
 
 /*
- * Speed and downloaded volumes next to the button "RSS Feeds": a strip with a few numbers and a small graph, and a panel
+ * Speed and downloaded volumes: a strip below the top bar of all pages with a few numbers and a small graph, and a panel
  * with more numbers and a larger graph that opens with a click. The graph in the strip shows the speed of each second or
- * the volume of each day. If there is not enough space for the strip, only a button is shown. What is shown can be chosen
- * in the menu "Appearance" ("Strip").
+ * the volume of each day. On phones there is only a button next to "RSS Feeds". What is shown can be chosen in the menu
+ * "Appearance" ("Strip").
  *
  * The numbers are the same as on the page "Status and Statistics", which are loaded with each refresh anyway.
  */
@@ -33,12 +33,11 @@ var VolumeStrip = (new function($)
 	// One second or day in the strip: width of the bar and of the gap in pixels
 	var BARS = { thin: [1, 0], medium: [2, 1], wide: [4, 1] };
 	var MAX_DAYS = 370;       // more is not shown, also on very wide pages
-	var MAX_SECONDS = 900;
+	var MAX_SECONDS = 3600;
 	var COLOR_SECONDS = 5;    // before and after a second, their average decides about its color
 	var FULL_SECONDS = 15;    // the same for the highest speed; together the 30 seconds of the speed in the tray
 	var BURST = 1.5;          // of the full speed, higher bars are cut off
-	var MIN_WIDTH = 70;       // of the graph; with less space the button is used
-	var GOOD_WIDTH = 225;     // with less space there are fewer numbers
+	var GOOD_WIDTH = 225;     // of the graph; with less space there are fewer numbers
 	// "Auto": the same colors as the speed in the Windows tray
 	var COLORS = [[240, 68, 56], [255, 154, 31], [245, 200, 30], [61, 196, 90]];
 	var LIVE_SECONDS = 120;   // in the panel
@@ -62,6 +61,8 @@ var VolumeStrip = (new function($)
 	var hovered = -1;
 	var speeds = {};          // bytes of each second, the key is the time of the server in seconds
 	var lastSecond = 0;       // the newest second that is over
+	var sums = [];            // for averageSpeed
+	var counts = [];
 	var options = { StripBars: 'wide', StripNumbers: 'all', StripColor: 'speed' };
 
 	this.init = function()
@@ -147,6 +148,7 @@ var VolumeStrip = (new function($)
 		if (!volume || mode === 'off')
 		{
 			$Block.hide().removeClass('open');
+			place(false);
 			return;
 		}
 		$Block.css('display', '');
@@ -211,6 +213,21 @@ var VolumeStrip = (new function($)
 				delete speeds[key];
 			}
 		}
+		addUp();
+	}
+
+	// Sum and number of all seconds before each one. With them the average of any range is a single subtraction; the graph
+	// needs thousands of averages every second.
+	function addUp()
+	{
+		sums = [0];
+		counts = [0];
+		for (var i = 0; i <= MAX_SECONDS; i++)
+		{
+			var size = speeds[lastSecond - MAX_SECONDS + i];
+			sums.push(sums[i] + (size || 0));
+			counts.push(counts[i] + (size === undefined ? 0 : 1));
+		}
 	}
 
 	// "null" for seconds before the page was opened, about which nothing is known
@@ -232,17 +249,11 @@ var VolumeStrip = (new function($)
 	// tray uses an average too.
 	function averageSpeed(second, range)
 	{
-		var sum = 0;
-		var count = 0;
-		for (var i = second - range; i <= second + range; i++)
-		{
-			if (speeds[i] !== undefined)
-			{
-				sum += speeds[i];
-				count++;
-			}
-		}
-		return count > 0 ? sum / count : 0;
+		var first = lastSecond - MAX_SECONDS;
+		var from = Math.max(second - range - first, 0);
+		var to = Math.min(second + range - first, MAX_SECONDS) + 1;
+		var count = to > from ? counts[to] - counts[from] : 0;
+		return count > 0 ? (sums[to] - sums[from]) / count : 0;
 	}
 
 	// What counts as full speed, like in the tray: the speed limit, or the highest speed so far. The program knows the
@@ -367,26 +378,45 @@ var VolumeStrip = (new function($)
 
 	/*** DRAWING ********************************************************/
 
-	// Bars as SVG. Only numbers go into it, no texts. With "areas" the whole column of a bar reacts to the mouse.
-	function barsSvg(bars, width, height, gap, areas)
+	function highestOf(bars)
 	{
 		var highest = 0;
 		bars.forEach(function(bar) { highest = Math.max(highest, bar.size); });
-		if (highest > 0 && bars[0].top > 0)
-		{
-			highest = Math.min(highest, bars[0].top);
-		}
+		return highest > 0 && bars[0].top > 0 ? Math.min(highest, bars[0].top) : highest;
+	}
+
+	// Also a second or day without downloads has a thin line, so that the bars can be counted.
+	function heightOf(bar, highest, height)
+	{
+		return bar.size === null ? 0 : highest > 0 ? Math.max(Math.min(bar.size / highest, 1) * height, 1) : 1;
+	}
+
+	// With the color "Auto", otherwise nothing: then the color comes from the theme.
+	function barColor(bar, highest)
+	{
+		return options.StripColor !== 'speed' || !(highest > 0) ? '' :
+			bar.size > 0 ? colorOf(bar.live ? bar.level : bar.size / highest) : '#999';
+	}
+
+	// The current day has its own color, because it is not over yet.
+	function isNow(bar, index, bars)
+	{
+		return index === bars.length - 1 && !bar.live;
+	}
+
+	// Bars as SVG. Only numbers go into it, no texts. With "areas" the whole column of a bar reacts to the mouse.
+	function barsSvg(bars, width, height, gap, areas)
+	{
+		var highest = highestOf(bars);
 		var step = (width + gap) / bars.length;
 		var svg = '<svg width="' + width + '" height="' + height + '" aria-hidden="true">';
 		bars.forEach(function(bar, index)
 		{
-			// also a second or day without downloads has a thin line, so that the bars can be counted
-			var barHeight = bar.size === null ? 0 : highest > 0 ? Math.max(Math.min(bar.size / highest, 1) * height, 1) : 1;
+			var barHeight = heightOf(bar, highest, height);
 			var x = (index * step).toFixed(2);
-			var now = index === bars.length - 1 && !bar.live;
-			var color = options.StripColor === 'speed' && highest > 0 ?
-				' style="fill:' + (bar.size > 0 ? colorOf(bar.live ? bar.level : bar.size / highest) : '#999') + '"' : '';
-			svg += '<rect class="volume-bar' + (now ? ' volume-bar--now' : '') + '"' + color + ' x="' + x + '" y="' +
+			var color = barColor(bar, highest);
+			svg += '<rect class="volume-bar' + (isNow(bar, index, bars) ? ' volume-bar--now' : '') + '"' +
+				(color ? ' style="fill:' + color + '"' : '') + ' x="' + x + '" y="' +
 				(height - barHeight).toFixed(2) + '" width="' + Math.max(step - gap, 1).toFixed(2) + '" height="' +
 				barHeight.toFixed(2) + '"></rect>';
 			if (areas)
@@ -415,17 +445,27 @@ var VolumeStrip = (new function($)
 		return Util.formatSpeed(!status || status.ServerStandBy ? 0 : status.DownloadRate);
 	}
 
+	// The strip is below the top bar on all pages, the button is next to the button "RSS Feeds".
+	function place(asStrip)
+	{
+		if (asStrip !== $Block.parent().is('#StripRow'))
+		{
+			asStrip ? $Block.appendTo('#StripRow') : $Block.insertBefore('#DownloadsRecordsPerPageBlockPhone');
+		}
+		$('#StripRow').toggle(asStrip);
+		$('html').toggleClass('has-strip', asStrip); // the pages are lower then
+	}
+
 	function drawStrip()
 	{
-		// The free space is the one next to the last button. It is measured with the strip removed from the row.
-		$Block.removeClass('volume-block--strip');
-		if ((mode !== 'speed' && mode !== 'days') || UISettings.miniTheme || !$Block.is(':visible'))
+		var live = mode === 'speed';
+		var asStrip = (live || mode === 'days') && !UISettings.miniTheme;
+		place(asStrip);
+		if (!asStrip || !$Block.is(':visible'))
 		{
 			return;
 		}
 
-		var live = mode === 'speed';
-		var free = $('#DownloadsToolbar')[0].getBoundingClientRect().right - $Block[0].getBoundingClientRect().left;
 		var first = periods();
 		$StripText.empty();
 		if (live)
@@ -445,34 +485,47 @@ var VolumeStrip = (new function($)
 		}
 		$StripText.toggle(options.StripNumbers !== 'none');
 
-		$Block.addClass('volume-block--strip');
 		$StripGraph.empty();
-		var width = freeWidth(free);
+		var width = $StripGraph.width();
 		for (var i = $StripText.children().length - 1; i > 0 && width < GOOD_WIDTH; i--)
 		{
 			$StripText.children().eq(live ? i : 1).remove(); // fewer numbers make place for more bars
-			width = freeWidth(free);
+			width = $StripGraph.width();
 		}
-		if (width < MIN_WIDTH)
+		var bar = BARS[options.StripBars];
+		var count = Math.min(Math.floor(width / (bar[0] + bar[1])), live ? MAX_SECONDS : MAX_DAYS);
+		if (count > 0)
 		{
-			$Block.removeClass('volume-block--strip');
-			return;
+			$StripGraph.append(barsCanvas(live ? secondBars(count) : days(lastDay() - count + 1), bar[0], bar[1], STRIP_HEIGHT));
 		}
-		var gap = BARS[options.StripBars][1];
-		var step = BARS[options.StripBars][0] + gap;
-		var count = Math.min(Math.floor(width / step), live ? MAX_SECONDS : MAX_DAYS);
-		$StripGraph.html(barsSvg(live ? secondBars(count) : days(lastDay() - count + 1), count * step - gap, STRIP_HEIGHT, gap));
+	}
+
+	// The strip can have thousands of bars and is drawn every second. On a canvas this takes much less time than as SVG.
+	function barsCanvas(bars, barWidth, gap, height)
+	{
+		var scale = window.devicePixelRatio || 1;
+		var width = bars.length * (barWidth + gap) - gap;
+		var canvas = $('<canvas aria-hidden="true">').attr({ width: Math.round(width * scale), height: Math.round(height * scale) })
+			.css({ width: width, height: height })[0];
+		var context = canvas.getContext('2d');
+		var style = window.getComputedStyle($Block[0]);
+		var highest = highestOf(bars);
+		bars.forEach(function(bar, index)
+		{
+			// whole pixels of the screen, so that the bars are sharp
+			var x = Math.round(index * (barWidth + gap) * scale);
+			var right = Math.round((index * (barWidth + gap) + barWidth) * scale);
+			var barHeight = Math.round(heightOf(bar, highest, height) * scale);
+			context.fillStyle = barColor(bar, highest) ||
+				style.getPropertyValue(isNow(bar, index, bars) ? '--volume-bar-now' : '--volume-bar');
+			context.fillRect(x, canvas.height - barHeight, Math.max(right - x, 1), barHeight);
+		});
+		return canvas;
 	}
 
 	function addText(name, value)
 	{
 		return $('<span>').text(I18n.translate(name) + ' ').append($('<b>').text(value)).appendTo($StripText);
-	}
-
-	// Space for the graph next to the numbers
-	function freeWidth(free)
-	{
-		return Math.floor(free - $Strip.outerWidth() - 2);
 	}
 
 	function drawPanel()
