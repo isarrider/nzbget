@@ -458,7 +458,7 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 }
 
 .img-logo {
-    background-position: -8px -139px;
+    background: url("img/common/logo.svg") no-repeat;
     width: 88px;
     height: 38px;
     display: inline-block;
@@ -485,28 +485,42 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     border-radius: 18px;
 }
 
-.img-download-btn-active {
-    background-position: -113px -80px;
+.img-download-active {
+    background: url("img/classic/download-active.svg") no-repeat;
     width: 50px;
     height: 50px;
 }
 
-.img-download-btn-pause {
-    background-position: -177px -80px;
+.img-download-paused {
+    background: url("img/classic/download-paused.svg") no-repeat;
     width: 50px;
     height: 50px;
 }
 
-.PlayBlockInner:hover .img-download-btn-active,
-.PlayBlockInner:hover .img-download-btn-active {
-    background-position: -113px -133px;
+.flat-icons .img-download-active {
+    background-image: url("img/flat/download-active.svg");
+}
+
+.PlayBlockInner:hover .img-download-active {
+    background-image: url("img/classic/download-active-hover.svg");
     opacity: 0.9;
 }
 
-.PlayBlockInner:hover .img-download-btn-pause,
-.PlayBlockInner:hover .img-download-btn-pause {
-    background-position: -177px -133px;
+.flat-icons .PlayBlockInner:hover .img-download-active {
+    background-image: url("img/flat/download-active-hover.svg");
+}
+
+.flat-icons .img-download-paused {
+    background-image: url("img/flat/download-paused.svg");
+}
+
+.PlayBlockInner:hover .img-download-paused {
+    background-image: url("img/classic/download-paused-hover.svg");
     opacity: 0.9;
+}
+
+.flat-icons .PlayBlockInner:hover .img-download-paused {
+    background-image: url("img/flat/download-paused-hover.svg");
 }
 
 #PlayCaretBlock {
@@ -972,21 +986,9 @@ ul.dropdown-menu > li > a > i {
 }
 
 /* BEGIN: Icons */
-/* Two images with the same layout, one per icon style. Each icon is a part of 16x16, the logo and buttons are larger. */
-[class^="icon-"],
-[class*=" icon-"],
-[class^="img-"],
-[class*=" img-"] {
-    background-image: url("./img/icons-classic.svg");
-    background-size: 700px 300px;
-}
-.flat-icons [class^="icon-"],
-.flat-icons [class*=" icon-"],
-.flat-icons [class^="img-"],
-.flat-icons [class*=" img-"] {
-    background-image: url("./img/icons-flat.svg");
-}
-
+/* One file per icon: "img/classic" and "img/flat" for the two icon styles, "img/common" for icons that look the same in
+   both. The symbols in one color (see "material-icon") stay together in "img/icons.svg": the browser loads them all when
+   the page opens, and 50 single files would take longer. */
 [class^="icon-"],
 [class*=" icon-"] {
     display: inline-block;
@@ -994,215 +996,82 @@ ul.dropdown-menu > li > a > i {
     width: 16px;
     height: 16px;
     line-height: 16px;
+    background-repeat: no-repeat;
 }
 
-.icon-empty {
-    background-position: -1000px -1000px;
+.icon-clear {
+    background-image: url("img/classic/clear.svg");
+}
+.flat-icons .icon-clear {
+    background-image: url("img/flat/clear.svg");
 }
 
-.icon-plus {
-    background-position: -16px -16px;
+.icon-clear-focus {
+    background-image: url("img/classic/clear-focus.svg");
 }
-
-.icon-minus {
-    background-position: -368px -112px;
+.flat-icons .icon-clear-focus {
+    background-image: url("img/flat/clear-focus.svg");
 }
-
-.icon-remove-white {
-    background-position: -48px -16px;
+/* the search box of the modern look stays dark while typing */
+.modern .icon-clear-focus {
+    background-image: url("img/classic/clear.svg");
 }
-
-.icon-ok {
-    background-position: -80px -16px;
+.modern.flat-icons .icon-clear-focus {
+    background-image: url("img/flat/clear.svg");
 }
 
 .icon-time {
-    background-position: -112px -16px;
+    background-image: url("img/classic/time.svg");
 }
-
-.icon-file {
-    background-position: -144px -16px;
-}
-
-.icon-messages {
-    background-position: -176px -16px;
-}
-
-.icon-play {
-    background-position: -208px -16px;
-}
-
-.icon-pause {
-    background-position: -240px -16px;
-}
-
-.icon-down {
-    background-position: -272px -16px;
-}
-
-.icon-up {
-    background-position: -304px -16px;
-}
-
-.icon-bottom {
-    background-position: -336px -16px;
-}
-
-.icon-top {
-    background-position: -368px -16px;
-}
-
-.icon-back {
-    background-position: -304px -80px;
-}
-
-.icon-forward {
-    background-position: -336px -80px;
-}
-
-.icon-nextpage {
-    background-position: -368px -80px;
-}
-
-.icon-refresh {
-    background-position: -16px -48px;
-}
-
-.icon-edit {
-    background-position: -48px -48px;
-}
-
-.icon-trash {
-    background-position: -80px -48px;
-}
-
-.icon-settings {
-    background-position: -112px -48px;
-}
-
-.icon-downloads {
-    background-position: -144px -48px;
-}
-
-.icon-plane {
-    background-position: -176px -48px;
-}
-
-.icon-truck {
-    background-position: -208px -48px;
-}
-
-.icon-history {
-    background-position: -240px -48px;
-}
-
-.icon-remove,
-.icon-close {
-    background-position: -272px -48px;
-}
-
-.icon-merge {
-    background-position: -304px -48px;
-}
-
-.icon-save {
-    background-position: -464px -80px;
-}
-
-.icon-rss {
-    background-position: -304px -112px;
-}
-
-.icon-trash-white {
-    background-position: -336px -48px;
-}
-
-.icon-downloads-white {
-    background-position: -368px -48px;
-}
-
-.icon-history-white {
-    background-position: -400px -48px;
-}
-
-.icon-settings-white {
-    background-position: -432px -48px;
-}
-
-.icon-messages-white {
-    background-position: -464px -48px;
+.flat-icons .icon-time {
+    background-image: url("img/flat/time.svg");
 }
 
 .icon-time-orange {
-    background-position: -400px -80px;
+    background-image: url("img/classic/time-orange.svg");
+}
+.flat-icons .icon-time-orange {
+    background-image: url("img/flat/time-orange.svg");
 }
 
-.icon-split {
-    background-position: -432px -80px;
+.icon-refresh {
+    background-image: url("img/classic/refresh.svg");
+}
+.flat-icons .icon-refresh {
+    background-image: url("img/flat/refresh.svg");
 }
 
-.img-checkmark {
-    background-position: -432px -16px;
+.icon-plane {
+    background-image: url("img/classic/plane.svg");
+}
+.flat-icons .icon-plane {
+    background-image: url("img/flat/plane.svg");
 }
 
-.img-checkminus {
-    background-position: -400px -16px;
+.icon-truck {
+    background-image: url("img/classic/truck.svg");
+}
+.flat-icons .icon-truck {
+    background-image: url("img/flat/truck.svg");
 }
 
-.icon-postcard {
-    background-position: -432px -112px;
+.icon-priority-force {
+    background-image: url("img/common/priority-force.svg");
 }
-
-.icon-link {
-    background-position: -400px -112px;
+.icon-priority-very-high {
+    background-image: url("img/common/priority-very-high.svg");
 }
-
-.icon-alert {
-    background-position: -336px -112px;
+.icon-priority-high {
+    background-image: url("img/common/priority-high.svg");
 }
-
-.icon-process {
-    background-position: -304px -144px;
+.icon-priority-normal {
+    background-image: url("img/common/priority-normal.svg");
 }
-
-.icon-process-auto {
-    background-position: -336px -144px;
+.icon-priority-low {
+    background-image: url("img/common/priority-low.svg");
 }
-
-.icon-duplicates {
-    background-position: -368px -144px;
-}
-
-.icon-mask {
-    background-position: -400px -144px;
-}
-
-.icon-mask-white {
-    background-position: -432px -144px;
-}
-
-.icon-ring-red {
-    background-position: -528px -16px;
-}
-
-.icon-ring-fill-red {
-    background-position: -560px -16px;
-}
-
-.icon-circle-red {
-    background-position: -496px -16px;
-}
-
-.icon-ring-blue {
-    background-position: -528px -48px;
-}
-
-.icon-ring-fill-blue {
-    background-position: -560px -48px;
-}
-
-.icon-ring-ltgrey {
-    background-position: -496px -48px;
+.icon-priority-very-low {
+    background-image: url("img/common/priority-very-low.svg");
 }
 
 /* END: Icons */
@@ -1487,16 +1356,13 @@ th > div.check {
     margin-bottom: 2px;
 }
 
-table.table-cancheck tr div.img-check {
-    background-position: 10px 10px;
-}
 
 table.table-cancheck tr.checked div.img-check {
-    background-position: -434px -18px;
+    background: url("img/common/check.svg") -2px -2px no-repeat;
 }
 
 table.table-cancheck tr.checkremove div.img-check {
-    background-position: -402px -18px;
+    background: url("img/common/check-remove.svg") -2px -2px no-repeat;
 }
 
 .check-simple tr.checked,
@@ -2883,26 +2749,6 @@ body.phone,
     padding: 4px 4px 6px;
 }
 
-.phone .navbar .nav > li.active > #DownloadsTabLink > i {
-    /* icon-downloads (black) */
-    background-position: -144px -48px;
-}
-
-.phone .navbar .nav > li.active > #HistoryTabLink > i {
-    /* icon-history (black) */
-    background-position: -240px -48px;
-}
-
-.phone .navbar .nav > li.active > #MessagesTabLink > i {
-    /* icon-messages (black) */
-    background-position: -176px -16px;
-}
-
-.phone .navbar .nav > li.active > #ConfigTabLink > i {
-    /* icon-settings (black) */
-    background-position: -112px -48px;
-}
-
 .phone #MessagesTable td {
     text-align: left;
 }
@@ -2999,8 +2845,7 @@ body.phone,
 }
 
 .phone table.table-cancheck tr.checked div.img-check {
-    /* icon-OK */
-    background-position: -74px -10px;
+    background: url("img/common/check-phone.svg") 6px 6px no-repeat;
 }
 
 /* SPECIAL TABLE STYLES */
