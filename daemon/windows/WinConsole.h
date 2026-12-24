@@ -61,6 +61,8 @@ private:
 	std::vector<int64_t> m_speeds;
 	int64_t m_topSpeed = 0;
 	std::chrono::steady_clock::time_point m_lastSpeed{};
+	SpeedIcon::State m_speedState = SpeedIcon::State::Idle;
+	bool m_redrawSpeed = false;
 	UINT m_taskbarCreatedMessage;
 	HMENU m_menu;
 	HINSTANCE m_instance;
@@ -98,7 +100,7 @@ private:
 	void ShowRunningDialog();
 	void CheckRunning();
 	void UpdateTrayIcon();
-	bool UpdateSpeedIcon();
+	bool UpdateSpeedIcon(SpeedIcon::State state);
 	void ShowTrayIcons(bool standardChanged, bool speedChanged);
 	static void ShowTrayIcon(NOTIFYICONDATA* iconData, bool& visible, bool show, bool changed);
 	void BuildMenu();

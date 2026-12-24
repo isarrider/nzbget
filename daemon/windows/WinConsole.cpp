@@ -48,7 +48,8 @@ constexpr int64_t MIN_TOP_SPEED = 1024 * 1024; // so that the first bytes of a d
 
 // The order is the one of the enums, the position is saved in the registry.
 constexpr const char* TRAY_ICONS_TEXTS[] = { "NZBGet", "NZBGet and speed", "Speed", "Speed while downloading, otherwise NZBGet" };
-constexpr const char* SPEED_STYLE_TEXTS[] = { "Graph", "Bar", "Number (MB/s)" };
+constexpr const char* SPEED_STYLE_TEXTS[] = { "Graph", "Graph with number", "Bar", "Number (MB/s)", "NZBGet arrow with bar",
+	"NZBGet arrow that fills up" };
 constexpr const char* SPEED_COLOR_TEXTS[] = { "By speed", "Green", "Orange", "Blue", "White" };
 
 template <size_t N>
@@ -809,7 +810,7 @@ void WinConsole::ApplyPrefs()
 {
 	ShowWindow(GetConsoleWindow(), m_showConsole ? SW_SHOW : SW_HIDE);
 	g_WorkState->SetPauseFrontend(!m_showConsole);
-	m_lastSpeed = {}; // draw the speed right away, its look may have changed
+	m_redrawSpeed = true; // its look may have changed
 	UpdateTrayIcon();
 }
 
@@ -892,27 +893,40 @@ INT_PTR WinConsole::RunningDialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LP
 	}
 }
 
-// Once per second: notes the current speed and draws the icon. Returns whether there is a new one.
-bool WinConsole::UpdateSpeedIcon()
+// Notes the current speed once per second and draws the icon anew, also if the state has changed. Returns whether there
+// is a new icon.
+bool WinConsole::UpdateSpeedIcon(SpeedIcon::State state)
 {
-	const auto now = std::chrono::steady_clock::now();
-	if (m_trayIcons == TrayIcons::Standard || (m_speedIcon && now - m_lastSpeed < std::chrono::seconds(1)))
+	if (m_trayIcons == TrayIcons::Standard)
 	{
 		return false;
 	}
-	m_lastSpeed = now;
 
-	const int64_t speed = g_WorkState->GetDownloading() ? g_StatMeter->CalcCurrentDownloadSpeed() : 0;
-	m_speeds.push_back(speed);
-	if (m_speeds.size() > MAX_SPEEDS)
+	const auto now = std::chrono::steady_clock::now();
+	const bool nextSpeed = now - m_lastSpeed >= std::chrono::seconds(1);
+	if (!nextSpeed && !m_redrawSpeed && state == m_speedState && m_speedIcon)
 	{
-		m_speeds.erase(m_speeds.begin());
+		return false;
 	}
-	m_topSpeed = std::max({ m_topSpeed, speed, MIN_TOP_SPEED });
+	m_redrawSpeed = false;
+	m_speedState = state;
+
+	if (nextSpeed)
+	{
+		m_lastSpeed = now;
+		const int64_t speed = g_WorkState->GetDownloading() ? g_StatMeter->CalcCurrentDownloadSpeed() : 0;
+		m_speeds.push_back(speed);
+		if (m_speeds.size() > MAX_SPEEDS)
+		{
+			m_speeds.erase(m_speeds.begin());
+		}
+		m_topSpeed = std::max({ m_topSpeed, speed, MIN_TOP_SPEED });
+	}
 
 	const int64_t limit = g_WorkState->GetSpeedLimit();
 	const int size = TrayIconSize();
-	const HICON icon = CreateIconFromPixels(SpeedIcon::Draw(m_speedSettings, size, m_speeds, limit > 0 ? limit : m_topSpeed), size);
+	const HICON icon = CreateIconFromPixels(
+		SpeedIcon::Draw(m_speedSettings, size, m_speeds, limit > 0 ? limit : m_topSpeed, state), size);
 	if (!icon)
 	{
 		return false;
@@ -922,10 +936,6 @@ bool WinConsole::UpdateSpeedIcon()
 	const HICON previous = m_speedIcon;
 	m_speedIcon = icon;
 	m_speedIconData->hIcon = icon;
-	if (m_iconData->hIcon == previous && previous)
-	{
-		m_iconData->hIcon = icon;
-	}
 	if (previous)
 	{
 		DestroyIcon(previous);
@@ -961,8 +971,8 @@ void WinConsole::UpdateTrayIcon()
 		return;
 	}
 
-	const bool speedDrawn = UpdateSpeedIcon();
 	HICON hOldIcon = m_iconData->hIcon;
+	bool downloading = false;
 
 	char oldTip[200];
 	strncpy(oldTip, m_iconData->szTip, sizeof(m_iconData->szTip));
@@ -975,7 +985,8 @@ void WinConsole::UpdateTrayIcon()
 	}
 	else if (g_WorkState->GetDownloading())
 	{
-		m_iconData->hIcon = m_trayIcons == TrayIcons::SpeedWhileDownloading && m_speedIcon ? m_speedIcon : m_workingIcon;
+		m_iconData->hIcon = m_workingIcon;
+		downloading = true;
 		BString<100> tip("NZBGet - downloading at %s", *Util::FormatSpeed(g_StatMeter->CalcCurrentDownloadSpeed()));
 		strncpy(m_iconData->szTip, tip, sizeof(m_iconData->szTip));
 	}
@@ -1015,9 +1026,17 @@ void WinConsole::UpdateTrayIcon()
 	}
 
 	const bool tipChanged = strcmp(oldTip, m_iconData->szTip) != 0;
-	const bool speedInStandardIcon = speedDrawn && m_iconData->hIcon == m_speedIcon;
+	const SpeedIcon::State state = m_iconData->hIcon == m_pausedIcon ? SpeedIcon::State::Paused :
+		m_iconData->hIcon == m_workingIcon ? SpeedIcon::State::Working : SpeedIcon::State::Idle;
+	const bool speedDrawn = UpdateSpeedIcon(state);
+	const bool speedInStandardIcon = m_trayIcons == TrayIcons::SpeedWhileDownloading && downloading && m_speedIcon;
+	if (speedInStandardIcon)
+	{
+		m_iconData->hIcon = m_speedIcon;
+	}
 	memcpy(m_speedIconData->szTip, m_iconData->szTip, sizeof(m_speedIconData->szTip));
-	ShowTrayIcons(m_iconData->hIcon != hOldIcon || tipChanged || speedInStandardIcon, speedDrawn || tipChanged);
+	ShowTrayIcons(m_iconData->hIcon != hOldIcon || tipChanged || (speedInStandardIcon && speedDrawn),
+		speedDrawn || tipChanged);
 }
 
 void WinConsole::BuildMenu()

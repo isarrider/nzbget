@@ -29,8 +29,19 @@ namespace SpeedIcon
 enum class Style
 {
 	Graph,
+	GraphWithNumber,
 	Bar,
-	Number
+	Number,
+	ArrowWithBar, // the NZBGet arrow with a small bar next to it
+	ArrowFilling // the NZBGet arrow fills from its tip
+};
+
+/// Color of the arrow, as in the standard icons.
+enum class State
+{
+	Idle,
+	Working,
+	Paused
 };
 
 enum class Color
@@ -54,7 +65,8 @@ using Pixels = std::vector<uint32_t>;
 /// "size" is the width and height in pixels: 16 on a screen with 100 %, 24 with 150 %, 32 with 200 %.
 /// "speeds" are the last speeds in bytes per second, the newest at the end; the graph shows one per column.
 /// "fullSpeed" is the speed limit or the highest speed so far, it fills the bar and the graph completely.
-Pixels Draw(const Settings& settings, int size, const std::vector<int64_t>& speeds, int64_t fullSpeed);
+/// "state" is only used for the styles with an arrow.
+Pixels Draw(const Settings& settings, int size, const std::vector<int64_t>& speeds, int64_t fullSpeed, State state);
 
 /// The number on the icon in MB/s, at most three digits: "0", "0.4", "7.5", "36", "112", "999".
 std::string FormatNumber(int64_t speed);

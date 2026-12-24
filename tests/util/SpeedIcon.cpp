@@ -71,12 +71,12 @@ BOOST_AUTO_TEST_CASE(GraphAndBarShowTheHeight)
 	const int size = 16;
 	const uint32_t white = SpeedIcon::PickColor(SpeedIcon::Color::White, 0, 1);
 
-	const auto bar = SpeedIcon::Draw({ SpeedIcon::Style::Bar, SpeedIcon::Color::White }, size, { 50 }, 100);
+	const auto bar = SpeedIcon::Draw({ SpeedIcon::Style::Bar, SpeedIcon::Color::White }, size, { 50 }, 100, SpeedIcon::State::Idle);
 	BOOST_CHECK_EQUAL(std::count(bar.begin(), bar.end(), white), 14 * 7);
 	BOOST_CHECK_EQUAL(At(bar, size, 5, 14), white);
 	BOOST_CHECK_EQUAL(At(bar, size, 5, 1), BLACK);
 
-	const auto graph = SpeedIcon::Draw({ SpeedIcon::Style::Graph, SpeedIcon::Color::White }, size, { 100, 0, 1 }, 100);
+	const auto graph = SpeedIcon::Draw({ SpeedIcon::Style::Graph, SpeedIcon::Color::White }, size, { 100, 0, 1 }, 100, SpeedIcon::State::Idle);
 	BOOST_CHECK_EQUAL(At(graph, size, 14, 14), white); // the newest is on the right, also a slow one is visible
 	BOOST_CHECK_EQUAL(At(graph, size, 14, 13), BLACK);
 	BOOST_CHECK_EQUAL(At(graph, size, 13, 14), BLACK);
@@ -90,10 +90,37 @@ BOOST_AUTO_TEST_CASE(EverySizeAndSpeedStaysInside)
 	const std::vector<int64_t> many(200, 80 * MB);
 	for (int size = 16; size <= 64; ++size)
 	{
-		for (const Style style : { Style::Graph, Style::Bar, Style::Number })
+		for (const Style style : { Style::Graph, Style::GraphWithNumber, Style::Bar, Style::Number,
+			Style::ArrowWithBar, Style::ArrowFilling })
 		{
-			BOOST_CHECK_EQUAL(Draw({ style, Color::BySpeed }, size, many, 100 * MB).size(), static_cast<size_t>(size * size));
-			BOOST_CHECK_EQUAL(Draw({ style, Color::BySpeed }, size, {}, 0).size(), static_cast<size_t>(size * size));
+			BOOST_CHECK_EQUAL(Draw({ style, Color::BySpeed }, size, many, 100 * MB, State::Working).size(), static_cast<size_t>(size * size));
+			BOOST_CHECK_EQUAL(Draw({ style, Color::BySpeed }, size, {}, 0, State::Paused).size(), static_cast<size_t>(size * size));
+		}
+	}
+}
+
+BOOST_AUTO_TEST_CASE(ArrowShowsStateAndSpeed)
+{
+	using namespace SpeedIcon;
+	const uint32_t white = PickColor(Color::White, 0, 1);
+	for (const int size : { 16, 20, 24, 32 })
+	{
+		for (const Style style : { Style::ArrowWithBar, Style::ArrowFilling })
+		{
+			const Settings settings{ style, Color::White };
+			std::ptrdiff_t previous = -1;
+			for (const int64_t speed : { 0, 1, 50, 100 })
+			{
+				const auto pixels = Draw(settings, size, { speed }, 100, State::Working);
+				const auto filled = std::count(pixels.begin(), pixels.end(), white);
+				BOOST_CHECK_GT(filled, previous); // also a slow download is visible
+				previous = filled;
+			}
+
+			const auto idle = Draw(settings, size, { 0 }, 100, State::Idle);
+			BOOST_CHECK(idle != Draw(settings, size, { 0 }, 100, State::Working));
+			BOOST_CHECK(idle != Draw(settings, size, { 0 }, 100, State::Paused));
+			BOOST_CHECK_EQUAL(At(idle, size, 0, 0), 0); // transparent next to the arrow
 		}
 	}
 }
@@ -101,21 +128,24 @@ BOOST_AUTO_TEST_CASE(EverySizeAndSpeedStaysInside)
 BOOST_AUTO_TEST_CASE(EachNumberLooksDifferent)
 {
 	using namespace SpeedIcon;
-	for (const int size : { 16, 20, 24, 32 })
+	for (const Style style : { Style::Number, Style::GraphWithNumber })
 	{
-		std::map<std::string, Pixels> numbers;
-		for (int64_t tenths = 0; tenths <= 10000; ++tenths)
+		for (const int size : { 16, 20, 24, 32 })
 		{
-			const int64_t speed = tenths * MB / 10;
-			numbers[FormatNumber(speed)] = Draw({ Style::Number, Color::White }, size, { speed }, 0);
+			std::map<std::string, Pixels> numbers;
+			for (int64_t tenths = 0; tenths <= 10000; ++tenths)
+			{
+				const int64_t speed = tenths * MB / 10;
+				numbers[FormatNumber(speed)] = Draw({ style, Color::White }, size, { speed }, 0, State::Idle);
+			}
+			std::set<Pixels> pictures;
+			for (const auto& [text, pixels] : numbers)
+			{
+				pictures.insert(pixels);
+			}
+			BOOST_CHECK_EQUAL(numbers.size(), 100 + 990);
+			BOOST_CHECK_EQUAL(pictures.size(), numbers.size());
 		}
-		std::set<Pixels> pictures;
-		for (const auto& [text, pixels] : numbers)
-		{
-			pictures.insert(pixels);
-		}
-		BOOST_CHECK_EQUAL(numbers.size(), 100 + 990);
-		BOOST_CHECK_EQUAL(pictures.size(), numbers.size());
 	}
 }
 
