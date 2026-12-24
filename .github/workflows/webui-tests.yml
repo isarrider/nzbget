@@ -1,0 +1,60 @@
+name: web-interface
+
+# Tests of the web-interface with real browsers, see docs/WEBUI_TESTING.md
+
+on:
+  push:
+    branches:
+    - develop
+  pull_request:
+    branches:
+    - develop
+  workflow_dispatch:
+
+# A new push makes the running tests of the same branch useless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@v6
+
+    - name: Prepare environment
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake ninja-build libxml2-dev libssl-dev libncurses-dev libboost-all-dev
+        pip install -r tests/webui/requirements.txt
+        playwright install --with-deps chromium firefox webkit
+
+    - name: Build
+      run: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_BOOST_FROM_SOURCE=ON
+        cmake --build build --target nzbget
+
+    - name: Chrome and Edge
+      run: pytest tests/webui --nzbget=build/nzbget --browser=chromium --output=results/chromium
+
+    - name: Firefox
+      if: success() || failure()
+      run: pytest tests/webui --nzbget=build/nzbget --browser=firefox --output=results/firefox
+
+    - name: Safari
+      if: success() || failure()
+      run: pytest tests/webui --nzbget=build/nzbget --browser=webkit --output=results/webkit
+
+    - name: Upload screenshots and output
+      if: success() || failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: webui-test-results
+        path: |
+          results/*/screenshots
+          results/*/*/output.txt
+        retention-days: 14
