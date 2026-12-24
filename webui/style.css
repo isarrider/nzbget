@@ -985,6 +985,136 @@ ul.dropdown-menu > li > a > i {
     text-align: center;
 }
 
+/* BEGIN: Downloaded volumes next to the button "RSS Feeds" */
+#VolumeStrip,
+.volume-block--strip #VolumeButton {
+    display: none;
+}
+
+.volume-block--strip {
+    float: right;
+}
+
+.volume-block--strip #VolumeStrip {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+#VolumeStrip_Text {
+    display: inline-flex;
+    gap: 14px;
+}
+
+.volume-strip__speed b {
+    display: inline-block;
+    min-width: 66px;
+    text-align: right;
+}
+
+#VolumeStrip svg,
+#VolumePanel svg {
+    display: block;
+}
+
+.volume-bar {
+    fill: #2f7fd1;
+}
+
+.volume-bar--now {
+    fill: #f0920f;
+}
+
+.volume-bar--hover {
+    fill-opacity: 0.6;
+}
+
+.volume-bar-area {
+    fill: transparent;
+}
+
+#VolumePanel {
+    left: auto;
+    right: 0;
+    box-sizing: border-box;
+    width: 460px;
+    max-width: calc(100vw - 20px);
+    padding: 14px 16px;
+    font-size: 12px;
+}
+
+.volume-panel__sums,
+.volume-panel__texts {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.volume-panel__sums small,
+.volume-panel__sums b {
+    display: block;
+}
+
+.volume-panel__sums b {
+    font-size: 17px;
+    line-height: 24px;
+    white-space: nowrap;
+}
+
+.volume-panel__sums small,
+.volume-panel__texts {
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+#VolumePanel_Ranges {
+    display: inline-flex;
+    margin: 10px 0;
+}
+
+#VolumePanel_Ranges .btn {
+    flex: none;
+    width: auto;
+    padding: 2px 10px;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.volume-panel__texts {
+    margin: 5px 0 10px;
+}
+
+#VolumePanel_More {
+    display: inline-block;
+    padding: 0;
+    color: #2f7fd1;
+    background: none;
+}
+
+#VolumePanel_More:hover {
+    text-decoration: underline;
+}
+
+/* as wide as the page, below all buttons */
+.phone #DownloadsToolbar {
+    position: relative;
+}
+
+.phone #VolumeBlock {
+    position: static;
+}
+
+.phone #VolumePanel {
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+}
+/* END: Downloaded volumes */
+
 /* BEGIN: Icons */
 /* One file per icon: "img/classic" and "img/flat" for the two icon styles, "img/common" for icons that look the same in
    both. The symbols in one color (see "material-icon") stay together in "img/icons.svg": the browser loads them all when

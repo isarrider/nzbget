@@ -738,6 +738,7 @@ var Statistics = new (function ($) {
 			datetime.recalculate();
 		}
 
+		VolumeStrip.update(volumes);
 		updateServersDetails(serverStats);
 		redrawCharts(serverStats);
 	}
