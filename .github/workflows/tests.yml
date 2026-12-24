@@ -66,6 +66,7 @@ jobs:
 
   tests-linux:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
 
     - name: Prepare environment
@@ -98,6 +99,7 @@ jobs:
 
   tests-linux-disabled-parcheck:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
 
     - name: Prepare environment
@@ -131,6 +133,7 @@ jobs:
   tests-macos:
     if: github.repository == 'nzbgetcom/nzbget' # not in this fork, macOS runners are often not available for hours
     runs-on: macos-latest
+    timeout-minutes: 60
     steps:
 
     - name: Install dependencies
@@ -170,6 +173,7 @@ jobs:
   tests-openbsd:
     if: github.repository == 'nzbgetcom/nzbget' # not in this fork
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
 
     - name: Checkout
@@ -202,6 +206,7 @@ jobs:
   tests-freebsd:
     if: github.repository == 'nzbgetcom/nzbget' # not in this fork
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
 
     - name: Checkout
@@ -233,6 +238,7 @@ jobs:
 
   cppcheck:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
 
     - name: Prepare environment
@@ -268,6 +274,7 @@ jobs:
 
   build-disabled-parcheck:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
 
     - name: Prepare environment
@@ -287,6 +294,7 @@ jobs:
 
   build-disabled-pch:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
 
     - name: Prepare environment
@@ -307,6 +315,7 @@ jobs:
   build-openbsd:
     if: github.repository == 'nzbgetcom/nzbget' # not in this fork
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
 
     - name: Checkout
@@ -329,6 +338,7 @@ jobs:
 
   build-macos-brew-head:
     runs-on: macos-latest
+    timeout-minutes: 60
     if: github.repository == 'nzbgetcom/nzbget' && github.ref_name == 'develop'
     steps:
 
