@@ -29,7 +29,8 @@ var NewOptions = (new function($)
 {
 	'use strict';
 
-	// newest first; "changed" is [option, old default, new default]
+	// Newest first. "changed" is [option, old default, new default]. "behavior" is for options that kept their name and
+	// default value but work differently; what is different is in the text "newopt_behavior_<option>".
 	var VERSIONS = [
 		{
 			version: '27.0',
@@ -39,6 +40,7 @@ var NewOptions = (new function($)
 				['FormAuth', 'no', 'yes'],
 				['RenameIgnoreExt', '.zip, .7z, .rar, .par2', '']
 			],
+			behavior: ['NzbCleanupDisk', 'ScriptDir', 'InterDir', 'WebDir', 'ConfigTemplate', 'CertStore', 'RestrictedUsername'],
 			removed: ['ArticleReadChunkSize']
 		},
 		{ version: '26.3', added: ['Feed1.CertVerification'], changed: [['WriteLog', 'append', 'rotate']] },
@@ -122,9 +124,16 @@ var NewOptions = (new function($)
 			return;
 		}
 
-		$change.text(kind === 'added' ?
-			I18n.translate('newopt_added', info ? valueText(info.defvalue) : '-') :
-			I18n.translate('newopt_changed', valueText(oldDefault), valueText(newDefault)));
+		if (kind === 'behavior')
+		{
+			$change.text(I18n.translate('newopt_behavior', I18n.translate('newopt_behavior_' + name.toLowerCase())));
+		}
+		else
+		{
+			$change.text(kind === 'added' ?
+				I18n.translate('newopt_added', info ? valueText(info.defvalue) : '-') :
+				I18n.translate('newopt_changed', valueText(oldDefault), valueText(newDefault)));
+		}
 
 		// one line per different value
 		var seen = {};
@@ -167,6 +176,7 @@ var NewOptions = (new function($)
 
 			(entry.added || []).forEach(function(name) { addRow($body, config, name, 'added'); });
 			(entry.changed || []).forEach(function(change) { addRow($body, config, change[0], 'changed', change[1], change[2]); });
+			(entry.behavior || []).forEach(function(name) { addRow($body, config, name, 'behavior'); });
 			(entry.removed || []).forEach(function(name) { addRow($body, config, name, 'removed'); });
 		});
 	}

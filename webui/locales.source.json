@@ -570,6 +570,38 @@
     "message": "Default changed: $1 → $2",
     "description": "$1 is the old and $2 the new default value of an option"
   },
+  "newopt_behavior": {
+    "message": "Works differently: $1",
+    "description": "Change of an option on the page \"New options\". $1 is a placeholder for a text about the difference"
+  },
+  "newopt_behavior_nzbcleanupdisk": {
+    "message": "the NZB file is deleted right after a successful download, not only when it is deleted from the history. \"Download again\" is not possible then",
+    "description": "What is different with the option NzbCleanupDisk. Follows \"Works differently:\""
+  },
+  "newopt_behavior_scriptdir": {
+    "message": "an empty value turns extension scripts off, without a warning",
+    "description": "What is different with the option ScriptDir. Follows \"Works differently:\""
+  },
+  "newopt_behavior_interdir": {
+    "message": "no warning any more if it is empty",
+    "description": "What is different with the option InterDir. Follows \"Works differently:\""
+  },
+  "newopt_behavior_webdir": {
+    "message": "ignored, because the web-interface is built into the program",
+    "description": "What is different with the option WebDir. Follows \"Works differently:\""
+  },
+  "newopt_behavior_configtemplate": {
+    "message": "ignored, because the template is built into the program",
+    "description": "What is different with the option ConfigTemplate. Follows \"Works differently:\""
+  },
+  "newopt_behavior_certstore": {
+    "message": "on Windows the root certificates are downloaded if cacert.pem is missing next to nzbget.exe",
+    "description": "What is different with the option CertStore. Follows \"Works differently:\""
+  },
+  "newopt_behavior_restrictedusername": {
+    "message": "this user can no longer manage extensions, start scripts or control the program",
+    "description": "What is different with the option RestrictedUsername. Follows \"Works differently:\""
+  },
   "newopt_removed": {
     "message": "Removed, no longer needed",
     "description": "An option that does not exist anymore"
