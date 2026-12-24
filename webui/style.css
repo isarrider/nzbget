@@ -419,7 +419,7 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     display: block;
     float: left;
     position: relative;
-    z-index: 2;
+    z-index: 1000; /* like other menus: the panel that opens here has to be above everything on the page */
 }
 
 .PlayBlockInner {
