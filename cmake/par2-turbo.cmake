@@ -8,11 +8,20 @@ set(BUILD_TOOL OFF CACHE BOOL "" FORCE)
 set(ENABLE_CREATOR OFF CACHE BOOL "" FORCE)
 set(ENABLE_PAR1 OFF CACHE BOOL "" FORCE)
 
+# The search in damaged files took hours if an original file has empty blocks,
+# and could not be cancelled (nzbgetcom/nzbget#1098). Can go once a version of
+# par2cmdline-turbo has it.
+find_package(Git REQUIRED)
+
 FetchContent_Declare(par2_turbo
 	GIT_REPOSITORY https://github.com/nzbgetcom/par2cmdline-turbo.git
 	GIT_TAG        ${PAR2_TURBO_VERSION_TAG}
 	GIT_SHALLOW    TRUE
 	GIT_PROGRESS   TRUE
+	PATCH_COMMAND  ${CMAKE_COMMAND}
+		-DGIT=${GIT_EXECUTABLE}
+		-DPATCH=${CMAKE_CURRENT_LIST_DIR}/patches/par2-turbo-empty-blocks.patch
+		-P ${CMAKE_CURRENT_LIST_DIR}/ApplyPatch.cmake
 	EXCLUDE_FROM_ALL
 )
 
