@@ -62,7 +62,7 @@ var VolumeStrip = (new function($)
 	var hovered = -1;
 	var speeds = {};          // bytes of each second, the key is the time of the server in seconds
 	var lastSecond = 0;       // the newest second that is over
-	var options = { StripBars: 'wide', StripNumbers: 'all', StripColor: 'blue' };
+	var options = { StripBars: 'wide', StripNumbers: 'all', StripColor: 'speed' };
 
 	this.init = function()
 	{

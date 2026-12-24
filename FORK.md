@@ -201,7 +201,7 @@ Status of the program and data volumes:
 Next to the button "RSS Feeds":
 
 - **Upstream:** Nothing
-- **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "By height" the graph is green at full speed, by the same rule as the icon in the Windows tray
+- **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "By height", which is the default, the graph is green at full speed, by the same rule as the icon in the Windows tray
 - **Lines, code only:** +782 −106
 
 ### Files in the list of downloads
