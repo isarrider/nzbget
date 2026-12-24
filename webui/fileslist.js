@@ -64,7 +64,8 @@ var FilesList = (new function($)
 		}
 
 		// None of the clicks may reach the row, which would be selected.
-		$Table.on('click', '.files-arrow, .repair-steps--link', function(e)
+		// "button", because the lines in the panel have an arrow too, there the whole line is the link.
+		$Table.on('click', 'button.files-arrow, .repair-steps--link', function(e)
 		{
 			e.stopPropagation();
 			var group = groupOf(+$(this).attr('data-nzbid'));
