@@ -54,6 +54,8 @@ class NZBGet:
             # In the place of the old line: other options use the value of MainDir, and only see it if it is above them.
             name = re.escape(setting.split('=')[0])
             text, found = re.subn(rf'(?m)^{name}=.*$', lambda _: setting, text, count=1)
+            if not found:  # e.g. the second news server is only there as a comment
+                text, found = re.subn(rf'(?m)^#{name}=.*$', lambda _: setting, text, count=1)
             assert found, f'There is no option for "{setting}"'
         with open(self.config, 'w', encoding='utf-8') as file:
             file.write(text)
