@@ -58,37 +58,62 @@ The queue, the history and the statistics have the same format.
 
 Merged changes are not listed here any more, because they are no difference. In the column "Upstream" 🟡 marks an open pull request there. In the last column ⚠️ is a [breaking change](#breaking-changes-compared-to-upstream), and ↩️ is only a problem if you go back to upstream.
 
+The most useful changes come first in each group.
+
+### Safer and more reliable
+
+Downloads that work, and data that stays.
+
 | Change | Lines | Size | Fork | Upstream | Breaking |
 |---|---|---|---|---|---|
-| [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | 0 | [#11](https://github.com/isarrider/nzbget/pull/11) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – | – |
+| [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – | – |
 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | – |
 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | – |
 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | +362&nbsp;−22 | +4&nbsp;KB | [#54](https://github.com/isarrider/nzbget/pull/54) | – | – |
-| [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | −8&nbsp;KB | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | – |
-| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | 0 | [#26](https://github.com/isarrider/nzbget/pull/26) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | [⚠️](#breaking-changes-compared-to-upstream) |
-| [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | [↩️](#breaking-changes-compared-to-upstream) |
-| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | 🟡 [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) | – |
-| [Appearance](#appearance) | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – | – |
+| [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | 0 | [#11](https://github.com/isarrider/nzbget/pull/11) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | – | [⚠️](#breaking-changes-compared-to-upstream) |
+
+### Nicer to use
+
+What you see and can set.
+
+| Change | Lines | Size | Fork | Upstream | Breaking |
+|---|---|---|---|---|---|
+| [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,749&nbsp;−282 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107) | – | – |
+| [Steps and result of the repair](#steps-and-result-of-the-repair) | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – | – |
+| [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – | – |
+| [Strip with live graph](#strip-with-live-graph) | +980&nbsp;−122 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – | – |
 | [Lists without pages](#lists-without-pages) | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – | – |
 | [Buttons stay visible](#buttons-stay-visible) | +48&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – | – |
-| [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77) | 🟡 [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
-| [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96) | – | – |
-| [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – | – |
-| [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,664&nbsp;−271 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79) | – | – |
-| [Actions as buttons](#actions-as-buttons) | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – | – |
-| [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – | – |
-| [Steps and result of the repair](#steps-and-result-of-the-repair) | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – | – |
-| [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | +4&nbsp;KB | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | – |
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | +8&nbsp;KB | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | 🟡 [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) | [↩️](#breaking-changes-compared-to-upstream) |
+| [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | 🟡 [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | – |
+| [Appearance](#appearance) | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – | – |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | – |
+| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | 🟡 [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) | – |
+| [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – | – |
+| [Actions as buttons](#actions-as-buttons) | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – | – |
+| [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | +4&nbsp;KB | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | – |
+| [Build number](#build-number) | +110&nbsp;−5 | 0 | [#106](https://github.com/isarrider/nzbget/pull/106) | – | – |
+| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | 0 | [#26](https://github.com/isarrider/nzbget/pull/26) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | [↩️](#breaking-changes-compared-to-upstream) |
+| [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | −8&nbsp;KB | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | – |
+
+### Smaller and cleaner inside
+
+Fewer files, less old code, less work for the computer.
+
+| Change | Lines | Size | Fork | Upstream | Breaking |
+|---|---|---|---|---|---|
+| [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | +1,620&nbsp;KB | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | −128&nbsp;KB | [#39](https://github.com/isarrider/nzbget/pull/39) | 🟡 [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | −16&nbsp;KB | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | 🟡 [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | −68&nbsp;KB | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | – |
-| [One library for regular expressions](#one-library-for-regular-expressions) | +113&nbsp;−11,278 | +105&nbsp;KB | [#91](https://github.com/isarrider/nzbget/pull/91) | 🟡 [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) | – |
 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – | – |
-| [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | +1,620&nbsp;KB | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | [⚠️](#breaking-changes-compared-to-upstream) |
-| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | – | [⚠️](#breaking-changes-compared-to-upstream) |
+| [One library for regular expressions](#one-library-for-regular-expressions) | +113&nbsp;−11,278 | +105&nbsp;KB | [#91](https://github.com/isarrider/nzbget/pull/91) | 🟡 [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) | – |
+
+### About the numbers
 
 **Lines:** added and removed lines of the pull requests in the row, as GitHub counts them. "Code only" in the details is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
 
@@ -132,13 +157,23 @@ Each branch has only this one change on top of the upstream version, except #115
 
 ## Details of the changes
 
-### Other websites cannot send commands
+In the same order as the tables above.
 
-RPC requests by POST from a website in the browser, without `Content-Type`:
+### Damaged files are checked in seconds
 
-- **Upstream:** Accepted, so another website could send commands to NZBGet
-- **This fork:** Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin`
-- **Lines, code only:** +51 −3
+The check of a damaged file before the repair, if the original has a block that is all zeros:
+
+- **Upstream:** Can take hours and blocks the queue. Deleting the download does nothing meanwhile. Reported in [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098)
+- **This fork:** A few seconds, with exactly the same result, and it can be stopped at any time. The bug is in par2cmdline-turbo, so the build applies the patch `cmake/patches/par2-turbo-empty-blocks.patch`. It can go once upstream has a version with it
+- **Lines, code only:** +177 −1
+
+### Cut-off NZB files are noticed at once
+
+NZB files that list only the first parts of each file:
+
+- **Upstream:** Looks complete, the health is 100%. Everything is loaded, and then the unpacking fails. Reported in [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099)
+- **This fork:** The number of parts in the subject is compared with the listed ones, and the missing parts count. So the health is right from the start, and `HealthCheck` can stop the download before anything is loaded. If the number in the subject is wrong, which happens in obfuscated posts, it is ignored
+- **Lines, code only:** +95
 
 ### Articles that always fail are given up
 
@@ -164,13 +199,148 @@ The file with the data volumes (`stats` in `QueueDir`):
 - **This fork:** Saved once a day as `stats.bak`. A file that cannot be read is kept as `stats.unreadable-<date>-<time>`, and the backup is used
 - **Lines, code only:** +197 −22
 
-### `ScriptDir` and `InterDir` can be empty
+### Other websites cannot send commands
 
-Empty `ScriptDir` or `InterDir`:
+RPC requests by POST from a website in the browser, without `Content-Type`:
 
-- **Upstream:** Gives a warning at every start
-- **This fork:** Both folders can be turned off without a warning. Empty `ScriptDir`: scripts are off, nothing is loaded or can be installed. Empty `InterDir`: files are downloaded directly into `DestDir`
-- **Lines, code only:** +22 −10
+- **Upstream:** Accepted, so another website could send commands to NZBGet
+- **This fork:** Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin`
+- **Lines, code only:** +51 −3
+
+### Root certificates downloaded, with a seal
+
+Root certificates for checking encrypted connections:
+
+- **Upstream:** Read from the file next to `nzbget.exe`, which the setup installs
+- **This fork:** No file and no option `CertStore`. The certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and only kept in memory. If that fails, a copy built into the program is used. Other systems use their own certificates. A seal in the top bar of the web-interface shows which ones are in use. A click on it shows the details, which certificate each server has and if it was accepted, and a log; there the certificates can be downloaded again. All news servers are checked at the start, before anything is downloaded: a server that is used without encryption, offers none, or has a refused certificate gives a warning and a red seal. The seal is orange if something has changed on a server since a person looked at it: another issuer of the certificate, weaker encryption, or a certificate that is not checked any more. For this the file `newsservers` in `QueueDir` keeps the issuer and the protocol of each server
+- **Lines, code only:** +2,105 −345
+- **Proposed upstream:** No, only in this fork
+
+### Files in the list of downloads
+
+List of downloads:
+
+- **Upstream:** Only the downloads. The files are in the dialog behind the name
+- **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there. "On disk", "In memory", "Downloading" and "Waiting" show the number of parts, their size and the percentage
+- **API:** New method [`completedfiles`](docs/api/COMPLETEDFILES.md)
+- **Lines, code only:** +1,371 −249
+
+### Steps and result of the repair
+
+Downloads in post-processing, in the list of downloads:
+
+- **Upstream:** Only the current status and a percentage
+- **This fork:** A line shows all steps: check, get blocks, repair, verify, unpack, finish. It is below the name or in the panel with the files, which opens with a click on it and shows how many blocks are missing, how many repair blocks are there and on the server, whether they are enough, and the damaged files with the places of the missing blocks. If a download has several sets of par2-files, it is the set checked last
+- **Memory and CPU:** Before the repair it shows how much memory it needs, how often it has to read the files, and which `ParBuffer` would be faster. During the repair it shows the use of CPU and memory
+- **API:** New method [`repairinfo`](docs/api/REPAIRINFO.md)
+- **Lines, code only:** +746 −12
+
+### Panel to pause and limit the speed
+
+Next to the big button in the top bar:
+
+- **Upstream:** Speed and remaining time, and a small arrow with a menu. A tick there means that something is stopped
+- **This fork:** The arrow opens a panel instead of the menu: the state in a few words, such as "Paused, continues at 18:00", pause or continue, pause for some time or longer, download, unpacking and NZB folder one by one (green means running), and a slider for the speed limit. The steps of the slider depend on how fast the connection is
+- **Lines, code only:** +705 −90
+
+### Strip with live graph
+
+Next to the button "RSS Feeds":
+
+- **Upstream:** Nothing
+- **This fork:** A strip below the top bar of all pages, with the speed of each second as a graph, the current speed and the volumes. The graph fills the width of the page and shows up to one hour; how much it is, is to the left of it. A bar is the average speed of the last 30 seconds, like the icon in the Windows tray, and a full bar is the full speed. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button next to "RSS Feeds" (always on phones), or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "Auto", which is the default, the graph is green at full speed, by the same rule as the icon in the Windows tray. If `DailyQuota` or `MonthlyQuota` is set, it shows how much of it is used, requested in [issue #767](https://github.com/nzbgetcom/nzbget/issues/767)
+- **Lines, code only:** +806 −108
+
+### Lists without pages
+
+Downloads, history and messages:
+
+- **Upstream:** Pages with 5 to 100 records, 1,000 for messages. Drawing 10,000 messages at once would take about 2 seconds, with each new message
+- **This fork:** With the setting "Lists" in the appearance menu all records are on one page, and their number is next to the buttons. Only the rows on the screen and some above and below really exist, so it takes about 0.02 seconds, no matter how many there are. Because of that the search of the browser finds only those rows, the search box of NZBGet finds all. How many messages there are depends on the option `LogBuffer`. Pages are still the default
+- **Lines, code only:** +426 −56
+
+### Buttons stay visible
+
+- **Upstream:** The buttons above a list and the header of the table scroll away. To move a download from the end of a long list you have to scroll back up first. Requested in [issue #765](https://github.com/nzbgetcom/nzbget/issues/765)
+- **This fork:** They stay at the upper edge, for downloads, history and messages. Not on phones, there is too little space
+- **Lines, code only:** +48 −5
+
+### Page "Status and Statistics"
+
+Status of the program and data volumes:
+
+- **Upstream:** The page "Statistics" for each server, and an overlay with the status and a second graph, opened with a click on the remaining time
+- **This fork:** Everything on one page. The status is at the top and updated live, a click on the remaining time opens the page. New: the sum of all servers, and the data volumes for this year and for all time. Questions before an action show the names again, for example which server is reset. Also new: the time at which the queue is finished, disk space and quotas as bars with warnings, this month compared with the same days of the last month, and records
+- **Lines, code only:** +412 −1,090
+
+### Speed in the Windows tray
+
+- **Upstream:** One icon for the state
+- **This fork:** Also the speed: as a graph, a bar, a number or inside the arrow, in a color that depends on the speed (red if slow, then orange and yellow, green at full speed) or a fixed one. The icons, the kind and the color are options in the settings, section "Windows tray icon" (`TrayIcons`, `TraySpeedStyle`, `TraySpeedColor`)
+- **Lines, code only:** +685 −16
+
+### Remaining time in the browser tab
+
+Title of the browser tab, option `WindowTitle` of the web-interface:
+
+- **Upstream:** Number of downloads and speed
+- **This fork:** Remaining time first, then speed and number of downloads, e.g. `4m 35s - 61.2 MB/s - [3] NZBGet`. An own title is kept. While the tab is in the background, the title is updated every 10 seconds. Before, the browser slowed this down, up to nearly an hour between two updates
+
+### Appearance
+
+Settings for the web-interface, in the menu at the top right. They are saved in the browser:
+
+- **Upstream:** Theme light or dark
+- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
+- **Lines, code only:** +794 −102
+
+### Dark theme without white parts
+
+Progress bars, active tab, page buttons, dividing lines, and the check marks on phones:
+
+- **Upstream:** White or light grey, the check mark on phones is black
+- **This fork:** Fit the dark theme
+- **Lines, code only:** +44 −17
+
+### Icons as SVG, classic or flat
+
+Icons, logo and download animation in the web-interface:
+
+- **Upstream:** PNG images in one style
+- **This fork:** SVG, sharp with every screen scaling, and one file for each icon. The style "Classic" (default) or "Flat" is selected in the menu at the top right. Only one icon for phones is still PNG. All icons are loaded when the page opens; the page needs 0.7 instead of 0.2 seconds for that, measured with a release build on the same computer
+- **Lines, code only:** +422 −512
+
+### Parts of each file
+
+Page "Files" of a download:
+
+- **Upstream:** Only the percentage of each file
+- **This fork:** A bar below the name of each file shows which of its parts are on disk, in memory, downloading, waiting, failed or missing in the NZB file. A click on the bar opens a map with one square for each part, and the mouse shows its number and size. The squares always have the size chosen in the menu; in files with very many parts a square stands for several of them, and a line below the map says for how many. Both are updated every second while the page is open. The news server of a part is not shown, because the program does not store it
+- **API:** New method [`fileparts`](docs/api/FILEPARTS.md)
+- **Lines, code only:** +543 −5
+
+### Actions as buttons
+
+Dialogs of a download and of a history item:
+
+- **Upstream:** A button "Actions" with a menu. It changes all selected items if the one in the dialog is selected too
+- **This fork:** All actions are buttons in the dialog, and they are for this item only
+- **Lines, code only:** +92 −37
+
+### New options of each version
+
+Page "New options" in the settings:
+
+- **Upstream:** A label "new" at options that are missing in the own configuration file
+- **This fork:** Also a page that shows for each version which options are new, which have another default value, which work differently and which are gone, next to the own value
+- **Lines, code only:** +231 −7
+- **Proposed upstream:** [#1145](https://github.com/nzbgetcom/nzbget/pull/1145): without the options that only this fork has
+
+### Build number
+
+- **Upstream:** Only the version, e.g. 27.0.0
+- **This fork:** Also the last merged pull request, the date and the commit, e.g. "#102, 2026-12-24, 4e26e97d". It is on the page "Status and Statistics", in the settings under "System" and in the log at the start. The version stays the same, because other programs read it
+- **Lines, code only:** +94 −5
 
 ### NZB file deleted after the download
 
@@ -188,125 +358,20 @@ Subfolders of `NzbDir`:
 - **This fork:** New option `NzbDirSubdirs`: `no` ignores them, the default `yes` is as in upstream
 - **Lines, code only:** +11 −2
 
-### Icons as SVG, classic or flat
+### `ScriptDir` and `InterDir` can be empty
 
-Icons, logo and download animation in the web-interface:
+Empty `ScriptDir` or `InterDir`:
 
-- **Upstream:** PNG images in one style
-- **This fork:** SVG, sharp with every screen scaling, and one file for each icon. The style "Classic" (default) or "Flat" is selected in the menu at the top right. Only one icon for phones is still PNG. All icons are loaded when the page opens; the page needs 0.7 instead of 0.2 seconds for that, measured with a release build on the same computer
-- **Lines, code only:** +422 −512
+- **Upstream:** Gives a warning at every start
+- **This fork:** Both folders can be turned off without a warning. Empty `ScriptDir`: scripts are off, nothing is loaded or can be installed. Empty `InterDir`: files are downloaded directly into `DestDir`
+- **Lines, code only:** +22 −10
 
-### Appearance
+### Web-interface built into the program
 
-Settings for the web-interface, in the menu at the top right. They are saved in the browser:
-
-- **Upstream:** Theme light or dark
-- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
-- **Lines, code only:** +794 −102
-
-### Lists without pages
-
-Downloads, history and messages:
-
-- **Upstream:** Pages with 5 to 100 records, 1,000 for messages. Drawing 10,000 messages at once would take about 2 seconds, with each new message
-- **This fork:** With the setting "Lists" in the appearance menu all records are on one page, and their number is next to the buttons. Only the rows on the screen and some above and below really exist, so it takes about 0.02 seconds, no matter how many there are. Because of that the search of the browser finds only those rows, the search box of NZBGet finds all. How many messages there are depends on the option `LogBuffer`. Pages are still the default
-- **Lines, code only:** +426 −56
-
-### Buttons stay visible
-
-- **Upstream:** The buttons above a list and the header of the table scroll away. To move a download from the end of a long list you have to scroll back up first. Requested in [issue #765](https://github.com/nzbgetcom/nzbget/issues/765)
-- **This fork:** They stay at the upper edge, for downloads, history and messages. Not on phones, there is too little space
-- **Lines, code only:** +48 −5
-
-### Remaining time in the browser tab
-
-Title of the browser tab, option `WindowTitle` of the web-interface:
-
-- **Upstream:** Number of downloads and speed
-- **This fork:** Remaining time first, then speed and number of downloads, e.g. `4m 35s - 61.2 MB/s - [3] NZBGet`. An own title is kept
-
-### Page "Status and Statistics"
-
-Status of the program and data volumes:
-
-- **Upstream:** The page "Statistics" for each server, and an overlay with the status and a second graph, opened with a click on the remaining time
-- **This fork:** Everything on one page. The status is at the top and updated live, a click on the remaining time opens the page. New: the sum of all servers, and the data volumes for this year and for all time. Questions before an action show the names again, for example which server is reset. Also new: the time at which the queue is finished, disk space and quotas as bars with warnings, this month compared with the same days of the last month, and records
-- **Lines, code only:** +412 −1,090
-
-### Strip with live graph
-
-Next to the button "RSS Feeds":
-
-- **Upstream:** Nothing
-- **This fork:** A strip below the top bar of all pages, with the speed of each second as a graph, the current speed and the volumes. The graph fills the width of the page and shows up to one hour; how much it is, is to the left of it. A bar is the average speed of the last 30 seconds, like the icon in the Windows tray, and a full bar is the full speed. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button next to "RSS Feeds" (always on phones), or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "Auto", which is the default, the graph is green at full speed, by the same rule as the icon in the Windows tray
-- **Lines, code only:** +782 −106
-
-### Panel to pause and limit the speed
-
-Next to the big button in the top bar:
-
-- **Upstream:** Speed and remaining time, and a small arrow with a menu. A tick there means that something is stopped
-- **This fork:** The arrow opens a panel instead of the menu: the state in a few words, such as "Paused, continues at 18:00", pause or continue, pause for some time or longer, download, unpacking and NZB folder one by one (green means running), and a slider for the speed limit. The steps of the slider depend on how fast the connection is
-- **Lines, code only:** +705 −90
-
-### Files in the list of downloads
-
-List of downloads:
-
-- **Upstream:** Only the downloads. The files are in the dialog behind the name
-- **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there
-- **API:** New method [`completedfiles`](docs/api/COMPLETEDFILES.md)
-- **Lines, code only:** +1,323 −240
-
-### Actions as buttons
-
-Dialogs of a download and of a history item:
-
-- **Upstream:** A button "Actions" with a menu. It changes all selected items if the one in the dialog is selected too
-- **This fork:** All actions are buttons in the dialog, and they are for this item only
-- **Lines, code only:** +92 −37
-
-### Parts of each file
-
-Page "Files" of a download:
-
-- **Upstream:** Only the percentage of each file
-- **This fork:** A bar below the name of each file shows which of its parts are on disk, in memory, downloading, waiting, failed or missing in the NZB file. A click on the bar opens a map with one square for each part, and the mouse shows its number and size. The squares always have the size chosen in the menu; in files with very many parts a square stands for several of them, and a line below the map says for how many. Both are updated every second while the page is open. The news server of a part is not shown, because the program does not store it
-- **API:** New method [`fileparts`](docs/api/FILEPARTS.md)
-- **Lines, code only:** +543 −5
-
-### Steps and result of the repair
-
-Downloads in post-processing, in the list of downloads:
-
-- **Upstream:** Only the current status and a percentage
-- **This fork:** A line shows all steps: check, get blocks, repair, verify, unpack, finish. It is below the name or in the panel with the files, which opens with a click on it and shows how many blocks are missing, how many repair blocks are there and on the server, whether they are enough, and the damaged files with the places of the missing blocks. If a download has several sets of par2-files, it is the set checked last
-- **Memory and CPU:** Before the repair it shows how much memory it needs, how often it has to read the files, and which `ParBuffer` would be faster. During the repair it shows the use of CPU and memory
-- **API:** New method [`repairinfo`](docs/api/REPAIRINFO.md)
-- **Lines, code only:** +746 −12
-
-### New options of each version
-
-Page "New options" in the settings:
-
-- **Upstream:** A label "new" at options that are missing in the own configuration file
-- **This fork:** Also a page that shows for each version which options are new, which have another default value, which work differently and which are gone, next to the own value
-- **Lines, code only:** +231 −7
-- **Proposed upstream:** [#1145](https://github.com/nzbgetcom/nzbget/pull/1145): without the options that only this fork has
-
-### Speed in the Windows tray
-
-- **Upstream:** One icon for the state
-- **This fork:** Also the speed: as a graph, a bar, a number or inside the arrow, in a color that depends on the speed (red if slow, then orange and yellow, green at full speed) or a fixed one. The icons, the kind and the color are options in the settings, section "Windows tray icon" (`TrayIcons`, `TraySpeedStyle`, `TraySpeedColor`)
-- **Lines, code only:** +685 −16
-
-### Dark theme without white parts
-
-Progress bars, active tab, page buttons, dividing lines, and the check marks on phones:
-
-- **Upstream:** White or light grey, the check mark on phones is black
-- **This fork:** Fit the dark theme
-- **Lines, code only:** +44 −17
+- **Upstream:** Read from files next to the program (`webui` folder, `nzbget.conf`). An update from within the web-interface runs the script named in `webui/package-info.json`
+- **This fork:** Built into the program. Files on disk are ignored for security, so they cannot change the web-interface or start a script. So there is no update from within the web-interface: replace the program instead
+- **Lines, code only:** +762 −130
+- **Proposed upstream:** [#1137](https://github.com/nzbgetcom/nzbget/pull/1137): built in, but files on disk are used first and updates still work. The rest only in this fork
 
 ### Charts without old libraries
 
@@ -332,6 +397,12 @@ Icons for tabs and for the home screen of phones:
 - **This fork:** `nzbget.svg` for tabs, one small PNG for phones and the ICO for older browsers, 21 KB in addition to the SVG that was already there
 - **Lines, code only:** +4 −14
 
+### Less CPU for the web-interface
+
+- **Upstream:** All pages are drawn with every refresh, also hidden ones and in a tab in the background. The ring around the button is drawn with the full rate of the screen
+- **This fork:** Only what is visible and has changed is drawn. In the background only the title of the tab is kept up to date. The ring has 24 pictures per second. About half of the CPU time with a refresh every second
+- **Lines, code only:** +112 −23
+
 ### One library for regular expressions
 
 For RSS filters, the selection of downloads by name, archives and obfuscated names:
@@ -339,28 +410,6 @@ For RSS filters, the selection of downloads by name, archives and obfuscated nam
 - **Upstream:** Two libraries: on Windows a copy of the one of Linux from 2005 (`lib/regex`), and the one of C++, which can crash with long names
 - **This fork:** Only Boost.Regex, which is part of Boost and needs no other files. All patterns of the program give the same results. In own patterns `\d` (a digit) works too. A pattern that would take too much time finds nothing instead of blocking the program
 - **Lines, code only:** +63 −11,278
-
-### Less CPU for the web-interface
-
-- **Upstream:** All pages are drawn with every refresh, also hidden ones and in a tab in the background. The ring around the button is drawn with the full rate of the screen
-- **This fork:** Only what is visible and has changed is drawn. In the background only the title of the tab is kept up to date. The ring has 24 pictures per second. About half of the CPU time with a refresh every second
-- **Lines, code only:** +112 −23
-
-### Web-interface built into the program
-
-- **Upstream:** Read from files next to the program (`webui` folder, `nzbget.conf`). An update from within the web-interface runs the script named in `webui/package-info.json`
-- **This fork:** Built into the program. Files on disk are ignored for security, so they cannot change the web-interface or start a script. So there is no update from within the web-interface: replace the program instead
-- **Lines, code only:** +762 −130
-- **Proposed upstream:** [#1137](https://github.com/nzbgetcom/nzbget/pull/1137): built in, but files on disk are used first and updates still work. The rest only in this fork
-
-### Root certificates downloaded, with a seal
-
-Root certificates for checking encrypted connections:
-
-- **Upstream:** Read from the file next to `nzbget.exe`, which the setup installs
-- **This fork:** No file and no option `CertStore`. The certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and only kept in memory. If that fails, a copy built into the program is used. Other systems use their own certificates. A seal in the top bar of the web-interface shows which ones are in use. A click on it shows the details, which certificate each server has and if it was accepted, and a log; there the certificates can be downloaded again. All news servers are checked at the start, before anything is downloaded: a server that is used without encryption, offers none, or has a refused certificate gives a warning and a red seal. The seal is orange if something has changed on a server since a person looked at it: another issuer of the certificate, weaker encryption, or a certificate that is not checked any more. For this the file `newsservers` in `QueueDir` keeps the issuer and the protocol of each server
-- **Lines, code only:** +2,105 −345
-- **Proposed upstream:** No, only in this fork
 
 ## Memory use of the new download engine
 
@@ -383,7 +432,7 @@ There are no releases of this fork. A Windows build is made with the workflow *w
 
 ## Keeping this file up to date
 
-- **After a change in `develop`:** add it to the table of differences, with its number of lines, and to the details.
+- **After a change in `develop`:** add it to the table of its group, the most useful ones first, with its number of lines, and to the details.
 - **After a breaking change:** add it to "Breaking changes compared to upstream" and mark it in the table.
 - **After a pull request to upstream:** add its number to the column "Upstream".
 - **After a sync with upstream:** update the commit in "Based on", and remove changes that upstream has taken over.
