@@ -34,9 +34,7 @@ var VolumeStrip = (new function($)
 	var BARS = { thin: [1, 0], medium: [2, 1], wide: [4, 1] };
 	var MAX_DAYS = 370;       // more is not shown, also on very wide pages
 	var MAX_SECONDS = 3600;
-	var COLOR_SECONDS = 5;    // before and after a second, their average decides about its color
-	var FULL_SECONDS = 15;    // the same for the highest speed; together the 30 seconds of the speed in the tray
-	var BURST = 1.5;          // of the full speed, higher bars are cut off
+	var AVERAGE_SECONDS = 30; // for the speed, the same as in the program (StatMeter) and in the Windows tray
 	var GOOD_WIDTH = 225;     // of the graph; with less space there are fewer numbers
 	// "Auto": the same colors as the speed in the Windows tray
 	var COLORS = [[240, 68, 56], [255, 154, 31], [245, 200, 30], [61, 196, 90]];
@@ -50,6 +48,7 @@ var VolumeStrip = (new function($)
 	var $Block;
 	var $Strip;
 	var $StripText;
+	var $StripTime;
 	var $StripGraph;
 	var $Panel;
 	var $PanelGraph;
@@ -70,6 +69,7 @@ var VolumeStrip = (new function($)
 		$Block = $('#VolumeBlock');
 		$Strip = $('#VolumeStrip');
 		$StripText = $('#VolumeStrip_Text');
+		$StripTime = $('#VolumeStrip_Time');
 		$StripGraph = $('#VolumeStrip_Graph');
 		$Panel = $('#VolumePanel');
 		$PanelGraph = $('#VolumePanel_Graph');
@@ -216,6 +216,24 @@ var VolumeStrip = (new function($)
 		addUp();
 	}
 
+	// The page only knows the seconds since it was opened and those of the minute before. For older ones the program has the
+	// volumes of the last 60 minutes, so the graph is full from the start. "undefined" if nothing is known.
+	function bytesOf(second)
+	{
+		if (speeds[second] !== undefined)
+		{
+			return speeds[second];
+		}
+		var minutes = volume.BytesPerMinutes || [];
+		var ago = Math.floor(volume.DataTime / 60) - Math.floor(second / 60);
+		if (ago <= 0 || ago >= minutes.length)
+		{
+			return undefined;
+		}
+		var minute = minutes[(volume.MinSlot - ago + minutes.length) % minutes.length];
+		return Util.joinInt64(minute.SizeHi, minute.SizeLo) / 60;
+	}
+
 	// Sum and number of all seconds before each one. With them the average of any range is a single subtraction; the graph
 	// needs thousands of averages every second.
 	function addUp()
@@ -224,36 +242,34 @@ var VolumeStrip = (new function($)
 		counts = [0];
 		for (var i = 0; i <= MAX_SECONDS; i++)
 		{
-			var size = speeds[lastSecond - MAX_SECONDS + i];
+			var size = bytesOf(lastSecond - MAX_SECONDS + i);
 			sums.push(sums[i] + (size || 0));
 			counts.push(counts[i] + (size === undefined ? 0 : 1));
 		}
 	}
 
-	// "null" for seconds before the page was opened, about which nothing is known
+	// "null" for seconds about which nothing is known
 	function secondBars(count)
 	{
 		var bars = [];
 		var full = fullSpeed();
 		for (var second = lastSecond - count + 1; second <= lastSecond; second++)
 		{
-			var size = speeds[second] === undefined ? null : speeds[second];
-			bars.push({ size: size, live: true, top: full * BURST, level: full > 0 && size > 0 ? Math.min(averageSpeed(second, COLOR_SECONDS) / full, 1) : null });
+			var size = averageSpeed(second);
+			bars.push({ size: size, live: true, top: full, level: full > 0 && size > 0 ? Math.min(size / full, 1) : null });
 		}
 		return bars;
 	}
 
 	// The data arrives in bursts, so one second can have several times the speed of the connection and the next one almost
-	// nothing. The height of a bar shows that, but its color depends on the average around it, and very high bars are cut
-	// off. Otherwise a single burst would make everything else look slow, even at full speed. The icon in the Windows
-	// tray uses an average too.
-	function averageSpeed(second, range)
+	// nothing. So the graph shows the average of the last seconds, like the number next to it and the icon in the Windows
+	// tray.
+	function averageSpeed(second)
 	{
-		var first = lastSecond - MAX_SECONDS;
-		var from = Math.max(second - range - first, 0);
-		var to = Math.min(second + range - first, MAX_SECONDS) + 1;
-		var count = to > from ? counts[to] - counts[from] : 0;
-		return count > 0 ? (sums[to] - sums[from]) / count : 0;
+		var to = second - (lastSecond - MAX_SECONDS) + 1;
+		var from = Math.max(to - AVERAGE_SECONDS, 0);
+		var count = counts[to] - counts[from];
+		return count > 0 ? (sums[to] - sums[from]) / count : null;
 	}
 
 	// What counts as full speed, like in the tray: the speed limit, or the highest speed so far. The program knows the
@@ -266,14 +282,10 @@ var VolumeStrip = (new function($)
 			return status.DownloadLimit;
 		}
 		var full = 0;
-		for (var second in speeds)
+		for (var second = lastSecond - MAX_SECONDS; second <= lastSecond; second++)
 		{
-			full = Math.max(full, averageSpeed(Number(second), FULL_SECONDS));
+			full = Math.max(full, averageSpeed(second));
 		}
-		(volume.BytesPerMinutes || []).forEach(function(minute)
-		{
-			full = Math.max(full, minute.SizeMB * 1024 * 1024 / 60); // SizeLo is too small for a minute at 1 GBit/s
-		});
 		return full;
 	}
 
@@ -396,7 +408,7 @@ var VolumeStrip = (new function($)
 	{
 		var highest = 0;
 		bars.forEach(function(bar) { highest = Math.max(highest, bar.size); });
-		return highest > 0 && bars[0].top > 0 ? Math.min(highest, bars[0].top) : highest;
+		return highest > 0 && bars[0].top > 0 ? bars[0].top : highest; // a speed is a part of the full speed, like in the tray
 	}
 
 	// Also a second or day without downloads has a thin line, so that the bars can be counted.
@@ -500,17 +512,33 @@ var VolumeStrip = (new function($)
 		$StripText.toggle(options.StripNumbers !== 'none');
 
 		$StripGraph.empty();
+		var bar = BARS[options.StripBars];
+		var max = live ? MAX_SECONDS : MAX_DAYS;
+		var fitting = function(width) { return Math.min(Math.floor(width / (bar[0] + bar[1])), max); };
+		showTime(live, fitting($StripGraph.width())); // it needs space too, so it has to be there before the width is asked
 		var width = $StripGraph.width();
 		for (var i = $StripText.children().length - 1; i > 0 && width < GOOD_WIDTH; i--)
 		{
 			$StripText.children().eq(live ? i : 1).remove(); // fewer numbers make place for more bars
 			width = $StripGraph.width();
 		}
-		var bar = BARS[options.StripBars];
-		var count = Math.min(Math.floor(width / (bar[0] + bar[1])), live ? MAX_SECONDS : MAX_DAYS);
+		var count = fitting(width);
+		showTime(live, count);
 		if (count > 0)
 		{
-			$StripGraph.append(barsCanvas(live ? secondBars(count) : days(lastDay() - count + 1), bar[0], bar[1], STRIP_HEIGHT));
+			// on very wide pages the bars are wider, there is nothing more to show
+			var barWidth = count === max ? width / count - bar[1] : bar[0];
+			$StripGraph.append(barsCanvas(live ? secondBars(count) : days(lastDay() - count + 1), barWidth, bar[1], STRIP_HEIGHT));
+		}
+	}
+
+	// How much time the graph shows
+	function showTime(live, count)
+	{
+		var text = I18n.translate(live ? 'strip_last_minutes' : 'strip_last_days', live ? Math.max(Math.round(count / 60), 1) : count);
+		if ($StripTime.text() !== text)
+		{
+			$StripTime.text(text);
 		}
 	}
 
