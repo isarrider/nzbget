@@ -372,7 +372,9 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 	info("Recovery files created by: %s", creator.empty() ? "<unknown program>" : creator.c_str());
 
 	m_stage = ptVerifyingSources;
+	StartRunningInfo();
 	res = static_cast<Par2::Result>(CheckIfRepairable());
+	StopRunningInfo();
 
 	if (!m_parQuick)
 	{
@@ -500,6 +502,88 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 	return status;
 }
 
+namespace
+{
+
+// The blocks of a file in their order, see RepairInfo::File::states.
+template <typename IsGood> std::string EncodeStates(int count, IsGood isGood)
+{
+	std::string states;
+	int runLength = 0;
+	bool runGood = true;
+	for (int i = 0; i < count; ++i)
+	{
+		const bool good = isGood(i);
+		if (good != runGood && runLength > 0)
+		{
+			states += std::to_string(runLength) + (runGood ? 'g' : 'm');
+			runLength = 0;
+		}
+		runGood = good;
+		++runLength;
+	}
+	if (runLength > 0)
+	{
+		states += std::to_string(runLength) + (runGood ? 'g' : 'm');
+	}
+	return states;
+}
+
+} // namespace
+
+// The first check of a download can take minutes. During this time the result of each file is passed on as soon as the
+// file is finished, so that the web-interface can already show it.
+void ParChecker::StartRunningInfo()
+{
+	const Repairer* repairer = GetRepairer();
+	std::lock_guard guard{ m_signalMtx };
+	m_quickStates.clear();
+	m_runningInfo = std::make_unique<RepairInfo>();
+	m_runningInfo->finished = false;
+	m_runningInfo->blockSize = repairer->mainpacket ? static_cast<int64_t>(repairer->mainpacket->BlockSize()) : 0;
+	m_runningInfo->repairBlocks = static_cast<int>(repairer->recoverypacketmap.size());
+	m_runningInfo->totalFiles = static_cast<int>(std::count_if(repairer->sourcefiles.begin(), repairer->sourcefiles.end(),
+		[](const Par2::Par2RepairerSourceFile* sourceFile) { return sourceFile != nullptr; }));
+}
+
+void ParChecker::StopRunningInfo()
+{
+	std::lock_guard guard{ m_signalMtx };
+	m_runningInfo.reset();
+	m_quickStates.clear();
+}
+
+// Call with m_signalMtx locked. Other threads are still checking other files and can find blocks of this one in them, so
+// the blocks of the repairer must not be read here. The places are only known from the quick check, which is on by
+// default; after a full check of a file there is only the number until all files are finished.
+void ParChecker::AddToRunningInfo(const std::string& fileName, int available, int total)
+{
+	RepairInfo& running = *m_runningInfo;
+	++running.checkedFiles;
+	if (available >= total)
+	{
+		++running.goodFiles;
+	}
+	else
+	{
+		RepairInfo::File file;
+		file.name = FileSystem::BaseFileName(fileName.c_str());
+		file.blocks = total;
+		file.missingBlocks = total - available;
+		if (available == 0)
+		{
+			file.states = std::to_string(total) + 'm';
+		}
+		else if (const auto it = m_quickStates.find(file.name); it != m_quickStates.end())
+		{
+			file.states = it->second;
+		}
+		running.missingBlocks += file.missingBlocks;
+		running.damagedFiles.push_back(std::move(file));
+	}
+	RepairInfoChanged(std::make_shared<const RepairInfo>(running));
+}
+
 // Compares the missing blocks with the repair blocks, without repairing.
 int ParChecker::CheckIfRepairable()
 {
@@ -525,29 +609,15 @@ std::shared_ptr<RepairInfo> ParChecker::CollectRepairInfo()
 		}
 		RepairInfo::File file;
 		file.blocks = static_cast<int>(sourceFile->BlockCount());
-		int runLength = 0;
-		bool runGood = true;
-		const auto endRun = [&]
-		{
-			if (runLength > 0)
-			{
-				file.states += std::to_string(runLength) + (runGood ? 'g' : 'm');
-			}
-			runLength = 0;
-		};
 		auto block = file.blocks > 0 ? sourceFile->SourceBlocks() : std::vector<Par2::DataBlock>::iterator{};
-		for (int i = 0; i < file.blocks; ++i, ++block)
-		{
-			const bool good = block->IsSet();
-			if (good != runGood)
+		file.states = EncodeStates(file.blocks, [&](int)
 			{
-				endRun();
-				runGood = good;
-			}
-			++runLength;
-			file.missingBlocks += good ? 0 : 1;
-		}
-		endRun();
+				const bool good = (block++)->IsSet();
+				file.missingBlocks += good ? 0 : 1;
+				return good;
+			});
+		++info->checkedFiles;
+		++info->totalFiles;
 
 		if (file.missingBlocks == 0)
 		{
@@ -1134,6 +1204,11 @@ void ParChecker::SignalDone(std::string fileName, int available, int total)
 
 	if (m_stage == ptVerifyingSources)
 	{
+		if (m_runningInfo && !m_verifyingExtraFiles)
+		{
+			AddToRunningInfo(fileName, available, total);
+		}
+
 		if (available < total && !m_verifyingExtraFiles)
 		{
 			bool fileExists = true;
@@ -1366,6 +1441,13 @@ ParChecker::EFileStatus ParChecker::VerifyDataFile(Par2::DiskFile& diskFile, Par
 			hashEntry->SetBlock(&diskFile, i * blocksize);
 			++availableBlocks;
 		}
+	}
+
+	if (fileStatus == fsPartial)
+	{
+		std::string states = EncodeStates(static_cast<int>(packet->BlockCount()), [&](int i) { return validBlocks.at(i); });
+		std::lock_guard guard{ m_signalMtx };
+		m_quickStates[FileSystem::BaseFileName(filename.c_str())] = std::move(states);
 	}
 
 	m_quickFiles++;

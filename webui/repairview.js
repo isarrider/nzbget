@@ -16,11 +16,8 @@
  */
 
 /*
- * Post-processing of a download in the list: a line with its steps below the name, and with a click the result of the
- * par-check: missing blocks against repair blocks, and the damaged files with their holes.
- *
- * The rows of the list are built anew with each refresh, so this returns HTML and keeps only the last answer of the API
- * method "repairinfo".
+ * Post-processing in the list of downloads: the steps from the check to the finish, and what the par-check has found. As
+ * long as the panel of a download is closed, the steps are below its name. The panel itself is in fileslist.js.
  */
 
 /*** REPAIR VIEW *******************************************************/
@@ -29,7 +26,6 @@ var RepairView = (new function($)
 {
 	'use strict';
 
-	var MAX_FILES = 12;     // damaged files with a bar of their own
 	var STEPS = ['check', 'blocks', 'repair', 'verify', 'unpack', 'finish'];
 	var STEP_OF_STATUS = {
 		LOADING_PARS: 'check', VERIFYING_SOURCES: 'check', REPAIRING: 'repair', VERIFYING_REPAIRED: 'verify',
@@ -37,29 +33,7 @@ var RepairView = (new function($)
 		UNPACKING: 'unpack', MOVING: 'finish', POST_UNPACK_RENAMING: 'finish', EXECUTING_SCRIPT: 'finish'
 	};
 
-	// State
-	var openId = 0;         // the download with the open panel
-	var info = null;        // its last answer
-	var loading = false;
 	var seen = {};          // steps of each download that were seen since the page was opened
-
-	this.init = function()
-	{
-		// The click must not reach the row, which would be selected.
-		$('#DownloadsTable').on('click', '.repair-steps', function(e)
-		{
-			e.stopPropagation();
-			var id = +$(this).attr('data-nzbid');
-			openId = openId === id ? 0 : id;
-			info = null;
-			if (openId)
-			{
-				load();
-			}
-			Downloads.redraw(true);
-		});
-		$('#DownloadsTable').on('click', '.repair-panel', function(e) { e.stopPropagation(); });
-	};
 
 	function stepOf(group)
 	{
@@ -73,30 +47,45 @@ var RepairView = (new function($)
 		return group.Status === 'RENAMING' && checked ? 'unpack' : STEP_OF_STATUS[group.Status];
 	}
 
-	// Empty for downloads that are not in post-processing or wait for it
-	this.build = function(group)
+	// False for downloads that are not in post-processing or wait for it
+	this.isActive = function(group)
 	{
-		var step = stepOf(group);
-		if (!step || (Status.status.PostPaused && group.MinPriority < 900))
+		return !!stepOf(group) && !(Status.status.PostPaused && group.MinPriority < 900);
+	};
+
+	this.isDamaged = function(group)
+	{
+		var steps = seen[group.NZBID] || {};
+		return group.Health < 1000 || !!(steps.blocks || steps.repair || steps.verify);
+	};
+
+	// The steps as HTML, empty without post-processing. "repaired": known from the par-check, see "stepsHtml".
+	this.steps = function(group, repaired)
+	{
+		if (!this.isActive(group))
 		{
 			return '';
 		}
+		var step = stepOf(group);
 		seen[group.NZBID] = seen[group.NZBID] || {};
 		seen[group.NZBID][step] = true;
-		if (openId === group.NZBID)
-		{
-			load();
-		}
-		return '<div class="repair-steps" data-nzbid="' + group.NZBID + '" title="' + I18n.translate('repair_title') + '">' +
-			stepsHtml(group, step) + '</div>' + (openId === group.NZBID ? '<div class="repair-panel">' + panelHtml() + '</div>' : '');
+		return stepsHtml(group, step, repaired);
 	};
 
-	function stepsHtml(group, current)
+	// For the cell with the name while the panel is closed; a click opens it (fileslist.js).
+	this.build = function(group)
+	{
+		var html = this.steps(group);
+		return html && !FilesList.isOpen(group) ? '<div class="repair-steps repair-steps--link" data-nzbid="' + group.NZBID +
+			'" title="' + I18n.translate('repair_title') + '">' + html + '</div>' : '';
+	};
+
+	function stepsHtml(group, current, repaired)
 	{
 		var position = STEPS.indexOf(current);
 		var steps = seen[group.NZBID];
 		// a quick repair can be over between two refreshes
-		var repaired = group.RepairTimeSec > 0 || steps.repair || steps.verify || (openId === group.NZBID && info && info.Repaired);
+		repaired = repaired || group.RepairTimeSec > 0 || steps.repair || steps.verify;
 		return STEPS.map(function(step, index)
 		{
 			// Without damage there is nothing to load, to repair and to verify.
@@ -115,100 +104,49 @@ var RepairView = (new function($)
 		}).join('');
 	}
 
-	function load()
+	// The result of the par-check in one line. "info" is the answer of the API method "repairinfo".
+	this.summary = function(info)
 	{
-		if (loading)
+		if (!info || (!info.Checked && !info.TotalFiles))
 		{
-			return;
+			return '<span class="repair-note">' + I18n.translate(info ? 'repair_not_checked' : 'repair_loading') + '</span>';
 		}
-		loading = true;
-		var id = openId;
-		RPC.call('repairinfo', [id], function(answer)
+		if (!info.Checked)
 		{
-			loading = false;
-			var changed = JSON.stringify(answer) !== JSON.stringify(info);
-			if (id === openId && changed)
-			{
-				info = answer;
-				Downloads.redraw(true);
-			}
-		}, function() { loading = false; });
-	}
-
-	function sizeText(blocks)
-	{
-		return Util.formatSizeMB(blocks * (info.BlockSizeHi * 4294967296 + info.BlockSizeLo) / 1024 / 1024);
-	}
-
-	function panelHtml()
-	{
-		if (!info || !info.Checked)
-		{
-			return '<div class="repair-note">' + I18n.translate(info ? 'repair_not_checked' : 'repair_loading') + '</div>';
+			return '<b class="repair-wait">' + I18n.translate('repair_progress', info.CheckedFiles, info.TotalFiles) + '</b> ' +
+				I18n.translate('repair_so_far', info.MissingBlocks);
 		}
 		if (info.MissingBlocks === 0)
 		{
-			return '<div class="repair-ok">✓ ' + I18n.translate('repair_all_good', info.GoodFiles) + '</div>';
+			return '<b class="repair-ok">✓ ' + I18n.translate('repair_all_good', info.GoodFiles) + '</b>';
 		}
 
 		var spare = info.RepairBlocks - info.MissingBlocks;
-		var whole = Math.max(info.MissingBlocks, info.RepairBlocks) * 1.25;
-		var bar = function(parts) { return '<div class="repair-bar">' + parts + '</div>'; };
-		var part = function(name, from, size) { return '<i class="repair-' + name + '" style="left:' + from.toFixed(2) + '%;width:' +
-			size.toFixed(2) + '%"></i>'; };
-		var needed = info.MissingBlocks / whole * 100;
-		var loaded = info.RepairBlocks / whole * 100;
-
-		var text, name;
+		var details = I18n.translate('repair_missing') + ': <b>' + info.MissingBlocks + '</b> (' + sizeText(info, info.MissingBlocks) +
+			'), ' + I18n.translate('repair_available') + ': <b>' + info.RepairBlocks + '</b>' +
+			(info.MoreRepairBlocks > 0 ? ', ' + I18n.translate('repair_more', info.MoreRepairBlocks) : '');
 		if (info.Repaired)
 		{
-			text = '✓ ' + I18n.translate('repair_done', info.MissingBlocks);
-			name = 'ok';
+			return '<b class="repair-ok">✓ ' + I18n.translate('repair_done', info.MissingBlocks) + '</b>';
 		}
-		else if (spare >= 0)
+		if (spare >= 0)
 		{
-			text = '✓ ' + I18n.translate('repair_enough', spare);
-			name = 'ok';
+			return '<b class="repair-ok">✓ ' + I18n.translate('repair_enough', spare) + '</b><br>' + details;
 		}
-		else
-		{
-			text = I18n.translate(-spare <= info.MoreRepairBlocks ? 'repair_loading_more' : 'repair_not_enough', -spare);
-			name = -spare <= info.MoreRepairBlocks ? 'wait' : 'bad';
-		}
+		var possible = -spare <= info.MoreRepairBlocks;
+		return '<b class="' + (possible ? 'repair-wait' : 'repair-bad') + '">' +
+			I18n.translate(possible ? 'repair_loading_more' : 'repair_not_enough', -spare) + '</b><br>' + details;
+	};
 
-		return '<div class="repair-balance">' +
-			'<span>' + I18n.translate('repair_missing') + '</span>' + bar(part(info.Repaired ? 'repaired' : 'missing', 0, needed)) +
-			'<b>' + info.MissingBlocks + '</b><span>' + sizeText(info.MissingBlocks) + '</span>' +
-			'<span>' + I18n.translate('repair_available') + '</span>' + bar(part('repaired', 0, Math.min(loaded, needed)) +
-				(spare > 0 ? part('spare', needed, loaded - needed) : '')) +
-			'<b>' + info.RepairBlocks + '</b><span>' +
-				(info.MoreRepairBlocks > 0 ? I18n.translate('repair_more', info.MoreRepairBlocks) : '') + '</span></div>' +
-			'<div class="repair-' + name + '">' + text + '</div>' + filesHtml();
-	}
-
-	function filesHtml()
+	function sizeText(info, blocks)
 	{
-		var files = info.DamagedFiles.slice().sort(function(a, b) { return b.MissingBlocks - a.MissingBlocks; });
-		var html = files.slice(0, MAX_FILES).map(function(file)
-		{
-			var holes = '';
-			var position = 0;
-			file.States.replace(/(\d+)([gm])/g, function(all, count, state)
-			{
-				if (state === 'm')
-				{
-					holes += '<i class="repair-' + (info.Repaired ? 'repaired' : 'missing') + '" style="left:' +
-						(position / file.Blocks * 100).toFixed(2) + '%;width:' + (count / file.Blocks * 100).toFixed(2) + '%"></i>';
-				}
-				position += +count;
-			});
-			return '<span class="repair-file">' + Util.textToHtml(file.Filename) + '</span><div class="repair-bar repair-bar--file">' +
-				holes + '</div><span>' + I18n.translate(info.Repaired ? 'repair_file_repaired' : 'repair_file_missing',
-				file.MissingBlocks, file.Blocks) + '</span>';
-		}).join('');
-		var more = files.length - MAX_FILES;
-		return '<div class="repair-files">' + html + '</div><div class="repair-note">' +
-			(more > 0 ? I18n.translate('repair_more_files', more) + ', ' : '') +
-			I18n.translate('repair_good_files', info.GoodFiles) + '</div>';
+		return Util.formatSizeMB(blocks * Util.joinInt64(info.BlockSizeHi, info.BlockSizeLo) / 1024 / 1024);
 	}
+
+	// The blocks of a damaged file for the drawing functions in fileparts.js. Repaired ones have a color of their own. The
+	// places can be unknown while the check is running.
+	this.blocksOf = function(file, repaired)
+	{
+		return FileParts.parse(file.States ? (repaired ? file.States.replace(/m/g, 'p') : file.States) : file.Blocks + 'u', 'blocks');
+	};
 }(jQuery));

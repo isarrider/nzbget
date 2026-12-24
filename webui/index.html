@@ -49,6 +49,7 @@
 	<script language="javascript" type="text/javascript" src="repairview.js"></script>
 	<script language="javascript" type="text/javascript" src="downloads.js"></script>
 	<script language="javascript" type="text/javascript" src="fileparts.js"></script>
+	<script language="javascript" type="text/javascript" src="fileslist.js"></script>
 	<script language="javascript" type="text/javascript" src="edit.js"></script>
 	<script language="javascript" type="text/javascript" src="status.js"></script>
 	<script language="javascript" type="text/javascript" src="messages.js"></script>
@@ -67,7 +68,7 @@
 
 	<!-- Loading all javascript files from libraries and NZBGet in one request -->
 	<!-- %if-not-debug% -->
-	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+lib/bootstrap.min.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+system-health.js"></script>
+	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+lib/bootstrap.min.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+fileslist.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+system-health.js"></script>
 	<!-- %end% -->
 
 	<style>.hide{display:none;}</style>
@@ -210,6 +211,72 @@
 								<div class="btn-group switch-group">
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Icons" data-val="classic" data-i18n="icons_classic"></button>
 									<button class="btn btn-default switch-btn appearance-btn" data-name="Icons" data-val="flat" data-i18n="icons_flat"></button>
+								</div>
+							</li>
+
+							<li class="divider settings-menu-divider"></li>
+
+							<!-- Files in the list of downloads (fileslist.js) -->
+							<li class="menu-header settings-menu-header" data-i18n="menu_files"></li>
+							<li class="settings-menu-row">
+								<span data-i18n="files_open" data-i18n-title="files_open_title"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesOpen" data-val="none" data-i18n="files_open_none"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesOpen" data-val="running" data-i18n="files_open_running"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesOpen" data-val="all" data-i18n="files_open_all"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="files_repair" data-i18n-title="files_repair_title"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesRepair" data-val="never" data-i18n="files_never"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesRepair" data-val="damage" data-i18n="files_repair_damage"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesRepair" data-val="always" data-i18n="files_always"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="files_map" data-i18n-title="files_map_title"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesMap" data-val="click" data-i18n="files_map_click"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesMap" data-val="loading" data-i18n="files_map_loading"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="files_squares" data-i18n-title="files_squares_title"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesSquares" data-val="small" data-i18n="files_small"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesSquares" data-val="normal" data-i18n="files_normal"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesSquares" data-val="large" data-i18n="files_large"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="files_done" data-i18n-title="files_done_title"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesReady" data-val="line" data-i18n="files_line"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesReady" data-val="each" data-i18n="files_each"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="files_queue" data-i18n-title="files_queue_title"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesWaiting" data-val="3">3</button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesWaiting" data-val="10">10</button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesWaiting" data-val="all" data-i18n="files_all"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="files_par2" data-i18n-title="files_par2_title"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesPars" data-val="line" data-i18n="files_line"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesPars" data-val="each" data-i18n="files_each"></button>
+								</div>
+							</li>
+							<li class="settings-menu-row">
+								<span data-i18n="files_buttons" data-i18n-title="files_buttons_title"></span>
+								<div class="btn-group switch-group">
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesButtons" data-val="never" data-i18n="files_never"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesButtons" data-val="mouse" data-i18n="files_buttons_mouse"></button>
+									<button class="btn btn-default switch-btn appearance-btn" data-name="FilesButtons" data-val="always" data-i18n="files_always"></button>
 								</div>
 							</li>
 
