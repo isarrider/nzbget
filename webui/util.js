@@ -546,10 +546,10 @@ var Util = (new function($)
 		return (hi << 32) + lo;
 	}
 
-	// Sprite URL for an icon name; an empty name yields a deliberately blank icon
+	// Address of a symbol from the folder "img/icons"; without a name nothing is shown
 	this.iconUrl = function(name)
 	{
-		return 'img/icons.svg#' + (name || '');
+		return name ? 'img/icons/' + name + '.svg#icon' : '#';
 	};
 
 	// Titles shared by the two reorder button blocks (ScriptListDialog, ExtensionManager)
