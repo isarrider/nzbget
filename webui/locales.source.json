@@ -5162,9 +5162,13 @@
     "message": "1 repair file",
     "description": "Files of a download in the list of downloads"
   },
+  "files_pars_block": {
+    "message": "1 block of about $1",
+    "description": "Files of a download in the list of downloads, after the number of repair files. $1 is the size of the block for the repair, e.g. 11.5 MB"
+  },
   "files_pars_blocks": {
-    "message": "$1 blocks",
-    "description": "Files of a download in the list of downloads, after the number of repair files. $1 is the number of blocks for the repair"
+    "message": "$2 blocks of about $1",
+    "description": "Files of a download in the list of downloads, after the number of repair files. $1 is the size of a block for the repair, e.g. 11.5 MB, $2 the number of blocks"
   },
   "files_pars_enough": {
     "message": "enough for about $1 % damage",

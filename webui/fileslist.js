@@ -564,17 +564,30 @@ var FilesList = (new function($)
 		return files.reduce(function(sum, file) { return sum + Util.joinInt64(file.RemainingSizeHi, file.RemainingSizeLo) / MB; }, 0);
 	}
 
-	// "8 repair files · 2.87 GB · 255 blocks · enough for about 12 % damage · only loaded if needed"
+	// "8 repair files · 2.87 GB · 255 blocks of about 11.5 MB · enough for about 12 % damage · only loaded if needed"
 	// "data" is the size of the other files in MB.
 	function parsText(pars, needed, data)
 	{
 		var size = sizeOf(pars);
 		var texts = [Util.formatSizeMB(size)];
-		// The number of blocks is in the name: "movie.vol015+16.par2" has 16.
-		var blocks = pars.reduce(function(sum, file) { return sum + +(/\.vol\d+\+(\d+)\.par2$/i.exec(file.Filename) || [0, 0])[1]; }, 0);
+		// The number of blocks is in the name: "movie.vol015+16.par2" has 16. Their size is only known when the repair
+		// starts. Until then it comes from the file with the most blocks, there the headers matter the least.
+		var blocks = 0;
+		var most = 0;
+		var blockSize = 0;
+		pars.forEach(function(file)
+		{
+			var count = +(/\.vol\d+\+(\d+)\.par2$/i.exec(file.Filename) || [0, 0])[1];
+			blocks += count;
+			if (count > most)
+			{
+				most = count;
+				blockSize = Util.joinInt64(file.FileSizeHi, file.FileSizeLo) / MB / count;
+			}
+		});
 		if (blocks > 0)
 		{
-			texts.push(I18n.translate('files_pars_blocks', blocks));
+			texts.push(I18n.translate(blocks === 1 ? 'files_pars_block' : 'files_pars_blocks', Util.formatSizeMB(blockSize), blocks));
 		}
 		// Compared with everything else in the download. Only about, because the blocks also contain some headers.
 		if (data > 0 && size / data >= 0.01)
