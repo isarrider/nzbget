@@ -1,5 +1,6 @@
 list(APPEND TESTS_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/ArticleWriter.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/queue/FileInfo.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/DirectRenamer.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/ArticleWriteSink.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/QueueCoordinator.cpp

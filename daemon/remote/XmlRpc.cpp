@@ -220,6 +220,12 @@ public:
 	void Execute() override;
 };
 
+class FilePartsXmlCommand final : public RestrictedSafeXmlCommand
+{
+public:
+	void Execute() override;
+};
+
 class ListGroupsXmlCommand final : public NzbInfoXmlCommand
 {
 public:
@@ -874,6 +880,10 @@ std::unique_ptr<XmlCommand> XmlRpcProcessor::CreateCommand(const char* methodNam
 	else if (!strcasecmp(methodName, "listfiles"))
 	{
 		command = std::make_unique<ListFilesXmlCommand>();
+	}
+	else if (!strcasecmp(methodName, "fileparts"))
+	{
+		command = std::make_unique<FilePartsXmlCommand>();
 	}
 	else if (!strcasecmp(methodName, "listgroups"))
 	{
@@ -1987,6 +1997,44 @@ void ListFilesXmlCommand::Execute()
 					*EncodeStr(fileInfo->GetNzbInfo()->GetDestDir()), *EncodeStr(fileInfo->GetNzbInfo()->GetCategory()),
 					fileInfo->GetNzbInfo()->GetPriority(), fileInfo->GetActiveDownloads(), progress);
 			}
+		}
+	}
+
+	AppendResponse(IsJson() ? "\n]" : "</data></array>\n");
+}
+
+// struct[] fileparts(int NZBID)
+void FilePartsXmlCommand::Execute()
+{
+	int nzbId = 0;
+	if (!NextParamAsInt(&nzbId) || nzbId <= 0)
+	{
+		BuildErrorResponse(2, "Invalid parameter");
+		return;
+	}
+
+	const char* XML_ITEM =
+		"<value><struct>\n"
+		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Parts</name><value><string>%s</string></value></member>\n"
+		"</struct></value>\n";
+
+	const char* JSON_ITEM =
+		"{\n"
+		"\"ID\" : %i,\n"
+		"\"Parts\" : \"%s\"\n"
+		"}";
+
+	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
+	int index = 0;
+
+	GuardedDownloadQueue downloadQueue = DownloadQueue::Guard();
+	if (NzbInfo* nzbInfo = downloadQueue->GetQueue()->Find(nzbId))
+	{
+		for (FileInfo* fileInfo : nzbInfo->GetFileList())
+		{
+			AppendCondResponse(",\n", IsJson() && index++ > 0);
+			AppendFmtResponse(IsJson() ? JSON_ITEM : XML_ITEM, fileInfo->GetId(), fileInfo->GetPartStates().c_str());
 		}
 	}
 

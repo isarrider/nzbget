@@ -3330,6 +3330,42 @@
     "message": "queued",
     "description": "Capitalized status indicating an item is queued."
   },
+  "parts_disk": {
+    "message": "On disk",
+    "description": "State of a part of a file: downloaded and written to disk"
+  },
+  "parts_memory": {
+    "message": "In memory",
+    "description": "State of a part of a file: downloaded, but not written to disk yet"
+  },
+  "parts_running": {
+    "message": "Downloading",
+    "description": "State of a part of a file: it is being downloaded"
+  },
+  "parts_waiting": {
+    "message": "Waiting",
+    "description": "State of a part of a file: not downloaded yet"
+  },
+  "parts_failed": {
+    "message": "Failed",
+    "description": "State of a part of a file: not available on any news server"
+  },
+  "parts_missing": {
+    "message": "Missing in the NZB file",
+    "description": "State of a part of a file: the NZB file does not have it"
+  },
+  "parts_part": {
+    "message": "Part $1 of $2",
+    "description": "Details of a part of a file when the mouse is over it"
+  },
+  "parts_range": {
+    "message": "Parts $1 to $2 of $3",
+    "description": "Details of several parts of a file when the mouse is over a square that stands for them"
+  },
+  "parts_bar_title": {
+    "message": "Click to show the parts",
+    "description": "Tooltip of the bar with the parts of a file"
+  },
   "status_fetching_cap": {
     "message": "fetching",
     "description": "Capitalized status indicating an item is being fetched."

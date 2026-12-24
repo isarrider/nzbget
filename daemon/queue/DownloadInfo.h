@@ -95,7 +95,10 @@ public:
 	int GetSize() { return m_size; }
 	void AttachSegment(std::unique_ptr<SegmentData> content, int64 offset, int size);
 	void DiscardSegment();
-	std::unique_ptr<SegmentData> TakeSegment() { return std::move(m_segmentContent); }
+	std::unique_ptr<SegmentData> TakeSegment();
+	// True while the downloaded data waits in the article cache. The content belongs to the thread that writes it to
+	// disk, but this flag can be read at any time.
+	bool IsInMemory() const { return m_inMemory; }
 	const char* GetSegmentContent() { return m_segmentContent ? m_segmentContent->GetData() : nullptr; }
 	void SetSegmentOffset(int64 segmentOffset) { m_segmentOffset = segmentOffset; }
 	int64 GetSegmentOffset() { return m_segmentOffset; }
@@ -110,6 +113,9 @@ public:
 	// Disk lane shared by every job of this article, so a retry queues behind the dropped attempt's Finish.
 	std::shared_ptr<std::atomic<size_t>> GetDiskLane() { return m_diskLane; }
 	void SetDiskLane(std::shared_ptr<std::atomic<size_t>> diskLane) { m_diskLane = std::move(diskLane); }
+	/// True once data has arrived: the disk lane is assigned then. An article with the status aiRunning can still wait for
+	/// a connection. After a failed attempt it stays true for the next one.
+	bool HasReceivedData() const;
 	std::vector<int> GetTriedServers() const { return m_triedServers ? *m_triedServers : std::vector<int>(); }
 	void SetTriedServers(std::vector<int> triedServers)
 	{
@@ -129,6 +135,7 @@ private:
 	EStatus m_status = aiUndefined;
 	int m_partNumber;
 	int m_size = 0;
+	std::atomic<bool> m_inMemory{false}; // fills a gap of the structure, so an article does not need more memory
 };
 
 typedef std::vector<std::unique_ptr<ArticleInfo>> ArticleList;
@@ -152,6 +159,11 @@ public:
 	NzbInfo* GetNzbInfo() { return m_nzbInfo; }
 	void SetNzbInfo(NzbInfo* nzbInfo) { m_nzbInfo = nzbInfo; }
 	ArticleList* GetArticles() { return &m_articles; }
+	/// The state of each part of the file in the order of the parts, run-length encoded: "130d70m16r64w" are 130 parts
+	/// on disk (d), 70 in memory (m), 16 downloading (r) and 64 waiting (w). Failed parts are "f", parts missing in the
+	/// nzb-file "n". Articles are loaded when the file starts to download: before that, the parts already done after a
+	/// restart are only known by number and are listed first. The queue must be locked.
+	std::string GetPartStates();
 	// First article that may still be undefined; the scheduler resumes here instead of rescanning from 0.
 	int GetFirstUndefinedArticle() { return m_firstUndefinedArticle; }
 	void SetFirstUndefinedArticle(int index) { m_firstUndefinedArticle = index; }
