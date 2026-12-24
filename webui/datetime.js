@@ -23,18 +23,21 @@ var DateTime = (function () {
 	}
 
 	DateTime.prototype.recalculate = function () {
-		var firstWeekDay = new Date();
+		// All days in this file are midnight in UTC, so that every day has 24 hours and the same number everywhere. The
+		// current day is the one of the calendar here: in UTC it can still be yesterday or already tomorrow.
+		var now = new Date();
+		this.currDay = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+
+		var firstWeekDay = new Date(this.currDay);
 		firstWeekDay.setUTCDate(firstWeekDay.getUTCDate() - firstWeekDay.getUTCDay());
-		var lastWeekDay = new Date();
+		var lastWeekDay = new Date(this.currDay);
 		lastWeekDay.setUTCDate(lastWeekDay.getUTCDate() + (6 - lastWeekDay.getUTCDay()));
 
-		this.currDay = new Date();
+		var firstMonthDay = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1));
+		var lastMonthDay = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0));
 
-		var firstMonthDay = new Date(Date.UTC(this.currDay.getFullYear(), this.currDay.getMonth(), 1));
-		var lastMonthDay = new Date(Date.UTC(this.currDay.getFullYear(), this.currDay.getMonth() + 1, 0));
-
-		var firstYearDay = new Date(Date.UTC(this.currDay.getFullYear(), 0, 1));
-		var lastYearDay = new Date(Date.UTC(this.currDay.getFullYear(), 11, 31));
+		var firstYearDay = new Date(Date.UTC(now.getFullYear(), 0, 1));
+		var lastYearDay = new Date(Date.UTC(now.getFullYear(), 11, 31));
 
 		this.week = this.getDateRange(firstWeekDay, lastWeekDay);
 		this.month = this.getDateRange(firstMonthDay, lastMonthDay);
@@ -119,9 +122,7 @@ var DateTime = (function () {
 			return "";
 		}
 
-		dateCopy.setTime(dateCopy.getTime() - (dateCopy.getTimezoneOffset() * 60000));
-		var dateAsString = dateCopy.toISOString();
-		return dateAsString.slice(0, 10);
+		return dateCopy.toISOString().slice(0, 10);
 	};
 
 	return DateTime;

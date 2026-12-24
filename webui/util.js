@@ -127,21 +127,10 @@ var Util = (new function($)
 		return value.trim().replace(',', '.');
 	}
 
+	// For days that are midnight in UTC, see datetime.js
 	this.getDaySinceUnixEpoch = function (date) 
 	{
-		var utcDate = new Date(Date.UTC(
-			date.getFullYear(),
-			date.getMonth(),
-			date.getDate()
-		));
-
-		// Get the number of milliseconds since the Unix epoch (UTC).
-		var utcTime = utcDate.getTime();
-
-		// Divide by the number of milliseconds in a day to get the number of days.
-		var daysSinceEpoch = Math.floor(utcTime / (1000 * 60 * 60 * 24));
-
-		return daysSinceEpoch;
+		return Math.floor(date.getTime() / (1000 * 60 * 60 * 24));
 	}
 
 	// Bar with a text on the left and on the right, "level" is 'none' (grey), 'warning' or 'danger'.
