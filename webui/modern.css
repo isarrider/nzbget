@@ -34,6 +34,7 @@
     --track: #e7ebf1;
     --bar-done: #8fd0a8;
     --bar-paused: #f5cd8a;
+    --bar-error: #f2a9a4;
     --bar-queued: #c9d0da;
     --top: #161a22;
     --top-active: #2c3442;
@@ -53,6 +54,7 @@
     --track: #2d333f;
     --bar-done: #2f7a4c;
     --bar-paused: #8a5a14;
+    --bar-error: #8f2f2a;
     --bar-queued: #4b5363;
     --top: #0c0e13;
 }
@@ -274,6 +276,10 @@
 
 .modern .progress-warning.progress-striped .bar {
     background-color: var(--bar-paused);
+}
+
+.modern .progress-danger.progress-striped .bar {
+    background-color: var(--bar-error);
 }
 
 .modern .progress-none.progress-striped .bar {

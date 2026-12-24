@@ -144,6 +144,26 @@ var Util = (new function($)
 		return daysSinceEpoch;
 	}
 
+	// Bar with a text on the left and on the right, "level" is 'none' (grey), 'warning' or 'danger'.
+	this.bar = function(percent, level, left, right)
+	{
+		percent = Math.max(0, Math.min(100, percent));
+		return '<div class="progress-block"><div class="progress progress-striped progress-' + level + '">' +
+			'<div class="bar" style="width: ' + this.round1(percent) + '%"></div></div>' +
+			'<div class="bar-text-left">' + left + '</div><div class="bar-text-right">' + right + '</div></div>';
+	}
+
+	// Date without time, for example "Dec 24, 2026". With "utc" for days that are counted from 1 January 1970.
+	this.formatDay = function(date, utc)
+	{
+		var options = { year: 'numeric', month: 'short', day: 'numeric' };
+		if (utc)
+		{
+			options.timeZone = 'UTC';
+		}
+		return new Intl.DateTimeFormat(I18n.getLocale(), options).format(date);
+	}
+
 	this.formatDateTime = function(unixTime)
 	{
 		if (!Util.isNumber(unixTime) || unixTime < 0)

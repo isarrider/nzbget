@@ -404,6 +404,79 @@ var Statistics = new (function ($) {
 		};
 	}
 
+	// Average of the last 30 days in MB, or of all days if there are fewer. Used to estimate when a quota is used up.
+	function recentPerDay(serverId) {
+		var volume = servervolumes && servervolumes[serverId];
+		if (!volume || volume.DaySlot < 0) return 0;
+		var first = Math.max(0, volume.DaySlot - 29);
+		var sum = 0;
+		for (var i = first; i <= volume.DaySlot; ++i) {
+			sum += size64(volume.BytesPerDays[i]);
+		}
+		return sum / (volume.DaySlot - first + 1);
+	}
+
+	/*
+	 * Bar with the used part of a quota, all sizes in MB. Below it, the day on which the quota is used up if the
+	 * downloads go on like in the last 30 days. With "resetDate" (the quota starts again) only if this is before it.
+	 */
+	this.quotaBar = function (quota, usedMB, usedLo, serverId, resetDate) {
+		var used = usedMB < 2000 ? usedLo / 1024.0 / 1024.0 : usedMB;
+		var percent = used * 100 / quota;
+		var perDay = recentPerDay(serverId);
+		var html = Util.bar(percent, percent >= 100 ? "danger" : percent >= 90 ? "warning" : "none",
+			Util.formatSizeMB(used), Util.formatSizeMB(quota));
+
+		if (percent >= 100) {
+			return html + '<div class="txt-important">' + I18n.translate("stat_quota_used_up") + "</div>";
+		}
+		var days = perDay > 0 ? (quota - used) / perDay : Infinity;
+		var end = new Date(Date.now() + days * MS_PER_DAY);
+		if (days < 3650 && !(resetDate && end >= resetDate)) {
+			html += "<div>" + I18n.translate("stat_quota_until", Util.formatDay(end)) + "</div>";
+		}
+		return html;
+	};
+
+	// Best day and month, the average per day, and how this month compares with the last one.
+	function calculateRecords(volume) {
+		var records = { bestDay: 0, bestDaySlot: 0, bestMonth: 0, bestMonthDate: null, average: 0, change: null };
+		var months = {};
+		var sum = 0;
+		var today = new Date((volume.FirstDay + volume.DaySlot) * MS_PER_DAY);
+		var month = today.getUTCFullYear() * 12 + today.getUTCMonth();
+		var thisMonth = 0;
+		var lastMonth = 0;
+
+		for (var i = 0; i <= volume.DaySlot; ++i) {
+			var size = size64(volume.BytesPerDays[i]);
+			var date = new Date((volume.FirstDay + i) * MS_PER_DAY);
+			var key = date.getUTCFullYear() * 12 + date.getUTCMonth();
+			sum += size;
+			months[key] = (months[key] || 0) + size;
+			if (size > records.bestDay) {
+				records.bestDay = size;
+				records.bestDaySlot = volume.FirstDay + i;
+			}
+			if (months[key] > records.bestMonth) {
+				records.bestMonth = months[key];
+				records.bestMonthDate = date;
+			}
+			// for a fair comparison only the same days of the last month, for example 1 to 24
+			if (date.getUTCDate() <= today.getUTCDate()) {
+				if (key === month) thisMonth += size;
+				if (key === month - 1) lastMonth += size;
+			}
+		}
+		records.average = volume.DaySlot >= 0 ? sum / (volume.DaySlot + 1) : 0;
+		// not if counting started in the middle of the last month
+		var lastMonthStart = Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1) / MS_PER_DAY;
+		if (lastMonth > 0 && volume.FirstDay <= lastMonthStart) {
+			records.change = Math.round((thisMonth / lastMonth - 1) * 100);
+		}
+		return records;
+	}
+
 	function updateServerDetails(server) {
 		if (!servervolumes || !servervolumes[server.id])
 			return;
@@ -480,9 +553,21 @@ var Statistics = new (function ($) {
 		server.$details.find(".server-details__week").text(
 			Util.formatSizeMB(server.weekSizeMB, server.weekSizeLo)
 		);
-		server.$details.find(".server-details__month").text(
+		var records = calculateRecords(serverVolume);
+		var $month = server.$details.find(".server-details__month").text(
 			Util.formatSizeMB(server.monthSizeMB, server.monthSizeLo)
 		);
+		if (records.change !== null) {
+			$month.append($("<span>").addClass("server-details__change")
+				.text((records.change > 0 ? "+" : records.change < 0 ? "\u2212" : "") + Math.abs(records.change) + " %")
+				.attr("title", I18n.translate("stat_change_title")));
+		}
+		var monthFormat = new Intl.DateTimeFormat(I18n.getLocale(), { year: "numeric", month: "short", timeZone: "UTC" });
+		server.$details.find(".server-details__average").text(Util.formatSizeMB(records.average));
+		server.$details.find(".server-details__best-day").text(records.bestDay === 0 ? "-" :
+			Util.formatSizeMB(records.bestDay) + " (" + Util.formatDay(new Date(records.bestDaySlot * MS_PER_DAY), true) + ")");
+		server.$details.find(".server-details__best-month").text(records.bestMonth === 0 ? "-" :
+			Util.formatSizeMB(records.bestMonth) + " (" + monthFormat.format(records.bestMonthDate) + ")");
 		server.$details.find(".server-details__year").text(
 			Util.formatSizeMB(server.yearSizeMB, server.yearSizeLo)
 		);
@@ -493,13 +578,9 @@ var Statistics = new (function ($) {
 			.text(Util.formatSizeMB(server.customSizeMB, server.customSizeLo))
 			.attr("title", I18n.translate("stat_dialog_reset_on", server.customResetDate));
 		if (server.quota > 0) {
-			var quotaText = Util.formatSizeMB(server.customSizeMB, server.customSizeLo) + " / " + Util.formatSizeMB(server.quota, 0);
-			var $quotaCell = server.$details.find(".server-details__quota").text(quotaText);
-			if (server.customSizeMB >= server.quota) {
-				$quotaCell.addClass("txt-important");
-			} else {
-				$quotaCell.removeClass("txt-important");
-			}
+			server.$details.find(".server-details__quota").html(
+				Statistics.quotaBar(server.quota, server.customSizeMB, server.customSizeLo, server.id)
+			);
 			server.$details.find(".server-details__quota-row").removeClass("hide");
 		} else {
 			server.$details.find(".server-details__quota-row").addClass("hide");
