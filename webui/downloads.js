@@ -78,6 +78,7 @@ var Downloads = (new function($)
 		updateTabInfo = options.updateTabInfo;
 
 		$DownloadsTable = $('#DownloadsTable');
+		RepairView.init();
 		$DownloadsTabBadge = $('#DownloadsTabBadge');
 		$DownloadsTabBadgeEmpty = $('#DownloadsTabBadgeEmpty');
 		$DownloadQueueEmpty = $('#DownloadQueueEmpty');
@@ -289,7 +290,7 @@ var Downloads = (new function($)
 			priority = '<div data-nzbid="' + group.NZBID + '"' +  (group.postprocess ? ' class="dropdown-disabled"' : '') + '>' + priority + '</div>';
 			status = '<div data-nzbid="' + group.NZBID + '">' + status + '</div>';
 			category = '<div data-nzbid="' + group.NZBID + '"' +  (group.postprocess ? ' class="dropdown-disabled"' : '') + '>' + category + '</div>';
-			var info = name + ' ' + url + dupe + health + backup + propagation + progresslabel;
+			var info = name + ' ' + url + dupe + health + backup + propagation + progresslabel + RepairView.build(group);
 			item.fields = ['<div class="check img-check"></div>', priority, status, info, category, item.data.age, progress, item.data.estimated];
 		}
 		else
@@ -306,6 +307,7 @@ var Downloads = (new function($)
 			{
 				progress = '<div class="downloads-progresslabel">' + progresslabel + '</div>' + progress;
 			}
+			progress = RepairView.build(group) + progress;
 			item.fields = [info, progress];
 		}
 	}

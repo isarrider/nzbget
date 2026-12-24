@@ -993,6 +993,7 @@ var Refresher = (new function($)
 			'history', 
 			'listfiles',
 			'fileparts',
+			'repairinfo',
 			'log', 
 			'loadlog', 
 			'logscript', 

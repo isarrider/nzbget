@@ -30,6 +30,7 @@
 
 #include <par2/par2repairer.h>
 
+#include "RepairInfo.h"
 #include "FileSystem.h"
 #include "Log.h"
 
@@ -151,6 +152,8 @@ protected:
 	virtual const char* FindFileOrigname([[maybe_unused]] const char* filename) { return nullptr; }
 	virtual void RequestDupeSources([[maybe_unused]] DupeSourceList* dupeSourceList) {}
 	virtual void StatDupeSources([[maybe_unused]] DupeSourceList* dupeSourceList) {}
+	/// The blocks are known or have changed.
+	virtual void RepairInfoChanged([[maybe_unused]] std::shared_ptr<const RepairInfo> repairInfo) {}
 	EStage GetStage() { return m_stage; }
 	const char* GetProgressLabel() { return m_progressLabel.c_str(); }
 	int GetFileProgress() { return m_fileProgress; }
@@ -220,6 +223,8 @@ private:
 	void Cleanup();
 	EStatus RunParCheckAll();
 	EStatus RunParCheck(std::string parFilename);
+	int CheckIfRepairable();
+	std::shared_ptr<RepairInfo> CollectRepairInfo();
 	int PreProcessPar();
 	bool LoadMainParBak();
 	int ProcessMorePars();

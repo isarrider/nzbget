@@ -5001,5 +5001,89 @@
   "progress_awaiting_par_files": {
     "message": "Awaiting additional par-files",
     "description": "Progress status indicating waiting for additional par files to download."
+  },
+  "repair_title": {
+    "message": "Click to show the result of the par-check",
+    "description": "Tooltip of the line with the steps of post-processing"
+  },
+  "repair_step_check": {
+    "message": "Check",
+    "description": "Step of post-processing: the files are checked with the par2-files"
+  },
+  "repair_step_blocks": {
+    "message": "Get blocks",
+    "description": "Step of post-processing: more par2-files are downloaded for the repair"
+  },
+  "repair_step_repair": {
+    "message": "Repair",
+    "description": "Step of post-processing: damaged files are repaired"
+  },
+  "repair_step_verify": {
+    "message": "Verify",
+    "description": "Step of post-processing: the repaired files are checked"
+  },
+  "repair_step_unpack": {
+    "message": "Unpack",
+    "description": "Step of post-processing: the archives are unpacked"
+  },
+  "repair_step_finish": {
+    "message": "Finish",
+    "description": "Last step of post-processing: files are moved, scripts are executed"
+  },
+  "repair_loading": {
+    "message": "Loading...",
+    "description": "Shown in the repair panel until the data is there"
+  },
+  "repair_not_checked": {
+    "message": "The result is shown when all files have been checked.",
+    "description": "Shown in the repair panel while the files are checked or without par-check"
+  },
+  "repair_all_good": {
+    "message": "All files are good, nothing to repair ($1 checked)",
+    "description": "Result of the par-check; $1 is the number of files"
+  },
+  "repair_missing": {
+    "message": "Missing blocks",
+    "description": "Label of the bar with the missing blocks"
+  },
+  "repair_available": {
+    "message": "Repair blocks",
+    "description": "Label of the bar with the available repair blocks"
+  },
+  "repair_more": {
+    "message": "$1 more on the server",
+    "description": "Number of repair blocks that are not downloaded yet"
+  },
+  "repair_enough": {
+    "message": "Enough for the repair, $1 to spare",
+    "description": "Result: there are enough repair blocks"
+  },
+  "repair_loading_more": {
+    "message": "Downloading more repair blocks, $1 still needed",
+    "description": "Result: more repair blocks are needed and exist on the server"
+  },
+  "repair_not_enough": {
+    "message": "Not enough for a repair, $1 more needed",
+    "description": "Result: there are not enough repair blocks"
+  },
+  "repair_done": {
+    "message": "Repaired: $1",
+    "description": "Result: the repair was successful"
+  },
+  "repair_file_missing": {
+    "message": "$1 of $2 missing",
+    "description": "Missing blocks of one file; $1 is their number, $2 the number of all blocks of the file"
+  },
+  "repair_file_repaired": {
+    "message": "$1 of $2 repaired",
+    "description": "Repaired blocks of one file; $1 is their number, $2 the number of all blocks of the file"
+  },
+  "repair_more_files": {
+    "message": "More damaged files: $1",
+    "description": "Damaged files that are not listed"
+  },
+  "repair_good_files": {
+    "message": "Good files: $1",
+    "description": "Number of files without missing blocks"
   }
 }
