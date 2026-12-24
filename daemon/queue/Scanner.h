@@ -43,11 +43,16 @@ public:
 	{
 		asSkipped,
 		asSuccess,
-		asFailed
+		asFailed,
+		asStopped // the program ends or reloads: not added, has to be tried again
 	};
 
 	void InitOptions();
-	void ScanNzbDir(bool syncMode);
+	// With "syncMode" it waits until everything that is in the folder now has been processed. Returns false if this did not
+	// happen because the program ends or reloads.
+	bool ScanNzbDir(bool syncMode);
+	// Nothing is scanned any more, ends all waiting calls of ScanNzbDir.
+	void Stop();
 	EAddStatus AddArchive(
 		const char* filename,
 		const char* category,
@@ -178,7 +183,9 @@ private:
 	QueueList m_queueList;
 	std::mutex m_scanMutex;
 	std::atomic<bool> m_requestedNzbDirScan{false};
-	std::atomic<bool> m_scanning{false};
+	std::condition_variable m_scanDone; // with m_scanMutex
+	uint64 m_scanCount = 0;             // number of finished scans, guarded by m_scanMutex
+	bool m_stopped = false;             // guarded by m_scanMutex
 	static int m_idGen;
 	int m_nzbDirInterval = 0;
 	int m_pass = 0;
@@ -191,6 +198,7 @@ private:
 	 * Otherwise, the detected category (if any) is set directly.
 	 */
 	void DetectAndSetCategory(const NzbFile& nzbFile, NzbInfo& nzbInfo, const char* nzbName);
+	bool Withdraw(const std::vector<std::string>& filenames);
 	void CheckIncomingArchives(const fs::path& dir);
 	std::vector<fs::path> FindArchives(const fs::path& dir);
 	void UnpackArchives(const std::vector<fs::path>& archives);

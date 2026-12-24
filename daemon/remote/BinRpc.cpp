@@ -448,7 +448,7 @@ void DownloadBinCommand::Execute()
 	}
 	else
 	{
-		ok = g_Scanner->AddExternalFile(
+		const Scanner::EAddStatus status = g_Scanner->AddExternalFile(
 			DownloadRequest.m_nzbFilename,
 			DownloadRequest.m_category,
 			autoCategory,
@@ -464,7 +464,8 @@ void DownloadBinCommand::Execute()
 			nzbContent.data(),
 			bufLen,
 			nullptr
-		) != Scanner::asFailed;
+		);
+		ok = status != Scanner::asFailed && status != Scanner::asStopped;
 	}
 
 	SendBoolResponse(ok, BString<1024>(ok ? "Collection %s added to queue" :

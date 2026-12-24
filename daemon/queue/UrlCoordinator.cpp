@@ -393,6 +393,14 @@ void UrlCoordinator::UrlCompleted(UrlDownloader* urlDownloader)
 			return;
 		}
 
+		if (addStatus == Scanner::asStopped)
+		{
+			// stays in the queue and is downloaded again after the start
+			nzbInfo->SetUrlStatus(NzbInfo::lsNone);
+			nzbInfo->SetActiveDownloads(0);
+			return;
+		}
+
 		nzbInfo->SetUrlStatus(addStatus == Scanner::asFailed ? NzbInfo::lsScanFailed : NzbInfo::lsScanSkipped);
 	}
 

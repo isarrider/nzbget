@@ -133,7 +133,6 @@ void Scanner::ServiceWork()
 	// check nzbdir every g_Options->GetNzbDirInterval() seconds or if requested
 	bool checkStat = !m_requestedNzbDirScan;
 	m_requestedNzbDirScan = false;
-	m_scanning = true;
 
 	if (g_Options->GetNzbDirArchiveScan())
 	{
@@ -146,7 +145,6 @@ void Scanner::ServiceWork()
 		// if immediate scan requested, we need second scan to process files extracted by scan-scripts
 		CheckIncomingNzbs(g_Options->GetNzbDir(), "", checkStat);
 	}
-	m_scanning = false;
 
 	// if NzbDirFileAge is less than NzbDirInterval (that can happen if NzbDirInterval
 	// is set for rare scans like once per hour) we make 4 scans:
@@ -170,6 +168,17 @@ void Scanner::ServiceWork()
 
 	DropOldFiles();
 	m_queueList.clear();
+
+	++m_scanCount;
+	m_scanDone.notify_all();
+}
+
+void Scanner::Stop()
+{
+	// Waits for a running scan. The program has to do that anyway.
+	std::lock_guard<std::mutex> guard{m_scanMutex};
+	m_stopped = true;
+	m_scanDone.notify_all();
 }
 
 void Scanner::CheckIncomingArchives(const fs::path& dir)
@@ -703,19 +712,46 @@ bool Scanner::AddFileToQueue(
 	return ok;
 }
 
-void Scanner::ScanNzbDir(bool syncMode)
+bool Scanner::ScanNzbDir(bool syncMode)
 {
+	std::unique_lock<std::mutex> lock{m_scanMutex};
+	if (m_stopped)
 	{
-		std::lock_guard<std::mutex> guard{m_scanMutex};
-		m_scanning = true;
-		m_requestedNzbDirScan = true;
-		WakeUp();
+		return false;
 	}
 
-	while (syncMode && (m_scanning || m_requestedNzbDirScan))
+	// A scan holds the mutex the whole time, so none is running now: the next one that finishes has seen all files.
+	const uint64 next = m_scanCount + 1;
+	m_requestedNzbDirScan = true;
+	WakeUp();
+
+	if (syncMode)
 	{
-		Util::Sleep(100);
+		m_scanDone.wait(lock, [&] { return m_scanCount >= next || m_stopped; });
+		return m_scanCount >= next;
 	}
+	return true;
+}
+
+// Takes back files that were not processed because the program ends or reloads. If they stayed in the folder, they would be
+// added after the start, but without category, priority and so on. Returns false if they were processed after all.
+bool Scanner::Withdraw(const std::vector<std::string>& filenames)
+{
+	std::lock_guard<std::mutex> guard{m_scanMutex};
+	bool withdrawn = false;
+	for (const std::string& filename : filenames)
+	{
+		// No longer in the list: a scan was faster.
+		if (std::erase_if(m_queueList, [&](const QueueData& data) { return filename == data.GetFilename(); }) > 0)
+		{
+			withdrawn = true;
+			if (!FileSystem::DeleteFile(filename.c_str()))
+			{
+				warn("Could not delete %s: %s", filename.c_str(), *FileSystem::GetLastErrorMessage());
+			}
+		}
+	}
+	return withdrawn;
 }
 
 Scanner::EAddStatus Scanner::AddArchive(const char* filename, const char* category,
@@ -784,6 +820,7 @@ Scanner::EAddStatus Scanner::AddArchive(const char* filename, const char* catego
 		return EAddStatus::asSkipped;
 	}
 
+	std::vector<std::string> added;
 	{
 		std::lock_guard<std::mutex> guard{m_scanMutex};
 
@@ -814,10 +851,14 @@ Scanner::EAddStatus Scanner::AddArchive(const char* filename, const char* catego
 				nzbFilePathStr.c_str(), fileName.c_str(), useCategory,
 				autoCategory, priority, dupeKey, dupeScore, dupeMode,
 				parameters, addTop, addPaused, urlInfo, nullptr, nullptr);
+			added.push_back(nzbFilePathStr);
 		}
 	}
 	
-	ScanNzbDir(true);
+	if (!ScanNzbDir(true) && Withdraw(added))
+	{
+		return EAddStatus::asStopped;
+	}
 	return EAddStatus::asSuccess;
 }
 
@@ -980,7 +1021,11 @@ Scanner::EAddStatus Scanner::AddExternalFile(
 		);
 	}
 
-	ScanNzbDir(true);
+	if (!ScanNzbDir(true) && Withdraw({*scanFileName}))
+	{
+		warn("%s was not added, because the program is stopping", nzbName);
+		return asStopped;
+	}
 
 	return addStatus;
 }
