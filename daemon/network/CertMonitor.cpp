@@ -108,6 +108,23 @@ const char* CertMonitor::SourceName(Source source)
 	}
 }
 
+const char* CertMonitor::VerdictName(Verdict verdict)
+{
+	switch (verdict)
+	{
+		case Verdict::Accepted:
+			return "Accepted";
+		case Verdict::Refused:
+			return "Refused";
+		case Verdict::Failed:
+			return "Failed";
+		case Verdict::Plain:
+			return "Plain";
+		default:
+			return "NotChecked";
+	}
+}
+
 void CertMonitor::SetRoots(const Roots& roots)
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
@@ -147,6 +164,40 @@ void CertMonitor::OnRefused(const std::string& host, X509* certificate, const st
 	Remember(std::move(connection));
 }
 
+void CertMonitor::OnFailed(const std::string& host, const std::string& reason)
+{
+	Connection connection = Describe(host, nullptr);
+	connection.verdict = Verdict::Failed;
+	connection.reason = reason;
+	Remember(std::move(connection));
+}
+
+void CertMonitor::OnPlain(const std::string& host)
+{
+	Connection connection = Describe(host, nullptr);
+	connection.verdict = Verdict::Plain;
+	Remember(std::move(connection));
+}
+
+void CertMonitor::ForgetPlain()
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	std::erase_if(m_state.connections, [](const Connection& c) { return c.verdict == Verdict::Plain; });
+}
+
+std::optional<CertMonitor::Connection> CertMonitor::GetEncrypted(const std::string& host) const
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	for (const Connection& connection : m_state.connections)
+	{
+		if (connection.host == host && connection.verdict != Verdict::Plain)
+		{
+			return connection;
+		}
+	}
+	return std::nullopt;
+}
+
 void CertMonitor::Remember(Connection connection)
 {
 	Kind kind = Kind::Good;
@@ -161,12 +212,28 @@ void CertMonitor::Remember(Connection connection)
 		kind = Kind::Info;
 		text = connection.host + ": connected, the certificate is not checked";
 	}
+	else if (connection.verdict == Verdict::Failed)
+	{
+		kind = Kind::Bad;
+		text = connection.host + ": no encrypted connection, " + connection.reason;
+	}
+	else if (connection.verdict == Verdict::Plain)
+	{
+		kind = Kind::Bad;
+		text = connection.host + ": encryption is off in the settings of this server";
+	}
 
 	bool changed = true;
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
 		auto& all = m_state.connections;
-		auto it = std::find_if(all.begin(), all.end(), [&](const Connection& c) { return c.host == connection.host; });
+		// The same host can be in the settings twice, with and without encryption. That makes two entries.
+		auto it = std::find_if(all.begin(), all.end(),
+							   [&](const Connection& c)
+							   {
+								   return c.host == connection.host &&
+									   (c.verdict == Verdict::Plain) == (connection.verdict == Verdict::Plain);
+							   });
 		if (it != all.end())
 		{
 			// There are many connections to a news server: only a change goes to the log, not each of them.

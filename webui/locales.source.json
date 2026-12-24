@@ -86,6 +86,10 @@
     "message": "Certificates of servers are not checked, see the option CertCheck",
     "description": "Tooltip for the red seal in the top bar. DO NOT translate the option name CertCheck"
   },
+  "cert_seal_unsafe": {
+    "message": "News servers without a protected connection: $1. Click for details",
+    "description": "Tooltip of the seal in the top bar. $1 is a placeholder for a number"
+  },
   "cert_title": {
     "message": "Certificates",
     "description": "Title of the dialog about certificates of servers"
@@ -117,6 +121,14 @@
   "cert_unchecked": {
     "message": "Encrypted connections are not checked",
     "description": "Headline in the dialog about certificates"
+  },
+  "cert_unsafe": {
+    "message": "News servers without a protected connection: $1",
+    "description": "Dialog \"Certificates\". $1 is a placeholder for a number"
+  },
+  "cert_unsafe_desc": {
+    "message": "See the servers marked red below",
+    "description": "Dialog \"Certificates\""
   },
   "cert_source": {
     "message": "Source",
@@ -159,7 +171,7 @@
     "description": "Headline of the list of servers in the dialog about certificates"
   },
   "cert_no_connections": {
-    "message": "No encrypted connection since the start",
+    "message": "No connection since the start",
     "description": "Shown instead of the list of servers"
   },
   "cert_valid_until": {
@@ -174,6 +186,18 @@
     "message": "not checked",
     "description": "The certificate of the server was not checked"
   },
+  "cert_failed": {
+    "message": "no encryption",
+    "description": "Dialog \"Certificates\", state of a connection: encryption is on, but did not work"
+  },
+  "cert_plain": {
+    "message": "not encrypted",
+    "description": "Dialog \"Certificates\", state of a connection: encryption is off"
+  },
+  "cert_plain_desc": {
+    "message": "Password and downloads can be read on the way, turn on the option \"Encryption\" of this server",
+    "description": "Dialog \"Certificates\", below a server without encryption"
+  },
   "cert_log": {
     "message": "Log",
     "description": "Headline of the log in the dialog about certificates"
@@ -181,10 +205,6 @@
   "cert_download_again": {
     "message": "Download again",
     "description": "Button: downloads the root certificates again"
-  },
-  "cert_check_now": {
-    "message": "Check servers now",
-    "description": "Button: connects to all news servers and checks their certificates"
   },
   "menu_icons": {
     "message": "Icons",

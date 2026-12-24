@@ -33,7 +33,6 @@ var Certificates = (new function($)
 	var $Dialog;
 	var $Body;
 	var $Download;
-	var $Check;
 	var timer = null;
 	var busy = false;
 	var loadId = 0;
@@ -43,11 +42,9 @@ var Certificates = (new function($)
 		$Dialog = $('#CertDialog');
 		$Body = $('#CertDialog_Body');
 		$Download = $('#CertDialog_Download');
-		$Check = $('#CertDialog_Check');
 
 		$('#CertSeal').click(show);
-		$Download.click(function(e) { e.preventDefault(); run('downloadcertificates'); });
-		$Check.click(function(e) { e.preventDefault(); run('checkcertificates'); });
+		$Download.click(download);
 		$Dialog.on('hidden', function()
 		{
 			clearTimeout(timer);
@@ -60,9 +57,7 @@ var Certificates = (new function($)
 	{
 		e.preventDefault();
 		$Body.empty();
-		$Download.hide();
-		// Both buttons are refused by the server for the restricted user.
-		$Check.toggle(!Options.restricted);
+		$Download.parent().hide();
 		$Dialog.modal({backdrop: true});
 		load();
 	}
@@ -82,9 +77,10 @@ var Certificates = (new function($)
 		});
 	}
 
-	// Both methods answer when they are done, which can take some seconds.
-	function run(method)
+	// Answers when the certificates are downloaded and all news servers are checked, which can take some seconds.
+	function download(e)
 	{
+		e.preventDefault();
 		if (busy)
 		{
 			return;
@@ -99,19 +95,20 @@ var Certificates = (new function($)
 			}
 		};
 		// A failed download is in the log and needs no other message.
-		RPC.call(method, [], done, done);
+		RPC.call('downloadcertificates', [], done, done);
 	}
 
 	function setBusy(value)
 	{
 		busy = value;
-		$Download.add($Check).toggleClass('disabled', value);
+		$Download.toggleClass('disabled', value);
 		Util.show('#CertDialog_Transmit', value);
 	}
 
 	function redraw(state)
 	{
-		$Download.toggle(!Options.restricted && $.inArray(state.Source, ['Downloaded', 'BuiltIn', 'Missing']) > -1);
+		// The server refuses it for the restricted user.
+		$Download.parent().toggle(!Options.restricted && $.inArray(state.Source, ['Downloaded', 'BuiltIn', 'Missing']) > -1);
 
 		var html = headHtml(state) + factsHtml(state) + connectionsHtml(state.Connections) + logHtml(state.Log);
 		// Not drawn again without a change: this keeps a selected text and the position in the log.
@@ -136,8 +133,12 @@ var Certificates = (new function($)
 			Off: ['error', 'error', 'cert_unchecked', 'cert_seal_off']
 		};
 		var kind = kinds[state.Source] || kinds.File;
+		if (state.UnsafeServers > 0 && kind[0] !== 'error')
+		{
+			kind = ['error', 'error', 'cert_unsafe', 'cert_unsafe_desc'];
+		}
 		return '<div class="cert-head"><span class="cert-seal--' + kind[0] + '"><svg aria-hidden="true"><use href="' +
-			Util.iconUrl(kind[1]) + '"></use></svg></span><div><strong>' + text(kind[2]) + '</strong><br>' + text(kind[3]) +
+			Util.iconUrl(kind[1]) + '"></use></svg></span><div><strong>' + I18n.translate(kind[2], state.UnsafeServers) + '</strong><br>' + text(kind[3]) +
 			'</div></div>';
 	}
 
@@ -180,13 +181,15 @@ var Certificates = (new function($)
 	{
 		var rows = connections.map(function(connection)
 		{
-			var refused = connection.Status === 'Refused';
+			var status = connection.Status;
+			var refused = status === 'Refused' || status === 'Failed' || status === 'Plain';
+			var texts = {Refused: 'cert_refused', Failed: 'cert_failed', Plain: 'cert_plain'};
 			var until = Util.joinInt64(connection.ValidUntilHi, connection.ValidUntilLo);
 			var valid = until > 0 ? I18n.translate('cert_valid_until', formatDate(until)) : '';
-			var info = refused ? Util.textToHtml(connection.Reason) + (valid ? '<br><small>' + valid + '</small>' : '') : valid;
-			var state = refused ? text('cert_refused') : Util.textToHtml(connection.Protocol).replace('TLSv', 'TLS ') +
-				(connection.Status === 'NotChecked' ? '<br><small>' + text('cert_not_checked') + '</small>' : '');
-			var kind = {Accepted: 'Good', Refused: 'Bad'}[connection.Status] || 'Info';
+			var info = refused ? (status === 'Plain' ? text('cert_plain_desc') : Util.textToHtml(connection.Reason)) + (valid ? '<br><small>' + valid + '</small>' : '') : valid;
+			var state = refused ? text(texts[status]) : Util.textToHtml(connection.Protocol).replace('TLSv', 'TLS ') +
+				(status === 'NotChecked' ? '<br><small>' + text('cert_not_checked') + '</small>' : '');
+			var kind = refused ? 'Bad' : status === 'Accepted' ? 'Good' : 'Info';
 			return '<div>' + dot(kind) + '<strong>' + Util.textToHtml(connection.Host) + '</strong><span>' + info +
 				'</span><span>' + Util.textToHtml(connection.Issuer) + '</span><span class="cert-state">' + state + '</span></div>';
 		});

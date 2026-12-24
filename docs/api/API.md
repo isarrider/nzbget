@@ -71,7 +71,6 @@ Specifically, the restricted user:
 - [completedfiles](COMPLETEDFILES.md)
 - [repairinfo](REPAIRINFO.md)
 - [certificates](CERTIFICATES.md)
-- [checkcertificates](CHECKCERTIFICATES.md)
 - [downloadcertificates](DOWNLOADCERTIFICATES.md)
 - [history](HISTORY.md)
 - [append](APPEND.md)

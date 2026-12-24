@@ -99,6 +99,32 @@ BOOST_AUTO_TEST_CASE(CertMonitor_LogsOnlyChanges)
 	BOOST_CHECK(monitor.GetState().events.back().kind == CertMonitor::Kind::Bad);
 }
 
+BOOST_AUTO_TEST_CASE(CertMonitor_ServerWithoutEncryption)
+{
+	CertMonitor monitor;
+	monitor.OnPlain("a");
+	monitor.OnFailed("b", "not offered");
+	BOOST_CHECK(!monitor.GetEncrypted("a")); // there was no encrypted connection
+	BOOST_CHECK(monitor.GetEncrypted("b")->verdict == CertMonitor::Verdict::Failed);
+	BOOST_CHECK(!monitor.GetEncrypted("c"));
+
+	// the same host with and without encryption
+	monitor.OnRefused("a", nullptr, "expired");
+	BOOST_CHECK_EQUAL(monitor.GetState().connections.size(), 3);
+	BOOST_CHECK(monitor.GetEncrypted("a")->verdict == CertMonitor::Verdict::Refused);
+
+	monitor.ForgetPlain();
+	const CertMonitor::State state = monitor.GetState();
+	BOOST_REQUIRE_EQUAL(state.connections.size(), 2);
+	BOOST_CHECK(state.connections[0].verdict == CertMonitor::Verdict::Failed);
+	BOOST_CHECK(state.connections[1].verdict == CertMonitor::Verdict::Refused);
+	BOOST_CHECK_EQUAL(state.events.size(), 3);
+	for (const CertMonitor::Event& event : state.events)
+	{
+		BOOST_CHECK(event.kind == CertMonitor::Kind::Bad);
+	}
+}
+
 BOOST_AUTO_TEST_CASE(CertMonitor_ListsHaveALimit)
 {
 	CertMonitor monitor;

@@ -216,13 +216,15 @@ NZBGet needs the root certificates of Mozilla to check encrypted connections (`C
 1. **Download from <https://curl.se/ca/cacert.pem>** at every start. The certificates are only kept in memory, nothing is written to disk. Windows checks the certificate of the download server, and an incomplete file is refused.
 2. **The copy built into `nzbget.exe`**, if the download does not work, e.g. because the computer starts before its network is ready. It is as old as the program. `build.ps1` builds in the file it downloads (`-DEMBED_CERTIFICATES=<file>`); programs built in another way have no copy.
 
-A seal in the top bar of the web-interface shows where they come from. A click on it shows the details, there they can also be downloaded again. It is about the age of the root certificates, not about the security of each connection:
+A seal in the top bar of the web-interface shows where they come from. A click on it shows the details, there they can also be downloaded again. It is about the age of the root certificates and about the news servers:
 
 | Seal | Meaning |
 |---|---|
 | green | downloaded at this start |
 | orange | the download failed, the built-in copy is used |
-| red | there are no root certificates, or certificates are not checked (`CertCheck=no`) |
+| red | there are no root certificates, certificates are not checked (`CertCheck=no`), or a news server has no protected connection |
+
+After the download, and before anything else is downloaded, NZBGet connects to all active news servers without logging in. A warning in *Messages* tells which server is used without encryption, offers none, or has a certificate that was refused. The last two are not used for downloads in any case, because every connection is checked again. The same check is done after a reload and after "Download again". A news server on the same computer (`localhost`) needs no encryption.
 
 The start can take some seconds longer if the network does not answer. A reload does not download again. The option `CertStore` of older versions is ignored. Extensions do not get the environment variable `NZBOP_CERTSTORE` any more.
 
