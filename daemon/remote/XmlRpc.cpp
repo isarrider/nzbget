@@ -2556,7 +2556,7 @@ void NzbInfoXmlCommand::AppendPostInfoFields(PostInfo* postInfo, int logEntries,
 	}
 	else
 	{
-		AppendFmtResponse(itemStart, "NONE", "", 0, 0, 0, 0);
+		AppendFmtResponse(itemStart, "NONE", 0, 0, 0);
 	}
 
 	AppendResponse(IsJson() ? JSON_LOG_START : XML_LOG_START);
