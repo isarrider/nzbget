@@ -119,6 +119,7 @@ textarea,
 	color: #3a87ad;
 }
 
+#InfoBlock div:hover,
 .close,
 label,
 .control-label,
@@ -256,6 +257,12 @@ select {
 	min-height: 0;
 	box-shadow: none;
 	color: #bbb;
+}
+
+#PlayCaret {
+	margin-top: 3px;
+	margin-left: 9px;
+	opacity: 0.75;
 }
 
 .navbar .nav .active > a,

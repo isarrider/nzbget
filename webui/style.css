@@ -470,6 +470,26 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     background-image: url("img/flat/download-paused-hover.svg");
 }
 
+#PlayCaretBlock {
+    left: 37px;
+    top: 1px;
+    position: absolute;
+}
+
+#PlayCaretButton {
+    border: 0;
+    background: none;
+    width: 24px;
+    height: 22px;
+    padding: 3px;
+    line-height: 10px;
+    vertical-align: top;
+}
+
+#PlayCaretButton:hover #PlayCaret {
+    opacity: 1;
+}
+
 @keyframes play-rotate {
     0% {
         transform: rotate(0);
@@ -503,100 +523,31 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 
 #InfoBlock {
     float: left;
-    position: relative;
-    margin: 5px 10px 0 0;
+    margin-right: 10px;
+    padding-top: 2px;
+    cursor: pointer;
 }
 
-/* The button next to the big button and its panel (controlpanel.js) */
-.control-button {
-    --state: 128, 136, 150;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 30px;
-    padding: 0 12px;
-    border: 1px solid rgba(var(--state), 0.55);
-    border-radius: 15px;
-    background: rgba(var(--state), 0.16);
-    color: #f0f2f6;
+#InfoBlock div {
+    margin-top: 1px;
     font-size: 12px;
-    white-space: nowrap;
-}
-
-.control--running,
-.control--busy {
-    --state: 79, 194, 95;
-}
-
-.control--paused,
-.control--quota {
-    --state: 240, 146, 15;
-}
-
-.control-button:hover,
-.open > .control-button {
-    background: rgba(var(--state), 0.32);
-}
-
-.control-button .caret {
+    font-weight: bold;
     margin: 0;
-    border-top-color: currentColor;
-    opacity: 0.8;
+    padding: 0;
 }
 
-.control-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: rgb(var(--state));
+#InfoBlock i {
+    margin-right: 1px;
 }
 
-/* The links next to it must not move with each change of the speed. */
-body:not(.phone) #InfoBlock {
-    min-width: 195px;
-}
-
-#StatusSpeed,
-#StatusTime {
-    font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 1400px) {
-    #StatusLimit {
-        display: none !important;
-    }
-}
-
-@media (max-width: 1320px) {
-    #StatusTime {
-        display: none !important;
-    }
-
-    body:not(.phone) #InfoBlock {
-        min-width: 0;
-    }
-}
-
-#StatusTime {
-    padding-left: 8px;
-    border-left: 1px solid rgba(255, 255, 255, 0.35);
-    line-height: 14px;
-}
-
-#StatusLimit {
-    padding: 0 6px;
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.2);
-    line-height: 14px;
-}
-
+/* The panel behind the arrow at the big button (controlpanel.js) */
 #ControlPanel {
     --soft: rgba(128, 136, 150, 0.2);
     --softer: rgba(128, 136, 150, 0.35);
     box-sizing: border-box;
     width: 350px;
     max-width: none;
-    margin-top: 9px;
+    margin-top: 20px; /* below the remaining time */
     padding: 14px;
     color: var(--panel-text); /* the text of the top bar is light in all themes */
     text-shadow: none;
@@ -814,6 +765,10 @@ body:not(.phone) #InfoBlock {
     opacity: 0.8;
 }
 
+#InfoBlock div:hover i {
+    opacity: 1;
+}
+
 #CertSeal {
     float: left;
     width: 20px;
@@ -971,6 +926,14 @@ body:not(.phone) #InfoBlock {
 }
 #CertDialog_Transmit {
     float: left;
+}
+
+#StatusTime.orange {
+    color: #f08929;
+}
+
+#StatusTime.orange:hover {
+    color: #ffa15a;
 }
 
 .navbar-inner .btn:hover i {
@@ -1404,12 +1367,8 @@ html.has-strip {
     right: auto;
 }
 
-.phone #InfoBlock {
-    position: static;
-    margin-top: 8px;
-}
-
 .phone #ControlPanel {
+    position: fixed;
     top: 58px;
     left: 0;
     right: 0;
@@ -3337,6 +3296,26 @@ body.phone {
 
 .phone #PlayBlock {
     width: 75px;
+}
+
+.phone #PlayCaretButton {
+    width: 25px;
+    margin-left: 10px;
+}
+
+.phone #InfoBlock {
+    width: 155px;
+    height: 42px;
+    margin-right: 0;
+}
+
+.phone #InfoBlock div {
+    display: inline-block;
+    margin-left: 5px;
+    margin-top: 5px;
+    font-size: 14px;
+    line-height: 32px;
+    height: inherit;
 }
 
 /* GENERAL CLASSES */

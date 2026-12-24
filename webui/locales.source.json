@@ -5350,9 +5350,17 @@
     "message": "Pass $1 of $2",
     "description": "The par-repair reads the files several times. $1 and $2 are numbers"
   },
+  "status_speed_title": {
+    "message": "Current speed (click to set speed limit) $1",
+    "description": "Tooltip for speed indicator. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
+  },
+  "status_time_title": {
+    "message": "Remaining time (click for more statistics) $1",
+    "description": "Tooltip for time indicator. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
+  },
   "control_title": {
     "message": "Pause and speed limit",
-    "description": "Tooltip of the button in the top bar"
+    "description": "Tooltip of the small arrow in the top bar"
   },
   "control_main_title": {
     "message": "Pause or continue everything $1",
@@ -5373,14 +5381,6 @@
   "control_idle": {
     "message": "Idle",
     "description": "State in the top bar: nothing to do"
-  },
-  "control_until": {
-    "message": "until $1",
-    "description": "Panel that opens with the button in the top bar, follows the word \"Paused\". $1 is a placeholder for a time"
-  },
-  "control_limited": {
-    "message": "limited",
-    "description": "In the top bar next to the speed if there is a speed limit"
   },
   "control_continues": {
     "message": "continues at $1, in $2",
