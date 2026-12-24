@@ -22,6 +22,7 @@
 
 #include "nzbget.h"
 #include "DownloadInfo.h"
+#include "ArticleWriteSink.h"
 #include "DiskState.h"
 #include "Options.h"
 #include "Util.h"
@@ -837,11 +838,86 @@ void ArticleInfo::AttachSegment(std::unique_ptr<SegmentData> content, int64 offs
 	m_segmentContent = std::move(content);
 	m_segmentOffset = offset;
 	m_segmentSize = size;
+	m_inMemory = m_segmentContent != nullptr;
 }
 
 void ArticleInfo::DiscardSegment()
 {
 	m_segmentContent.reset();
+	m_inMemory = false;
+}
+
+std::unique_ptr<SegmentData> ArticleInfo::TakeSegment()
+{
+	m_inMemory = false;
+	return std::move(m_segmentContent);
+}
+
+bool ArticleInfo::HasReceivedData() const { return m_diskLane && *m_diskLane != UNBOUND_LANE; }
+
+std::string FileInfo::GetPartStates()
+{
+	std::string states;
+	char runState = 0;
+	int runLength = 0;
+	const auto endRun = [&]
+	{
+		if (runLength > 0)
+		{
+			states += std::to_string(runLength) + runState;
+		}
+	};
+	const auto add = [&](char state, int count)
+	{
+		if (count <= 0)
+		{
+			return;
+		}
+		if (state != runState)
+		{
+			endRun();
+			runState = state;
+			runLength = 0;
+		}
+		runLength += count;
+	};
+
+	if (m_articles.empty())
+	{
+		add('d', m_successArticles);
+		add('f', m_failedArticles);
+		add('w', m_totalArticles - m_missedArticles - m_successArticles - m_failedArticles);
+	}
+	int previousNumber = 0;
+	int missed = m_missedArticles;
+	for (const std::unique_ptr<ArticleInfo>& article : m_articles)
+	{
+		// A gap in the numbers is a part the nzb-file does not have. The numbers of a damaged nzb-file can be wrong, so
+		// there are never more gaps than missed parts.
+		const int gap = std::clamp(article->GetPartNumber() - previousNumber - 1, 0, missed);
+		add('n', gap);
+		missed -= gap;
+		previousNumber = article->GetPartNumber();
+
+		switch (article->GetStatus())
+		{
+			case ArticleInfo::aiFinished:
+				add(article->IsInMemory() ? 'm' : 'd', 1);
+				break;
+			case ArticleInfo::aiFailed:
+				add('f', 1);
+				break;
+			case ArticleInfo::aiRunning:
+				add(article->HasReceivedData() ? 'r' : 'w', 1);
+				break;
+			case ArticleInfo::aiUndefined:
+				add('w', 1);
+				break;
+		}
+	}
+	add('n', missed);
+	endRun();
+	return states;
 }
 
 

@@ -332,7 +332,7 @@ BOOST_AUTO_TEST_CASE(TestMethodDeniedForRestrictedUser)
 	};
 	const char* safeMethods[] =
 	{
-		"status", "listgroups", "listfiles", "history", "postqueue", "urlqueue",
+		"status", "listgroups", "listfiles", "fileparts", "history", "postqueue", "urlqueue",
 		"log", "loadlog", "loadconfig", "config", "configtemplates", "loadextensions",
 		"systemhealth", "sysinfo", "servervolumes",
 		"version", "append", "appendurl", "pause", "resume", "editqueue", "rate",
