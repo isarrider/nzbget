@@ -32,9 +32,8 @@ var FileParts = (new function($)
 
 	var REFRESH_MS = 1000;
 	var BAR_HEIGHT = 6;
-	var MAX_ROWS = 24;            // of the map; with more parts the squares get smaller
-	var SQUARES = [[15, 2], [11, 2], [8, 1], [5, 1]]; // size and gap in pixels
-	var FIRST_SQUARE = { large: 0, normal: 1, small: 2 };
+	var MAX_ROWS = 24;            // of the map; with more parts a square stands for several of them
+	var SQUARES = { large: [15, 2], normal: [11, 2], small: [5, 1] }; // size and gap in pixels
 	var MB = 1024 * 1024;
 
 	// In the order of the legend. If a square stands for several parts, the state with the highest rank is shown.
@@ -72,7 +71,7 @@ var FileParts = (new function($)
 	var timer = 0;
 	var files = {};               // by ID of the file: runs [state, count], number of parts, size in bytes
 	var openFile = 0;             // the file with the map
-	var firstSquare = FIRST_SQUARE.normal;
+	var square = SQUARES.normal;
 
 	// Also used by the files in the list of downloads (fileslist.js)
 	this.parse = parse;
@@ -84,7 +83,7 @@ var FileParts = (new function($)
 
 	this.setSquares = function(size)
 	{
-		firstSquare = FIRST_SQUARE[size];
+		square = SQUARES[size];
 		this.redraw();
 	};
 
@@ -270,16 +269,9 @@ var FileParts = (new function($)
 	function drawMap($map, file, size)
 	{
 		var width = $map.width();
-		var layout, columns;
-		for (var i = firstSquare; i < SQUARES.length; i++)
-		{
-			layout = { square: SQUARES[i][0], step: SQUARES[i][0] + SQUARES[i][1], perSquare: 1 };
-			columns = layout.columns = Math.max(Math.floor((width + SQUARES[i][1]) / layout.step), 1);
-			if (file.count <= columns * MAX_ROWS)
-			{
-				break;
-			}
-		}
+		// Always the size chosen in the menu, also if that means several parts in one square.
+		var layout = { square: square[0], step: square[0] + square[1] };
+		var columns = layout.columns = Math.max(Math.floor((width + square[1]) / layout.step), 1);
 		layout.perSquare = Math.max(Math.ceil(file.count / (columns * MAX_ROWS)), 1);
 
 		var shown = [];
@@ -309,7 +301,9 @@ var FileParts = (new function($)
 		});
 		$(canvas).data('layout', layout).data('shown', shown).data('size', size);
 
-		$('.parts-legend', $map).html(legendHtml(file.set, countsOf(file), size / MB / file.count));
+		var note = layout.perSquare === 1 ? '' : '<span class="parts-scale">' +
+			I18n.translate(file.set === SETS.blocks ? 'blocks_scale' : 'parts_scale', layout.perSquare) + '</span>';
+		$('.parts-legend', $map).html(legendHtml(file.set, countsOf(file), size / MB / file.count) + note);
 	}
 
 	// How many parts of a file are in which state
@@ -320,8 +314,8 @@ var FileParts = (new function($)
 		return counts;
 	}
 
-	// "partSize" in MB, or 0 to show no sizes
-	function legendHtml(set, counts, partSize)
+	// "partSize" in MB, or 0 to show no sizes. With "total" the waiting parts are shown as "471 / 666 (part size 1.00 MB)".
+	function legendHtml(set, counts, partSize, total)
 	{
 		return (set || SETS.parts).list.map(function(state)
 		{
@@ -331,8 +325,13 @@ var FileParts = (new function($)
 			{
 				return '';
 			}
+			if (total && state.key === 'w')
+			{
+				return '<span><i style="background:' + color(state) + '"></i>' + I18n.translate(state.text) + ' <b>' + count + ' / ' +
+					total + '</b> <small>' + I18n.translate('parts_size', Util.formatSizeMB(partSize)) + '</small></span>';
+			}
 			return '<span><i style="background:' + color(state) + '"></i>' + I18n.translate(state.text) + ' <b>' + count +
-				'</b>' + (count && partSize ? ' <small>' + Util.formatSizeMB(partSize * count) + '</small>' : '') + '</span>';
+				'</b>' + (count && partSize && !total ? ' <small>' + Util.formatSizeMB(partSize * count) + '</small>' : '') + '</span>';
 		}).join('');
 	}
 

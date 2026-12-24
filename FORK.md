@@ -217,7 +217,7 @@ List of downloads:
 Page "Files" of a download:
 
 - **Upstream:** Only the percentage of each file
-- **This fork:** A bar below the name of each file shows which of its parts are on disk, in memory, downloading, waiting, failed or missing in the NZB file. A click on the bar opens a map with one square for each part, and the mouse shows its number and size. In files with very many parts a square stands for several of them. Both are updated every second while the page is open. The news server of a part is not shown, because the program does not store it
+- **This fork:** A bar below the name of each file shows which of its parts are on disk, in memory, downloading, waiting, failed or missing in the NZB file. A click on the bar opens a map with one square for each part, and the mouse shows its number and size. The squares always have the size chosen in the menu; in files with very many parts a square stands for several of them, and a line below the map says for how many. Both are updated every second while the page is open. The news server of a part is not shown, because the program does not store it
 - **API:** New method [`fileparts`](docs/api/FILEPARTS.md)
 - **Lines, code only:** +543 −5
 
