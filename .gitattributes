@@ -10,6 +10,7 @@ platforms/windows/package-info.json       eol=crlf
 platforms/windows/resources/resource.h    eol=crlf
 platforms/windows/resources/nzbget.rc     eol=crlf
 tests/testdata/**/*             binary
+cmake/patches/*.patch           -text
 
 # Configure GitHub's language detector
 lib/*               linguist-vendored linguist-language=C++
