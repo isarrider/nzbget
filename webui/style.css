@@ -2060,6 +2060,17 @@ ul.help > li {
     margin: auto;
 }
 
+/* three tables next to each other, below each other in narrow windows */
+.status-tables {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+}
+
+.status-tables > div {
+    flex: 1 1 260px;
+}
+
 .statistics__server-details {
     height: 100%;
     width: 350px;
@@ -2152,10 +2163,6 @@ ul.help > li {
 
 .statistics__counters .span3 {
     min-height: 0;
-}
-
-#StatDialog hr {
-    margin: 5px 10px;
 }
 
 /*** CONFIG PAGE */
@@ -3416,10 +3423,6 @@ body.phone,
 }
 
 /*** STATISTICS DIALOG */
-
-.phone #StatDialog hr {
-    margin-top: 30px;
-}
 
 input[type="date"] {
     width: auto;

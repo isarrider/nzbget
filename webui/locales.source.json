@@ -267,11 +267,11 @@
     "description": "Tooltip for History tab. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
   },
   "tab_statistics": {
-    "message": "Statistics",
+    "message": "Status and Statistics",
     "description": "Label for the Statistics tab"
   },
   "tab_statistics_title": {
-    "message": "Statistics $1",
+    "message": "Status and statistics $1",
     "description": "Tooltip for Statistics tab. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
   },
   "tab_messages": {
@@ -798,9 +798,17 @@
     "message": "News-Servers configuration",
     "description": "Tooltip for configure news servers (Usenet servers) button. 'News' here refers to the Usenet protocol, not journalism/media. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
-  "title_statistics_and_status": {
-    "message": "Statistics and Status",
-    "description": "Title for the statistics dialog"
+  "stat_status": {
+    "message": "Status",
+    "description": "Header of the table with the states of download, post-processing and directory scan"
+  },
+  "stat_program": {
+    "message": "Program",
+    "description": "Header of the table with version, uptime and other values of the program"
+  },
+  "stat_downloaded_since_start": {
+    "message": "Since start",
+    "description": "Amount of data downloaded since the start of the program"
   },
   "stat_nzbget_version": {
     "message": "NZBGet version",
@@ -813,10 +821,6 @@
   "stat_download_time": {
     "message": "Download time",
     "description": "Label for the Download time stat"
-  },
-  "stat_total_downloaded": {
-    "message": "Total downloaded",
-    "description": "Label for the Total downloaded stat"
   },
   "stat_remaining": {
     "message": "Remaining",
@@ -991,8 +995,28 @@
     "description": "Option to show last month of data"
   },
   "btn_range_month_title": {
-    "message": "Show a month or a whole year",
+    "message": "Show this month",
     "description": "Tooltip for month range"
+  },
+  "btn_range_year": {
+    "message": "Year",
+    "description": "Button that shows the data of this year by months"
+  },
+  "btn_range_y": {
+    "message": "Y",
+    "description": "Short form of Year for phones"
+  },
+  "btn_range_year_title": {
+    "message": "Show this year by months",
+    "description": "Tooltip for year range"
+  },
+  "btn_range_all": {
+    "message": "All",
+    "description": "Button that shows all recorded data"
+  },
+  "btn_range_all_title": {
+    "message": "Show everything since the first day",
+    "description": "Tooltip for the range All"
   },
   "stat_downloaded_size": {
     "message": "Downloaded size",

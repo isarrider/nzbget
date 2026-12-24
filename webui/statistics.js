@@ -144,6 +144,7 @@ var Statistics = new (function ($) {
 		};
 	}
 
+	var MS_PER_DAY = 24 * 60 * 60 * 1000;
 	var $StatisticsSpinner;
 	var $StatisticsTable;
 	var $NoStatisticsAvailable;
@@ -297,7 +298,7 @@ var Statistics = new (function ($) {
 			.hide();
 
 		if (server.id === 0) {
-			server.$details.find(".server-details__title").attr("data-i18n", "stat_all_news_servers");
+			server.$details.find(".server-details__title").attr("data-i18n", "stat_all_news_servers").css("margin-bottom", "8px");
 			server.$details.find(".server-details__connection").hide();
 			I18n.translatePage(server.$details);
 		}
@@ -604,6 +605,10 @@ var Statistics = new (function ($) {
 			.on("click", function () { chooseRange(server, "WEEK"); redrawVolumeChart(server); });
 		$container.find(".volume-range-month").attr("id", server.makeId(server.VOLUME_CHART + "_MONTH"))
 			.on("click", function () { chooseRange(server, "MONTH"); redrawVolumeChart(server); });
+		$container.find(".volume-range-year").attr("id", server.makeId(server.VOLUME_CHART + "_YEAR"))
+			.on("click", function () { chooseRange(server, "YEAR"); redrawVolumeChart(server); });
+		$container.find(".volume-range-all").attr("id", server.makeId(server.VOLUME_CHART + "_ALL"))
+			.on("click", function () { chooseRange(server, "ALL"); redrawVolumeChart(server); });
 
 		$container.find(".volume-range-day2").attr("id", server.makeId(server.VOLUME_CHART + "_DAY2"))
 			.on("click", function () { chooseRange(server, "DAY"); redrawVolumeChart(server); });
@@ -611,6 +616,10 @@ var Statistics = new (function ($) {
 			.on("click", function () { chooseRange(server, "WEEK"); redrawVolumeChart(server); });
 		$container.find(".volume-range-month2").attr("id", server.makeId(server.VOLUME_CHART + "_MONTH2"))
 			.on("click", function () { chooseRange(server, "MONTH"); redrawVolumeChart(server); });
+		$container.find(".volume-range-year2").attr("id", server.makeId(server.VOLUME_CHART + "_YEAR2"))
+			.on("click", function () { chooseRange(server, "YEAR"); redrawVolumeChart(server); });
+		$container.find(".volume-range-all2").attr("id", server.makeId(server.VOLUME_CHART + "_ALL2"))
+			.on("click", function () { chooseRange(server, "ALL"); redrawVolumeChart(server); });
 
 		var $startDateInput = $container.find(".statistics__start-date");
 		var $endDateInput = $container.find(".statistics__end-date");
@@ -892,6 +901,36 @@ var Statistics = new (function ($) {
 			}
 		}
 
+		// One point per month with the sum of its days. Both days are counted from 1 January 1970, like in the statistics.
+		function drawMonths(firstSlot, lastSlot) {
+			var volume = servervolumes[serverNo];
+			var today = Util.getDaySinceUnixEpoch(datetime.getCurrentDay());
+			var format = new Intl.DateTimeFormat(I18n.getLocale(), { year: "numeric", month: "short", timeZone: "UTC" });
+			var sum = null;
+			var date = null;
+
+			for (var slot = firstSlot; slot <= lastSlot; ++slot) {
+				var day = new Date(slot * MS_PER_DAY);
+				if (!date || day.getUTCMonth() !== date.getUTCMonth()) {
+					if (sum) {
+						addData(sum, format.format(date));
+					}
+					sum = { SizeMB: 0, SizeLo: 0 };
+					date = day;
+				}
+
+				var bytes = slot - volume.FirstDay <= volume.DaySlot ? volume.BytesPerDays[slot - volume.FirstDay] : null;
+				if (bytes) {
+					sum.SizeMB += bytes.SizeMB;
+					sum.SizeLo += bytes.SizeLo;
+				}
+				if (slot === today) {
+					curPoint = dataLabels.length; // the point of this month is added after its last day
+				}
+			}
+			addData(sum, format.format(date));
+		}
+
 		function drawDayGraph() {
 			if (!servervolumes[serverNo].BytesPerHours) return;
 			var h = I18n.translate('time_hours_short');
@@ -913,6 +952,20 @@ var Statistics = new (function ($) {
 		else if (curRange == "MONTH") {
 			var dates = datetime.getMonthRange();
 			drawGraph(dates);
+		}
+		else if (curRange == "YEAR") {
+			var dates = datetime.getYearRange();
+			drawMonths(Util.getDaySinceUnixEpoch(dates[0]), Util.getDaySinceUnixEpoch(dates[dates.length - 1]));
+		}
+		else if (curRange == "ALL") {
+			// from the first day with statistics: by days for up to two months, by months for a longer time
+			var today = datetime.getCurrentDay();
+			var firstSlot = servervolumes[serverNo].FirstDay;
+			if (Util.getDaySinceUnixEpoch(today) - firstSlot < 62) {
+				drawGraph(datetime.getDateRange(new Date(firstSlot * MS_PER_DAY), today));
+			} else {
+				drawMonths(firstSlot, Util.getDaySinceUnixEpoch(today));
+			}
 		}
 		else if (curRange == "CUSTOM") {
 			var dates = datetime.getDateRange(startCustomDate, endCustomDate);

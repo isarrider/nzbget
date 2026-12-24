@@ -119,7 +119,6 @@ var Status = (new function($)
 		$('body >.modal').on('show', modalShow);
 		$('body > .modal').on('hide', modalHide);
 
-		StatDialog.init();
 		FilterMenu.init();
 		initTitle();
 		I18n.subscribe(Status.redraw);
@@ -152,7 +151,7 @@ var Status = (new function($)
 			return;
 		}
 		redrawInfo();
-		StatDialog.redraw();
+		StatusPage.redraw();
 	}
 
 	this.subscribe = function(sub)
@@ -375,7 +374,8 @@ var Status = (new function($)
 
 	this.statDialogClick = function()
 	{
-		StatDialog.showModal();
+		$('#StatisticsTabLink').click();
+		$(window).scrollTop(0);
 	}
 
 	this.scheduledPauseClick = function(seconds)
@@ -581,129 +581,74 @@ var Status = (new function($)
 }(jQuery));
 
 
-/*** STATISTICS DIALOG *******************************************************/
+/*** STATUS ON THE PAGE "STATUS AND STATISTICS" ******************************************/
 
-var StatDialog = (new function($)
+var StatusPage = (new function($)
 {
 	'use strict';
 
-	// Controls
-	var $StatDialog;
-	var $StatDialog_DataVersion;
-	var $StatDialog_DataUptime;
-	var $StatDialog_DataDownloadTime;
-	var $StatDialog_DataTotalDownloaded;
-	var $StatDialog_DataRemaining;
-	var $StatDialog_DataFree;
-	var $StatDialog_DataAverageSpeed;
-	var $StatDialog_DataCurrentSpeed;
-	var $StatDialog_DataSpeedLimit;
-	var $StatDialog_DataThreads;
-	var $StatDialog_ArticleCache;
-	var $StatDialog_QueueScripts;
-
-	// State
-	var visible = false;
-
-	this.init = function()
+	// Writes a value into the row with the text "key" of a table, the row is made if it does not exist yet.
+	// With null as value the row is hidden. Only changed values are written, so that text can be selected.
+	function setRow(table, key, value)
 	{
-		$StatDialog = $('#StatDialog');
-		$StatDialog_DataVersion = $('#StatDialog_DataVersion');
-		$StatDialog_DataUptime = $('#StatDialog_DataUptime');
-		$StatDialog_DataDownloadTime = $('#StatDialog_DataDownloadTime');
-		$StatDialog_DataTotalDownloaded = $('#StatDialog_DataTotalDownloaded');
-		$StatDialog_DataRemaining = $('#StatDialog_DataRemaining');
-		$StatDialog_DataFree = $('#StatDialog_DataFree');
-		$StatDialog_DataAverageSpeed = $('#StatDialog_DataAverageSpeed');
-		$StatDialog_DataCurrentSpeed = $('#StatDialog_DataCurrentSpeed');
-		$StatDialog_DataSpeedLimit = $('#StatDialog_DataSpeedLimit');
-		$StatDialog_DataThreads = $('#StatDialog_DataThreads');
-		$StatDialog_ArticleCache = $('#StatDialog_ArticleCache');
-		$StatDialog_QueueScripts = $('#StatDialog_QueueScripts');
-
-		$StatDialog.on('hidden', function()
+		var $row = $(table + ' tr[data-key="' + key + '"]');
+		if ($row.length === 0)
 		{
-			visible = false;
-		});
+			$row = $('<tr data-key="' + key + '"><th data-i18n="' + key + '"></th><td></td></tr>').appendTo(table);
+			I18n.translatePage($row);
+		}
+		$row.toggle(value !== null);
+
+		var $cell = $row.children('td');
+		if (value !== null && $cell.data('value') !== value)
+		{
+			$cell.data('value', value).html(value);
+		}
 	}
 
-	this.showModal = function()
+	// Colored label for a part of the program: "disabled" in the settings, "paused" or "active".
+	function stateLabel(disabled, paused)
 	{
-		Util.show('#StatDialog_ArticleCache_Row', Options.option('ArticleCache') !== '0');
-		Util.show('#StatDialog_QueueScripts_Row', Status.status && Status.status.QueueScriptCount > 0);
-		visible = true;
-		redrawStatistics();
-		$StatDialog.modal();
+		return '<span class="label label-status text-uppercase' + (disabled ? '' : paused ? ' label-warning' : ' label-success') + '">' +
+			I18n.translate(disabled ? 'label_disabled' : paused ? 'label_paused' : 'label_active') + '</span>';
 	}
 
 	this.redraw = function()
 	{
-		if (visible)
-		{
-			redrawStatistics();
-		}
-	}
-
-	function redrawStatistics()
-	{
 		var status = Status.status;
 
-		if (!status)
+		if (!status || !$('#StatisticsTab').is(':visible'))
 		{
 			return;
 		}
 
-		$StatDialog_DataVersion.text(Options.option('Version'));
-		$StatDialog_DataUptime.text(Util.formatTimeHMS(status.UpTimeSec));
-		$StatDialog_DataDownloadTime.text(Util.formatTimeHMS(status.DownloadTimeSec));
-		$StatDialog_DataTotalDownloaded.html(Util.formatSizeMB(status.DownloadedSizeMB));
-		$('#StatDialog_BillingMonth').html(Util.formatSizeMB(status.MonthSizeMB, status.MonthSizeLo));
-		$StatDialog_DataRemaining.html(Util.formatSizeMB(status.RemainingSizeMB));
-		$StatDialog_DataFree.html(Util.formatSizeMB(status.FreeDiskSpaceMB));
-		$StatDialog_DataAverageSpeed.html(Util.formatSpeed(status.AverageDownloadRate));
-		$StatDialog_DataCurrentSpeed.html(Util.formatSpeed(status.DownloadRate));
-		$StatDialog_DataSpeedLimit.html(Util.formatSpeed(status.DownloadLimit));
-		$StatDialog_DataThreads.html(status.ThreadCount);
-		$StatDialog_ArticleCache.html(Util.formatSizeMB(status.ArticleCacheMB, status.ArticleCacheLo));
-		$StatDialog_QueueScripts.html(status.QueueScriptCount);
+		var table = '#StatusTable_State';
+		setRow(table, 'stat_download', stateLabel(false, status.DownloadPaused));
+		setRow(table, 'stat_post_processing', stateLabel(Options.option('PostProcess') === '', status.PostPaused));
+		setRow(table, 'stat_nzb_directory_scan', stateLabel(Options.option('NzbDirInterval') === '0', status.ScanPaused));
+		setRow(table, 'stat_download_quota', !status.QuotaReached ? null :
+			'<span class="label label-status label-warning text-uppercase">' + I18n.translate('label_reached') + '</span>');
+		setRow(table, 'stat_autoresume', status.ResumeTime > 0 ? Util.formatTimeHMS(status.ResumeTime - status.ServerTime) : null);
 
-		Util.show('#StatDialog_ArticleCache_Row', status.ArticleCacheMB > 0 || status.ArticleCacheLo > 0);
-		Util.show('#StatDialog_QueueScripts_Row', status.QueueScriptCount > 0);
-		// from the option "QuotaStartDay", without it this is the calendar month of the page "Statistics"
-		Util.show('#StatDialog_BillingMonth_Row', Options.option('QuotaStartDay') != '1');
+		table = '#StatusTable_Download';
+		setRow(table, 'stat_current_speed', Util.formatSpeed(status.DownloadRate));
+		setRow(table, 'stat_average_speed', Util.formatSpeed(status.AverageDownloadRate));
+		setRow(table, 'stat_speed_limit', status.DownloadLimit > 0 ? Util.formatSpeed(status.DownloadLimit) : '-');
+		setRow(table, 'stat_remaining', Util.formatSizeMB(status.RemainingSizeMB));
+		setRow(table, 'stat_downloaded_since_start', Util.formatSizeMB(status.DownloadedSizeMB));
+		// from the option "QuotaStartDay", without it this is the calendar month below
+		setRow(table, 'stat_dialog_billing_month', Options.option('QuotaStartDay') == '1' ? null :
+			Util.formatSizeMB(status.MonthSizeMB, status.MonthSizeLo));
 
-		var content = '';
-		var label = function(key, type) {
-			return '<span class="label label-status ' + (type ? 'label-' + type : '') + ' text-uppercase" data-i18n="' + key + '">' + I18n.translate(key) + '</span>';
-		};
-
-		content += '<tr><td data-i18n="stat_download"></td><td class="text-right">' +
-			(status.DownloadPaused ? label('label_paused', 'warning') : label('label_active', 'success')) +
-			'</td></tr>';
-
-		content += '<tr><td data-i18n="stat_post_processing"></td><td class="text-right">' + (Options.option('PostProcess') === '' ?
-			label('label_disabled') :
-			(status.PostPaused ? label('label_paused', 'warning') : label('label_active', 'success'))) +
-			'</td></tr>';
-
-		content += '<tr><td data-i18n="stat_nzb_directory_scan"></td><td class="text-right">' + (Options.option('NzbDirInterval') === '0' ?
-			label('label_disabled') :
-			(status.ScanPaused ? label('label_paused', 'warning') : label('label_active', 'success'))) +
-			'</td></tr>';
-
-		if (status.QuotaReached)
-		{
-			content += '<tr><td data-i18n="stat_download_quota"></td><td class="text-right">' + label('label_reached', 'warning') + '</td></tr>';
-		}
-
-		if (status.ResumeTime > 0)
-		{
-			content += '<tr><td data-i18n="stat_autoresume"></td><td class="text-right">' + Util.formatTimeHMS(status.ResumeTime - status.ServerTime) + '<i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl() + '"></use></svg></i></td></tr>';
-		}
-
-		var $tbody = $('#StatusTable tbody');
-		$tbody.html(content);
-		I18n.translatePage($tbody);
+		table = '#StatusTable_Program';
+		setRow(table, 'stat_nzbget_version', Util.textToHtml(Options.option('Version')));
+		setRow(table, 'stat_uptime', Util.formatTimeHMS(status.UpTimeSec));
+		setRow(table, 'stat_download_time', Util.formatTimeHMS(status.DownloadTimeSec));
+		setRow(table, 'stat_disk_space', Util.formatSizeMB(status.FreeDiskSpaceMB));
+		setRow(table, 'stat_cache', status.ArticleCacheMB > 0 || status.ArticleCacheLo > 0 ?
+			Util.formatSizeMB(status.ArticleCacheMB, status.ArticleCacheLo) : null);
+		setRow(table, 'stat_threads', status.ThreadCount);
+		setRow(table, 'stat_queue_scripts', status.QueueScriptCount > 0 ? status.QueueScriptCount : null);
 	}
 }(jQuery));
 

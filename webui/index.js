@@ -488,7 +488,7 @@ var Frontend = (new function($)
 		switch (activeTab)
 		{
 			case 'Config': Config.shown(); break;
-			case 'Statistics': Statistics.redraw(); break;
+			case 'Statistics': StatusPage.redraw(); Statistics.redraw(); break;
 		}
 	}
 
