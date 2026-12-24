@@ -48,7 +48,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
-| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +966&nbsp;−142 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28) | – |
+| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +2,608&nbsp;−232 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71) | – |
 
 **Lines:** added and removed lines of the pull requests in the row, as GitHub counts them. "Code only" in the details is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
 
@@ -56,7 +56,7 @@ The program is about 1.6 MB larger because of the built-in files. The download e
 
 **Going back to upstream:** delete the options `NzbDirSubdirs`, `TrayIcons`, `TraySpeedStyle` and `TraySpeedColor` from `nzbget.conf` first. Upstream does not know them and pauses all downloads as long as they are there.
 
-The API has two methods more, [`fileparts`](docs/api/FILEPARTS.md) and [`repairinfo`](docs/api/REPAIRINFO.md).
+The API has five methods more: [`fileparts`](docs/api/FILEPARTS.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`checkcertificates`](docs/api/CHECKCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md).
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
@@ -248,8 +248,8 @@ Icons for tabs and for the home screen of phones:
 Root certificates on Windows (`cacert.pem`):
 
 - **Upstream:** Read from the file next to `nzbget.exe`, which the setup installs
-- **This fork:** The file is still used if it exists. Without it the certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used. A seal in the top bar of the web-interface shows which one is in use
-- **Lines, code only:** +684 −85
+- **This fork:** The file is still used if it exists. Without it the certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used. A seal in the top bar of the web-interface shows which one is in use. A click on it shows the details, which certificate each server has and if it was accepted, and a log; there the certificates can be downloaded again and the news servers checked
+- **Lines, code only:** +1991 −172
 - **Proposed upstream:** No, only in this fork
 
 ## Memory use of the new download engine

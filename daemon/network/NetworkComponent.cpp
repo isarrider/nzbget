@@ -26,12 +26,18 @@ namespace network
 {
 
 NetworkComponent::NetworkComponent(Config config, async::Executor executor, http::Dialer dialer)
-	: m_tlsContexts(std::make_shared<TlsContexts>(std::move(config), executor)),
+	: m_executor(executor), m_tlsContexts(std::make_shared<TlsContexts>(std::move(config), executor)),
 	  m_dnsCache(std::make_shared<DnsCache>(executor)),
 	  m_endpointSelector(std::make_shared<EndpointSelector>(executor)),
 	  m_httpClient(std::make_shared<http::HttpClient>(executor, m_tlsContexts, m_dnsCache, http::HttpOptions{},
 		  std::move(dialer)))
 {
+}
+
+void NetworkComponent::SetCertStore(std::shared_ptr<X509_STORE> store)
+{
+	asio::post(m_executor, [contexts = m_tlsContexts, store = std::move(store)]() mutable
+		{ contexts->SetCertStore(std::move(store)); });
 }
 
 void NetworkComponent::Stop() noexcept

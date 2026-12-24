@@ -61,12 +61,13 @@
 	<script language="javascript" type="text/javascript" src="linechart.js"></script>
 	<script language="javascript" type="text/javascript" src="statistics.js"></script>
 	<script language="javascript" type="text/javascript" src="volumestrip.js"></script>
+	<script language="javascript" type="text/javascript" src="certificates.js"></script>
 	<script language="javascript" type="text/javascript" src="system-health.js"></script>
 	%end% -->
 
 	<!-- Loading all javascript files from libraries and NZBGet in one request -->
 	<!-- %if-not-debug% -->
-	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+lib/bootstrap.min.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+system-health.js"></script>
+	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+lib/bootstrap.min.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+system-health.js"></script>
 	<!-- %end% -->
 
 	<style>.hide{display:none;}</style>
@@ -146,7 +147,7 @@
 				<div href="#" onclick="Status.statDialogClick()" data-i18n-title="status_time_title" data-i18n-title-arg-1="[Shift+A]"><i class="icon-time" id="StatusTimeIcon"></i> <span id="StatusTime">--h --m</span></div>
 			</div>
 			<!-- seal for the root certificates, see Status.redrawCertSeal -->
-			<div id="CertSeal" role="img" style="display:none"><svg aria-hidden="true"><use href="img/icons/verified.svg#icon"></use></svg></div>
+			<button type="button" id="CertSeal" style="display:none"><svg aria-hidden="true"><use href="img/icons/verified.svg#icon"></use></svg></button>
 			
 			<!-- *** UI SETTINGS *** -->
 			<div id="RefreshBlockDesktop" class="pull-right phone-hide">
@@ -1368,6 +1369,19 @@
 </div>
 
 <!-- *** QUICK HELP: EXPLAINING PAUSE OPTIONS ************************************************************ -->
+
+<div class="modal hide" id="CertDialog">
+	<div class="modal-header">
+	<a class="close" href='#' data-dismiss="modal" data-i18n-title="btn_close"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/close.svg#icon"></use></svg></i></a>
+	<h3 data-i18n="cert_title"></h3>
+	</div>
+	<div class="modal-body" id="CertDialog_Body"></div>
+	<div class="modal-footer">
+		<div class="dialog-transmit hide" id="CertDialog_Transmit"><i class="material-icon spinner"><svg aria-hidden="true"><use href="img/icons/progress_activity.svg#icon"></use></svg></i></div>
+		<a href="#" class="btn btn-default" id="CertDialog_Download" data-i18n="cert_download_again"></a>
+		<a href="#" class="btn btn-default" id="CertDialog_Check" data-i18n="cert_check_now"></a>
+	</div>
+</div>
 
 <div class="modal no-footer hide" id="PauseHelp">
 	<div class="modal-header">

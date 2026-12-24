@@ -178,4 +178,25 @@ BOOST_AUTO_TEST_CASE(CertBundle_TlsContextsUsesMemory)
 	BOOST_CHECK_EQUAL(sk_X509_OBJECT_num(X509_STORE_get0_objects(contexts.GetCertStore().get())), 1);
 }
 
+BOOST_AUTO_TEST_CASE(CertBundle_Describe)
+{
+	const std::string header = "##\n## Certificate data from Mozilla as of: Tue Dec  2 04:12:02 2026 GMT\n##\n";
+	const time_t now = time(nullptr);
+
+	const CertBundle::Facts facts = CertBundle::Describe(header + Bundle(3), now);
+	BOOST_CHECK_EQUAL(facts.count, 3);
+	BOOST_CHECK_EQUAL(facts.expired, 0);
+	BOOST_CHECK_EQUAL(facts.issued, 1796184722);
+
+	// far in the future all of them are expired
+	BOOST_CHECK_EQUAL(CertBundle::Describe(Bundle(3), now + time_t{100} * 365 * 86400).expired, 3);
+	BOOST_CHECK_EQUAL(CertBundle::Describe(Bundle(1), now).issued, 0);
+
+	for (const char* wrong : {"", "text", "## from Mozilla as of: ", "## from Mozilla as of: Tue Foo 99 04:12:02 2026 GMT"})
+	{
+		BOOST_CHECK_EQUAL(CertBundle::Describe(wrong, now).count, 0);
+		BOOST_CHECK_EQUAL(CertBundle::Describe(wrong, now).issued, 0);
+	}
+}
+
 BOOST_AUTO_TEST_SUITE_END()

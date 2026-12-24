@@ -49,11 +49,15 @@ public:
 	/// Trust store from Config, shared with the blocking TLS stack; null when certificate checking is off.
 	std::shared_ptr<X509_STORE> GetCertStore() const noexcept { return m_tlsContexts->GetCertStore(); }
 
+	/// Uses other root certificates for new connections, see TlsContexts::SetCertStore. Can be called from any thread.
+	void SetCertStore(std::shared_ptr<X509_STORE> store);
+
 	/// Closes the TLS, DNS and endpoint caches, cancels in-flight HTTP requests and waits for them to finish; there is no deadline, the second stop signal is the escape.
 	/// Must run before the network pool stops: callers that passed the closed check still need its executors.
 	void Stop() noexcept override;
 
 private:
+	async::Executor m_executor;
 	std::shared_ptr<TlsContexts> m_tlsContexts;
 	std::shared_ptr<DnsCache> m_dnsCache;
 	std::shared_ptr<EndpointSelector> m_endpointSelector;

@@ -150,6 +150,16 @@ TlsContexts::TlsContexts(Config config, Executor executor)
 	}
 }
 
+void TlsContexts::SetCertStore(std::shared_ptr<X509_STORE> store)
+{
+	if (m_certCheck && store)
+	{
+		m_certStore = std::move(store);
+		// They are created again with the new store when they are needed. Whoever has an old one keeps it alive.
+		m_contexts.clear();
+	}
+}
+
 Awaitable<Result<std::shared_ptr<ssl::context>>> TlsContexts::Get(CertVerification verification, std::string cipher)
 {
 	if (m_closed.load(std::memory_order_acquire))

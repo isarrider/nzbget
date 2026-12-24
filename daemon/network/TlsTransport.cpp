@@ -20,6 +20,7 @@
 #include "nzbget.h"
 
 #include "TlsTransport.h"
+#include "CertMonitor.h"
 
 #include <boost/asio/ip/address.hpp>
 #include <openssl/ssl.h>
@@ -97,6 +98,33 @@ Awaitable<Result<void>> TlsTransport::Handshake()
 		co_return Error::ServerNameFailed;
 	}
 
+	const bool verify = ::SSL_get_verify_mode(ssl) != SSL_VERIFY_NONE;
+	if (verify && !::SSL_get_verify_callback(ssl))
+	{
+		// Only looks at the result, the decision of OpenSSL is passed on unchanged.
+		ErrorCode ignored;
+		m_stream.set_verify_callback(
+			[this](bool accepted, ssl::verify_context& context)
+			{
+				X509* certificate = accepted ? nullptr : ::X509_STORE_CTX_get0_cert(context.native_handle());
+				if (certificate && ::X509_up_ref(certificate) == 1)
+				{
+					m_refused.reset(certificate);
+				}
+				return accepted;
+			}, ignored);
+	}
+	const auto refused = [&]
+	{
+		const long result = ::SSL_get_verify_result(ssl);
+		if (!verify || result == X509_V_OK)
+		{
+			return false;
+		}
+		CertMonitor::Instance().OnRefused(m_options.host, m_refused.get(), ::X509_verify_cert_error_string(result));
+		return true;
+	};
+
 	ArmTimer(m_connectTimer, m_options.connectTimeout);
 
 	ErrorCode ec;
@@ -109,7 +137,7 @@ Awaitable<Result<void>> TlsTransport::Handshake()
 		ForceCloseSocket();
 		if (m_canceled.load(std::memory_order_acquire)) co_return Error::Canceled;
 		if (m_connectTimer.timedOut) co_return Error::Timeout;
-		if (::SSL_get_verify_mode(ssl) != SSL_VERIFY_NONE && ::SSL_get_verify_result(ssl) != X509_V_OK)
+		if (refused())
 		{
 			co_return Error::TlsVerifyFailed;
 		}
@@ -117,11 +145,12 @@ Awaitable<Result<void>> TlsTransport::Handshake()
 	}
 
 	// With SSL_VERIFY_NONE the handshake succeeds and the failure is only recorded in the result.
-	if (::SSL_get_verify_mode(ssl) != SSL_VERIFY_NONE && ::SSL_get_verify_result(ssl) != X509_V_OK)
+	if (refused())
 	{
 		ForceCloseSocket();
 		co_return Error::TlsVerifyFailed;
 	}
+	CertMonitor::Instance().OnAccepted(m_options.host, ssl);
 
 	if (m_canceled.load(std::memory_order_acquire))
 	{

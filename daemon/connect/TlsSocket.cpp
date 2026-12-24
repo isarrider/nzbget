@@ -22,14 +22,30 @@
 #include "nzbget.h"
 
 #include "TlsSocket.h"
+#include "CertMonitor.h"
 #include "Log.h"
 #include "Options.h"
 
 std::shared_ptr<X509_STORE> TlsSocket::m_X509Store;
+std::mutex TlsSocket::m_X509StoreMutex;
 
 void TlsSocket::SetCertStore(std::shared_ptr<X509_STORE> store)
 {
+	std::lock_guard<std::mutex> lock(m_X509StoreMutex);
 	m_X509Store = std::move(store);
+}
+
+// Only looks at the result, the decision of OpenSSL is passed on unchanged.
+int TlsSocket::VerifyCallback(int accepted, X509_STORE_CTX* context)
+{
+	SSL* ssl = static_cast<SSL*>(X509_STORE_CTX_get_ex_data(context, SSL_get_ex_data_X509_STORE_CTX_idx()));
+	TlsSocket* self = ssl ? static_cast<TlsSocket*>(SSL_get_app_data(ssl)) : nullptr;
+	X509* certificate = accepted ? nullptr : X509_STORE_CTX_get0_cert(context);
+	if (self && certificate && X509_up_ref(certificate) == 1)
+	{
+		self->m_refused.reset(certificate);
+	}
+	return accepted;
 }
 
 TlsSocket::~TlsSocket()
@@ -95,13 +111,19 @@ bool TlsSocket::Start()
 		}
 	}
 
-	if (m_isClient && m_X509Store)
+	std::shared_ptr<X509_STORE> certStore;
 	{
-		SSL_CTX_set1_cert_store(m_context.get(), m_X509Store.get());
+		std::lock_guard<std::mutex> lock(m_X509StoreMutex);
+		certStore = m_X509Store;
+	}
+
+	if (m_isClient && certStore)
+	{
+		SSL_CTX_set1_cert_store(m_context.get(), certStore.get());
 
 		if (m_certVerifLevel > Options::ECertVerifLevel::cvNone)
 		{
-			SSL_CTX_set_verify(m_context.get(), SSL_VERIFY_PEER, nullptr);
+			SSL_CTX_set_verify(m_context.get(), SSL_VERIFY_PEER, &TlsSocket::VerifyCallback);
 		}
 		else
 		{
@@ -116,6 +138,7 @@ bool TlsSocket::Start()
 		Close();
 		return false;
 	}
+	SSL_set_app_data(m_session.get(), this);
 
 	if (!SetCipherSuite(m_cipher))
 	{
@@ -139,7 +162,7 @@ bool TlsSocket::Start()
 	}
 
 	int ec = m_isClient ? SSL_connect(m_session.get()) : SSL_accept(m_session.get());
-	bool shouldVerify = m_X509Store && m_certVerifLevel > Options::ECertVerifLevel::cvNone;
+	bool shouldVerify = certStore && m_certVerifLevel > Options::ECertVerifLevel::cvNone;
 	if (ec < 1)
 	{
 		if (m_isClient && shouldVerify)
@@ -147,6 +170,7 @@ bool TlsSocket::Start()
 			long verifyRes = SSL_get_verify_result(m_session.get());
 			if (verifyRes != X509_V_OK)
 			{
+				network::CertMonitor::Instance().OnRefused(m_host, m_refused.get(), X509_verify_cert_error_string(verifyRes));
 				PrintError(BString<1024>("TLS certificate verification failed for %s: %s."
 					" For more info visit https://nzbget.com/documentation/certificate-verification/",
 					m_host.c_str(), X509_verify_cert_error_string(verifyRes)));
@@ -164,6 +188,10 @@ bool TlsSocket::Start()
 	{
 		Close();
 		return false;
+	}
+	if (m_isClient)
+	{
+		network::CertMonitor::Instance().OnAccepted(m_host, m_session.get());
 	}
 
 	const SSL_CIPHER* currentCipher = SSL_get_current_cipher(m_session.get());
@@ -198,6 +226,7 @@ bool TlsSocket::ValidateCert()
 	OpenSSL::X509Ptr cert{ SSL_get_peer_certificate(m_session.get()), &X509_free };
 	if (!cert)
 	{
+		network::CertMonitor::Instance().OnRefused(m_host, nullptr, "no certificate provided by server");
 		PrintError(BString<1024>("TLS certificate verification failed for %s: no certificate provided by server."
 			" For more info visit https://nzbget.com/documentation/certificate-verification/", m_host.c_str()));
 		return false;
@@ -225,6 +254,7 @@ bool TlsSocket::ValidateCert()
 			}
 		}
 
+		network::CertMonitor::Instance().OnRefused(m_host, cert.get(), "hostname mismatch");
 		PrintError(BString<1024>("TLS certificate verification failed for %s: certificate hostname mismatch (%s)."
 			" For more info visit https://nzbget.com/documentation/certificate-verification/", m_host.c_str(), certHost));
 		return false;
