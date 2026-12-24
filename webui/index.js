@@ -228,7 +228,7 @@ $(document).ready(function()
 
 	// 4. Appearance: the settings are saved in the browser, these are the values without a saved one
 	var appearance = { Theme: 'auto', Look: 'classic', Icons: 'classic', Volumes: 'speed',
-		StripBars: 'wide', StripNumbers: 'all', StripColor: 'blue',
+		StripBars: 'wide', StripNumbers: 'all', StripColor: 'speed',
 		FilesOpen: 'running', FilesRepair: 'damage', FilesMap: 'loading', FilesSquares: 'normal', FilesReady: 'line',
 		FilesWaiting: '3', FilesPars: 'line', FilesButtons: 'mouse' };
 	var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
