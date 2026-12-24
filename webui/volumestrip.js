@@ -36,6 +36,7 @@ var VolumeStrip = (new function($)
 	var MAX_SECONDS = 3600;
 	var AVERAGE_SECONDS = 30; // for the speed, the same as in the program (StatMeter) and in the Windows tray
 	var GOOD_WIDTH = 225;     // of the graph; with less space there are fewer numbers
+	var QUOTA_WARNING = 0.9;  // the volume is orange if more than this part of the quota is used
 	// "Auto": the same colors as the speed in the Windows tray
 	var COLORS = [[240, 68, 56], [255, 154, 31], [245, 200, 30], [61, 196, 90]];
 	var LIVE_SECONDS = 120;   // in the panel
@@ -499,12 +500,12 @@ var VolumeStrip = (new function($)
 			// a fixed width, otherwise the strip would move with each change of the speed
 			addText('volume_speed', currentSpeed()).addClass('volume-strip__speed');
 		}
-		addText('stat_today', Util.formatSizeMB(sumFrom(first.today)));
+		addVolume('stat_today', sumFrom(first.today), 'DailyQuota');
 		if (!live)
 		{
 			addText('stat_this_week', Util.formatSizeMB(sumFrom(first.week)));
 		}
-		addText('stat_this_month', Util.formatSizeMB(sumFrom(first.month)));
+		addVolume('stat_this_month', sumFrom(first.month), 'MonthlyQuota');
 		if (options.StripNumbers !== 'all')
 		{
 			$StripText.children().slice(options.StripNumbers === 'one' ? 1 : 0).remove();
@@ -568,6 +569,27 @@ var VolumeStrip = (new function($)
 	function addText(name, value)
 	{
 		return $('<span>').text(I18n.translate(name) + ' ').append($('<b>').text(value)).appendTo($StripText);
+	}
+
+	// With a quota (option "DailyQuota" or "MonthlyQuota") also the quota, and as tooltip what is left of it
+	function addVolume(name, volume, option)
+	{
+		var quota = parseInt(Options.option(option)) || 0;
+		var status = Status.getStatus();
+		if (quota <= 0 || !status)
+		{
+			addText(name, Util.formatSizeMB(volume));
+			return;
+		}
+
+		// The number the program compares with the quota. The month can start at another day (option "QuotaStartDay").
+		var daily = option === 'DailyQuota';
+		var used = daily ? status.DaySizeMB : status.MonthSizeMB;
+		var otherMonth = !daily && Options.option('QuotaStartDay') !== '1';
+		addText(otherMonth ? 'stat_dialog_billing_month' : name, I18n.translate('strip_of_quota', Util.formatSizeMB(used), Util.formatSizeMB(quota)))
+			.attr('title', used >= quota ? I18n.translate('stat_quota_used_up') : I18n.translate('strip_quota_left', Util.formatSizeMB(quota - used)))
+			.toggleClass('txt-important', used >= quota)
+			.toggleClass('txt-warning', used < quota && used >= quota * QUOTA_WARNING);
 	}
 
 	function drawPanel()
