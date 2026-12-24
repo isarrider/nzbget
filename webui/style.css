@@ -1254,6 +1254,10 @@ html.has-strip {
     gap: 18px;
 }
 
+#VolumeStrip_Time {
+    opacity: 0.6;
+}
+
 #VolumeStrip_Graph {
     flex: 1;
     min-width: 0;
@@ -1547,6 +1551,24 @@ table.datatable > tbody > tr > td {
 
 .toolbox-bottom__info {
     margin-left: auto;
+}
+
+/* Setting "Lists": all records on one page, their number is to the right of the buttons (see "ALL RECORDS" in fasttable.js) */
+.all-records .toolbox-bottom,
+.all-records #MainTabContent .toolbox-length {
+    display: none;
+}
+
+.btn-toolbar > .toolbox-bottom__info {
+    float: right;
+    line-height: 28px;
+}
+
+/* as high as the rows that are not drawn */
+body .datatable tbody tr.table-space > td {
+    padding: 0;
+    border: 0;
+    background: none;
 }
 
 div.btn-group + div.toolbox-length {
