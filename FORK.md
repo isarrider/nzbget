@@ -26,6 +26,8 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Dark theme without white parts](#dark-theme-without-white-parts) | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) |
 | 🟡 | [Smaller browser icons](#smaller-browser-icons) | [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) |
 | 🟡 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
+| 🟡 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) |
+| 🟡 | [Charts without old libraries](#charts-without-old-libraries) | [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) |
 
 ## Breaking changes compared to upstream
 
@@ -73,8 +75,8 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | +4&nbsp;KB | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | – |
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | +8&nbsp;KB | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – | [↩️](#breaking-changes-compared-to-upstream) |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | – |
-| [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | −128&nbsp;KB | [#39](https://github.com/isarrider/nzbget/pull/39) | – | – |
-| [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | −16&nbsp;KB | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | −128&nbsp;KB | [#39](https://github.com/isarrider/nzbget/pull/39) | 🟡 [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) | – |
+| [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | −16&nbsp;KB | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | 🟡 [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | −68&nbsp;KB | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | – |
 | [One library for regular expressions](#one-library-for-regular-expressions) | +113&nbsp;−11,278 | +105&nbsp;KB | [#91](https://github.com/isarrider/nzbget/pull/91) | – | – |
 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – | – |
@@ -95,7 +97,7 @@ More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [f
 
 ### Branches of the upstream pull requests
 
-Each branch has only this one change on top of the upstream version:
+Each branch has only this one change on top of the upstream version, except #1151:
 
 - **#1135:** `fix/rpc-csrf-content-type`
 - **#1137:** `feature/built-in-webui`. This fork ignores the files on disk, so expect conflicts, e.g. in `daemon/remote/WebServer.cpp`, after upstream has merged it: keep the version of this fork.
@@ -107,6 +109,8 @@ Each branch has only this one change on top of the upstream version:
 - **#1147:** `bugfix/dark-theme-white-parts`
 - **#1148:** `feature/svg-favicon`
 - **#1149:** `feature/nzbdir-ignore-subdirs`
+- **#1151:** `feature/current-jquery`. It contains the change of #1152, because the old chart library does not work with a current jQuery, so #1152 has to be merged first.
+- **#1152:** `feature/charts-without-libraries`. Conflicts with #1145 in one place in `webui/index.html`.
 
 `feature/statistics-backup` (daily backup of the statistics) needs the code of #1141. It can be offered after upstream has merged that one.
 
