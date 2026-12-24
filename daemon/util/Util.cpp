@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <boost/regex.hpp>
 #include "Util.h"
+#include "build_info.h" // made during the build, see cmake/BuildInfo.cmake
 
 #ifndef WIN32
 #include <sys/resource.h>
@@ -123,6 +124,11 @@ const char* Util::FIND_CMD = "which ";
 #endif
 
 char Util::VersionRevisionBuf[100];
+
+const char* Util::BuildInfo()
+{
+	return BUILD_INFO;
+}
 
 void Util::Init()
 {

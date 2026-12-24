@@ -381,12 +381,12 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 		{
 			Daemonize();
 		}
-		info("nzbget %s daemon-mode", Util::VersionRevision());
+		info("nzbget %s daemon-mode%s%s", Util::VersionRevision(), *Util::BuildInfo() ? ", build " : "", Util::BuildInfo());
 #endif
 	}
 	else if (m_options->GetServerMode())
 	{
-		info("nzbget %s server-mode", Util::VersionRevision());
+		info("nzbget %s server-mode%s%s", Util::VersionRevision(), *Util::BuildInfo() ? ", build " : "", Util::BuildInfo());
 	}
 	else if (m_commandLineParser->GetRemoteClientMode())
 	{

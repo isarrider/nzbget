@@ -40,6 +40,18 @@ def test_statistics(nzbget, open_window):
     page.locator('#StatisticsTab .statistics__chart svg').locator('visible=true').first.wait_for()
 
 
+def test_build_is_shown(nzbget, open_window):
+    build = next(option['Value'] for option in nzbget.call('config') if option['Name'] == 'Build')
+    page = open_window(nzbget)
+    page.locator('#StatisticsTabLink').click()
+    row = page.locator('#StatusTable_Program tr[data-key=stat_build]')
+    if build:  # it is empty if the program was built without git
+        assert row.locator('td').inner_text() == build
+        assert row.locator('a').get_attribute('href').endswith('/commit/' + build.split(', ')[-1])
+    else:
+        assert not row.is_visible()
+
+
 def test_certificates(nzbget, open_window):
     page = open_window(nzbget)
     page.locator('#CertSeal').click()
