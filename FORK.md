@@ -29,7 +29,7 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) |
 | 🟡 | [Charts without old libraries](#charts-without-old-libraries) | [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) |
 | 🟡 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) |
-| 🟡 | Unused functions and texts | [#1154](https://github.com/nzbgetcom/nzbget/pull/1154) |
+| 🟡 | [Unused functions and texts](#unused-functions-and-texts) | [#1154](https://github.com/nzbgetcom/nzbget/pull/1154) |
 | 🟡 | [One library for regular expressions](#one-library-for-regular-expressions) | [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) |
 | 🟡 | [Speed in the Windows tray](#speed-in-the-windows-tray) | [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) |
 | 🟡 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) |
@@ -52,6 +52,7 @@ What works differently after changing from upstream to this fork. Everything els
 **Not breaking, but good to know:**
 
 - **NZB files:** with `NzbCleanupDisk=yes` they are deleted right after a successful download and not only with the entry in the history, so "Download again" does not work for these. The option is `no` if it is not set, but `yes` in the `nzbget.conf` that comes with NZBGet, here and in upstream.
+- **Actions in the dialog of a download** are only for this one. In upstream they are for all selected downloads if this one is selected too. For several downloads use the buttons above the list.
 - **Windows, only 64-bit:** on purpose, nobody should use a 32-bit program any more. ASLR puts a program at random addresses to make attacks harder, and with 32 bits there are too few addresses for good protection.
 
 **↩️ Going back to upstream:** change `nzbget.conf` first, otherwise upstream pauses all downloads:
@@ -78,7 +79,7 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | Change | Upstream | Kind | Lines | Size | Fork | Breaking |
 |---|---|---|---|---|---|---|
 | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | 🟡 [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) | Fix, [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
-| [Buttons stay visible](#buttons-stay-visible) | 🟡 [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) | Feature, [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +48&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
+| [Buttons stay visible](#buttons-stay-visible) | 🟡 [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) | Feature, [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | Fix | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | – |
 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | Fix | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | Fix | +79&nbsp;−6 | 0 | [#11](https://github.com/isarrider/nzbget/pull/11) | [⚠️](#breaking-changes-compared-to-upstream) |
@@ -95,6 +96,7 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | 🟡 [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) | Large | +1,079&nbsp;−110 | +8&nbsp;KB | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | [↩️](#breaking-changes-compared-to-upstream) |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | Large | +1,057&nbsp;−179 | +1,620&nbsp;KB | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [One library for regular expressions](#one-library-for-regular-expressions) | 🟡 [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) | Clean-up | +113&nbsp;−11,278 | +105&nbsp;KB | [#91](https://github.com/isarrider/nzbget/pull/91) | – |
+| [Unused functions and texts](#unused-functions-and-texts) | 🟡 [#1154](https://github.com/nzbgetcom/nzbget/pull/1154) | Clean-up | +4&nbsp;−250 | −4&nbsp;KB | [#90](https://github.com/isarrider/nzbget/pull/90) | – |
 
 ### Not offered yet
 
@@ -105,6 +107,9 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | 🟢 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Nothing, the branch is ready. It goes to the library [par2cmdline-turbo](https://github.com/nzbgetcom/par2cmdline-turbo). Solves [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
+| 🟢 | [Right day after midnight and after 2033](#right-day-after-midnight-and-after-2033) | A few lines in five files. The same bugs there | +72&nbsp;−38 | 0 | [#117](https://github.com/isarrider/nzbget/pull/117) | – |
+| 🟢 | [Adding a download during a reload](#adding-a-download-during-a-reload) | Four files. The same bug there, and adding is faster | +98&nbsp;−16 | +4&nbsp;KB | [#116](https://github.com/isarrider/nzbget/pull/116) | – |
+| 🟢 | [Small findings of the review](#small-findings-of-the-review) | Each finding is its own commit. All but one are bugs there too | +30&nbsp;−12 | 0 | [#115](https://github.com/isarrider/nzbget/pull/115) | – |
 | 🟢 | [Build number](#build-number) | Two places. The link to the commit has to point to upstream | +110&nbsp;−5 | 0 | [#106](https://github.com/isarrider/nzbget/pull/106) | – |
 | 🟡 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | The branch is ready, but needs [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) first | +362&nbsp;−22 | +4&nbsp;KB | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
 | 🟡 | [Theme "Black" for OLED, "Auto" like the system](#appearance) | Without the rest of "Appearance". Better after [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +81&nbsp;−4 | 0 | [#41](https://github.com/isarrider/nzbget/pull/41), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
@@ -115,7 +120,7 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
 | 🔴 | [Steps and result of the repair](#steps-and-result-of-the-repair) | Changes the par-check and the list, and needs a new API method | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – |
 | 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Needs "Parts of each file" and "Steps and result of the repair" first | +1,869&nbsp;−301 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114) | – |
-| 🔴 | [Strip with live graph](#strip-with-live-graph) | Needs "Status and Statistics" first. Its quota is offered: 🟡 [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | +980&nbsp;−122 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – |
+| 🔴 | [Strip with live graph](#strip-with-live-graph) | Needs "Status and Statistics" first. Its quota is offered: 🟡 [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | +1,047&nbsp;−149 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – |
 | 🔴 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | Needs the strip first, and replaces the menu in the top bar | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – |
 
 ### Only for this fork
@@ -131,9 +136,9 @@ First the changes for issues that upstream has asked for, then other fixes, then
 
 **Size:** how much larger or smaller the program became with these pull requests. Measured with the Linux version (64-bit, Release, without debug symbols), which grows in steps of 4 KB, so "0" can also be a little more or less. On Windows it can differ, for example for the regular expressions: there the old library was part of the program, on Linux it belongs to the system.
 
-The program is about 1.6 MB larger because of the built-in files. The download engine and the format of the queue files are the same as upstream.
+The program is about 1.6 MB larger because of the built-in files. The download engine is the same as upstream, except for [articles that always fail](#articles-that-always-fail-are-given-up). The format of the queue files is the same.
 
-The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`confirmcertificates`](docs/api/CONFIRMCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md).
+The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`confirmcertificates`](docs/api/CONFIRMCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md). The method `status` has some fields more, and `config` the read-only value `Build`.
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
@@ -313,6 +318,12 @@ For RSS filters, the selection of downloads by name, archives and obfuscated nam
 - **This fork:** Only Boost.Regex, which is part of Boost and needs no other files. All patterns of the program give the same results. In own patterns `\d` (a digit) works too. A pattern that would take too much time finds nothing instead of blocking the program
 - **Lines, code only:** +63 −11,278
 
+### Unused functions and texts
+
+- **Upstream:** Functions that nothing calls, texts that are shown nowhere, and code for very old browsers
+- **This fork:** Removed
+- **Lines, code only:** +4 −202
+
 ### Damaged files are checked in seconds
 
 The check of a damaged file before the repair, if the original has a block that is all zeros:
@@ -321,6 +332,29 @@ The check of a damaged file before the repair, if the original has a block that 
 - **This fork:** A few seconds, with exactly the same result, and it can be stopped at any time. The bug is in par2cmdline-turbo, so the build applies the patch `cmake/patches/par2-turbo-empty-blocks.patch`. It can go once upstream has a version with it
 - **Also:** `PostStageProgress` in the API was a random number for downloads that are not in post-processing
 - **Lines, code only:** +177 −1
+
+### Right day after midnight and after 2033
+
+Statistics for each day, and everything that uses them:
+
+- **Upstream:** The web-interface takes "today" in UTC, so in Central Europe the current day is wrong between midnight and 1:00 (2:00 in summer), and in America all days have the wrong date. From 15 January 2033 on no days are counted any more, and the daily quota does not work. From January 2038 on some dates are wrong, because they do not fit into 32 bits
+- **This fork:** The day of the calendar, and days are counted until 2063. The times in the API and in the files of the queue still have 32 bits, that has to be changed before 2038
+- **Lines, code only:** +31 −38
+
+### Adding a download during a reload
+
+Another program adds an NZB while the settings are saved or NZBGet ends:
+
+- **Upstream:** The request waits for something that does not come any more, and is killed after 5 seconds. The other program gets no answer, and the reload takes that much longer
+- **This fork:** The answer is "not added" at once, so the other program can try it again. An NZB from a web address stays in the queue. Adding a download takes about 1.5 instead of 100 ms, because NZBGet does not look every 0.1 seconds any more if it is done
+- **Lines, code only:** +79 −16
+
+### Small findings of the review
+
+- **Save button:** on phones and in narrow windows it could be clicked again while the settings are saved
+- **Threads:** at the end of a thread its object could be used for a moment after it was deleted
+- **Direct Unpack:** looked for a folder without a name, without effect
+- **Lines, code only:** +12 −11
 
 ### Build number
 
@@ -445,6 +479,22 @@ So a cache is better for an SSD if there is enough memory. More than 99% of the 
 ## Builds
 
 There are no releases of this fork. A Windows build is made with the workflow *windows build* on GitHub (*Actions* → *windows build* → *Run workflow*). It also works on `develop`. The files are not signed, because only upstream has the keys for it.
+
+## Last review
+
+25 December 2026, version [`97f62600`](https://github.com/isarrider/nzbget/commit/97f62600) with the fixes [#115](https://github.com/isarrider/nzbget/pull/115), [#116](https://github.com/isarrider/nzbget/pull/116) and [#117](https://github.com/isarrider/nzbget/pull/117):
+
+| Checked | How |
+|---|---|
+| Memory and undefined behaviour | All unit tests and all browser tests with AddressSanitizer and UndefinedBehaviorSanitizer |
+| Threads | ThreadSanitizer, with downloads, changes, API calls and reloads at the same time |
+| API | All reading methods as JSON and as XML, and the number of values in every answer |
+| Code | clang-tidy, cppcheck, and everything new since [#64](https://github.com/isarrider/nzbget/pull/64) read again |
+| Libraries | OpenSSL 3.5.10, libxml2 2.15.4, zlib 1.4 and jQuery 4.1.0 are the newest versions of their kind |
+| Speed | 1,000 downloads: the list takes 31 ms. The web-interface needs 3 to 6 % of a CPU core with a refresh every second, and its memory does not grow |
+| This file | Lines of all changes compared with the pull requests |
+
+Not fixed yet from the check of the threads: a few numbers of the post-processing are read while another thread writes them. At worst a number on the page is one second old.
 
 ## Keeping this file up to date
 
