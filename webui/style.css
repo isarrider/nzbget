@@ -1818,6 +1818,11 @@ textarea[readonly] {
     margin-top: 12px;
 }
 
+/* Buttons with the actions for a download or an item of the history */
+.dialog-actions .btn {
+    margin-bottom: 6px;
+}
+
 /* based on uneditable-input */
 
 .modal-small {

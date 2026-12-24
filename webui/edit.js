@@ -57,7 +57,6 @@ var DownloadsEditDialog = (new function($)
 		$DownloadsEdit_ParamData = $('#DownloadsEdit_ParamData');
 
 		$('#DownloadsEdit_Save').click(saveChanges);
-		$('#DownloadsEdit_Actions').click(itemActions);
 		$('#DownloadsEdit_Param, #DownloadsEdit_Log, #DownloadsEdit_File, #DownloadsEdit_Dupe').click(tabClick);
 		$('#DownloadsEdit_Back').click(backClick);
 		$('#DownloadsEdit_Category').change(categoryChange);
@@ -237,6 +236,7 @@ var DownloadsEditDialog = (new function($)
 		var postLog = group.MessageCount > 0;
 		Util.show('#DownloadsEdit_Param', postParam);
 		Util.show('#DownloadsEdit_Log', postLog);
+		fillActions();
 
 		if (group.postprocess)
 		{
@@ -387,7 +387,7 @@ var DownloadsEditDialog = (new function($)
 
 	function disableAllButtons()
 	{
-		$('#DownloadsEditDialog .modal-footer .btn').attr('disabled', 'disabled');
+		$('#DownloadsEditDialog .modal-footer .btn, #DownloadsEdit_Actions .btn').attr('disabled', 'disabled');
 		setTimeout(function()
 		{
 			$('#DownloadsEdit_Transmit').show();
@@ -396,7 +396,7 @@ var DownloadsEditDialog = (new function($)
 
 	function enableAllButtons()
 	{
-		$('#DownloadsEditDialog .modal-footer .btn').removeAttr('disabled');
+		$('#DownloadsEditDialog .modal-footer .btn, #DownloadsEdit_Actions .btn').removeAttr('disabled');
 		$('#DownloadsEdit_Transmit').hide();
 	}
 
@@ -444,15 +444,9 @@ var DownloadsEditDialog = (new function($)
 			: saveDupeKey();
 	}
 
-	function itemActions(e)
+	function fillActions()
 	{
-		e.preventDefault();
-		e.stopPropagation();
-		var elem = $('#DownloadsEdit_Actions').parent();
-
-		DownloadsActionsMenu.showPopupMenu(curGroup, 'top',
-			{ left: elem.offset().left, top: elem.offset().top - 1,
-				width: elem.width(), height: elem.height() + 2 },
+		DownloadsActionsMenu.fillButtons($('#DownloadsEdit_Actions'), curGroup,
 			function(_notification)
 			{
 				disableAllButtons();
@@ -842,6 +836,40 @@ var DownloadsEditDialog = (new function($)
 var EditUI = (new function($)
 {
 	'use strict'
+
+	// Shows the visible items of a menu with actions as buttons. "setup" prepares the menu for the item of the dialog; it is
+	// called again for every click, because the menu is also used by the list behind the dialog.
+	this.fillActionButtons = function($container, $menu, setup)
+	{
+		$container.empty();
+		$menu.find('li > a').each(function()
+		{
+			var $item = $(this);
+			if ($item.css('display') === 'none')
+			{
+				return;
+			}
+			var $button = $('<a class="btn btn-default" href="#"></a>').html($item.html());
+			if ($item.attr('target'))
+			{
+				// a link to the website of the indexer
+				$button.attr({ href: $item.attr('href'), target: $item.attr('target'), rel: 'noopener noreferrer' });
+			}
+			else
+			{
+				$button.click(function(e)
+				{
+					e.preventDefault();
+					if (!$button.attr('disabled'))
+					{
+						setup();
+						$item.trigger('click');
+					}
+				});
+			}
+			$container.append($button, ' ');
+		});
+	}
 
 	/*** TAB: SERVER STATISTICS **************************************************/
 
@@ -1590,7 +1618,6 @@ var HistoryEditDialog = (new function($)
 		$HistoryEdit_ParamData = $('#HistoryEdit_ParamData');
 
 		$('#HistoryEdit_Save').click(saveChanges);
-		$('#HistoryEdit_Actions').click(itemActions);
 		$('#HistoryEdit_Param, #HistoryEdit_Dupe, #HistoryEdit_Log').click(tabClick);
 		$('#HistoryEdit_Back').click(backClick);
 
@@ -1782,6 +1809,7 @@ var HistoryEditDialog = (new function($)
 
 		var postLog = hist.MessageCount > 0;
 		Util.show('#HistoryEdit_Log', postLog);
+		fillActions();
 
 		enableAllButtons();
 
@@ -1914,7 +1942,7 @@ var HistoryEditDialog = (new function($)
 
 	function disableAllButtons()
 	{
-		$('#HistoryEditDialog .modal-footer .btn').attr('disabled', 'disabled');
+		$('#HistoryEditDialog .modal-footer .btn, #HistoryEdit_Actions .btn').attr('disabled', 'disabled');
 		setTimeout(function()
 		{
 			$('#HistoryEdit_Transmit').show();
@@ -1923,7 +1951,7 @@ var HistoryEditDialog = (new function($)
 
 	function enableAllButtons()
 	{
-		$('#HistoryEditDialog .modal-footer .btn').removeAttr('disabled');
+		$('#HistoryEditDialog .modal-footer .btn, #HistoryEdit_Actions .btn').removeAttr('disabled');
 		$('#HistoryEdit_Transmit').hide();
 	}
 
@@ -1971,15 +1999,9 @@ var HistoryEditDialog = (new function($)
 			: saveDupeKey();
 	}
 
-	function itemActions(e)
+	function fillActions()
 	{
-		e.preventDefault();
-		e.stopPropagation();
-		var elem = $('#HistoryEdit_Actions').parent();
-
-		HistoryActionsMenu.showPopupMenu(curHist, 'top',
-			{ left: elem.offset().left, top: elem.offset().top - 1,
-				width: elem.width(), height: elem.height() + 2 },
+		HistoryActionsMenu.fillButtons($('#HistoryEdit_Actions'), curHist,
 			function(_notification, actionCallback)
 			{
 				disableAllButtons();

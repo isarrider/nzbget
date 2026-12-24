@@ -1212,10 +1212,25 @@ var DownloadsActionsMenu = (new function($)
 
 	this.showPopupMenu = function(group, anchor, rect, before, completed)
 	{
+		prepare(group, Downloads.buildContextIdList(group), before, completed);
+		Frontend.showPopupMenu($ActionsMenu, anchor, rect);
+	}
+
+	// The same actions as buttons in a dialog. They are for the item of the dialog only, also if others are selected in the
+	// list: the dialog does not show them.
+	this.fillButtons = function($container, group, before, completed)
+	{
+		var setup = function() { prepare(group, [group.NZBID], before, completed); };
+		setup();
+		EditUI.fillActionButtons($container, $ActionsMenu, setup);
+	}
+
+	function prepare(group, ids, before, completed)
+	{
 		curGroup = group;
 		beforeCallback = before;
 		completedCallback = completed;
-		editIds = Downloads.buildContextIdList(group);
+		editIds = ids;
 
 		// setup menu items
 		Util.show('#DownloadsActions_CancelPP', group.postprocess);
@@ -1234,8 +1249,6 @@ var DownloadsActionsMenu = (new function($)
 		}
 
 		DownloadsUI.buildDNZBLinks(group.Parameters, 'DownloadsActions_DNZB');
-	
-		Frontend.showPopupMenu($ActionsMenu, anchor, rect);
 	}
 
 	function itemPause(e)
