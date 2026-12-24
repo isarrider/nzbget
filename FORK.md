@@ -67,7 +67,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Lists without pages](#lists-without-pages) | +426&nbsp;−56 | +4&nbsp;KB | [#95](https://github.com/isarrider/nzbget/pull/95) | – | – |
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77) | – | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
-| [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – | – |
+| [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96) | – | – |
 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – | – |
 | [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,664&nbsp;−271 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79) | – | – |
 | [Actions as buttons](#actions-as-buttons) | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – | – |
@@ -219,7 +219,7 @@ Status of the program and data volumes:
 Next to the button "RSS Feeds":
 
 - **Upstream:** Nothing
-- **This fork:** A strip below the top bar of all pages, with the speed of each second as a graph, the current speed and the volumes. The graph shows up to one hour, as far as the page is wide enough. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button next to "RSS Feeds" (always on phones), or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "Auto", which is the default, the graph is green at full speed, by the same rule as the icon in the Windows tray
+- **This fork:** A strip below the top bar of all pages, with the speed of each second as a graph, the current speed and the volumes. The graph fills the width of the page and shows up to one hour; how much it is, is to the left of it. A bar is the average speed of the last 30 seconds, like the icon in the Windows tray, and a full bar is the full speed. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button next to "RSS Feeds" (always on phones), or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "Auto", which is the default, the graph is green at full speed, by the same rule as the icon in the Windows tray
 - **Lines, code only:** +782 −106
 
 ### Panel to pause and limit the speed
