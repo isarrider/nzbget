@@ -428,6 +428,18 @@ var FilesList = (new function($)
 			$file.attr('data-file', file.id || null).toggleClass('files-file--buttons', !!file.buttons);
 			$row.toggleClass('files-row--link', !!file.parts);
 
+			// The text is made from the parts, so it needs no place in "state".
+			var $numbers = $file.children('.files-numbers');
+			if (!file.numbers)
+			{
+				$numbers.remove();
+			}
+			else
+			{
+				$numbers = $numbers.length ? $numbers : $('<div class="files-numbers parts-legend"></div>').insertAfter($row);
+				setHtml($numbers, file.numbers);
+			}
+
 			var $map = $file.children('.parts-map');
 			if (!file.parts || !file.map)
 			{
@@ -556,6 +568,9 @@ var FilesList = (new function($)
 				I18n.translate('files_waiting'),
 			noteClass: counts.f > 0 ? 'files-failed' : bad > 0 ? 'files-bad' : '', // like the color of the parts
 			parts: parts,
+			// With a single file this is the same as the line at the top.
+			numbers: parts && parts.count > 0 && panel.group.FileCount > 1 ?
+				FileParts.legendHtml(null, counts, size / MB / parts.count, parts.count) : '',
 			map: panel.maps[key] !== undefined ? panel.maps[key] : automaticMap,
 			buttons: options.FilesButtons === 'never' ? '' : buttonsHtml(file)
 		});
