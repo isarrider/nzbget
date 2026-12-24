@@ -274,7 +274,7 @@ StateDiskFile* StateFile::BeginRead()
 		return nullptr;
 	}
 
-	char FileSignatur[128];
+	char FileSignatur[128] = ""; // stays empty if the file is empty
 	m_file.ReadLine(FileSignatur, sizeof(FileSignatur));
 	m_fileVersion = ParseFormatVersion(FileSignatur);
 	if (m_fileVersion > m_formatVersion)
