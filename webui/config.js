@@ -2498,12 +2498,12 @@ var Config = (new function($)
 
 	function showSaveBanner()
 	{
-		$('#Config_Save').attr('disabled', 'disabled');
+		$('.config-save-btn').attr('disabled', 'disabled');
 	}
 
 	function removeSaveBanner()
 	{
-		$('#Config_Save').removeAttr('disabled');
+		$('.config-save-btn').removeAttr('disabled');
 	}
 
 	function saveCompleted(result)
