@@ -2582,7 +2582,7 @@ bool DiskState::LoadVolumeStat(Servers* servers, ServerVolumes* serverVolumes, S
 			if (serverVolume)
 			{
 				serverVolume->SetCustomTime(static_cast<time_t>(customTime));
-				time_t firstDayTime = static_cast<time_t>(firstDay * 86400);
+				time_t firstDayTime = static_cast<time_t>(firstDay) * 86400;
 				serverVolume->SetCountersResetTime(firstDayTime);
 			}
 		}
