@@ -32,7 +32,8 @@
  *     1) very fast content updates;
  *     2) automatic pagination;
  *     3) search/filtering;
- *     4) drag and drop.
+ *     4) drag and drop;
+ *     5) all records on one page, only the visible ones are in the DOM (see "ALL RECORDS ON ONE PAGE").
  *
  * What makes it unique and fast?
  * The tables are designed to be updated very often (up to 10 times per second). This has two challenges:
@@ -182,6 +183,7 @@
 						maxPages: parseInt(config.maxPages),
 						pageDots: Util.parseBool(config.pageDots),
 						curPage: 1,
+						allRows: false,
 						checkedRows: {},
 						checkedCount: 0,
 						lastClickedRowID: null,
@@ -215,6 +217,8 @@
 		setPageSize : setPageSize,
 
 		setCurPage : setCurPage,
+
+		setAllRows : setAllRows,
 
 		applyFilter : function(filter)
 		{
@@ -295,7 +299,14 @@
 		updatePager(data);
 		updateInfo(data);
 		updateSelector(data);
-		updateTable(data);
+		if (data.allRows)
+		{
+			drawVisibleRows(data);
+		}
+		else
+		{
+			updateTable(data);
+		}
 	}
 
 	function refilter(data)
@@ -325,7 +336,14 @@
 	{
 		var oldTable = data.target[0];
 		var newTable = buildTBody(data);
-		updateTBody(data, oldTable, newTable);
+		if (data.allRows)
+		{
+			updateRowsByID(data, newTable);
+		}
+		else
+		{
+			updateTBody(data, oldTable, newTable);
+		}
 		updateDetails(data);
 	}
 
@@ -371,7 +389,7 @@
 			used.push(detailsRow, detailsRow.fasttableSpacer);
 		});
 
-		$('tbody > tr.table-details', data.target).each(function()
+		$('tbody > tr.table-details:not(.table-space)', data.target).each(function()
 		{
 			if (used.indexOf(this) === -1)
 			{
@@ -449,49 +467,7 @@
 
 			if (i < oldTRs.length)
 			{
-				// update existing row
-				var oldTR = oldTRs[i];
-				var oldTDs = oldTR.cells;
-				var newTDs = newTR.cells;
-
-				oldTR.className = newTR.className;
-				oldTR.fasttableID = newTR.fasttableID;
-
-				if (oldTDs.length !== newTDs.length)
-				{
-					// The number of cells can change between updates (e.g. desktop
-					// and phone layouts of NZBGet tables have different columns).
-					// The cell-by-cell diff below assumes equal counts; on a
-					// mismatch it would read past the end of newTDs. Replace the
-					// whole row content instead.
-					while (oldTR.firstChild)
-					{
-						oldTR.removeChild(oldTR.firstChild);
-					}
-					while (newTR.firstChild)
-					{
-						oldTR.appendChild(newTR.firstChild);
-					}
-				}
-				else
-				{
-					for (var j=0, n = 0; j < oldTDs.length; j++, n++)
-					{
-						var oldTD = oldTDs[j];
-						var newTD = newTDs[n];
-						if (!oldTD || !newTD)
-						{
-							break;
-						}
-						var oldHtml = oldTD.outerHTML;
-						var newHtml = newTD.outerHTML;
-						if (oldHtml !== newHtml)
-						{
-							oldTR.replaceChild(newTD, oldTD);
-							n--;
-						}
-					}
-				}
+				updateRow(oldTRs[i], newTR);
 			}
 			else
 			{
@@ -506,8 +482,61 @@
 		}
 	}
 
+	// Replaces only the cells that have changed
+	function updateRow(oldTR, newTR)
+	{
+		var oldTDs = oldTR.cells;
+		var newTDs = newTR.cells;
+
+		oldTR.className = newTR.className;
+		oldTR.fasttableID = newTR.fasttableID;
+
+		if (oldTDs.length !== newTDs.length)
+		{
+			// The number of cells can change between updates (e.g. desktop
+			// and phone layouts of NZBGet tables have different columns).
+			// The cell-by-cell diff below assumes equal counts; on a
+			// mismatch it would read past the end of newTDs. Replace the
+			// whole row content instead.
+			while (oldTR.firstChild)
+			{
+				oldTR.removeChild(oldTR.firstChild);
+			}
+			while (newTR.firstChild)
+			{
+				oldTR.appendChild(newTR.firstChild);
+			}
+		}
+		else
+		{
+			for (var j=0, n = 0; j < oldTDs.length; j++, n++)
+			{
+				var oldTD = oldTDs[j];
+				var newTD = newTDs[n];
+				if (!oldTD || !newTD)
+				{
+					break;
+				}
+				var oldHtml = oldTD.outerHTML;
+				var newHtml = newTD.outerHTML;
+				if (oldHtml !== newHtml)
+				{
+					oldTR.replaceChild(newTD, oldTD);
+					n--;
+				}
+			}
+		}
+	}
+
 	function updatePager(data)
 	{
+		if (data.allRows)
+		{
+			data.pageCount = data.filteredContent.length > 0 ? 1 : 0;
+			data.curPage = data.pageCount;
+			return; // the content of the page depends on the scroll position, see drawVisibleRows
+		}
+
 		data.pageCount = Math.ceil(data.filteredContent.length / data.pageSize);
 		if (data.curPage < 1)
 		{
@@ -672,12 +701,19 @@
 		}
 		else
 		{
-			var firstRecord = (data.curPage - 1) * data.pageSize + 1;
-			var lastRecord = firstRecord + data.pageContent.length - 1;
+			var firstRecord = data.allRows ? 1 : (data.curPage - 1) * data.pageSize + 1;
+			var lastRecord = data.allRows ? data.filteredContent.length : firstRecord + data.pageContent.length - 1;
 			var infoText = '<span data-i18n="info_showing_records" data-i18n-arg-1="' + firstRecord + '" ' +
 				'data-i18n-arg-2="' + lastRecord + '" data-i18n-arg-3="' + data.filteredContent.length + '">' +
 				'Showing records ' + firstRecord + '-' + lastRecord + ' from ' + data.filteredContent.length + '</span>';
-			if (data.filteredContent.length != data.content.length)
+			if (data.allRows)
+			{
+				var isAll = data.filteredContent.length === data.content.length;
+				infoText = '<span data-i18n="' + (isAll ? 'info_all_records' : 'info_some_records') + '" data-i18n-arg-1="' +
+					data.filteredContent.length + '" data-i18n-arg-2="' + data.content.length + '">' + (isAll ? 'All' : 'Filtered') +
+					' records (' + data.filteredContent.length + ' / ' + data.content.length + ')</span>';
+			}
+			else if (data.filteredContent.length != data.content.length)
 			{
 				infoText += ' <span data-i18n="info_filtered_total" data-i18n-arg-1="' + data.content.length + '">' +
 					'filtered (total ' + data.content.length + ')</span>';
@@ -707,7 +743,8 @@
 		data.pageCheckedCount = 0;
 		if (data.checkedCount > 0 && data.filteredContent.length > 0)
 		{
-			for (var i = (data.curPage - 1) * data.pageSize; i < Math.min(data.curPage * data.pageSize, data.filteredContent.length); i++)
+			var pageSize = data.allRows ? data.filteredContent.length : data.pageSize;
+			for (var i = (data.curPage - 1) * pageSize; i < Math.min(data.curPage * pageSize, data.filteredContent.length); i++)
 			{
 				data.pageCheckedCount += data.checkedRows[data.filteredContent[i].id] ? 1 : 0;
 			}
@@ -949,6 +986,275 @@
 		}
 	}
 
+	//*************** ALL RECORDS ON ONE PAGE
+
+	/*
+	 * Drawing 10,000 rows takes seconds, and that again with each change. So only the rows on the screen and those of one
+	 * more screen above and below are in the table. Two empty rows, one before and one after them, are as high as all the
+	 * other ones, so the scroll bar is as with all rows. While scrolling the rows are exchanged.
+	 *
+	 * The height of a row is known after it was drawn. Until then the average of the first rows drawn is used. If that is
+	 * not exact the browser keeps the visible rows in place ("scroll anchoring").
+	 */
+
+	var MAX_ROWS_FOR_DRAG = 3000; // to draw while a row is moved, more would take too long
+	var DEFAULT_ROW_HEIGHT = 30;
+
+	function setAllRows(allRows)
+	{
+		var data = $(this).data('fasttable');
+		if (data.allRows === allRows)
+		{
+			return;
+		}
+		data.allRows = allRows;
+		data.curPage = 1;
+		data.drawn = null;
+		forgetHeights(data);
+
+		// In a wide window the tab is scrolled and not the page. This event does not bubble, so it is caught on its way down.
+		data.onScroll = data.onScroll || function()
+		{
+			var scroller = scrollerOf(data);
+			data.atEnd = scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight > scroller.scrollHeight - 3;
+			scrolled(data);
+		};
+		data.sizeObserver = data.sizeObserver || new ResizeObserver(function()
+		{
+			// The end moves if rows are higher than expected or if their details are loaded.
+			if (data.atEnd && !data.dragging && data.target.is(':visible'))
+			{
+				scrollerOf(data).scrollTop = scrollerOf(data).scrollHeight;
+			}
+			scrolled(data);
+		});
+		document.removeEventListener('scroll', data.onScroll, true);
+		data.sizeObserver.disconnect();
+		if (allRows)
+		{
+			document.addEventListener('scroll', data.onScroll, { capture: true, passive: true });
+			data.sizeObserver.observe(data.target[0]); // also when the tab with the table is opened
+
+			// Two rows above, the second one is never visible: so the stripes of the table stay as they are.
+			data.spaceAbove = $('<tr class="table-details table-space"><td></td></tr><tr class="table-details table-space table-details-spacer"></tr>');
+			data.spaceBelow = $('<tr class="table-details table-space"><td></td></tr>');
+		}
+		else if (data.spaceAbove)
+		{
+			data.spaceAbove.remove();
+			data.spaceBelow.remove();
+		}
+
+		if (data.content)
+		{
+			refresh(data);
+		}
+	}
+
+	// In a wide window the tab is scrolled, on phones the page.
+	function scrollerOf(data)
+	{
+		var tab = data.target.closest('.tab-pane')[0];
+		return tab && tab.scrollHeight > tab.clientHeight && $(tab).css('overflow-y') !== 'visible' ? tab : document.scrollingElement;
+	}
+
+	function forgetHeights(data)
+	{
+		data.heights = new Map(); // by ID of the record, with its details
+		data.rowHeight = null;    // for the other ones
+	}
+
+	function scrolled(data)
+	{
+		if (data.scrollRequest || !data.content || data.dragging)
+		{
+			return;
+		}
+		data.scrollRequest = requestAnimationFrame(function()
+		{
+			data.scrollRequest = null;
+			if (!data.allRows || data.dragging || !data.target.is(':visible'))
+			{
+				return;
+			}
+			checkLayout(data);
+			// Half a screen more than visible, so that it is drawn before the end of the rows can be seen.
+			var needed = rowsOnScreen(data, 0.5);
+			if (!data.drawn || needed.from < data.drawn.from || needed.to > data.drawn.to)
+			{
+				drawVisibleRows(data);
+			}
+		});
+	}
+
+	// With another width texts have other line breaks, and on phones a row looks different.
+	function checkLayout(data)
+	{
+		var layout = data.target[0].offsetWidth + ($('body').hasClass('phone') ? ' phone' : '');
+		if (data.layout !== layout && data.target.is(':visible'))
+		{
+			data.layout = layout;
+			forgetHeights(data);
+			data.drawn = null;
+		}
+	}
+
+	// Index of the first row and of the one after the last row for the visible part of the page, with "more" screens above
+	// and below, and the height of all rows before and after them
+	function rowsOnScreen(data, more)
+	{
+		var rows = data.filteredContent;
+		var screen = window.innerHeight;
+		var top = -$('tbody', data.target)[0].getBoundingClientRect().top; // of the visible part, from the first row
+		var result = { from: 0, to: rows.length, above: 0, below: 0 };
+		var found = false;
+		var y = 0;
+		for (var i = 0; i < rows.length; i++)
+		{
+			var height = data.heights.get(rows[i].id) || data.rowHeight || DEFAULT_ROW_HEIGHT;
+			if (!found && y + height > top - screen * more)
+			{
+				found = true;
+				result.from = i;
+				result.above = y;
+			}
+			if (found && result.to === rows.length && y > top + screen * (1 + more))
+			{
+				result.to = i;
+				result.below = -y;
+			}
+			y += height;
+		}
+		if (!found) // the list became shorter, so the page is still scrolled to a place below it
+		{
+			return { from: 0, to: Math.min(rows.length, 100), above: 0, below: 0 };
+		}
+		result.below = result.to < rows.length ? result.below + y : 0;
+		return result;
+	}
+
+	function drawVisibleRows(data)
+	{
+		checkLayout(data);
+		var all = data.dragging && data.filteredContent.length <= MAX_ROWS_FOR_DRAG;
+		var range = all ? { from: 0, to: data.filteredContent.length, above: 0, below: 0 } : rowsOnScreen(data, 1);
+		data.pageContent = data.filteredContent.slice(range.from, range.to);
+		updateTable(data);
+
+		var body = $('tbody', data.target);
+		body.prepend(data.spaceAbove);
+		body.append(data.spaceBelow);
+		setSpace(data, data.spaceAbove, range.above);
+		setSpace(data, data.spaceBelow, range.below);
+		data.drawn = range;
+
+		if (data.target.is(':visible'))
+		{
+			measureRows(data);
+		}
+	}
+
+	function setSpace(data, $rows, height)
+	{
+		var row = $rows[0];
+		row.style.display = height > 0 ? '' : 'none';
+		row.cells[0].colSpan = $('thead > tr:first', data.target)[0].cells.length;
+		row.cells[0].style.height = height + 'px';
+	}
+
+	function measureRows(data)
+	{
+		if (data.heights.size > data.content.length * 2 + 1000)
+		{
+			data.heights.clear(); // mostly records that do not exist anymore
+		}
+
+		var rows = recordRows(data);
+		var tops = rows.map(function() { return this.getBoundingClientRect().top; }).get();
+		if (rows.length > 0)
+		{
+			var last = detailsOf(rows.last()).addBack().last()[0];
+			// The second row of the details is not displayed, its position would be 0.
+			last = $(last).hasClass('table-details-spacer') ? last.previousSibling : last;
+			tops.push(last.getBoundingClientRect().bottom);
+		}
+		for (var i = 0; i < rows.length; i++)
+		{
+			data.heights.set(rows[i].fasttableID, tops[i + 1] - tops[i]);
+		}
+		if (!data.rowHeight && rows.length > 0)
+		{
+			data.rowHeight = (tops[rows.length] - tops[0]) / rows.length;
+			var range = rowsOnScreen(data, 1);
+			setSpace(data, data.spaceBelow, range.to < data.drawn.to ? heightAfter(data, data.drawn.to) : range.below);
+			scrolled(data); // draws again if the first rows were lower than expected
+		}
+	}
+
+	function heightAfter(data, index)
+	{
+		var height = 0;
+		for (var i = index; i < data.filteredContent.length; i++)
+		{
+			height += data.heights.get(data.filteredContent[i].id) || data.rowHeight;
+		}
+		return height;
+	}
+
+	// Like updateTBody, but a record keeps its row when it moves up or down in the table. While scrolling most of the rows
+	// stay, so only the new ones have to be added.
+	function updateRowsByID(data, newTable)
+	{
+		var body = $('tbody', data.target)[0];
+		var newTRs = $.makeArray(newTable.rows);
+		var wanted = new Set(newTRs.map(function(row) { return row.fasttableID; }));
+		var existing = new Map();
+		recordRows(data).each(function()
+		{
+			if (wanted.has(this.fasttableID) && !existing.has(this.fasttableID))
+			{
+				existing.set(this.fasttableID, this);
+			}
+			else
+			{
+				body.removeChild(this);
+			}
+		});
+
+		var next = recordRows(data)[0] || null;
+		newTRs.forEach(function(newTR)
+		{
+			var row = existing.get(newTR.fasttableID);
+			if (row)
+			{
+				updateRow(row, newTR);
+			}
+			else
+			{
+				row = newTR;
+			}
+
+			if (row === next)
+			{
+				do
+				{
+					next = next.nextSibling;
+				}
+				while (next && $(next).hasClass('table-details'));
+			}
+			else
+			{
+				body.insertBefore(row, next);
+			}
+		});
+	}
+
+	// The rows below the row of a record that belong to it
+	function detailsOf($row)
+	{
+		return $row.nextUntil(':not(.table-details), .table-space');
+	}
+
 	//*************** DRAG-N-DROP
 
 	function initDragDrop(data)
@@ -1071,10 +1377,14 @@
 		data.dragging = true;
 		data.cancelDrag = false;
 
+		if (data.allRows)
+		{
+			drawVisibleRows(data); // draws all of them, because the row can be dropped anywhere
+		}
 		buildDragBox(data);
 		data.config.dragBox.css('display', 'block');
 		data.dragRow.addClass('drag-source');
-		data.dragRow.nextUntil(':not(.table-details)').detach(); // shown again after the drop
+		detailsOf(data.dragRow).detach(); // shown again after the drop
 		$('html').addClass('drag-progress');
 		data.oldOverflowX = $('body').css('overflow-x');
 		$('body').css('overflow-x', 'hidden');
@@ -1130,7 +1440,7 @@
 					(dt + dh > rt + rh && i === rows.length - 1))
 				{
 					data.dropAfter = true;
-					row.nextUntil(':not(.table-details)').addBack().last().after(data.dragRow);
+					detailsOf(row).addBack().last().after(data.dragRow);
 					data.dropId = row[0].fasttableID;
 					break;
 				}
@@ -1146,14 +1456,14 @@
 
 	function autoScroll(data, x, y)
 	{
-		// works properly only if the table lays directly on the page (not in another scrollable div)
+		var scroller = $(scrollerOf(data));
 
 		data.scrollStep = (y > $(window).height() - 20 ? 1 : y < 20 ? -1 : 0) * 5;
 		if (data.scrollStep !== 0 && !data.scrollTimer)
 		{
 			var scroll = function()
 			{
-				$(document).scrollTop($(document).scrollTop() + data.scrollStep);
+				scroller.scrollTop(scroller.scrollTop() + data.scrollStep);
 				updateDrag(data, x, y + data.scrollStep);
 				data.scrollTimer = data.scrollStep == 0 ? null : setTimeout(scroll, 10);
 			}

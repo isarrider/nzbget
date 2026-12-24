@@ -64,6 +64,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | [↩️](#breaking-changes-compared-to-upstream) |
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – | – |
 | [Appearance](#appearance) | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – | – |
+| [Lists without pages](#lists-without-pages) | +426&nbsp;−56 | +4&nbsp;KB | [#95](https://github.com/isarrider/nzbget/pull/95) | – | – |
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77) | – | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – | – |
@@ -189,6 +190,14 @@ Settings for the web-interface, in the menu at the top right. They are saved in 
 - **Upstream:** Theme light or dark
 - **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
 - **Lines, code only:** +794 −102
+
+### Lists without pages
+
+Downloads, history and messages:
+
+- **Upstream:** Pages with 5 to 100 records, 1,000 for messages. Drawing 10,000 messages at once would take about 2 seconds, with each new message
+- **This fork:** With the setting "Lists" in the appearance menu all records are on one page, and their number is next to the buttons. Only the rows on the screen and some above and below really exist, so it takes about 0.02 seconds, no matter how many there are. Because of that the search of the browser finds only those rows, the search box of NZBGet finds all. How many messages there are depends on the option `LogBuffer`. Pages are still the default
+- **Lines, code only:** +426 −56
 
 ### Remaining time in the browser tab
 

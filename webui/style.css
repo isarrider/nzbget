@@ -1549,6 +1549,24 @@ table.datatable > tbody > tr > td {
     margin-left: auto;
 }
 
+/* Setting "Lists": all records on one page, their number is to the right of the buttons (see "ALL RECORDS" in fasttable.js) */
+.all-records .toolbox-bottom,
+.all-records #MainTabContent .toolbox-length {
+    display: none;
+}
+
+.btn-toolbar > .toolbox-bottom__info {
+    float: right;
+    line-height: 28px;
+}
+
+/* as high as the rows that are not drawn */
+body .datatable tbody tr.table-space > td {
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
 div.btn-group + div.toolbox-length {
     margin-left: 10px;
 }
