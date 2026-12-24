@@ -131,11 +131,50 @@ var RepairView = (new function($)
 		}
 		if (spare >= 0)
 		{
-			return '<b class="repair-ok">✓ ' + I18n.translate('repair_enough', spare) + '</b><br>' + details;
+			return '<b class="repair-ok">✓ ' + I18n.translate('repair_enough', spare) + '</b><br>' + details + needsHtml(info);
 		}
 		var possible = -spare <= info.MoreRepairBlocks;
 		return '<b class="' + (possible ? 'repair-wait' : 'repair-bad') + '">' +
 			I18n.translate(possible ? 'repair_loading_more' : 'repair_not_enough', -spare) + '</b><br>' + details;
+	};
+
+	// What the repair needs, known as soon as the check is finished
+	function needsHtml(info)
+	{
+		if (!info.Passes)
+		{
+			return '';
+		}
+		return '<br>' + I18n.translate('repair_needs', Util.formatSizeMB(info.MemoryMB), info.Threads) + ', ' +
+			(info.Passes === 1 ? I18n.translate('repair_one_pass') : I18n.translate('repair_passes', info.Passes)) +
+			(info.Passes > info.BestPasses ? '. <span class="repair-wait">' + I18n.translate(info.BestPasses === 1 ? 'repair_tip_one' :
+				'repair_tip', info.BestMemoryMB, info.BestPasses) + '</span>' : '');
+	}
+
+	// What NZBGet uses during the repair. "last" is the answer of the API method before this one.
+	this.usage = function(group, info, last)
+	{
+		if (group.Status !== 'REPAIRING' || !info || !info.Passes)
+		{
+			return '';
+		}
+		var texts = [];
+		var clock = last ? info.ClockMs - last.ClockMs : 0;
+		if (clock > 0 && info.CpuTimeMs >= last.CpuTimeMs)
+		{
+			var cores = (info.CpuTimeMs - last.CpuTimeMs) / clock;
+			texts.push(I18n.translate('repair_cpu', Math.round(cores * 100 / info.CpuCores), cores.toFixed(1), info.CpuCores));
+		}
+		if (info.ProcessMemoryMB > 0)
+		{
+			texts.push(I18n.translate('repair_memory', Util.formatSizeMB(info.ProcessMemoryMB)));
+		}
+		if (info.Passes > 1)
+		{
+			var pass = Math.min(Math.floor(group.PostStageProgress / 1000 * info.Passes) + 1, info.Passes);
+			texts.push(I18n.translate('repair_pass', pass, info.Passes));
+		}
+		return texts.join(' · ');
 	};
 
 	function sizeText(info, blocks)

@@ -279,7 +279,11 @@ var FilesList = (new function($)
 		var calls = [];
 		if (RepairView.isActive(panel.group))
 		{
-			calls.push(['repairinfo', [panel.id], function(info) { panel.repair = info; }]);
+			calls.push(['repairinfo', [panel.id], function(info)
+			{
+				panel.usage = RepairView.usage(panel.group, info, panel.repair);
+				panel.repair = info;
+			}]);
 		}
 		else
 		{
@@ -584,6 +588,10 @@ var FilesList = (new function($)
 		setHtml($head, RepairView.steps(panel.group, info && info.Repaired));
 
 		var lines = [line(panel, 'summary', RepairView.summary(info))];
+		if (panel.usage)
+		{
+			lines.push(line(panel, 'usage', panel.usage));
+		}
 		if (info && info.TotalFiles > 0)
 		{
 			var damaged = info.DamagedFiles.slice();
