@@ -508,7 +508,9 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     height: 50px;
     cursor: pointer;
     pointer-events: none;
-    animation: play-rotate 1s linear infinite;
+    /* 24 pictures per second as in a film. Without steps the browser draws it 60 to 144 times, which takes much more CPU. */
+    animation: play-rotate 1s steps(24) infinite;
+    will-change: transform;
 }
 
 #PlayAnimation.play {
