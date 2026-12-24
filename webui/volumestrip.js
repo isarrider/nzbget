@@ -37,7 +37,7 @@ var VolumeStrip = (new function($)
 	var MIN_WIDTH = 70;       // of the graph; with less space the button is used
 	var GOOD_WIDTH = 225;     // with less space there are fewer numbers
 	// "By height": the same colors as the speed in the Windows tray
-	var COLORS = [[74, 168, 255], [61, 196, 90], [255, 154, 31]];
+	var COLORS = [[240, 68, 56], [255, 154, 31], [245, 200, 30], [61, 196, 90]];
 	var LIVE_SECONDS = 120;   // in the panel
 	var STRIP_HEIGHT = 18;
 	var PANEL_HEIGHT = 96;
@@ -332,7 +332,8 @@ var VolumeStrip = (new function($)
 			var barHeight = bar.size === null ? 0 : highest > 0 ? Math.max(bar.size / highest * height, 1) : 1;
 			var x = (index * step).toFixed(2);
 			var now = index === bars.length - 1 && !bar.live;
-			var color = options.StripColor === 'speed' && highest > 0 ? ' style="fill:' + colorOf(bar.size / highest) + '"' : '';
+			var color = options.StripColor === 'speed' && highest > 0 ?
+				' style="fill:' + (bar.size > 0 ? colorOf(bar.size / highest) : '#999') + '"' : '';
 			svg += '<rect class="volume-bar' + (now ? ' volume-bar--now' : '') + '"' + color + ' x="' + x + '" y="' +
 				(height - barHeight).toFixed(2) + '" width="' + Math.max(step - gap, 1).toFixed(2) + '" height="' +
 				barHeight.toFixed(2) + '"></rect>';
@@ -345,13 +346,15 @@ var VolumeStrip = (new function($)
 		return svg + '</svg>';
 	}
 
-	// 0 is blue, 0.5 green and 1 orange
+	// From red (0) through orange and yellow to green (1)
 	function colorOf(part)
 	{
-		var from = COLORS[part < 0.5 ? 0 : 1];
-		var to = COLORS[part < 0.5 ? 1 : 2];
-		var share = part < 0.5 ? part * 2 : part * 2 - 1;
-		return 'rgb(' + from.map(function(value, i) { return Math.round(value + (to[i] - value) * share); }).join(',') + ')';
+		var position = part * (COLORS.length - 1);
+		var step = Math.min(Math.floor(position), COLORS.length - 2);
+		return 'rgb(' + COLORS[step].map(function(value, i)
+		{
+			return Math.round(value + (COLORS[step + 1][i] - value) * (position - step));
+		}).join(',') + ')';
 	}
 
 	function currentSpeed()

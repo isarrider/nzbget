@@ -20,6 +20,7 @@
 #include "SpeedIcon.h"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 namespace SpeedIcon
@@ -40,6 +41,8 @@ constexpr uint32_t BLUE = 0xFF4AA8FF;
 constexpr uint32_t GREEN = 0xFF3DDC64;
 constexpr uint32_t ORANGE = 0xFFFF9A1F;
 constexpr uint32_t WHITE = 0xFFFFFFFF;
+constexpr uint32_t RED = 0xFFF04438;
+constexpr uint32_t YELLOW = 0xFFFFD829;
 
 class Canvas
 {
@@ -268,8 +271,15 @@ uint32_t PickColor(Color color, int64_t speed, int64_t fullSpeed)
 		case Color::BySpeed:
 			break;
 	}
-	const double part = Part(speed, fullSpeed);
-	return part < 0.5 ? Mix(BLUE, GREEN, part * 2) : Mix(GREEN, ORANGE, part * 2 - 1);
+	if (speed <= 0)
+	{
+		return ARROW_IDLE;
+	}
+	// Mixed directly, orange and green would be a dull olive in the middle.
+	static constexpr uint32_t SCALE[] = {RED, ORANGE, YELLOW, GREEN};
+	const double position = Part(speed, fullSpeed) * (std::size(SCALE) - 1);
+	const size_t step = std::min(static_cast<size_t>(position), std::size(SCALE) - 2);
+	return Mix(SCALE[step], SCALE[step + 1], position - static_cast<double>(step));
 }
 
 Pixels Draw(const Settings& settings, int size, const std::vector<int64_t>& speeds, int64_t fullSpeed, State state)

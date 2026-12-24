@@ -71,7 +71,7 @@ Pixels Draw(const Settings& settings, int size, const std::vector<int64_t>& spee
 /// The number on the icon in MB/s, at most three digits: "0", "0.4", "7.5", "36", "112", "999".
 std::string FormatNumber(int64_t speed);
 
-/// Color of a speed: blue if slow, green in the middle, orange at full speed.
+/// Color of a speed: red if slow, then orange and yellow, green at full speed. Without a download it is gray.
 uint32_t PickColor(Color color, int64_t speed, int64_t fullSpeed);
 }
 

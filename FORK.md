@@ -182,7 +182,7 @@ Page "New options" in the settings:
 ### Speed in the Windows tray
 
 - **Upstream:** One icon for the state
-- **This fork:** Also the speed: as a graph, a bar, a number or inside the arrow, in a color that depends on the speed or a fixed one. The icons, the kind and the color are options in the settings, section "Windows tray icon" (`TrayIcons`, `TraySpeedStyle`, `TraySpeedColor`)
+- **This fork:** Also the speed: as a graph, a bar, a number or inside the arrow, in a color that depends on the speed (red if slow, then orange and yellow, green at full speed) or a fixed one. The icons, the kind and the color are options in the settings, section "Windows tray icon" (`TrayIcons`, `TraySpeedStyle`, `TraySpeedColor`)
 - **Lines, code only:** +685 −16
 
 ### Dark theme without white parts
