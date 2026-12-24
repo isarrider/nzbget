@@ -177,7 +177,7 @@ Icons, logo and download animation in the web-interface:
 Settings for the web-interface, in the menu at the top right. They are saved in the browser:
 
 - **Upstream:** Theme light or dark
-- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), table rows (compact or roomy), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
+- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
 - **Lines, code only:** +794 −102
 
 ### Remaining time in the browser tab
