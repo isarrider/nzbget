@@ -119,7 +119,7 @@
     "description": "Button for the theme that follows the system"
   },
   "theme_auto_title": {
-    "message": "Same as the system",
+    "message": "Same as the system: light or black",
     "description": "Title for the theme button Auto"
   },
   "menu_appearance": {
