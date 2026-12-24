@@ -71,6 +71,10 @@
     --top-active: #1f1f1f;
 }
 
+html.modern {
+    --page-background: var(--page);
+}
+
 .modern body {
     background-color: var(--page);
     color: var(--text);

@@ -835,9 +835,9 @@ var Frontend = (new function($)
 		else
 		{
 			$('#RefreshBlock').appendTo($('#RefreshBlockDesktop'));
-			$('#DownloadsRecordsPerPageBlock').appendTo($('#DownloadsTableTopBlock'));
-			$('#HistoryRecordsPerPageBlock').appendTo($('#HistoryTableTopBlock'));
-			$('#MessagesRecordsPerPageBlock').appendTo($('#MessagesTableTopBlock'));
+			$('#DownloadsRecordsPerPageBlock').prependTo($('#DownloadsTableBottomBlock'));
+			$('#HistoryRecordsPerPageBlock').prependTo($('#HistoryTableBottomBlock'));
+			$('#MessagesRecordsPerPageBlock').prependTo($('#MessagesTableBottomBlock'));
 		}
 
 		if (initialized && !firstLoad)

@@ -290,21 +290,18 @@ select {
 	text-transform: uppercase;
 }
 
-.volume-bar {
-	fill: #5aa9ff;
+.dark-theme {
+	--page-background: #333;
+	--volume-bar: #5aa9ff;
+	--volume-bar-now: #ff9a1f;
 }
 
 #VolumePanel_More {
 	color: #5aa9ff;
 }
 
-.strip-color-green .volume-bar {
-	fill: #4fc25f;
-}
-
-.volume-bar--now,
-.strip-color-green .volume-bar--now {
-	fill: #ff9a1f;
+.dark-theme .strip-color-green {
+	--volume-bar: #4fc25f;
 }
 
 .search-caret-button .caret {
@@ -738,6 +735,10 @@ html.auth-checking #AuthSpinner .material-icon {
  * Theme "Black": the dark theme with black areas, because the pixels of OLED screens are off there.
  * index.js sets the class "black-theme" at <html>. The colors for the look "Modern" are in modern.css.
  */
+.black-theme {
+	--page-background: #000;
+}
+
 .black-theme body,
 .black-theme .navbar-inner,
 .black-theme .navbar .nav .active > a,

@@ -988,27 +988,59 @@ ul.dropdown-menu > li > a > i {
     text-align: center;
 }
 
-/* BEGIN: Downloaded volumes next to the button "RSS Feeds" */
+/* BEGIN: Downloaded volumes, as a strip below the top bar or as a button next to "RSS Feeds" */
+:root {
+    --strip-height: 0px;
+    --page-background: #fff;
+    --volume-bar: #2f7fd1;
+    --volume-bar-now: #f0920f;
+}
+
+html.has-strip {
+    --strip-height: 33px;
+}
+
+#StripRow {
+    height: 32px;
+    border-bottom: 1px solid rgba(128, 136, 150, 0.35);
+}
+
 #VolumeStrip,
-.volume-block--strip #VolumeButton {
+#StripRow #VolumeButton {
     display: none;
 }
 
-.volume-block--strip {
-    float: right;
+#StripRow #VolumeBlock {
+    display: block;
+    float: none;
+    margin: 0;
 }
 
-.volume-block--strip #VolumeStrip {
-    display: inline-flex;
+#StripRow #VolumeStrip {
+    display: flex;
     align-items: center;
-    gap: 14px;
-    white-space: nowrap;
+    gap: 18px;
+    width: 100%;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
     font-size: 12px;
+    white-space: nowrap;
 }
 
 #VolumeStrip_Text {
     display: inline-flex;
-    gap: 14px;
+    gap: 18px;
+}
+
+#VolumeStrip_Graph {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    line-height: 0;
 }
 
 .volume-strip__speed b {
@@ -1017,22 +1049,20 @@ ul.dropdown-menu > li > a > i {
     text-align: right;
 }
 
-#VolumeStrip svg,
 #VolumePanel svg {
     display: block;
 }
 
 .volume-bar {
-    fill: #2f7fd1;
+    fill: var(--volume-bar);
 }
 
-.strip-color-green .volume-bar {
-    fill: #3f9d4b;
+.strip-color-green {
+    --volume-bar: #3f9d4b;
 }
 
-.volume-bar--now,
-.strip-color-green .volume-bar--now {
-    fill: #f0920f;
+.volume-bar--now {
+    fill: var(--volume-bar-now);
 }
 
 .volume-bar--hover {
@@ -1112,6 +1142,11 @@ ul.dropdown-menu > li > a > i {
 
 .phone #VolumeBlock {
     position: static;
+}
+
+#StripRow #VolumePanel {
+    left: 0;
+    right: auto;
 }
 
 .phone #VolumePanel {
@@ -1260,9 +1295,31 @@ table.datatable > tbody > tr > td {
     overflow: visible; /* fix problem with dropdown menus */
 }
 
-/* top toolbox (length-combo and pager) for tables */
-.toolbox-top {
-    margin-bottom: 8px;
+/* Line below a table: rows per page, pages, number of rows. It stays at the lower edge of the window if the table is longer. */
+.toolbox-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    padding: 10px 0;
+    background-color: var(--page-background);
+}
+
+.toolbox-bottom .pagination ul,
+.toolbox-bottom select {
+    margin: 0;
+}
+
+.toolbox-bottom .pagination {
+    height: auto;
+    line-height: 0;
+}
+
+.toolbox-bottom__info {
+    margin-left: auto;
 }
 
 div.btn-group + div.toolbox-length {
@@ -2494,7 +2551,7 @@ body.phone #DownloadsTable tbody tr.table-details > td {
 #StatisticsTab,
 #MessagesTab,
 .config__container {
-    height: calc(100vh - 55px);
+    height: calc(100vh - 55px - var(--strip-height));
     padding-top: 15px;
 }
 
@@ -2540,7 +2597,7 @@ body.phone #DownloadsTable tbody tr.table-details > td {
     #StatisticsTab,
     #MessagesTab,
     .config__container {
-        height: calc(100vh - 90px);
+        height: calc(100vh - 90px - var(--strip-height));
         padding-top: 7px;
     }
 }
@@ -3090,7 +3147,7 @@ body.phone,
 
 /* SECTION MARGINGS */
 .phone .section-toolbar,
-.phone .toolbox-top,
+.phone .toolbox-bottom,
 .phone .toolbox-info,
 .phone #ConfigTabData {
     padding-left: 5px;
@@ -3124,9 +3181,9 @@ body.phone,
     margin-bottom: 0;
 }
 
-.phone .toolbox-top {
-    margin-top: 0;
-    margin-bottom: 8px;
+.phone .toolbox-bottom {
+    position: static;
+    justify-content: center;
 }
 
 /* NAVBAR */
@@ -3280,7 +3337,8 @@ body.phone,
 }
 
 /* PAGER */
-.phone .toolbox-info div {
+.phone .toolbox-info div,
+.phone .toolbox-bottom__info {
     float: none;
     width: 100%;
     text-align: center;
