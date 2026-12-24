@@ -326,6 +326,58 @@
 		var oldTable = data.target[0];
 		var newTable = buildTBody(data);
 		updateTBody(data, oldTable, newTable);
+		updateDetails(data);
+	}
+
+	// Rows of records, without header and without details
+	function recordRows(data)
+	{
+		return $('tbody > tr', data.target).not('.table-details');
+	}
+
+	// With "detailsCallback" a record can have an element below its row, over the full width of the table. The callback
+	// returns the element or null. It has to return the same element each time: it stays where it is as long as the order of
+	// the rows does not change, so clicks, selected text and canvas elements in it survive a refresh.
+	function updateDetails(data)
+	{
+		if (!data.config.detailsCallback)
+		{
+			return;
+		}
+
+		var used = [];
+		recordRows(data).each(function(i, row)
+		{
+			var item = data.pageContent[i];
+			var details = item ? data.config.detailsCallback(item) : null;
+			if (!details)
+			{
+				return;
+			}
+
+			var detailsRow = $(details).closest('tr.table-details')[0];
+			if (!detailsRow)
+			{
+				detailsRow = $('<tr class="table-details"><td></td></tr>')[0];
+				$(detailsRow.cells[0]).append(details);
+				// Never visible. With two more rows the stripes of the table stay as they are.
+				detailsRow.fasttableSpacer = $('<tr class="table-details table-details-spacer"></tr>')[0];
+			}
+			detailsRow.cells[0].colSpan = row.cells.length;
+			if (row.nextSibling !== detailsRow)
+			{
+				$(row).after(detailsRow, detailsRow.fasttableSpacer);
+			}
+			used.push(detailsRow, detailsRow.fasttableSpacer);
+		});
+
+		$('tbody > tr.table-details', data.target).each(function()
+		{
+			if (used.indexOf(this) === -1)
+			{
+				$(this).detach(); // not "remove", the element can be used again
+			}
+		});
 	}
 
 	function buildTBody(data)
@@ -387,21 +439,18 @@
 
 	function updateTBody(data, oldTable, newTable)
 	{
-		var headerRows = $('thead > tr', oldTable).length;
-		var oldTRs = oldTable.rows;
-		var newTRs = newTable.rows;
+		var oldTRs = recordRows(data).get();
+		var newTRs = $.makeArray(newTable.rows);
 		var oldTBody = $('tbody', oldTable)[0];
-		var oldTRsLength = oldTRs.length - headerRows; // evlt. skip header row
-		var newTRsLength = newTRs.length;
 
-		for (var i=0; i < newTRs.length; )
+		for (var i=0; i < newTRs.length; i++)
 		{
 			var newTR = newTRs[i];
 
-			if (i < oldTRsLength)
+			if (i < oldTRs.length)
 			{
 				// update existing row
-				var oldTR = oldTRs[i + headerRows]; // evlt. skip header row
+				var oldTR = oldTRs[i];
 				var oldTDs = oldTR.cells;
 				var newTDs = newTR.cells;
 
@@ -443,7 +492,6 @@
 						}
 					}
 				}
-				i++;
 			}
 			else
 			{
@@ -452,10 +500,9 @@
 			}
 		}
 
-		var maxTRs = newTRsLength + headerRows; // evlt. skip header row;
-		while (oldTRs.length > maxTRs)
+		for (var k = newTRs.length; k < oldTRs.length; k++)
 		{
-			oldTable.deleteRow(oldTRs.length - 1);
+			oldTBody.removeChild(oldTRs[k]);
 		}
 	}
 
@@ -754,7 +801,7 @@
 	function itemCheckClick(data, event)
 	{
 		var checkmark = $(event.target).hasClass('check');
-		if (data.dragging || (!checkmark && !data.config.rowSelect))
+		if (data.dragging || (!checkmark && !data.config.rowSelect) || $(event.target).closest('.table-details').length > 0)
 		{
 			return;
 		}
@@ -934,6 +981,10 @@
 	{
 		data.dragging = false;
 		data.dropId = null;
+		if ($(e.target).closest('.table-details').length > 0)
+		{
+			return;
+		}
 		data.dragRow = $(e.target).closest('tr', data.target);
 
 		var checkmark = $(e.target).hasClass('check') ||
@@ -1023,6 +1074,7 @@
 		buildDragBox(data);
 		data.config.dragBox.css('display', 'block');
 		data.dragRow.addClass('drag-source');
+		data.dragRow.nextUntil(':not(.table-details)').detach(); // shown again after the drop
 		$('html').addClass('drag-progress');
 		data.oldOverflowX = $('body').css('overflow-x');
 		$('body').css('overflow-x', 'hidden');
@@ -1058,7 +1110,7 @@
 		var dt = data.config.dragBox.offset().top;
 		var dh = data.config.dragBox.height();
 
-		var rows = $('tbody > tr', data.target);
+		var rows = recordRows(data);
 		for (var i = 0; i < rows.length; i++)
 		{
 			var row = $(rows[i]);
@@ -1078,7 +1130,7 @@
 					(dt + dh > rt + rh && i === rows.length - 1))
 				{
 					data.dropAfter = true;
-					row.after(data.dragRow);
+					row.nextUntil(':not(.table-details)').addBack().last().after(data.dragRow);
 					data.dropId = row[0].fasttableID;
 					break;
 				}

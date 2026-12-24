@@ -78,7 +78,7 @@ var Downloads = (new function($)
 		updateTabInfo = options.updateTabInfo;
 
 		$DownloadsTable = $('#DownloadsTable');
-		RepairView.init();
+		FilesList.init();
 		$DownloadsTabBadge = $('#DownloadsTabBadge');
 		$DownloadsTabBadgeEmpty = $('#DownloadsTabBadgeEmpty');
 		$DownloadQueueEmpty = $('#DownloadQueueEmpty');
@@ -106,6 +106,7 @@ var Downloads = (new function($)
 				fillFieldsCallback: fillFieldsCallback,
 				renderCellCallback: renderCellCallback,
 				updateInfoCallback: updateInfo,
+				detailsCallback: function(item) { return FilesList.details(item.data); },
 				dragStartCallback: Refresher.pause,
 				dragEndCallback: dragEndCallback,
 				dragBlink: 'update'
@@ -159,6 +160,7 @@ var Downloads = (new function($)
 		{
 			groups = _groups;
 			Downloads.groups = groups;
+			FilesList.cleanup(groups);
 			prepare();
 		}
 		notifyAll(groups);
@@ -290,13 +292,13 @@ var Downloads = (new function($)
 			priority = '<div data-nzbid="' + group.NZBID + '"' +  (group.postprocess ? ' class="dropdown-disabled"' : '') + '>' + priority + '</div>';
 			status = '<div data-nzbid="' + group.NZBID + '">' + status + '</div>';
 			category = '<div data-nzbid="' + group.NZBID + '"' +  (group.postprocess ? ' class="dropdown-disabled"' : '') + '>' + category + '</div>';
-			var info = name + ' ' + url + dupe + health + backup + propagation + progresslabel + RepairView.build(group);
+			var info = FilesList.arrow(group) + name + ' ' + url + dupe + health + backup + propagation + progresslabel + RepairView.build(group);
 			item.fields = ['<div class="check img-check"></div>', priority, status, info, category, item.data.age, progress, item.data.estimated];
 		}
 		else
 		{
 			var info = '<div class="check img-check"></div><span class="row-title">' +
-				name + '</span>' + url + ' ' + (group.MaxPriority == 0 ? '' : priority) +
+				FilesList.arrow(group) + name + '</span>' + url + ' ' + (group.MaxPriority == 0 ? '' : priority) +
 				' ' + (group.Status === 'QUEUED' ? '' : status) + dupe + health + backup + propagation;
 			if (group.Category !== '')
 			{
