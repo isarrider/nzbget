@@ -496,12 +496,6 @@ public:
 	void Execute() override;
 };
 
-class CheckCertificatesXmlCommand final : public XmlCommand
-{
-public:
-	void Execute() override;
-};
-
 class TestServerSpeedXmlCommand final: public XmlCommand
 {
 public:
@@ -1075,10 +1069,6 @@ std::unique_ptr<XmlCommand> XmlRpcProcessor::CreateCommand(const char* methodNam
 	{
 		command = std::make_unique<DownloadCertificatesXmlCommand>();
 	}
-	else if (!strcasecmp(methodName, "checkcertificates"))
-	{
-		command = std::make_unique<CheckCertificatesXmlCommand>();
-	}
 	else if (!strcasecmp(methodName, "testserverspeed"))
 	{
 		command = std::make_unique<TestServerSpeedXmlCommand>();
@@ -1603,6 +1593,7 @@ void StatusXmlCommand::Execute()
 		"<member><name>QueueScriptCount</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>RootCertificates</name><value><string>%s</string></value></member>\n"
 		"<member><name>RootCertificatesTime</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>UnsafeServers</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>NewsServers</name><value><array><data>\n";
 
 	const char* XML_STATUS_END =
@@ -1667,6 +1658,7 @@ void StatusXmlCommand::Execute()
 		"\"QueueScriptCount\" : %i,\n"
 		"\"RootCertificates\" : \"%s\",\n"
 		"\"RootCertificatesTime\" : %i,\n"
+		"\"UnsafeServers\" : %i,\n"
 		"\"NewsServers\" : [\n";
 
 	const char* JSON_STATUS_END =
@@ -1836,7 +1828,7 @@ void StatusXmlCommand::Execute()
 		BoolToStr(feedActive),
 		queuedScripts,
 		network::CertMonitor::SourceName(rootCertificates.source),
-		static_cast<int>(rootCertificates.downloaded)
+		static_cast<int>(rootCertificates.downloaded), RootCertificates::CountUnsafeServers()
 	);
 
 	int index = 0;
@@ -4343,6 +4335,7 @@ void CertificatesXmlCommand::Execute()
 		"<member><name>ListTime</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Count</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Expired</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>UnsafeServers</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Connections</name><value><array><data>\n";
 	const char* JSON_START =
 		"{\n"
@@ -4352,6 +4345,7 @@ void CertificatesXmlCommand::Execute()
 		"\"ListTime\" : %i,\n"
 		"\"Count\" : %i,\n"
 		"\"Expired\" : %i,\n"
+		"\"UnsafeServers\" : %i,\n"
 		"\"Connections\" : [\n";
 
 	const char* XML_CONNECTION =
@@ -4394,14 +4388,12 @@ void CertificatesXmlCommand::Execute()
 	AppendFmtResponse(IsJson() ? JSON_START : XML_START, CertMonitor::SourceName(state.roots.source),
 		*EncodeStr(state.roots.file.c_str()),
 		static_cast<int>(state.roots.downloaded), static_cast<int>(state.roots.facts.issued), state.roots.facts.count,
-		state.roots.facts.expired);
+		state.roots.facts.expired, RootCertificates::CountUnsafeServers());
 
 	int index = 0;
 	for (const CertMonitor::Connection& connection : state.connections)
 	{
-		const char* status = connection.verdict == CertMonitor::Verdict::Accepted ? "Accepted"
-			: connection.verdict == CertMonitor::Verdict::Refused				  ? "Refused"
-																				  : "NotChecked";
+		const char* status = CertMonitor::VerdictName(connection.verdict);
 		// In two halves like sizes: certificates can be valid beyond 2038.
 		uint32 validUntilHi, validUntilLo;
 		Util::SplitInt64(static_cast<int64>(connection.validUntil), &validUntilHi, &validUntilLo);
@@ -4434,14 +4426,9 @@ void DownloadCertificatesXmlCommand::Execute()
 {
 	std::string error;
 	RootCertificates::Refresh(error);
-	AppendFmtResponse(IsJson() ? "\"%s\"" : "<string>%s</string>", *EncodeStr(error.c_str()));
-}
-
-// bool checkcertificates()
-void CheckCertificatesXmlCommand::Execute()
-{
+	// Also after an error: the servers can have changed since the last check.
 	RootCertificates::CheckServers();
-	BuildBoolResponse(true);
+	AppendFmtResponse(IsJson() ? "\"%s\"" : "<string>%s</string>", *EncodeStr(error.c_str()));
 }
 
 void TestServerSpeedXmlCommand::Execute()
