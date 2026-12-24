@@ -18,7 +18,6 @@
  */
 
 var SPINNER = '<i class="material-icon spinner"><svg aria-hidden="true"><use href="' + Util.iconUrl('progress_activity') + '"></use></svg></i>';
-var TEST_BTN_DEFAULT_TEXT = 'Run test';
 var NETWORK_SPEED_TEST_RUNNING = false;
 
 function formatDiskSpeedResult(writeBytesPerSec, readBytesPerSec, twoLines)
@@ -93,7 +92,6 @@ function DiskSpeedTestsForm()
 		$diskSpeedTestErrorTxt.empty();
 		disableBtnToggle(false);
 
-		var defaultTestText = I18n.translate('sysinfo_run_test');
 		var saved = Util.getFromLocalStorage(lsKey);
 		var isNumeric = saved !== null && saved !== '' && !isNaN(saved);
 		if (isNumeric) {

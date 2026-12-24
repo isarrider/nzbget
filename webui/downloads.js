@@ -1180,7 +1180,6 @@ var DownloadsUI = (new function($)
 			var deletePark = $('#DownloadsDeleteConfirmDialog_DeletePark', dialog).is(':checked');
 			var deleteDirect = $('#DownloadsDeleteConfirmDialog_DeleteDirect', dialog).is(':checked');
 			var deleteDupe = $('#DownloadsDeleteConfirmDialog_DeleteDupe', dialog).is(':checked');
-			//var deleteFinal = $('#DownloadsDeleteConfirmDialog_DeleteFinal', dialog).is(':checked');
 			var command = deletePark ? "GroupParkDelete" : (deleteDirect ? 'GroupDelete' : (deleteDupe ? 'GroupDupeDelete' : 'GroupFinalDelete'));
 			actionCallback(command);
 		}
