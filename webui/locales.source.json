@@ -90,6 +90,10 @@
     "message": "News servers without a protected connection: $1. Click for details",
     "description": "Tooltip of the seal in the top bar. $1 is a placeholder for a number"
   },
+  "cert_seal_changed": {
+    "message": "News servers whose encryption has changed: $1. Click for details",
+    "description": "Tooltip of the seal in the top bar. $1 is a placeholder for a number"
+  },
   "cert_title": {
     "message": "Certificates",
     "description": "Title of the dialog about certificates of servers"
@@ -128,6 +132,14 @@
   },
   "cert_unsafe_desc": {
     "message": "See the servers marked red below",
+    "description": "Dialog \"Certificates\""
+  },
+  "cert_changed": {
+    "message": "News servers whose encryption has changed: $1",
+    "description": "Dialog \"Certificates\". $1 is a placeholder for a number"
+  },
+  "cert_changed_desc": {
+    "message": "See the servers marked orange below. When you close this window, this is the new normal state",
     "description": "Dialog \"Certificates\""
   },
   "cert_source": {
@@ -197,6 +209,22 @@
   "cert_plain_desc": {
     "message": "Password and downloads can be read on the way, turn on the option \"Encryption\" of this server",
     "description": "Dialog \"Certificates\", below a server without encryption"
+  },
+  "cert_change_issuer": {
+    "message": "another issuer, before: $1",
+    "description": "Dialog \"Certificates\", change of a news server. $1 is a placeholder for the name before, $2 for the name now"
+  },
+  "cert_change_protocol": {
+    "message": "weaker encryption, before: $1",
+    "description": "Dialog \"Certificates\", change of a news server. $1 is a placeholder for the name before, $2 for the name now"
+  },
+  "cert_change_check": {
+    "message": "the certificate is not checked any more",
+    "description": "Dialog \"Certificates\", change of a news server"
+  },
+  "cert_change_refused": {
+    "message": "accepted again, before: $1",
+    "description": "Dialog \"Certificates\", change of a news server. $1 is a placeholder for the reason why it was refused"
   },
   "cert_log": {
     "message": "Log",

@@ -22,12 +22,15 @@
 #include <deque>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <openssl/ssl.h>
 
 #include "CertBundle.h"
+#include "CertHistory.h"
 
 namespace network
 {
@@ -78,16 +81,19 @@ public:
 		std::string host;
 		Verdict verdict{Verdict::NotChecked};
 		std::string issuer;		   // who signed the certificate, e.g. "Let's Encrypt R12"
+		std::string organization;  // only the organization of the issuer, e.g. "Let's Encrypt"
 		std::time_t validUntil{0}; // 0 if the server sent no certificate
 		std::string protocol;	   // "TLSv1.3"; empty if refused
 		std::string reason;		   // why it was refused or has failed
 		std::time_t time{0};
+		std::vector<CertHistory::Change> changes; // that nobody has seen yet, only for news servers
 	};
 
 	enum class Kind
 	{
 		Info,
 		Good,
+		Change,
 		Bad
 	};
 
@@ -139,13 +145,30 @@ public:
 	/// The last encrypted connection to this server, nothing if there was none.
 	std::optional<Connection> GetEncrypted(const std::string& host) const;
 
+	/// Sets the hosts of the active news servers with encryption. Changes are only looked for on these, not on the servers
+	/// of feeds and links.
+	void Watch(std::set<std::string> hosts);
+
+	/// Number of these servers with a change that nobody has seen yet, see CertHistory.
+	int CountChanged() const;
+
+	/// A person has seen all changes up to this time.
+	void ConfirmChanges(std::time_t until);
+
+	/// What is known about the servers, to keep it until the next start.
+	std::string SaveHistory() const;
+	void LoadHistory(std::string_view text);
+
 	State GetState() const;
 
 private:
 	void Remember(Connection connection);
+	void LookForChanges(const Connection& connection);
 
 	mutable std::mutex m_mutex;
 	State m_state;
+	std::set<std::string> m_watched;
+	CertHistory m_history;
 };
 
 } // namespace network

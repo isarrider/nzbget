@@ -235,7 +235,7 @@ var Status = (new function($)
 
 	// The seal tells where the root certificates come from. It is about their age, not about the security of each
 	// connection. Nothing is shown if they are read from the file as usual. But if a news server has no protected connection
-	// this is more important than the age.
+	// (red) or something has changed there (orange), this is more important than the age.
 	function redrawCertSeal()
 	{
 		var seals = {
@@ -250,6 +250,11 @@ var Status = (new function($)
 		{
 			seal = ['error', 'cert_seal_unsafe'];
 			arg = status.UnsafeServers;
+		}
+		else if (status.ChangedServers > 0 && !(seal && seal[0] === 'error'))
+		{
+			seal = ['changed', 'cert_seal_changed'];
+			arg = status.ChangedServers;
 		}
 		$CertSeal.toggle(!!seal);
 		if (seal)

@@ -82,7 +82,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 
 The program is about 1.6 MB larger because of the built-in files. The download engine and the format of the queue files are the same as upstream.
 
-The API has five methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md).
+The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`confirmcertificates`](docs/api/CONFIRMCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md).
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
@@ -299,7 +299,7 @@ Icons for tabs and for the home screen of phones:
 Root certificates for checking encrypted connections:
 
 - **Upstream:** Read from the file next to `nzbget.exe`, which the setup installs
-- **This fork:** No file and no option `CertStore`. The certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and only kept in memory. If that fails, a copy built into the program is used. Other systems use their own certificates. A seal in the top bar of the web-interface shows which ones are in use. A click on it shows the details, which certificate each server has and if it was accepted, and a log; there the certificates can be downloaded again. All news servers are checked at the start, before anything is downloaded: a server that is used without encryption, offers none, or has a refused certificate gives a warning and a red seal
+- **This fork:** No file and no option `CertStore`. The certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and only kept in memory. If that fails, a copy built into the program is used. Other systems use their own certificates. A seal in the top bar of the web-interface shows which ones are in use. A click on it shows the details, which certificate each server has and if it was accepted, and a log; there the certificates can be downloaded again. All news servers are checked at the start, before anything is downloaded: a server that is used without encryption, offers none, or has a refused certificate gives a warning and a red seal. The seal is orange if something has changed on a server since a person looked at it: another issuer of the certificate, weaker encryption, or a certificate that is not checked any more. For this the file `newsservers` in `QueueDir` keeps the issuer and the protocol of each server
 - **Lines, code only:** +2,105 −345
 - **Proposed upstream:** No, only in this fork
 

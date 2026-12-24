@@ -36,6 +36,7 @@ var Certificates = (new function($)
 	var timer = null;
 	var busy = false;
 	var loadId = 0;
+	var changeTime = 0; // of the latest change shown in the dialog
 
 	this.init = function()
 	{
@@ -50,6 +51,12 @@ var Certificates = (new function($)
 			clearTimeout(timer);
 			timer = null;
 			loadId++; // an answer that is still on its way is not wanted any more
+			// The person has seen the changes, the seal becomes green again. The server refuses it for the restricted user.
+			if (changeTime > 0 && !Options.restricted)
+			{
+				RPC.call('confirmcertificates', [changeTime], function() { Refresher.update(); });
+			}
+			changeTime = 0;
 		});
 	}
 
@@ -133,12 +140,19 @@ var Certificates = (new function($)
 			Off: ['error', 'error', 'cert_unchecked', 'cert_seal_off']
 		};
 		var kind = kinds[state.Source] || kinds.File;
+		var count = 0;
 		if (state.UnsafeServers > 0 && kind[0] !== 'error')
 		{
 			kind = ['error', 'error', 'cert_unsafe', 'cert_unsafe_desc'];
+			count = state.UnsafeServers;
+		}
+		else if (state.ChangedServers > 0 && kind[0] !== 'error')
+		{
+			kind = ['changed', 'verified', 'cert_changed', 'cert_changed_desc'];
+			count = state.ChangedServers;
 		}
 		return '<div class="cert-head"><span class="cert-seal--' + kind[0] + '"><svg aria-hidden="true"><use href="' +
-			Util.iconUrl(kind[1]) + '"></use></svg></span><div><strong>' + I18n.translate(kind[2], state.UnsafeServers) + '</strong><br>' + text(kind[3]) +
+			Util.iconUrl(kind[1]) + '"></use></svg></span><div><strong>' + I18n.translate(kind[2], count) + '</strong><br>' + text(kind[3]) +
 			'</div></div>';
 	}
 
@@ -179,18 +193,26 @@ var Certificates = (new function($)
 
 	function connectionsHtml(connections)
 	{
+		var changeTexts = {Issuer: 'cert_change_issuer', Protocol: 'cert_change_protocol', Check: 'cert_change_check',
+			Refused: 'cert_change_refused'};
 		var rows = connections.map(function(connection)
 		{
+			var changes = connection.Changes.map(function(change)
+			{
+				changeTime = Math.max(changeTime, change.Time);
+				return '<br><span class="cert-change">' + I18n.translate(changeTexts[change.What], formatProtocol(change.Before),
+					formatProtocol(change.Now)) + '</span>';
+			}).join('');
 			var status = connection.Status;
 			var refused = status === 'Refused' || status === 'Failed' || status === 'Plain';
 			var texts = {Refused: 'cert_refused', Failed: 'cert_failed', Plain: 'cert_plain'};
 			var until = Util.joinInt64(connection.ValidUntilHi, connection.ValidUntilLo);
 			var valid = until > 0 ? I18n.translate('cert_valid_until', formatDate(until)) : '';
 			var info = refused ? (status === 'Plain' ? text('cert_plain_desc') : Util.textToHtml(connection.Reason)) + (valid ? '<br><small>' + valid + '</small>' : '') : valid;
-			var state = refused ? text(texts[status]) : Util.textToHtml(connection.Protocol).replace('TLSv', 'TLS ') +
+			var state = refused ? text(texts[status]) : formatProtocol(connection.Protocol) +
 				(status === 'NotChecked' ? '<br><small>' + text('cert_not_checked') + '</small>' : '');
-			var kind = refused ? 'Bad' : status === 'Accepted' ? 'Good' : 'Info';
-			return '<div>' + dot(kind) + '<strong>' + Util.textToHtml(connection.Host) + '</strong><span>' + info +
+			var kind = refused ? 'Bad' : changes ? 'Change' : status === 'Accepted' ? 'Good' : 'Info';
+			return '<div>' + dot(kind) + '<strong>' + Util.textToHtml(connection.Host) + '</strong><span>' + info + changes +
 				'</span><span>' + Util.textToHtml(connection.Issuer) + '</span><span class="cert-state">' + state + '</span></div>';
 		});
 
@@ -211,6 +233,12 @@ var Certificates = (new function($)
 	function dot(kind)
 	{
 		return '<i class="cert-dot cert-dot--' + kind.toLowerCase() + '"></i>';
+	}
+
+	// "TLSv1.3" as "TLS 1.3"; any other text stays as it is
+	function formatProtocol(protocol)
+	{
+		return Util.textToHtml(protocol).replace(/^TLSv(?=\d)/, 'TLS ');
 	}
 
 	function text(key)

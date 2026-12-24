@@ -490,6 +490,12 @@ public:
 };
 
 // Both change something or open connections, so they are only for the main user (XmlCommand).
+class ConfirmCertificatesXmlCommand final : public XmlCommand
+{
+public:
+	void Execute() override;
+};
+
 class DownloadCertificatesXmlCommand final : public XmlCommand
 {
 public:
@@ -1065,6 +1071,10 @@ std::unique_ptr<XmlCommand> XmlRpcProcessor::CreateCommand(const char* methodNam
 	{
 		command = std::make_unique<CertificatesXmlCommand>();
 	}
+	else if (!strcasecmp(methodName, "confirmcertificates"))
+	{
+		command = std::make_unique<ConfirmCertificatesXmlCommand>();
+	}
 	else if (!strcasecmp(methodName, "downloadcertificates"))
 	{
 		command = std::make_unique<DownloadCertificatesXmlCommand>();
@@ -1594,6 +1604,7 @@ void StatusXmlCommand::Execute()
 		"<member><name>RootCertificates</name><value><string>%s</string></value></member>\n"
 		"<member><name>RootCertificatesTime</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>UnsafeServers</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>ChangedServers</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>NewsServers</name><value><array><data>\n";
 
 	const char* XML_STATUS_END =
@@ -1659,6 +1670,7 @@ void StatusXmlCommand::Execute()
 		"\"RootCertificates\" : \"%s\",\n"
 		"\"RootCertificatesTime\" : %i,\n"
 		"\"UnsafeServers\" : %i,\n"
+		"\"ChangedServers\" : %i,\n"
 		"\"NewsServers\" : [\n";
 
 	const char* JSON_STATUS_END =
@@ -1828,7 +1840,8 @@ void StatusXmlCommand::Execute()
 		BoolToStr(feedActive),
 		queuedScripts,
 		network::CertMonitor::SourceName(rootCertificates.source),
-		static_cast<int>(rootCertificates.downloaded), RootCertificates::CountUnsafeServers()
+		static_cast<int>(rootCertificates.downloaded), RootCertificates::CountUnsafeServers(),
+		network::CertMonitor::Instance().CountChanged()
 	);
 
 	int index = 0;
@@ -4336,6 +4349,7 @@ void CertificatesXmlCommand::Execute()
 		"<member><name>Count</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Expired</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>UnsafeServers</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>ChangedServers</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Connections</name><value><array><data>\n";
 	const char* JSON_START =
 		"{\n"
@@ -4346,6 +4360,7 @@ void CertificatesXmlCommand::Execute()
 		"\"Count\" : %i,\n"
 		"\"Expired\" : %i,\n"
 		"\"UnsafeServers\" : %i,\n"
+		"\"ChangedServers\" : %i,\n"
 		"\"Connections\" : [\n";
 
 	const char* XML_CONNECTION =
@@ -4358,7 +4373,7 @@ void CertificatesXmlCommand::Execute()
 		"<member><name>Protocol</name><value><string>%s</string></value></member>\n"
 		"<member><name>Reason</name><value><string>%s</string></value></member>\n"
 		"<member><name>Time</name><value><i4>%i</i4></value></member>\n"
-		"</struct></value>\n";
+		"<member><name>Changes</name><value><array><data>\n";
 	const char* JSON_CONNECTION =
 		"{\n"
 		"\"Host\" : \"%s\",\n"
@@ -4368,6 +4383,21 @@ void CertificatesXmlCommand::Execute()
 		"\"ValidUntilHi\" : %u,\n"
 		"\"Protocol\" : \"%s\",\n"
 		"\"Reason\" : \"%s\",\n"
+		"\"Time\" : %i,\n"
+		"\"Changes\" : [";
+
+	const char* XML_CHANGE =
+		"<value><struct>\n"
+		"<member><name>What</name><value><string>%s</string></value></member>\n"
+		"<member><name>Before</name><value><string>%s</string></value></member>\n"
+		"<member><name>Now</name><value><string>%s</string></value></member>\n"
+		"<member><name>Time</name><value><i4>%i</i4></value></member>\n"
+		"</struct></value>\n";
+	const char* JSON_CHANGE =
+		"{\n"
+		"\"What\" : \"%s\",\n"
+		"\"Before\" : \"%s\",\n"
+		"\"Now\" : \"%s\",\n"
 		"\"Time\" : %i\n"
 		"}";
 
@@ -4388,7 +4418,7 @@ void CertificatesXmlCommand::Execute()
 	AppendFmtResponse(IsJson() ? JSON_START : XML_START, CertMonitor::SourceName(state.roots.source),
 		*EncodeStr(state.roots.file.c_str()),
 		static_cast<int>(state.roots.downloaded), static_cast<int>(state.roots.facts.issued), state.roots.facts.count,
-		state.roots.facts.expired, RootCertificates::CountUnsafeServers());
+		state.roots.facts.expired, RootCertificates::CountUnsafeServers(), CertMonitor::Instance().CountChanged());
 
 	int index = 0;
 	for (const CertMonitor::Connection& connection : state.connections)
@@ -4402,6 +4432,15 @@ void CertificatesXmlCommand::Execute()
 		AppendFmtResponse(IsJson() ? JSON_CONNECTION : XML_CONNECTION, *EncodeStr(connection.host.c_str()), status,
 			*EncodeStr(connection.issuer.c_str()), validUntilLo, validUntilHi, *EncodeStr(connection.protocol.c_str()),
 			*EncodeStr(connection.reason.c_str()), static_cast<int>(connection.time));
+
+		int changeIndex = 0;
+		for (const network::CertHistory::Change& change : connection.changes)
+		{
+			AppendCondResponse(",\n", IsJson() && changeIndex++ > 0);
+			AppendFmtResponse(IsJson() ? JSON_CHANGE : XML_CHANGE, network::CertHistory::WhatName(change.what),
+				*EncodeStr(change.before.c_str()), *EncodeStr(change.now.c_str()), static_cast<int>(change.time));
+		}
+		AppendResponse(IsJson() ? "]\n}" : "</data></array></value></member>\n</struct></value>\n");
 	}
 
 	AppendResponse(IsJson() ? "\n],\n\"Log\" : [\n"
@@ -4412,6 +4451,7 @@ void CertificatesXmlCommand::Execute()
 	{
 		const char* kind = event.kind == CertMonitor::Kind::Good ? "Good"
 			: event.kind == CertMonitor::Kind::Bad				 ? "Bad"
+			: event.kind == CertMonitor::Kind::Change			 ? "Change"
 																 : "Info";
 		AppendCondResponse(",\n", IsJson() && index++ > 0);
 		AppendFmtResponse(IsJson() ? JSON_EVENT : XML_EVENT, static_cast<int>(event.time), kind,
@@ -4419,6 +4459,19 @@ void CertificatesXmlCommand::Execute()
 	}
 
 	AppendResponse(IsJson() ? "\n]\n}" : "</data></array></value></member>\n</struct>\n");
+}
+
+// bool confirmcertificates(int Time)
+void ConfirmCertificatesXmlCommand::Execute()
+{
+	int until = 0;
+	if (!NextParamAsInt(&until) || until < 0)
+	{
+		BuildErrorResponse(2, "Invalid parameter");
+		return;
+	}
+	RootCertificates::ConfirmChanges(until);
+	BuildBoolResponse(true);
 }
 
 // string downloadcertificates()
