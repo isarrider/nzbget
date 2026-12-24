@@ -28,6 +28,11 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
 | 🟡 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) |
 | 🟡 | [Charts without old libraries](#charts-without-old-libraries) | [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) |
+| 🟡 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) |
+| 🟡 | Unused functions and texts | [#1154](https://github.com/nzbgetcom/nzbget/pull/1154) |
+| 🟡 | [One library for regular expressions](#one-library-for-regular-expressions) | [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) |
+| 🟡 | [Speed in the Windows tray](#speed-in-the-windows-tray) | [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) |
+| 🟡 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) |
 
 ## Breaking changes compared to upstream
 
@@ -62,10 +67,10 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | −8&nbsp;KB | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | – |
 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | 0 | [#26](https://github.com/isarrider/nzbget/pull/26) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | [↩️](#breaking-changes-compared-to-upstream) |
-| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – | – |
+| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | 🟡 [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) | – |
 | [Appearance](#appearance) | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – | – |
 | [Lists without pages](#lists-without-pages) | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – | – |
-| [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77) | – | – |
+| [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77) | 🟡 [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96) | – | – |
 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – | – |
@@ -74,12 +79,12 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – | – |
 | [Steps and result of the repair](#steps-and-result-of-the-repair) | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – | – |
 | [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | +4&nbsp;KB | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | – |
-| [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | +8&nbsp;KB | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – | [↩️](#breaking-changes-compared-to-upstream) |
+| [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | +8&nbsp;KB | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | 🟡 [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) | [↩️](#breaking-changes-compared-to-upstream) |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | – |
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | −128&nbsp;KB | [#39](https://github.com/isarrider/nzbget/pull/39) | 🟡 [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | −16&nbsp;KB | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | 🟡 [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | −68&nbsp;KB | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | – |
-| [One library for regular expressions](#one-library-for-regular-expressions) | +113&nbsp;−11,278 | +105&nbsp;KB | [#91](https://github.com/isarrider/nzbget/pull/91) | – | – |
+| [One library for regular expressions](#one-library-for-regular-expressions) | +113&nbsp;−11,278 | +105&nbsp;KB | [#91](https://github.com/isarrider/nzbget/pull/91) | 🟡 [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) | – |
 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – | – |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | +1,620&nbsp;KB | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | – | [⚠️](#breaking-changes-compared-to-upstream) |
@@ -112,6 +117,11 @@ Each branch has only this one change on top of the upstream version, except #115
 - **#1149:** `feature/nzbdir-ignore-subdirs`
 - **#1151:** `feature/current-jquery`. It contains the change of #1152, because the old chart library does not work with a current jQuery, so #1152 has to be merged first.
 - **#1152:** `feature/charts-without-libraries`. Conflicts with #1145 in one place in `webui/index.html`.
+- **#1153:** `feature/remaining-time-in-title`
+- **#1154:** `chore/remove-unused-code`
+- **#1155:** `feature/single-regex-library`
+- **#1156:** `feature/tray-speed-icon`. Off by default there (`TrayIcons=nzbget`), in this fork it is on.
+- **#1157:** `feature/svg-icons-files`. Only the classic icons, in `webui/img/icons`. This fork has them in `webui/img/classic`, so after upstream has merged it: keep the version of this fork and delete the second copies.
 
 `feature/statistics-backup` (daily backup of the statistics) needs the code of #1141. It can be offered after upstream has merged that one.
 
