@@ -158,6 +158,8 @@ public:
 	/// Renames a file over an existing one in the same directory in one step: afterwards the destination has either
 	/// the old or the new content, also if the program or the computer stops in between.
 	static bool MoveFileOver(const char* srcFilename, const char* dstFilename);
+	/// Time since the last change of a file, nothing if the file does not exist. Negative if the clock was set back.
+	static std::optional<std::chrono::seconds> FileAge(const char* filename);
 	static bool CopyFile(const char* srcFilename, const char* dstFilename);
 	static bool DeleteFile(const char* filename);
 	static bool FileExists(const char* filename);
