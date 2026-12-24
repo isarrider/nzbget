@@ -361,7 +361,7 @@ void Log::RotateLog()
 	BString<1024> fileMask("%s-####-##-##%s", baseName, *baseExt);
 
 	time_t curTime = Util::CurrentTime() + g_Options->GetTimeCorrection();
-	int curDay = (int)curTime / 86400;
+	int curDay = static_cast<int>(curTime / 86400);
 	BString<1024> fullFilename;
 
 	WildMask mask(fileMask, true);
@@ -378,7 +378,7 @@ void Log::RotateLog()
 			tm.tm_mon = atoi(filename + mask.GetMatchStart(1)) - 1;
 			tm.tm_mday = atoi(filename + mask.GetMatchStart(2));
 			time_t fileTime = Util::Timegm(&tm);
-			int fileDay = (int)fileTime / 86400;
+			int fileDay = static_cast<int>(fileTime / 86400);
 
 			if (fileDay <= curDay - g_Options->GetRotateLog())
 			{
