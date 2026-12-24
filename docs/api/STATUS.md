@@ -68,6 +68,7 @@ This method returns structure with following fields:
 - **RootCertificates** `(string)` - Only in this fork. Root certificates used to check encrypted connections: `File` (a file of the system, not on Windows), `Downloaded` (at the start, on Windows), `BuiltIn` (the download failed, so the copy in the program is used), `Missing` (there are none, encrypted connections fail), `Off` (certificates are not checked: `CertCheck=no`).
 - **RootCertificatesTime** `(int)` - Only in this fork. Time of the download in C/Unix format, `0` if they were not downloaded.
 - **UnsafeServers** `(int)` - Only in this fork. Number of active news servers without a protected connection: encryption is off or not possible, or the certificate was refused. See [certificates](CERTIFICATES.md).
+- **ChangedServers** `(int)` - Only in this fork. Number of active news servers whose encryption has changed and nobody has seen it yet. See [certificates](CERTIFICATES.md).
 - **NewsServers** `(struct[])` - Status of news-servers, array of structures with following fields
   - **ID** `(int)` - Server number in the configuration file. For example `1` for server defined by options `Server1.Host`, `Server1.Port`, etc.
   - **Active** `(bool)` - `true` if server is in active state (enabled). `Active` doesn’t mean that the data is being downloaded from the server right now. This only means the server can be used for download (if there are any download jobs).

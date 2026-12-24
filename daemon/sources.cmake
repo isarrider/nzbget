@@ -10,6 +10,7 @@ target_sources(libnzbget PRIVATE
 	${CMAKE_SOURCE_DIR}/daemon/connect/NetworkSpeedTest.cpp
 
 	${CMAKE_SOURCE_DIR}/daemon/network/CertBundle.cpp
+	${CMAKE_SOURCE_DIR}/daemon/network/CertHistory.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/CertMonitor.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/TcpTransport.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/TlsTransport.cpp

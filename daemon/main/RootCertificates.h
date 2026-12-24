@@ -18,6 +18,7 @@
 #ifndef ROOTCERTIFICATES_H
 #define ROOTCERTIFICATES_H
 
+#include <ctime>
 #include <string>
 
 class Options;
@@ -40,6 +41,9 @@ bool Refresh(std::string& error);
 // anything is downloaded, and after the certificates were downloaded again.
 // This is an early warning only: the certificate of a server is checked again for every single connection.
 void CheckServers();
+
+// A person has seen all changes of the news servers up to this time, see CertHistory.
+void ConfirmChanges(time_t until);
 
 // Number of active news servers that have no protected connection: encryption is off or not possible, or the certificate
 // was refused.

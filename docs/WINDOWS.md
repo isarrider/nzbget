@@ -221,10 +221,13 @@ A seal in the top bar of the web-interface shows where they come from. A click o
 | Seal | Meaning |
 |---|---|
 | green | downloaded at this start |
-| orange | the download failed, the built-in copy is used |
+| yellow | the download failed, the built-in copy is used |
+| orange | something has changed on a news server, see below |
 | red | there are no root certificates, certificates are not checked (`CertCheck=no`), or a news server has no protected connection |
 
 After the download, and before anything else is downloaded, NZBGet connects to all active news servers without logging in. A warning in *Messages* tells which server is used without encryption, offers none, or has a certificate that was refused. The last two are not used for downloads in any case, because every connection is checked again. The same check is done after a reload and after "Download again". A news server on the same computer (`localhost`) needs no encryption.
+
+The seal becomes orange if the certificate of a news server comes from another issuer than before, if its encryption is weaker (e.g. TLS 1.2 instead of 1.3), if its certificate is not checked any more, or if it was refused for a time. The dialog behind the seal shows what it was before. Closing the dialog makes this the new normal state. A renewed certificate of the same issuer is no change. To notice changes between two starts, NZBGet keeps the issuer, the protocol and the end of the certificate of each news server in the file `newsservers` in `QueueDir`. It can be deleted at any time.
 
 The start can take some seconds longer if the network does not answer. A reload does not download again. The option `CertStore` of older versions is ignored. Extensions do not get the environment variable `NZBOP_CERTSTORE` any more.
 

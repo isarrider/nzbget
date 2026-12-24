@@ -130,6 +130,51 @@ void KeepDownloaded(const std::string& content)
 		std::to_string(CertMonitor::Instance().GetRoots().facts.count) + " certificates");
 }
 
+// In QueueDir: a few words about each news server, to notice changes between two starts. Nothing secret, no certificates.
+std::mutex g_historyMutex;
+std::string g_historyFile; // that was loaded
+std::string g_historySaved; // its content
+
+void LoadHistory()
+{
+	std::lock_guard<std::mutex> lock(g_historyMutex);
+	const std::string file = std::string(g_Options->GetQueueDir()) + PATH_SEPARATOR + "newsservers";
+	if (file == g_historyFile)
+	{
+		return; // a reload, everything is still in memory
+	}
+	g_historyFile = file;
+	g_historySaved.clear();
+	CharBuffer content;
+	if (FileSystem::FileExists(file.c_str()) && FileSystem::FileSize(file.c_str()) <= 1024 * 1024 &&
+		FileSystem::LoadFileIntoBuffer(file.c_str(), content, false))
+	{
+		g_historySaved.assign(static_cast<const char*>(content), static_cast<size_t>(content.Size()));
+	}
+	CertMonitor::Instance().LoadHistory(g_historySaved);
+}
+
+void SaveHistory()
+{
+	std::lock_guard<std::mutex> lock(g_historyMutex);
+	const std::string text = CertMonitor::Instance().SaveHistory();
+	if (g_historyFile.empty() || text == g_historySaved)
+	{
+		return;
+	}
+	// The old file stays until the new one is complete.
+	const std::string temp = g_historyFile + ".new";
+	if (FileSystem::SaveBufferIntoFile(temp.c_str(), text.data(), static_cast<int>(text.size())) &&
+		FileSystem::MoveFileOver(temp.c_str(), g_historyFile.c_str()))
+	{
+		g_historySaved = text;
+	}
+	else
+	{
+		warn("Could not save %s: %s", g_historyFile.c_str(), *FileSystem::GetLastErrorMessage());
+	}
+}
+
 // A proxy on the same computer, which does the encryption itself.
 bool IsThisComputer(const std::string& host)
 {
@@ -274,9 +319,20 @@ void CheckServers()
 {
 	CertMonitor& monitor = CertMonitor::Instance();
 	monitor.ForgetPlain();
+	LoadHistory();
+
+	std::set<std::string> hosts;
+	for (const auto& server : *g_ServerPool->GetServers())
+	{
+		if (server->GetActive() && server->GetTls() && !Util::EmptyStr(server->GetHost()))
+		{
+			hosts.insert(server->GetHost());
+		}
+	}
+	monitor.Watch(std::move(hosts));
 
 	std::vector<std::future<bool>> checks;
-	std::set<std::string> hosts;
+	hosts.clear();
 	int plain = 0;
 	for (const auto& server : *g_ServerPool->GetServers())
 	{
@@ -331,6 +387,13 @@ void CheckServers()
 		info("%s", text.c_str());
 		monitor.AddEvent(encrypted == all ? CertMonitor::Kind::Good : CertMonitor::Kind::Bad, text);
 	}
+	SaveHistory();
+}
+
+void ConfirmChanges(time_t until)
+{
+	CertMonitor::Instance().ConfirmChanges(until);
+	SaveHistory();
 }
 
 int CountUnsafeServers()

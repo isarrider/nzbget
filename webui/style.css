@@ -566,7 +566,14 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     color: #5bb75b;
 }
 .cert-seal--warning {
-    color: #f89406;
+    color: #c9a400;
+}
+.dark-theme .cert-seal--warning {
+    color: #f2d024;
+}
+.cert-seal--changed,
+.cert-change {
+    color: #f07800;
 }
 .cert-seal--error {
     color: #ee5f5b;
@@ -651,6 +658,9 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 }
 .cert-dot--good {
     background: #5bb75b;
+}
+.cert-dot--change {
+    background: #f07800;
 }
 .cert-dot--bad {
     background: #ee5f5b;

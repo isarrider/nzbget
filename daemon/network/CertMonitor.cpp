@@ -18,6 +18,7 @@
 #include "nzbget.h"
 
 #include "CertMonitor.h"
+#include "Log.h"
 #include "Util.h"
 
 #include <algorithm>
@@ -78,6 +79,11 @@ CertMonitor::Connection Describe(const std::string& host, const X509* certificat
 	if (certificate)
 	{
 		connection.issuer = GetIssuer(certificate);
+		connection.organization = GetField(X509_get_issuer_name(certificate), NID_organizationName);
+		if (connection.organization.empty())
+		{
+			connection.organization = connection.issuer;
+		}
 		connection.validUntil = CertBundle::ToTime(X509_get0_notAfter(certificate));
 	}
 	return connection;
@@ -223,6 +229,7 @@ void CertMonitor::Remember(Connection connection)
 		text = connection.host + ": encryption is off in the settings of this server";
 	}
 
+	const Connection latest = connection;
 	bool changed = true;
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
@@ -254,12 +261,99 @@ void CertMonitor::Remember(Connection connection)
 	{
 		AddEvent(kind, std::move(text));
 	}
+	LookForChanges(latest);
+}
+
+void CertMonitor::LookForChanges(const Connection& connection)
+{
+	CertHistory::Result result;
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		// If certificates are not checked at all, the seal is red anyway.
+		if (connection.verdict == Verdict::Plain || m_state.roots.source == Source::Off ||
+			!m_watched.contains(connection.host))
+		{
+			return;
+		}
+		if (connection.verdict == Verdict::Refused || connection.verdict == Verdict::Failed)
+		{
+			m_history.OnProblem(connection.host, connection.reason);
+			return;
+		}
+		result = m_history.Compare({connection.host, connection.organization, connection.protocol,
+			connection.verdict == Verdict::Accepted, connection.validUntil}, Util::CurrentTime());
+	}
+
+	if (result.renewed)
+	{
+		AddEvent(Kind::Info, connection.host + ": has a new certificate of the same issuer");
+	}
+	for (const CertHistory::Change& change : result.changes)
+	{
+		std::string text = connection.host + ": ";
+		switch (change.what)
+		{
+			case CertHistory::What::Issuer:
+				text += "the certificate has another issuer now, " + change.now + " (before: " + change.before + ")";
+				break;
+			case CertHistory::What::Protocol:
+				text += "the encryption is weaker now, " + change.now + " (before: " + change.before + ")";
+				break;
+			case CertHistory::What::Check:
+				text += "the certificate is not checked any more";
+				break;
+			case CertHistory::What::Refused:
+				text += "accepted again, before: " + change.before;
+				break;
+		}
+		warn("News server %s", text.c_str());
+		AddEvent(Kind::Change, std::move(text));
+	}
+}
+
+void CertMonitor::Watch(std::set<std::string> hosts)
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	m_watched = std::move(hosts);
+}
+
+int CertMonitor::CountChanged() const
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	return static_cast<int>(std::count_if(m_watched.begin(), m_watched.end(),
+		[&](const std::string& host) { return !m_history.GetChanges(host).empty(); }));
+}
+
+void CertMonitor::ConfirmChanges(std::time_t until)
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	m_history.Confirm(until);
+}
+
+std::string CertMonitor::SaveHistory() const
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	return m_history.Save();
+}
+
+void CertMonitor::LoadHistory(std::string_view text)
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	m_history.Load(text);
 }
 
 CertMonitor::State CertMonitor::GetState() const
 {
 	std::lock_guard<std::mutex> lock(m_mutex);
-	return m_state;
+	State state = m_state;
+	for (Connection& connection : state.connections)
+	{
+		if (connection.verdict != Verdict::Plain && m_watched.contains(connection.host))
+		{
+			connection.changes = m_history.GetChanges(connection.host);
+		}
+	}
+	return state;
 }
 
 } // namespace network
