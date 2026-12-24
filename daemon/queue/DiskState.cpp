@@ -2079,17 +2079,45 @@ error:
 	return false;
 }
 
+namespace
+{
+constexpr const char* STATS_FILE = "stats";
+constexpr const char* STATS_BACKUP_FILE = "stats.bak";
+constexpr std::chrono::hours STATS_BACKUP_INTERVAL{24};
+constexpr std::chrono::hours STATS_BACKUP_CHECK_INTERVAL{1}; // looks at the time of the file only once per hour
+}
+
 bool DiskState::SaveStats(Servers* servers, ServerVolumes* serverVolumes)
 {
 	debug("Saving stats to disk");
 
-	StateFile stateFile("stats", DISKSTATE_STATS_VERSION, true);
-
 	if (servers->empty())
 	{
-		stateFile.Discard();
+		// The file stays as it is, so nothing is lost if the servers are only missing in the configuration for a while.
 		return true;
 	}
+
+	if (m_unreadableStats)
+	{
+		if (!KeepUnreadableStats(STATS_FILE))
+		{
+			return false; // tried again with the next save
+		}
+		m_unreadableStats = false;
+	}
+
+	if (!WriteStats(STATS_FILE, servers, serverVolumes))
+	{
+		return false;
+	}
+
+	BackupStats(servers, serverVolumes);
+	return true;
+}
+
+bool DiskState::WriteStats(const char* filename, Servers* servers, ServerVolumes* serverVolumes)
+{
+	StateFile stateFile(filename, DISKSTATE_STATS_VERSION, true);
 
 	StateDiskFile* outfile = stateFile.BeginWrite();
 	if (!outfile)
@@ -2107,43 +2135,139 @@ bool DiskState::SaveStats(Servers* servers, ServerVolumes* serverVolumes)
 	return stateFile.FinishWrite();
 }
 
+// Writes the backup if it is missing or older than a day. It is written like the file itself, so a failed backup
+// (for example with a full disk) leaves the previous one untouched.
+void DiskState::BackupStats(Servers* servers, ServerVolumes* serverVolumes)
+{
+	const auto now = std::chrono::steady_clock::now();
+	if (m_lastBackupCheck && now - *m_lastBackupCheck < STATS_BACKUP_CHECK_INTERVAL)
+	{
+		return;
+	}
+	m_lastBackupCheck = now;
+
+	const BString<1024> path("%s%c%s", g_Options->GetQueueDir(), PATH_SEPARATOR, STATS_BACKUP_FILE);
+	const auto age = FileSystem::FileAge(path);
+	const bool recent = age && *age >= std::chrono::seconds(0) && *age < STATS_BACKUP_INTERVAL;
+	if (!recent && !WriteStats(STATS_BACKUP_FILE, servers, serverVolumes))
+	{
+		warn("Could not write the daily backup of the statistics");
+	}
+}
+
 bool DiskState::LoadStats(Servers* servers, ServerVolumes* serverVolumes, bool* perfectMatch)
 {
 	debug("Loading stats from disk");
 
-	StateFile stateFile("stats", DISKSTATE_STATS_VERSION, true);
+	const StatsFile result = ReadStats(STATS_FILE, servers, serverVolumes, perfectMatch);
+	if (result == StatsFile::Loaded)
+	{
+		return true;
+	}
+
+	if (result == StatsFile::Unreadable)
+	{
+		m_unreadableStats = !KeepUnreadableStats(STATS_FILE);
+	}
+
+	const StatsFile backup = ReadStats(STATS_BACKUP_FILE, servers, serverVolumes, perfectMatch);
+	if (backup == StatsFile::Loaded)
+	{
+		warn("The statistics were %s and are restored from the last daily backup",
+			result == StatsFile::Missing ? "missing" : "unreadable");
+		return true;
+	}
+	if (backup == StatsFile::Unreadable)
+	{
+		KeepUnreadableStats(STATS_BACKUP_FILE);
+	}
+
+	if (result == StatsFile::Missing && backup == StatsFile::Missing)
+	{
+		return true; // the first start
+	}
+
+	error("The statistics could not be read, they start at zero");
+	return false;
+}
+
+// Reads into new objects, so that a file which is damaged somewhere in the middle does not leave a part of its data.
+DiskState::StatsFile DiskState::ReadStats(const char* filename, Servers* servers, ServerVolumes* serverVolumes,
+	bool* perfectMatch)
+{
+	StateFile stateFile(filename, DISKSTATE_STATS_VERSION, true);
 
 	if (!stateFile.FileExists())
 	{
-		return true;
+		return StatsFile::Missing;
 	}
 
 	StateDiskFile* infile = stateFile.BeginRead();
 	if (!infile)
 	{
+		return StatsFile::Unreadable;
+	}
+
+	const int formatVersion = stateFile.GetFileVersion();
+	if (formatVersion < 1)
+	{
+		error("Error reading diskstate: %s is not a file with statistics", stateFile.GetDestFilename());
+		return StatsFile::Unreadable;
+	}
+
+	// the ids of a file that was read before do not belong to this one
+	for (NewsServer* newsServer : servers)
+	{
+		newsServer->SetStateId(0);
+	}
+
+	bool match = true;
+	ServerVolumes volumes(serverVolumes->size());
+	try
+	{
+		if (!LoadServerInfo(servers, *infile, formatVersion, &match) ||
+			(formatVersion >= 2 && !LoadVolumeStat(servers, &volumes, *infile, formatVersion)))
+		{
+			error("Error reading diskstate for statistics from %s", stateFile.GetDestFilename());
+			return StatsFile::Unreadable;
+		}
+	}
+	catch (const std::exception& e)
+	{
+		error("Error reading diskstate for statistics from %s: %s", stateFile.GetDestFilename(), e.what());
+		return StatsFile::Unreadable;
+	}
+
+	*serverVolumes = std::move(volumes);
+	*perfectMatch = match;
+	return StatsFile::Loaded;
+}
+
+// Renames an unreadable file, so that it is not overwritten. It may still be repaired, or be read by the newer version
+// that has written it.
+bool DiskState::KeepUnreadableStats(const char* filename)
+{
+	const BString<1024> path("%s%c%s", g_Options->GetQueueDir(), PATH_SEPARATOR, filename);
+	if (!FileSystem::FileExists(path))
+	{
+		return true;
+	}
+
+	const time_t now = Util::CurrentTime();
+	tm parts;
+	gmtime_r(&now, &parts);
+	char timeText[32];
+	strftime(timeText, sizeof(timeText), "%Y%m%d-%H%M%S", &parts);
+	const BString<1024> newPath("%s.unreadable-%s", *path, timeText);
+
+	if (!FileSystem::MoveFile(path, newPath))
+	{
+		error("Could not rename the unreadable file %s to %s: %s. Statistics are not saved until this works",
+			*path, *newPath, *FileSystem::GetLastErrorMessage());
 		return false;
 	}
-
-	bool ok = false;
-	int formatVersion = stateFile.GetFileVersion();
-
-	if (!LoadServerInfo(servers, *infile, formatVersion, perfectMatch)) goto error;
-
-	if (formatVersion >=2)
-	{
-		if (!LoadVolumeStat(servers, serverVolumes, *infile, formatVersion)) goto error;
-	}
-
-	ok = true;
-
-error:
-
-	if (!ok)
-	{
-		error("Error reading diskstate for statistics");
-	}
-
-	return ok;
+	warn("The unreadable file with statistics is kept as %s", *newPath);
+	return true;
 }
 
 bool DiskState::SaveServerInfo(Servers* servers, StateDiskFile& outfile)
@@ -2418,8 +2542,12 @@ bool DiskState::LoadVolumeStat(Servers* servers, ServerVolumes* serverVolumes, S
 {
 	debug("Loading volume stats from disk");
 
+	// A damaged number must not lead to a huge allocation, and the slots of a minute, an hour and a day are fixed.
+	const int MAX_DAYS = 366 * 100;
+	const int SLOTS[] = { 60, 60, 24 };
+
 	int size;
-	if (infile.ScanLine("%i", &size) != 1) goto error;
+	if (infile.ScanLine("%i", &size) != 1 || size < 1) goto error;
 	for (int i = 0; i < size; i++)
 	{
 		ServerVolume* serverVolume = nullptr;
@@ -2485,6 +2613,7 @@ bool DiskState::LoadVolumeStat(Servers* servers, ServerVolumes* serverVolumes, S
 
 			int arrSize;
 			if (infile.ScanLine("%i", &arrSize) != 1) goto error;
+			if (k < 3 ? arrSize != SLOTS[k] : arrSize < 0 || arrSize > MAX_DAYS) goto error;
 			if (volumeArray) volumeArray->resize(arrSize);
 
 			for (int j = 0; j < arrSize; j++)
@@ -2497,7 +2626,7 @@ bool DiskState::LoadVolumeStat(Servers* servers, ServerVolumes* serverVolumes, S
 		if (formatVersion >= 4)
 		{
 			uint32 arrSize;
-			if (infile.ScanLine("%u", &arrSize) != 1) goto error;
+			if (infile.ScanLine("%u", &arrSize) != 1 || arrSize > static_cast<uint32>(MAX_DAYS)) goto error;
 
 			ServerVolume::ArticlesArray articlesArr;
 			articlesArr.reserve(arrSize);
