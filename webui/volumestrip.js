@@ -1,0 +1,426 @@
+/*!
+ * This file is part of nzbget. See <https://nzbget.com>.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
+ * Speed and downloaded volumes next to the button "RSS Feeds": a strip with a few numbers and a small graph, and a panel
+ * with more numbers and a larger graph that opens with a click. The graph in the strip shows the speed of each second or
+ * the volume of each day. If there is not enough space for the strip, only a button is shown. What is shown can be chosen
+ * in the menu "Appearance" ("Strip").
+ *
+ * The numbers are the same as on the page "Status and Statistics", which are loaded with each refresh anyway.
+ */
+
+/*** VOLUME STRIP *******************************************************/
+
+var VolumeStrip = (new function($)
+{
+	'use strict';
+
+	var BAR_WIDTH = 5;        // one second or day in the strip: a bar of 4 pixels and a gap
+	var MAX_DAYS = 90;        // more is not shown, also on very wide pages
+	var MAX_SECONDS = 180;
+	var MIN_BARS = 14;        // with fewer bars the button is used
+	var LIVE_SECONDS = 120;   // in the panel
+	var STRIP_HEIGHT = 18;
+	var PANEL_HEIGHT = 96;
+	var MONTHS_FROM = 62;     // "All" shows months if there are more days than this
+	var MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+	// Controls
+	var $Block;
+	var $Strip;
+	var $StripText;
+	var $StripGraph;
+	var $Panel;
+	var $PanelGraph;
+
+	// State
+	var mode = 'speed';       // speed or days (what the strip shows), button or off
+	var range = 'MONTH';
+	var volume = null;        // sum of all servers
+	var hovered = -1;
+	var speeds = {};          // bytes of each second, the key is the time of the server in seconds
+	var lastSecond = 0;       // the newest second that is over
+
+	this.init = function()
+	{
+		$Block = $('#VolumeBlock');
+		$Strip = $('#VolumeStrip');
+		$StripText = $('#VolumeStrip_Text');
+		$StripGraph = $('#VolumeStrip_Graph');
+		$Panel = $('#VolumePanel');
+		$PanelGraph = $('#VolumePanel_Graph');
+
+		var saved = Util.getFromLocalStorage('VolumeRange');
+		if ($('#VolumePanel_Ranges button[data-range="' + saved + '"]').length > 0)
+		{
+			range = saved;
+		}
+
+		$Panel.on('click', function(e) { e.stopPropagation(); }); // keeps the panel open
+		$('#VolumePanel_Ranges button').on('click', function()
+		{
+			range = $(this).attr('data-range');
+			Util.saveToLocalStorage('VolumeRange', range);
+			hovered = -1;
+			drawPanel();
+		});
+		$('#VolumePanel_More').on('click', function(e)
+		{
+			e.preventDefault();
+			$Block.removeClass('open');
+			Statistics.showVolumes();
+		});
+		$('#VolumeBlock > button').on('click', function()
+		{
+			hovered = -1;
+			setTimeout(drawPanel, 0); // after the panel was opened, before that it has no width
+		});
+		$PanelGraph.on('mousemove', function(e) { hover($(e.target).attr('data-index')); });
+		$PanelGraph.on('mouseleave', function() { hover(undefined); });
+
+		$(window).on('resize', redraw);
+		$('#DownloadsTabLink').on('shown', redraw); // without a visible page there is no width
+		I18n.subscribe(redraw);
+	};
+
+	// Called with the new statistics; the first entry is the sum of all servers.
+	this.update = function(volumes)
+	{
+		volume = volumes && volumes[0] && volumes[0].BytesPerDays && volumes[0].DaySlot >= 0 ? volumes[0] : null;
+		if (volume)
+		{
+			addSpeeds();
+		}
+		redraw();
+	};
+
+	this.setMode = function(value)
+	{
+		mode = value;
+		redraw();
+	};
+
+	function redraw()
+	{
+		if (!$Block)
+		{
+			return; // the setting is applied before "init"
+		}
+		if (!volume || mode === 'off')
+		{
+			$Block.hide().removeClass('open');
+			return;
+		}
+		$Block.css('display', '');
+		drawStrip();
+		drawPanel();
+	}
+
+	/*** NUMBERS ********************************************************/
+
+	// The server has the last 60 seconds. They are collected here, so that the graph can show a longer time. This also
+	// fills the gaps if the page is refreshed less often than once per second.
+	function addSpeeds()
+	{
+		var time = volume.DataTime;
+		var seconds = volume.BytesPerSeconds || [];
+		var status = Status.getStatus();
+		// Without downloads the statistics are not updated, then the time comes from the status.
+		var now = Math.max(time, status ? status.ServerTime : 0);
+		if (now < lastSecond - 60)
+		{
+			speeds = {}; // the clock was set back
+		}
+		lastSecond = now - 1;
+		for (var i = 0; i < seconds.length; i++)
+		{
+			if (time - i <= lastSecond) // the current second is not over yet
+			{
+				speeds[time - i] = seconds[(volume.SecSlot - i + seconds.length) % seconds.length].SizeLo;
+			}
+		}
+		for (var second = time + 1; second <= lastSecond; second++)
+		{
+			speeds[second] = 0;
+		}
+		for (var key in speeds)
+		{
+			if (key < lastSecond - MAX_SECONDS)
+			{
+				delete speeds[key];
+			}
+		}
+	}
+
+	// "null" for seconds before the page was opened, about which nothing is known
+	function secondBars(count)
+	{
+		var bars = [];
+		for (var second = lastSecond - count + 1; second <= lastSecond; second++)
+		{
+			bars.push({ size: speeds[second] === undefined ? null : speeds[second], live: true });
+		}
+		return bars;
+	}
+
+	// Size of a day in MB. "SizeLo" is exact but only for small sizes, see "size64" in statistics.js.
+	function sizeOf(day)
+	{
+		return !day ? 0 : day.SizeMB < 2000 ? day.SizeLo / 1024 / 1024 : day.SizeMB;
+	}
+
+	// All days are counted from 1 January 1970, like in the statistics.
+	function lastDay()
+	{
+		return volume.FirstDay + volume.DaySlot;
+	}
+
+	function sizeOfDay(day)
+	{
+		return day < volume.FirstDay || day > lastDay() ? 0 : sizeOf(volume.BytesPerDays[day - volume.FirstDay]);
+	}
+
+	function sumFrom(firstDay)
+	{
+		var sum = 0;
+		for (var day = Math.max(firstDay, volume.FirstDay); day <= lastDay(); day++)
+		{
+			sum += sizeOfDay(day);
+		}
+		return sum;
+	}
+
+	// First days of the current week, month and year. The week begins on Sunday, like on
+	// the page "Status and Statistics" (datetime.js).
+	function periods()
+	{
+		var today = new Date(lastDay() * MS_PER_DAY);
+		var year = today.getUTCFullYear();
+		return {
+			today: lastDay(),
+			week: lastDay() - today.getUTCDay(),
+			month: Date.UTC(year, today.getUTCMonth(), 1) / MS_PER_DAY,
+			year: Date.UTC(year, 0, 1) / MS_PER_DAY
+		};
+	}
+
+	function dayText(day)
+	{
+		return Util.formatDay(new Date(day * MS_PER_DAY), true);
+	}
+
+	function days(firstDay)
+	{
+		var bars = [];
+		for (var day = firstDay; day <= lastDay(); day++)
+		{
+			bars.push({ size: sizeOfDay(day), day: day });
+		}
+		return bars;
+	}
+
+	function months(firstDay)
+	{
+		var bars = [];
+		var month = -1;
+		for (var day = firstDay; day <= lastDay(); day++)
+		{
+			var date = new Date(day * MS_PER_DAY);
+			if (date.getUTCMonth() !== month)
+			{
+				month = date.getUTCMonth();
+				bars.push({ size: 0, day: day, month: true });
+			}
+			bars[bars.length - 1].size += sizeOfDay(day);
+		}
+		return bars;
+	}
+
+	function panelBars()
+	{
+		switch (range)
+		{
+			case 'LIVE':
+				return secondBars(LIVE_SECONDS);
+			case 'WEEK':
+				return days(lastDay() - 6);
+			case 'YEAR':
+				var today = new Date(lastDay() * MS_PER_DAY);
+				return months(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 11, 1) / MS_PER_DAY);
+			case 'ALL':
+				return volume.DaySlot < MONTHS_FROM ? days(volume.FirstDay) : months(volume.FirstDay);
+			default:
+				return days(lastDay() - 29);
+		}
+	}
+
+	function barText(bar)
+	{
+		return bar.month ?
+			new Intl.DateTimeFormat(I18n.getLocale(), { year: 'numeric', month: 'short', timeZone: 'UTC' })
+				.format(new Date(bar.day * MS_PER_DAY)) :
+			dayText(bar.day);
+	}
+
+	/*** DRAWING ********************************************************/
+
+	// Bars as SVG. Only numbers go into it, no texts. With "areas" the whole column of a bar reacts to the mouse.
+	function barsSvg(bars, width, height, gap, areas)
+	{
+		var highest = 0;
+		bars.forEach(function(bar) { highest = Math.max(highest, bar.size); });
+		var step = (width + gap) / bars.length;
+		var svg = '<svg width="' + width + '" height="' + height + '" aria-hidden="true">';
+		bars.forEach(function(bar, index)
+		{
+			// also a second or day without downloads has a thin line, so that the bars can be counted
+			var barHeight = bar.size === null ? 0 : highest > 0 ? Math.max(bar.size / highest * height, 1) : 1;
+			var x = (index * step).toFixed(2);
+			var now = index === bars.length - 1 && !bar.live;
+			svg += '<rect class="volume-bar' + (now ? ' volume-bar--now' : '') + '" x="' + x + '" y="' +
+				(height - barHeight).toFixed(2) + '" width="' + Math.max(step - gap, 1).toFixed(2) + '" height="' +
+				barHeight.toFixed(2) + '"></rect>';
+			if (areas)
+			{
+				svg += '<rect class="volume-bar-area" data-index="' + index + '" x="' + x + '" y="0" width="' +
+					step.toFixed(2) + '" height="' + height + '"></rect>';
+			}
+		});
+		return svg + '</svg>';
+	}
+
+	function currentSpeed()
+	{
+		var status = Status.getStatus();
+		return Util.formatSpeed(!status || status.ServerStandBy ? 0 : status.DownloadRate);
+	}
+
+	function drawStrip()
+	{
+		// The free space is the one next to the last button. It is measured with the strip removed from the row.
+		$Block.removeClass('volume-block--strip');
+		if ((mode !== 'speed' && mode !== 'days') || UISettings.miniTheme || !$Block.is(':visible'))
+		{
+			return;
+		}
+
+		var live = mode === 'speed';
+		var free = $('#DownloadsToolbar')[0].getBoundingClientRect().right - $Block[0].getBoundingClientRect().left;
+		var first = periods();
+		$StripText.empty();
+		if (live)
+		{
+			// a fixed width, otherwise the strip would move with each change of the speed
+			addText('volume_speed', currentSpeed()).addClass('volume-strip__speed');
+		}
+		addText('stat_today', Util.formatSizeMB(sumFrom(first.today)));
+		if (!live)
+		{
+			addText('stat_this_week', Util.formatSizeMB(sumFrom(first.week)));
+		}
+		addText('stat_this_month', Util.formatSizeMB(sumFrom(first.month)));
+
+		$Block.addClass('volume-block--strip');
+		$StripGraph.empty();
+		var count = fittingBars(free);
+		for (var i = $StripText.children().length - 1; i > 0 && count < 45; i--)
+		{
+			$StripText.children().eq(live ? i : 1).remove(); // fewer numbers make place for more bars
+			count = fittingBars(free);
+		}
+		if (count < MIN_BARS)
+		{
+			$Block.removeClass('volume-block--strip');
+			return;
+		}
+		count = Math.min(count, live ? MAX_SECONDS : MAX_DAYS);
+		$StripGraph.html(barsSvg(live ? secondBars(count) : days(lastDay() - count + 1), count * BAR_WIDTH - 1, STRIP_HEIGHT, 1));
+	}
+
+	function addText(name, value)
+	{
+		return $('<span>').text(I18n.translate(name) + ' ').append($('<b>').text(value)).appendTo($StripText);
+	}
+
+	function fittingBars(free)
+	{
+		return Math.floor((free - $Strip.outerWidth() - 2) / BAR_WIDTH);
+	}
+
+	function drawPanel()
+	{
+		if (!volume || !$Block.hasClass('open'))
+		{
+			return;
+		}
+
+		var first = periods();
+		$('#VolumePanel_Today').text(Util.formatSizeMB(sumFrom(first.today)));
+		$('#VolumePanel_Week').text(Util.formatSizeMB(sumFrom(first.week)));
+		$('#VolumePanel_Month').text(Util.formatSizeMB(sumFrom(first.month)));
+		$('#VolumePanel_Year').text(Util.formatSizeMB(sumFrom(first.year)));
+		$('#VolumePanel_Ranges button').each(function()
+		{
+			$(this).toggleClass('btn-active', $(this).attr('data-range') === range);
+		});
+
+		var bars = panelBars();
+		var width = Math.floor($PanelGraph.width());
+		$PanelGraph.html(barsSvg(bars, width, PANEL_HEIGHT, bars.length > 60 ? 1 : 3, true));
+		showTexts(bars);
+	}
+
+	// Below the graph: first and last day and between them the best one, or the one under the mouse
+	function showTexts(bars)
+	{
+		var best = bars[0];
+		bars.forEach(function(bar)
+		{
+			if (bar.size > best.size)
+			{
+				best = bar;
+			}
+		});
+
+		$('.volume-bar', $PanelGraph).removeClass('volume-bar--hover').eq(hovered).toggleClass('volume-bar--hover', hovered >= 0);
+		var bar = hovered >= 0 ? bars[hovered] : null;
+		if (best.live)
+		{
+			$('#VolumePanel_First').text(I18n.translate('volume_2_minutes_ago'));
+			$('#VolumePanel_Last').text(I18n.translate('volume_now'));
+			$('#VolumePanel_Info').text(bar && bar.size !== null ? Util.formatSpeed(bar.size) :
+				I18n.translate('volume_highest', Util.formatSpeed(best.size || 0)));
+			return;
+		}
+		$('#VolumePanel_First').text(barText(bars[0]));
+		$('#VolumePanel_Last').text(I18n.translate(best.month ? 'stat_this_month' : 'stat_today'));
+		$('#VolumePanel_Info').text(bar ? barText(bar) + ': ' + Util.formatSizeMB(bar.size) :
+			best.size > 0 ? I18n.translate(best.month ? 'stat_best_month' : 'stat_best_day') + ': ' +
+				Util.formatSizeMB(best.size) + ' (' + barText(best) + ')' : '');
+	}
+
+	function hover(index)
+	{
+		index = index === undefined ? -1 : parseInt(index);
+		if (index !== hovered && volume)
+		{
+			hovered = index;
+			showTexts(panelBars());
+		}
+	}
+}(jQuery));

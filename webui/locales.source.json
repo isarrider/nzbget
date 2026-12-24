@@ -150,6 +150,82 @@
     "message": "Roomy",
     "description": "Button for high table rows"
   },
+  "menu_volumes": {
+    "message": "Strip",
+    "description": "Setting in the menu \"Appearance\": strip with speed and volumes next to the button \"RSS Feeds\""
+  },
+  "volumes_speed": {
+    "message": "Speed",
+    "description": "Value of the setting \"Strip\""
+  },
+  "volumes_speed_title": {
+    "message": "Speed of each second",
+    "description": "Tooltip of the value \"Speed\""
+  },
+  "volumes_days": {
+    "message": "Days",
+    "description": "Value of the setting \"Strip\""
+  },
+  "volumes_days_title": {
+    "message": "Downloaded volume of each day",
+    "description": "Tooltip of the value \"Days\""
+  },
+  "volumes_button": {
+    "message": "Button",
+    "description": "Value of the setting \"Strip\": only a button"
+  },
+  "volumes_off": {
+    "message": "Off",
+    "description": "Value of the setting \"Strip\": nothing is shown"
+  },
+  "volume_title": {
+    "message": "Speed and downloaded volumes",
+    "description": "Tooltip of the strip and the button"
+  },
+  "volume_button": {
+    "message": "Statistics",
+    "description": "Button that opens the panel with the downloaded volumes"
+  },
+  "volume_speed": {
+    "message": "Speed",
+    "description": "Before the current speed"
+  },
+  "volume_live": {
+    "message": "Live",
+    "description": "Time range of a graph: the speed of the last seconds"
+  },
+  "volume_2_minutes_ago": {
+    "message": "2 minutes ago",
+    "description": "Left end of the graph with the speed of the last seconds"
+  },
+  "volume_now": {
+    "message": "Now",
+    "description": "Right end of the graph with the speed of the last seconds"
+  },
+  "volume_highest": {
+    "message": "Highest: $1",
+    "description": "$1 is the highest speed in the graph"
+  },
+  "volume_7_days": {
+    "message": "7 days",
+    "description": "Time range of a graph"
+  },
+  "volume_30_days": {
+    "message": "30 days",
+    "description": "Time range of a graph"
+  },
+  "volume_12_months": {
+    "message": "12 months",
+    "description": "Time range of a graph"
+  },
+  "volume_all": {
+    "message": "All",
+    "description": "Time range of a graph: everything since counting began"
+  },
+  "volume_more": {
+    "message": "Open \"Status and Statistics\"",
+    "description": "Link to the page with all statistics"
+  },
   "menu_speed_graph": {
     "message": "Graph",
     "description": "Header for the small graph behind the download speed in the top bar"

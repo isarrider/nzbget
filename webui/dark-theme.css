@@ -308,6 +308,18 @@ select {
 	text-transform: uppercase;
 }
 
+.volume-bar {
+	fill: #5aa9ff;
+}
+
+#VolumePanel_More {
+	color: #5aa9ff;
+}
+
+.volume-bar--now {
+	fill: #ff9a1f;
+}
+
 .search-caret-button .caret {
 	margin-top: 3px;
 	margin-left: 9px;
