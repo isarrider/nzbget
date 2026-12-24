@@ -27,40 +27,58 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Smaller browser icons](#smaller-browser-icons) | [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) |
 | 🟡 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
 
+## Breaking changes compared to upstream
+
+What works differently after changing from upstream to this fork. Everything else is new or optional.
+
+| | What is different | Who notices it | What to do |
+|---|---|---|---|
+| ⚠️ | The option `CertStore` does not exist any more. Windows: root certificates are downloaded and only kept in memory. Other systems: those of the system | Anyone with own root certificates, e.g. of a company. Extensions that use `NZBOP_CERTSTORE` | Add the certificate to the system. On Windows that is not possible: set `CertVerification` of this server to `None` |
+| ⚠️ | Files of the web-interface on the disk are ignored (`WebDir`, `ConfigTemplate`), and there is no update from within the web-interface | Anyone who changed the web-interface | Build with `EMBED_WEBUI=OFF`. For an update replace the program |
+| ⚠️ | The NZB file is deleted right after a successful download, not only when it is deleted from the history | Anyone who uses "Download again" after a successful download | `NzbCleanupDisk=no` |
+| ⚠️ | API: requests from a browser page of another website need a `Content-Type` | Own web pages that use the API | Send `Content-Type: application/json` |
+| ⚠️ | jQuery 4 and only a part of Bootstrap 2 | Scripts in the browser that change the web-interface | Adapt them |
+| ⚠️ | Windows: only a 64-bit `nzbget.exe`, no setup and not signed | Anyone with 32-bit or ARM Windows | Use upstream |
+
+**↩️ Going back to upstream:** change `nzbget.conf` first, otherwise upstream pauses all downloads:
+
+1. Delete `NzbDirSubdirs`, `TrayIcons`, `TraySpeedStyle` and `TraySpeedColor`. Upstream does not know them.
+2. Set `CertStore` again, on Windows to `${AppDir}\cacert.pem`, and put the file there. Upstream needs it for `CertCheck=yes`.
+
+The queue, the history and the statistics have the same format.
+
 ## Differences in `develop`
 
-Merged changes are not listed here any more, because they are no difference. In the last column 🟡 marks an open pull request in upstream.
+Merged changes are not listed here any more, because they are no difference. In the column "Upstream" 🟡 marks an open pull request there. In the last column ⚠️ is a [breaking change](#breaking-changes-compared-to-upstream), and ↩️ is only a problem if you go back to upstream.
 
-| Change | Lines | Fork | Upstream |
-|---|---|---|---|
-| [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
-| [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +205&nbsp;−7 | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
-| [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | [#52](https://github.com/isarrider/nzbget/pull/52) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
-| [Daily backup of the statistics](#daily-backup-of-the-statistics) | +362&nbsp;−22 | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
-| [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) |
-| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) |
-| [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
-| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
-| [Appearance](#appearance) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
-| [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
-| [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – |
-| [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,599&nbsp;−245 | [#75](https://github.com/isarrider/nzbget/pull/75) | – |
-| [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
-| [Steps and result of the repair](#steps-and-result-of-the-repair) | +696&nbsp;−11 | [#70](https://github.com/isarrider/nzbget/pull/70) | – |
-| [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) |
-| [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – |
-| [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) |
-| [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
-| [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – |
-| [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) |
-| [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
-| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +2,608&nbsp;−232 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71) | – |
+| Change | Lines | Fork | Upstream | Breaking |
+|---|---|---|---|---|
+| [Other websites cannot send commands](#other-websites-cannot-send-commands) | +79&nbsp;−6 | [#11](https://github.com/isarrider/nzbget/pull/11) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | +205&nbsp;−7 | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | – |
+| [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | +239&nbsp;−9 | [#52](https://github.com/isarrider/nzbget/pull/52) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | – |
+| [Daily backup of the statistics](#daily-backup-of-the-statistics) | +362&nbsp;−22 | [#54](https://github.com/isarrider/nzbget/pull/54) | – | – |
+| [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | +64&nbsp;−16 | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | – |
+| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | [↩️](#breaking-changes-compared-to-upstream) |
+| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – | – |
+| [Appearance](#appearance) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – | – |
+| [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
+| [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – | – |
+| [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,599&nbsp;−245 | [#75](https://github.com/isarrider/nzbget/pull/75) | – | – |
+| [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – | – |
+| [Steps and result of the repair](#steps-and-result-of-the-repair) | +696&nbsp;−11 | [#70](https://github.com/isarrider/nzbget/pull/70) | – | – |
+| [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | – |
+| [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – | [↩️](#breaking-changes-compared-to-upstream) |
+| [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | – |
+| [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – | – |
+| [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | – |
+| [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +2,758&nbsp;−518 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76) | – | [⚠️](#breaking-changes-compared-to-upstream) |
 
 **Lines:** added and removed lines of the pull requests in the row, as GitHub counts them. "Code only" in the details is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
 
 The program is about 1.6 MB larger because of the built-in files. The download engine and the format of the queue files are the same as upstream.
-
-**Going back to upstream:** delete the options `NzbDirSubdirs`, `TrayIcons`, `TraySpeedStyle` and `TraySpeedColor` from `nzbget.conf` first. Upstream does not know them and pauses all downloads as long as they are there.
 
 The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`checkcertificates`](docs/api/CHECKCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md).
 
@@ -260,11 +278,11 @@ Icons for tabs and for the home screen of phones:
 
 ### Root certificates downloaded, with a seal
 
-Root certificates on Windows (`cacert.pem`):
+Root certificates for checking encrypted connections:
 
 - **Upstream:** Read from the file next to `nzbget.exe`, which the setup installs
-- **This fork:** The file is still used if it exists. Without it the certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and kept in memory. If that fails, a copy built into the program is used. A seal in the top bar of the web-interface shows which one is in use. A click on it shows the details, which certificate each server has and if it was accepted, and a log; there the certificates can be downloaded again and the news servers checked
-- **Lines, code only:** +1991 −172
+- **This fork:** No file and no option `CertStore`. The certificates are downloaded from <https://curl.se/ca/cacert.pem> at every start and only kept in memory. If that fails, a copy built into the program is used. Other systems use their own certificates. A seal in the top bar of the web-interface shows which ones are in use. A click on it shows the details, which certificate each server has and if it was accepted, and a log; there the certificates can be downloaded again and the news servers checked
+- **Lines, code only:** +2,105 −345
 - **Proposed upstream:** No, only in this fork
 
 ## Memory use of the new download engine
@@ -289,5 +307,6 @@ There are no releases of this fork. A Windows build is made with the workflow *w
 ## Keeping this file up to date
 
 - **After a change in `develop`:** add it to the table of differences, with its number of lines, and to the details.
+- **After a breaking change:** add it to "Breaking changes compared to upstream" and mark it in the table.
 - **After a pull request to upstream:** add its number to the column "Upstream".
 - **After a sync with upstream:** update the commit in "Based on", and remove changes that upstream has taken over.
