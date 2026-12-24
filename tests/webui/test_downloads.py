@@ -1,5 +1,7 @@
 """What people do every day: add, watch, pause, move and delete downloads."""
 
+import re
+
 import pytest
 
 from conftest import DESKTOP, PHONE
@@ -57,6 +59,39 @@ def test_files_of_a_download(nzbget, open_window, size):
     page.locator('#DownloadsTable .files-arrow').first.click()
     page.locator('.files-panel', has_text='movie.mkv').wait_for()
     page.locator('.files-panel canvas').first.wait_for()
+
+
+def test_arrow_in_the_panel(nzbget, open_window):
+    nzbget.add('Many', [(f'movie.r{n:02}', 5, 'ok') for n in range(20)], paused=True)
+    page = open_window(nzbget, FilesOpen='all', FilesWaiting='none')
+    arrow = page.locator('.files-line--link .files-arrow').first
+    arrow.click()
+    page.locator('.files-line--link .files-arrow--open').first.wait_for()
+    arrow.click()
+    page.locator('.files-line--link .files-arrow:not(.files-arrow--open)').first.wait_for()
+
+
+def test_sizes_of_the_parts(nzbget, open_window, screenshot):
+    nzbget.add('Loading', [('movie.mkv', 400, 'slow'), ('extras.mkv', 60, 'slow'), ('damaged.mkv', 8, 'missing')])
+    page = open_window(nzbget, FilesOpen='all', Theme='black')
+    head = page.locator('.files-panel .files-head')
+    head.filter(has_text=re.compile(r'On disk \d+ \([\d.]+ [KM]B, (< 1|\d+) %\)')).wait_for()
+    text = head.inner_text()
+    assert re.search(r'Waiting \d+ / 468 \([\d.]+ MB, \d+ %\)', text), text
+    assert 'Part size' in text, text
+    screenshot(page, 'sizes')
+    percents = [int(number) for number in re.findall(r', (\d+) %', text)]
+    assert 90 <= sum(percents) <= 100, text
+
+
+@pytest.mark.parametrize('theme', ['dark', 'black'])
+def test_empty_list_is_dark(nzbget, open_window, theme, screenshot):
+    page = open_window(nzbget, Theme=theme)
+    message = page.locator('#DownloadQueueEmpty')
+    message.wait_for()
+    color = message.evaluate('element => getComputedStyle(element).backgroundColor')
+    assert max(int(number) for number in re.findall(r'\d+', color)[:3]) < 80, color
+    screenshot(page, f'empty-{theme}')
 
 
 def test_dialog_of_a_download(nzbget, open_window):
