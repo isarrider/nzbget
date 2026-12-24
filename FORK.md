@@ -177,7 +177,7 @@ Icons, logo and download animation in the web-interface:
 Settings for the web-interface, in the menu at the top right. They are saved in the browser:
 
 - **Upstream:** Theme light or dark
-- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), table rows (compact or roomy), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
+- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
 - **Lines, code only:** +794 −102
 
 ### Remaining time in the browser tab
@@ -217,7 +217,7 @@ List of downloads:
 Page "Files" of a download:
 
 - **Upstream:** Only the percentage of each file
-- **This fork:** A bar below the name of each file shows which of its parts are on disk, in memory, downloading, waiting, failed or missing in the NZB file. A click on the bar opens a map with one square for each part, and the mouse shows its number and size. In files with very many parts a square stands for several of them. Both are updated every second while the page is open. The news server of a part is not shown, because the program does not store it
+- **This fork:** A bar below the name of each file shows which of its parts are on disk, in memory, downloading, waiting, failed or missing in the NZB file. A click on the bar opens a map with one square for each part, and the mouse shows its number and size. The squares always have the size chosen in the menu; in files with very many parts a square stands for several of them, and a line below the map says for how many. Both are updated every second while the page is open. The news server of a part is not shown, because the program does not store it
 - **API:** New method [`fileparts`](docs/api/FILEPARTS.md)
 - **Lines, code only:** +543 −5
 

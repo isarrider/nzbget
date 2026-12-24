@@ -258,18 +258,6 @@
     "message": "Modern",
     "description": "Button for the flat look with rounded tables"
   },
-  "menu_rows": {
-    "message": "Rows",
-    "description": "Header for the row height of the tables in the settings menu"
-  },
-  "rows_compact": {
-    "message": "Compact",
-    "description": "Button for low table rows"
-  },
-  "rows_roomy": {
-    "message": "Roomy",
-    "description": "Button for high table rows"
-  },
   "menu_volumes": {
     "message": "Strip",
     "description": "Header in the menu for the settings of the strip with speed and volumes next to the button \"RSS Feeds\""
@@ -3574,6 +3562,14 @@
     "message": "Parts $1 to $2 of $3",
     "description": "Details of several parts of a file when the mouse is over a square that stands for them"
   },
+  "parts_size": {
+    "message": "(part size $1)",
+    "description": "Follows the number of parts. $1 is a placeholder for a size"
+  },
+  "parts_scale": {
+    "message": "1 square = $1 parts",
+    "description": "Below the map of a file with very many parts. $1 is a placeholder for a number"
+  },
   "parts_bar_title": {
     "message": "Click to show the parts",
     "description": "Tooltip of the bar with the parts of a file"
@@ -5369,6 +5365,10 @@
   "blocks_range": {
     "message": "Blocks $1 to $2 of $3",
     "description": "State of a block in the par-check. $1 and $2 are placeholders for numbers or sizes"
+  },
+  "blocks_scale": {
+    "message": "1 square = $1 blocks",
+    "description": "Below the map of a file with very many blocks. $1 is a placeholder for a number"
   },
   "repair_progress": {
     "message": "$1 of $2 files checked",

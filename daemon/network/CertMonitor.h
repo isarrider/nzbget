@@ -114,7 +114,7 @@ public:
 	static const char* SourceName(Source source);
 	static const char* VerdictName(Verdict verdict);
 
-	void SetRoots(Roots roots);
+	void SetRoots(const Roots& roots);
 	Roots GetRoots() const;
 
 	/// Adds a line to the log.
