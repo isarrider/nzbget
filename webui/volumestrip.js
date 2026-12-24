@@ -118,7 +118,10 @@ var VolumeStrip = (new function($)
 		{
 			addSpeeds();
 		}
-		redraw();
+		if (!document.hidden)
+		{
+			redraw();
+		}
 	};
 
 	this.setMode = function(value)

@@ -155,11 +155,22 @@ var Status = (new function($)
 		subscribers.forEach(function(sub) { sub.update(status); });
 	}
 
+	// Only if it is another one: the browser loads the file again each time, even for the same name.
+	function setIcon($element, name)
+	{
+		var $use = $element.find('use');
+		var url = Util.iconUrl(name);
+		if ($use.attr('href') !== url)
+		{
+			$use.attr('href', url);
+		}
+	}
+
 	function redrawInfo()
 	{
-		$CHPauseDownload.find('use').attr('href', Util.iconUrl(status.DownloadPaused ? 'check_box' : 'check_box_outline_blank')).show();
-		$CHPausePostProcess.find('use').attr('href', Util.iconUrl(status.PostPaused ? 'check_box' : 'check_box_outline_blank')).show();
-		$CHPauseScan.find('use').attr('href', Util.iconUrl(status.ScanPaused ? 'check_box' : 'check_box_outline_blank')).show();
+		setIcon($CHPauseDownload, status.DownloadPaused ? 'check_box' : 'check_box_outline_blank');
+		setIcon($CHPausePostProcess, status.PostPaused ? 'check_box' : 'check_box_outline_blank');
+		setIcon($CHPauseScan, status.ScanPaused ? 'check_box' : 'check_box_outline_blank');
 
 		updatePlayAnim();
 		updatePlayButton();
@@ -260,7 +271,7 @@ var Status = (new function($)
 		if (seal)
 		{
 			var text = I18n.translate(seal[1], arg);
-			$CertSeal.find('use').attr('href', Util.iconUrl(seal[0] === 'error' ? 'error' : 'verified'));
+			setIcon($CertSeal, seal[0] === 'error' ? 'error' : 'verified');
 			$CertSeal.attr({ 'class': 'cert-seal--' + seal[0], 'title': text, 'aria-label': text });
 		}
 	}
@@ -572,7 +583,10 @@ var Status = (new function($)
 
 		title = title.trim();
 
-		window.document.title = title;
+		if (window.document.title !== title)
+		{
+			window.document.title = title;
+		}
 	}
 	this.updateTitle = updateTitle;
 }(jQuery));

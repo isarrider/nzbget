@@ -326,6 +326,7 @@ var Frontend = (new function($)
 	var scrollbarWidth = 0;
 	var switchingTheme = false;
 	var activeTab = 'Downloads';
+	var skipped = false; // nothing was drawn while the tab was in the background
 	var lastTab = '';
 	var lastMenu = $();
 
@@ -418,7 +419,16 @@ var Frontend = (new function($)
 
 	this.loadCompleted = function()
 	{
-		Downloads.redraw();
+		if (document.hidden && !firstLoad)
+		{
+			// The tab is in the background: only its title is visible.
+			Status.redraw();
+			skipped = true;
+			return;
+		}
+
+		Downloads.redraw(skipped);
+		skipped = false;
 		Status.redraw();
 		Messages.redraw();
 		History.redraw();
@@ -499,6 +509,7 @@ var Frontend = (new function($)
 		switch (activeTab)
 		{
 			case 'Config': Config.show(); break;
+			case 'Downloads': Downloads.show(); break;
 			case 'Messages': Messages.show(); break;
 			case 'History': History.show(); break;
 		}
@@ -511,6 +522,7 @@ var Frontend = (new function($)
 		switch (lastTab)
 		{
 			case 'Config': Config.hide(); break;
+			case 'Downloads': Downloads.hide(); break;
 			case 'Messages': Messages.hide(); break;
 			case 'History': History.hide(); break;
 		}
@@ -1016,6 +1028,7 @@ var Refresher = (new function($)
 		$('#RefreshSelect').click(function(e) { e.stopPropagation(); });
 		$('#RefreshSelect').change(refreshIntervalChange);
 		$('#RefreshButton').click(refreshClick);
+		$(document).on('visibilitychange', visibilityChange);
 		updateRefreshMenu();
 	}
 
@@ -1025,10 +1038,16 @@ var Refresher = (new function($)
 		$('#ErrorAlert').hide();
 		refreshStarted();
 
-		loadQueue = 4;
+		loadQueue = 2;
 		Status.update();
 		Statistics.update();
 		Downloads.update();
+		if (document.hidden && !firstLoad)
+		{
+			return; // the rest is loaded when the tab is visible again, see visibilityChange
+		}
+
+		loadQueue += 2;
 		Messages.update();
 		History.update();
 
@@ -1036,6 +1055,14 @@ var Refresher = (new function($)
 		{
 			loadQueue += 2; // options and configtemplates
 			Options.update();
+		}
+	}
+
+	function visibilityChange()
+	{
+		if (!document.hidden && !firstLoad && refreshPaused === 0 && UISettings.refreshInterval > 0 && !UISettings.connectionError)
+		{
+			Refresher.update();
 		}
 	}
 
@@ -1145,6 +1172,7 @@ var Refresher = (new function($)
 		}
 		refreshErrors = 0;
 		refresh();
+		refreshAnimationShow(true);
 	}
 
 	function scheduleNextRefresh()
@@ -1176,9 +1204,11 @@ var Refresher = (new function($)
 		}
 	}
 
-	function refreshAnimationShow()
+	// With a refresh every second the symbol would turn all the time, then it only turns after a click.
+	function refreshAnimationShow(clicked)
 	{
-		if (UISettings.refreshAnimation && indicatorTimer === 0)
+		var always = UISettings.refreshInterval > 0 && UISettings.refreshInterval <= 1;
+		if (UISettings.refreshAnimation && indicatorTimer === 0 && (clicked || !always))
 		{
 			refreshAnimationFrame();
 		}
@@ -1206,7 +1236,7 @@ var Refresher = (new function($)
 					'transform': 'rotate(' + degree + 'deg)'
 		});
 
-		if ((!refreshing && indicatorFrame === 0 && (UISettings.refreshInterval === 0 || UISettings.refreshInterval > 1 || !UISettings.refreshAnimation)) || UISettings.connectionError)
+		if ((!refreshing && indicatorFrame === 0) || UISettings.connectionError)
 		{
 			indicatorTimer = 0;
 		}

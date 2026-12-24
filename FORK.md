@@ -75,6 +75,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Charts without old libraries](#charts-without-old-libraries) | +293&nbsp;−10,170 | [#39](https://github.com/isarrider/nzbget/pull/39) | – | – |
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | – |
+| [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | +112&nbsp;−23 | [#85](https://github.com/isarrider/nzbget/pull/85) | – | – |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +3,072&nbsp;−618 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | – | [⚠️](#breaking-changes-compared-to-upstream) |
 
@@ -286,6 +287,12 @@ Icons for tabs and for the home screen of phones:
 - **Upstream:** Two PNG images and one ICO, 91 KB
 - **This fork:** `nzbget.svg` for tabs, one small PNG for phones and the ICO for older browsers, 21 KB in addition to the SVG that was already there
 - **Lines, code only:** +4 −14
+
+### Less CPU for the web-interface
+
+- **Upstream:** All pages are drawn with every refresh, also hidden ones and in a tab in the background. The ring around the button is drawn with the full rate of the screen
+- **This fork:** Only what is visible and has changed is drawn. In the background only the title of the tab is kept up to date. The ring has 24 pictures per second. About half of the CPU time with a refresh every second
+- **Lines, code only:** +112 −23
 
 ### Web-interface built into the program
 
