@@ -94,6 +94,8 @@ The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedf
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
+Two workflows only exist in this fork: *web-interface* [tests all pages with Chrome, Firefox and Safari](docs/WEBUI_TESTING.md), and *upstream check* [looks every night if new changes of upstream fit](docs/UPSTREAM_CHECK.md).
+
 More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [files needed next to `nzbget.exe`](docs/WINDOWS.md#7-files-needed-next-to-nzbgetexe).
 
 ### Branches of the upstream pull requests

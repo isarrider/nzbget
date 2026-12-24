@@ -1,0 +1,128 @@
+name: upstream check
+
+# Every night: is there something new in nzbgetcom/nzbget, does it fit to this fork, and do all tests still work?
+# Nothing is merged or pushed. The result is in the summary of the run. It fails if there is a conflict or a test does not
+# work, then GitHub sends a mail. See docs/UPSTREAM_CHECK.md
+
+on:
+  schedule:
+  - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+
+  merge:
+    if: github.repository != 'nzbgetcom/nzbget'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        ref: develop
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: What is new
+      id: news
+      run: |
+        git fetch -q --no-tags https://github.com/nzbgetcom/nzbget develop
+        git branch upstream FETCH_HEAD
+        COUNT=$(git rev-list --count --no-merges develop..upstream)
+        echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+        echo "state=$(git rev-parse develop upstream | tr '\n' '-')" >> "$GITHUB_OUTPUT"
+        if [ "$COUNT" = 0 ]; then
+          echo "Nothing new in upstream." >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        {
+          echo "## $COUNT new commits in upstream"
+          echo
+          echo "[Compare on GitHub](https://github.com/$GITHUB_REPOSITORY/compare/develop...nzbgetcom:nzbget:develop)"
+          echo
+          # as code, so that names and numbers in it do not become links
+          echo '```text'
+          git log --no-merges --date=short --format='%h %ad %s' develop..upstream | tr -d '`'
+          echo '```'
+          echo
+          echo '```text'
+          git diff --stat develop...upstream | tail -40
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    # The same state is not tested every night again.
+    - name: Already tested
+      if: steps.news.outputs.count != '0'
+      id: tested
+      uses: actions/cache@v6
+      with:
+        path: tested.txt
+        key: upstream-check-${{ steps.news.outputs.state }}
+
+    - name: Merge
+      if: steps.news.outputs.count != '0'
+      run: |
+        git config user.name upstream-check
+        git config user.email upstream-check@users.noreply.github.com
+        if git merge -q --no-edit upstream > /dev/null; then
+          echo "✅ It fits without a conflict." >> "$GITHUB_STEP_SUMMARY"
+        else
+          {
+            echo "🔴 Conflicts in:"
+            echo '```text'
+            git diff --name-only --diff-filter=U
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+        fi
+
+    - name: Prepare environment
+      if: steps.news.outputs.count != '0' && steps.tested.outputs.cache-hit != 'true'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake ninja-build libxml2-dev libssl-dev libncurses-dev libboost-all-dev unrar 7zip
+        pip install -r tests/webui/requirements.txt
+        playwright install --with-deps chromium
+
+    - name: Build
+      if: steps.news.outputs.count != '0' && steps.tested.outputs.cache-hit != 'true'
+      run: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_BOOST_FROM_SOURCE=ON -DENABLE_TESTS=ON
+        cmake --build build
+
+    - name: Test the program
+      if: steps.news.outputs.count != '0' && steps.tested.outputs.cache-hit != 'true'
+      run: ctest --test-dir build --output-on-failure
+
+    - name: Test the web-interface
+      if: (success() || failure()) && steps.news.outputs.count != '0' && steps.tested.outputs.cache-hit != 'true' && hashFiles('build/nzbget') != ''
+      run: pytest tests/webui --nzbget=build/nzbget --output=results
+
+    - name: Result
+      if: (success() || failure()) && steps.news.outputs.count != '0'
+      run: |
+        if [ "${{ job.status }}" = success ]; then
+          echo "✅ All tests work with it." >> "$GITHUB_STEP_SUMMARY"
+          echo tested > tested.txt
+        else
+          echo "🔴 Not everything works with it, see the log of this run." >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Upload screenshots and output
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: upstream-check-results
+        path: |
+          results/screenshots
+          results/*/output.txt
+          build/Testing/Temporary/LastTest.log
+        if-no-files-found: ignore
+        retention-days: 14
