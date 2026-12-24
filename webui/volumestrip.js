@@ -39,7 +39,7 @@ var VolumeStrip = (new function($)
 	var BURST = 1.5;          // of the full speed, higher bars are cut off
 	var MIN_WIDTH = 70;       // of the graph; with less space the button is used
 	var GOOD_WIDTH = 225;     // with less space there are fewer numbers
-	// "By height": the same colors as the speed in the Windows tray
+	// "Auto": the same colors as the speed in the Windows tray
 	var COLORS = [[240, 68, 56], [255, 154, 31], [245, 200, 30], [61, 196, 90]];
 	var LIVE_SECONDS = 120;   // in the panel
 	var STRIP_HEIGHT = 18;

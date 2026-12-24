@@ -355,11 +355,11 @@
     "description": "Button for green bars"
   },
   "strip_color_speed": {
-    "message": "By height",
+    "message": "Auto",
     "description": "Button for bars with a color that depends on the speed or the volume"
   },
   "strip_color_speed_title": {
-    "message": "Red if slow, then orange and yellow, green at full speed",
+    "message": "By the height of the bars: red if slow, then orange and yellow, green at full speed",
     "description": "Tooltip of the button for bars with a color that depends on the speed or the volume"
   },
   "volumes_speed": {
