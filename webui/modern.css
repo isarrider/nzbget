@@ -329,8 +329,6 @@
 
 .modern select,
 .modern textarea,
-.modern .uneditable-input,
-.modern .uneditable-mulitline-input,
 .modern input[type="text"]:not(.search-query),
 .modern input[type="password"],
 .modern input[type="number"],
@@ -357,13 +355,11 @@
 }
 
 .modern select[disabled],
-.modern input[disabled],
-.modern .uneditable-input {
+.modern input[disabled] {
     color: var(--muted);
     background-color: var(--page);
 }
 
-.modern .input-prepend .add-on,
 .modern .input-append .add-on {
     color: var(--muted);
     background-color: var(--track);

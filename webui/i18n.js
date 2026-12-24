@@ -471,11 +471,6 @@
 		subscribers.push(callback);
 	};
  
-	this.unsubscribe = function(callback)
-	{
-		subscribers = subscribers.filter(function(s) { return s !== callback; });
-	};
- 
 	this.setLanguage = function(localeCode)
 	{
 		var self = this;
@@ -557,11 +552,6 @@
 			if (typeof SystemInfo !== 'undefined' && SystemInfo.redraw) SystemInfo.redraw();
 			if (typeof Statistics !== 'undefined' && Statistics.redraw) Statistics.redraw();
 		}
-	};
-
-	this.toggleSpeedUnit = function()
-	{
-		this.setSpeedUnit((speedUnit === 'MB/s') ? 'Mb/s' : 'MB/s');
 	};
 
 	// Initialize i18n - translations loaded via AJAX, translatePage called when complete

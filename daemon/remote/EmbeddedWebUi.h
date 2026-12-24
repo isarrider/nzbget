@@ -37,7 +37,7 @@ namespace EmbeddedWebUi
 // One file built into the program.
 struct Asset
 {
-	// Path relative to the web-interface folder with '/' as separator, e.g. "lib/jquery.js".
+	// Path relative to the web-interface folder with '/' as separator, e.g. "lib/jquery.min.js".
 	const char* path;
 	// Stored bytes: the gzip stream of the file if gzipped is true, else the file as it is.
 	const unsigned char* data;
@@ -55,7 +55,7 @@ struct Asset
 bool IsAvailable();
 
 // Finds a file of the web-interface by its path relative to the web-interface folder ("index.html",
-// "lib/jquery.js"). A leading '/' is ignored. Returns nullptr if there is no such file.
+// "lib/jquery.min.js"). A leading '/' is ignored. Returns nullptr if there is no such file.
 // The configuration template is not one of these files, so it can never be requested over HTTP.
 const Asset* FindWebFile(std::string_view path);
 

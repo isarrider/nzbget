@@ -310,12 +310,6 @@ var Util = (new function($)
 		}
 	}
 
-	this.formatSpeedWithCustomUnit = function (bytesPerSec, unit) 
-	{
-		var res = this.formatSpeed(bytesPerSec);
-		return res.replace('B', unit);
-	}
-
 	this.formatAge = function(time)
 	{
 		if (time <= 0)
@@ -405,15 +399,6 @@ var Util = (new function($)
 			.replace(/</g, '&lt;')
 			.replace(/"/g, '&quot;')
 			.replace(/'/g, '&#39;');
-	}
-
-	this.setMenuMark = function(menu, data)
-	{
-		// remove marks from all items
-		$('li table tr td:first-child', menu).html('');
-		// set mark on selected item
-		var mark = $('li[data="mark"]', menu).html();
-		$('li[data="' + data + '"] table tr td:first-child', menu).html(mark);
 	}
 
 	this.show = function(jqSelector, visible, display)
