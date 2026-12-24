@@ -30,7 +30,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 
 The program is about 1.6 MB larger because of the built-in files. The download engine, the API methods and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion.
 
-The workflow *windows build* makes only the 64-bit `nzbget.exe` (download `Release64`), no setup.
+The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
 More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [files needed next to `nzbget.exe`](docs/WINDOWS.md#7-files-needed-next-to-nzbgetexe).
 
