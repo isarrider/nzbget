@@ -93,6 +93,7 @@ private:
 		virtual const char* FindFileOrigname(const char* filename);
 		virtual void RequestDupeSources(DupeSourceList* dupeSourceList);
 		virtual void StatDupeSources(DupeSourceList* dupeSourceList);
+		void RepairInfoChanged(std::shared_ptr<const RepairInfo> repairInfo) override;
 	private:
 		RepairController* m_owner = nullptr;
 		PostInfo* m_postInfo = nullptr;
