@@ -5154,13 +5154,33 @@
     "message": "Show fewer files",
     "description": "Files of a download in the list of downloads"
   },
-  "files_pars_paused": {
-    "message": "$1 repair files (par2), only loaded if needed, $2",
-    "description": "Files of a download in the list of downloads. $1 and $2 are placeholders for numbers or sizes"
-  },
   "files_pars": {
-    "message": "$1 repair files (par2), $2",
-    "description": "Files of a download in the list of downloads. $1 and $2 are placeholders for numbers or sizes"
+    "message": "$1 repair files",
+    "description": "Files of a download in the list of downloads. $1 is a number"
+  },
+  "files_pars_one": {
+    "message": "1 repair file",
+    "description": "Files of a download in the list of downloads"
+  },
+  "files_pars_blocks": {
+    "message": "$1 blocks",
+    "description": "Files of a download in the list of downloads, after the number of repair files. $1 is the number of blocks for the repair"
+  },
+  "files_pars_enough": {
+    "message": "enough for about $1 % damage",
+    "description": "Files of a download in the list of downloads, after the number of repair files. $1 is a number"
+  },
+  "files_pars_if_needed": {
+    "message": "only loaded if needed",
+    "description": "Files of a download in the list of downloads, after the number of repair files"
+  },
+  "files_pars_now": {
+    "message": "$1 of them needed now",
+    "description": "Files of a download in the list of downloads, after the number of repair files. $1 is a number"
+  },
+  "files_pars_needed": {
+    "message": "If needed",
+    "description": "Files of a download in the list of downloads: only the repair files that are needed are listed"
   },
   "files_part_missing": {
     "message": "1 part missing",
@@ -5295,7 +5315,7 @@
     "description": "Files of a download in the list of downloads"
   },
   "files_par2_title": {
-    "message": "Repair files",
+    "message": "Repair files: always in one line, only list those that are needed, or list each of them",
     "description": "Files of a download in the list of downloads"
   },
   "files_line": {

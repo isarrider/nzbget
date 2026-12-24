@@ -41,7 +41,7 @@ var FilesList = (new function($)
 
 	// Menu "Appearance". The values are set by applyAppearance() in index.js.
 	var options = { FilesOpen: 'running', FilesRepair: 'damage', FilesMap: 'loading', FilesSquares: 'normal',
-		FilesReady: 'line', FilesWaiting: '3', FilesPars: 'line', FilesButtons: 'mouse' };
+		FilesReady: 'line', FilesWaiting: '3', FilesPars: 'needed', FilesButtons: 'mouse' };
 
 	var $Table;
 	var $Tip;
@@ -531,11 +531,24 @@ var FilesList = (new function($)
 				I18n.translate('files_more_waiting', rest.length, Util.formatSizeMB(sizeOf(rest))) : I18n.translate('files_fewer'), 'waiting'));
 		}
 
+		// NZBGet pauses the repair files and only resumes as many as the repair needs. The smallest one is always loaded, for
+		// the check. So a single one does not count as needed as long as there are other files to load.
+		var needed = pars.filter(function(file) { return !file.Paused; });
+		if (needed.length === 1 && waiting.length + loading.length > 0)
+		{
+			needed = [];
+		}
+		var data = panel.group.FileSizeMB - sizeOf(pars);
+		// With "If needed" these are listed, the others stay in one line.
+		if (options.FilesPars === 'needed' && !isLineOpen(panel, 'pars'))
+		{
+			needed.forEach(function(file) { lines.push(fileRow(panel, file, false, false)); });
+			pars = pars.filter(function(file) { return needed.indexOf(file) < 0; });
+			needed = [];
+		}
 		if (pars.length > 0)
 		{
-			var paused = pars.every(function(file) { return file.Paused; });
-			lines.push(line(panel, 'pars', I18n.translate(paused ? 'files_pars_paused' : 'files_pars', pars.length,
-				Util.formatSizeMB(sizeOf(pars))), 'pars'));
+			lines.push(line(panel, 'pars', parsText(pars, needed.length, data), 'pars'));
 			if (isLineOpen(panel, 'pars'))
 			{
 				pars.forEach(function(file) { lines.push(fileRow(panel, file, false, false)); });
@@ -549,6 +562,34 @@ var FilesList = (new function($)
 	function sizeOf(files)
 	{
 		return files.reduce(function(sum, file) { return sum + Util.joinInt64(file.RemainingSizeHi, file.RemainingSizeLo) / MB; }, 0);
+	}
+
+	// "8 repair files · 2.87 GB · 255 blocks · enough for about 12 % damage · only loaded if needed"
+	// "data" is the size of the other files in MB.
+	function parsText(pars, needed, data)
+	{
+		var size = sizeOf(pars);
+		var texts = [Util.formatSizeMB(size)];
+		// The number of blocks is in the name: "movie.vol015+16.par2" has 16.
+		var blocks = pars.reduce(function(sum, file) { return sum + +(/\.vol\d+\+(\d+)\.par2$/i.exec(file.Filename) || [0, 0])[1]; }, 0);
+		if (blocks > 0)
+		{
+			texts.push(I18n.translate('files_pars_blocks', blocks));
+		}
+		// Compared with everything else in the download. Only about, because the blocks also contain some headers.
+		if (data > 0 && size / data >= 0.01)
+		{
+			texts.push(I18n.translate('files_pars_enough', Math.floor(size / data * 100)));
+		}
+		if (needed > 0)
+		{
+			texts.push(I18n.translate('files_pars_now', needed));
+		}
+		else if (pars.some(function(file) { return file.Paused; }))
+		{
+			texts.push(I18n.translate('files_pars_if_needed'));
+		}
+		return '<b>' + I18n.translate(pars.length === 1 ? 'files_pars_one' : 'files_pars', pars.length) + '</b> · ' + texts.join(' · ');
 	}
 
 	function fileRow(panel, file, automaticMap, active)

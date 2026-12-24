@@ -230,7 +230,7 @@ $(document).ready(function()
 	var appearance = { Theme: 'auto', Look: 'classic', Icons: 'classic', Lists: 'pages', Volumes: 'speed',
 		StripBars: 'wide', StripNumbers: 'all', StripColor: 'speed',
 		FilesOpen: 'running', FilesRepair: 'damage', FilesMap: 'loading', FilesSquares: 'normal', FilesReady: 'line',
-		FilesWaiting: '3', FilesPars: 'line', FilesButtons: 'mouse' };
+		FilesWaiting: '3', FilesPars: 'needed', FilesButtons: 'mouse' };
 	var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
 	// Loads the colored icons that are not visible at first, so that they do not appear with a delay, for example when the
