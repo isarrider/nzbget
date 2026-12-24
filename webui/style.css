@@ -2254,8 +2254,13 @@ body #DownloadsTable tbody tr.table-details:hover {
     opacity: 1;
 }
 
-/* The legend for all files is at the top. */
-.files-head.parts-legend + .files-list .parts-legend > span:not(.parts-scale) {
+/* Numbers of the parts of one file, below its name. The map needs no legend then, only its scale. */
+.files-numbers {
+    margin: -2px 0 6px;
+    opacity: 0.85;
+}
+
+.files-head.parts-legend + .files-list .parts-map .parts-legend > span:not(.parts-scale) {
     display: none;
 }
 
@@ -2264,7 +2269,7 @@ body #DownloadsTable tbody tr.table-details:hover {
 }
 
 .files-list .parts-legend:empty,
-.files-head.parts-legend + .files-list .parts-legend:not(:has(.parts-scale)) {
+.files-head.parts-legend + .files-list .parts-map .parts-legend:not(:has(.parts-scale)) {
     display: none;
 }
 
