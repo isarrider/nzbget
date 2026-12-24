@@ -791,10 +791,25 @@ var HistoryActionsMenu = (new function($)
 
 	this.showPopupMenu = function(hist, anchor, rect, before, completed)
 	{
+		prepare(hist, History.buildContextIdList(hist), before, completed);
+		Frontend.showPopupMenu($ActionsMenu, anchor, rect);
+	}
+
+	// The same actions as buttons in a dialog. They are for the item of the dialog only, also if others are selected in the
+	// list: the dialog does not show them.
+	this.fillButtons = function($container, hist, before, completed)
+	{
+		var setup = function() { prepare(hist, [hist.ID], before, completed); };
+		setup();
+		EditUI.fillActionButtons($container, $ActionsMenu, setup);
+	}
+
+	function prepare(hist, ids, before, completed)
+	{
 		curHist = hist;
 		beforeCallback = before;
 		completedCallback = completed;
-		editIds = History.buildContextIdList(hist);
+		editIds = ids;
 
 		// setup menu items
 		Util.show('#HistoryActions_Return', hist.RemainingFileCount > 0);
@@ -809,8 +824,6 @@ var HistoryActionsMenu = (new function($)
 		DownloadsUI.updateContextWarning($ActionsMenu, editIds);
 
 		DownloadsUI.buildDNZBLinks(hist.Parameters ? hist.Parameters : [], 'HistoryActions_DNZB');
-		
-		Frontend.showPopupMenu($ActionsMenu, anchor, rect);
 	}
 	
 	function itemDelete(e)
