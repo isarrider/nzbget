@@ -90,12 +90,16 @@ configure_file(
 
 # The commit the program is built from, for the web-interface and the log
 find_package(Git QUIET)
+set(BUILD_INFO_COMMAND ${CMAKE_COMMAND}
+	-DGIT=${GIT_EXECUTABLE}
+	-DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+	-DOUTPUT=${CMAKE_BINARY_DIR}/build_info.h
+	-P ${CMAKE_SOURCE_DIR}/cmake/BuildInfo.cmake
+)
+# Now, for tools that only read the sources (cppcheck, editors), and before every build
+execute_process(COMMAND ${BUILD_INFO_COMMAND})
 add_custom_target(build_info
-	COMMAND ${CMAKE_COMMAND}
-		-DGIT=${GIT_EXECUTABLE}
-		-DSOURCE_DIR=${CMAKE_SOURCE_DIR}
-		-DOUTPUT=${CMAKE_BINARY_DIR}/build_info.h
-		-P ${CMAKE_SOURCE_DIR}/cmake/BuildInfo.cmake
+	COMMAND ${BUILD_INFO_COMMAND}
 	BYPRODUCTS ${CMAKE_BINARY_DIR}/build_info.h
 	VERBATIM
 )
