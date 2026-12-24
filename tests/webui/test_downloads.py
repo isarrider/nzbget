@@ -1,0 +1,111 @@
+"""What people do every day: add, watch, pause, move and delete downloads."""
+
+import pytest
+
+from conftest import DESKTOP, PHONE
+from nzbget import make_nzb
+
+
+def test_add_a_file(nzbget, open_window):
+    page = open_window(nzbget)
+    page.locator('#DownloadsToolbar .btn').first.click()
+    page.locator('#AddDialog').wait_for()
+    page.locator('#AddDialog input[type=file]').set_input_files(
+        {'name': 'From the browser.nzb', 'mimeType': 'application/x-nzb', 'buffer': make_nzb([('movie.mkv', 30, 'ok')]).encode()})
+    page.locator('#AddDialog_Submit').click()
+    entry = nzbget.wait_for(lambda: nzbget.call('history'), 'The download does not finish')[0]
+    assert entry['Name'] == 'From the browser' and entry['Status'].startswith('SUCCESS'), entry['Status']
+    page.locator('#HistoryTabLink').click()
+    page.locator('#HistoryTable', has_text='From the browser').wait_for()
+
+
+def test_big_button_pauses(nzbget, open_window):
+    nzbget.add('Loading', [('movie.mkv', 400, 'slow')])
+    page = open_window(nzbget)
+    page.locator('#PauseButton .PlayBlockInner').click()
+    nzbget.wait_for(lambda: nzbget.call('status')['DownloadPaused'], 'It is not paused')
+    page.locator('#PlayPauseButton').click()
+    nzbget.wait_for(lambda: not nzbget.call('status')['DownloadPaused'], 'It does not continue')
+
+
+def test_control_panel(nzbget, open_window, screenshot):
+    page = open_window(nzbget)
+    page.locator('#PlayCaretButton').click()
+    page.locator('#ControlPanel').wait_for()
+    screenshot(page, 'Panel')
+
+    page.locator('.control-tile[data-what=post]').click()
+    nzbget.wait_for(lambda: nzbget.call('status')['PostPaused'], 'Unpacking is not paused')
+    assert not nzbget.call('status')['DownloadPaused']
+    page.locator('.control-time[data-minutes="30"]').click()
+    status = nzbget.wait_for(lambda: (s := nzbget.call('status'))['ResumeTime'] and s, 'It is not paused for a time')
+    assert 1700 < status['ResumeTime'] - status['ServerTime'] <= 1800
+    page.locator('#ControlPanel_Main', has_text='Continue').click()
+    nzbget.wait_for(lambda: not nzbget.call('status')['DownloadPaused'], 'It does not continue')
+
+    page.evaluate("$('#ControlPanel_Slider').val(0).trigger('input').trigger('change')")
+    nzbget.wait_for(lambda: nzbget.call('status')['DownloadLimit'] > 0, 'There is no speed limit')
+    page.evaluate("$('#ControlPanel_Slider').val(100).trigger('input').trigger('change')")
+    nzbget.wait_for(lambda: nzbget.call('status')['DownloadLimit'] == 0, 'There is still a speed limit')
+
+
+@pytest.mark.parametrize('size', [DESKTOP, PHONE], ids=['desktop', 'phone'])
+def test_files_of_a_download(nzbget, open_window, size):
+    nzbget.add('Loading', [('movie.mkv', 400, 'slow'), ('damaged.mkv', 8, 'missing')])
+    page = open_window(nzbget, size, FilesOpen='none')
+    assert page.locator('.files-panel').count() == 0
+    page.locator('#DownloadsTable .files-arrow').first.click()
+    page.locator('.files-panel', has_text='movie.mkv').wait_for()
+    page.locator('.files-panel canvas').first.wait_for()
+
+
+def test_dialog_of_a_download(nzbget, open_window):
+    nzbget.add('Waiting', [('movie.mkv', 30, 'ok'), ('extras.mkv', 5, 'ok')], paused=True)
+    page = open_window(nzbget)
+    page.locator('#DownloadsTable a', has_text='Waiting').first.click()
+    page.locator('#DownloadsEditDialog').wait_for()
+    for tab, text in (('File', 'extras.mkv'), ('Log', 'Waiting')):
+        page.locator(f'#DownloadsEdit_{tab}').click()
+        page.locator(f'#DownloadsEdit_{tab}Tab', has_text=text).wait_for()
+        page.locator('#DownloadsEdit_Back').click()
+        page.locator('#DownloadsEdit_GeneralTab').wait_for()
+    page.locator('#DownloadsEdit_NZBName').fill('New name')
+    page.locator('#DownloadsEdit_Save').click()
+    nzbget.wait_for(lambda: nzbget.names() == ['New name'], 'The name was not changed')
+
+
+def test_select_and_delete(nzbget, open_window):
+    for name in ('First', 'Second', 'Third'):
+        nzbget.add(name, [('movie.mkv', 30, 'ok')], paused=True)
+    page = open_window(nzbget)
+    page.locator('#DownloadsTable tr', has_text='Second').locator('.check').click()
+    page.locator('#DownloadsToolbar .btn:visible', has_text='Delete').click()
+    page.locator('#ConfirmDialog').wait_for()
+    page.locator('#ConfirmDialog_OK').click()
+    nzbget.wait_for(lambda: nzbget.names() == ['First', 'Third'], 'It was not deleted')
+
+
+def test_move_with_the_mouse(nzbget, open_window):
+    for name in ('First', 'Second', 'Third'):
+        nzbget.add(name, [('movie.mkv', 30, 'ok')], paused=True)
+    page = open_window(nzbget)
+    start = page.locator('#DownloadsTable tr', has_text='First').locator('.check').bounding_box()
+    end = page.locator('#DownloadsTable tr', has_text='Third').bounding_box()
+    page.mouse.move(start['x'] + 5, start['y'] + 5)
+    page.mouse.down()
+    page.mouse.move(start['x'] + 5, start['y'] + 20, steps=3)
+    page.mouse.move(start['x'] + 5, end['y'] + end['height'], steps=5)
+    page.mouse.up()
+    nzbget.wait_for(lambda: nzbget.names() == ['Second', 'Third', 'First'], f'Wrong order: {nzbget.names()}')
+
+
+def test_search(nzbget, open_window):
+    for name in ('Apple', 'Banana'):
+        nzbget.add(name, [('movie.mkv', 30, 'ok')], paused=True)
+    page = open_window(nzbget)
+    page.locator('#DownloadsTable_filter').fill('banana')
+    page.keyboard.press('Enter')
+    page.locator('#DownloadsTable', has_text='Apple').wait_for(state='hidden')
+    assert page.locator('#DownloadsTable', has_text='Banana').is_visible()
+    page.locator('#DownloadsTable_clearfilter').click()
+    page.locator('#DownloadsTable', has_text='Apple').wait_for()

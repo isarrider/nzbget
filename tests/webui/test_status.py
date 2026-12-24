@@ -1,0 +1,67 @@
+"""Speed graph, statistics, settings and login."""
+
+from conftest import DESKTOP
+
+
+def test_strip(nzbget, open_window):
+    nzbget.add('Loading', [('movie.mkv', 200, 'ok'), ('rest.mkv', 200, 'slow')])
+    page = open_window(nzbget, Volumes='speed')
+    graph = page.locator('#VolumeStrip_Graph canvas')
+    graph.wait_for()
+    # Something is drawn: at least one point is not transparent.
+    page.wait_for_function('''() => { const c = document.querySelector('#VolumeStrip_Graph canvas');
+        return c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(value => value > 0) }''')
+    page.locator('#VolumeStrip').click()
+    page.locator('#VolumePanel').wait_for()
+    for button in page.locator('#VolumePanel_Ranges button').all():
+        button.click()
+        assert page.locator('#VolumePanel_Graph rect').count() > 0
+
+
+def test_statistics(nzbget, open_window):
+    page = open_window(nzbget)
+    page.locator('#StatisticsTabLink').click()
+    page.locator('#StatisticsTab .statistics__chart svg').locator('visible=true').first.wait_for()
+
+
+def test_certificates(nzbget, open_window):
+    page = open_window(nzbget)
+    page.locator('#CertSeal').click()
+    page.locator('#CertDialog').wait_for()
+    page.locator('#CertDialog', has_text='not checked').wait_for()  # CertCheck=no is the default
+
+
+def test_appearance_is_kept(nzbget, open_window):
+    page = open_window(nzbget, Theme='light')
+    assert not page.evaluate("$('html').hasClass('black-theme')")
+    page.evaluate("$('.appearance-btn[data-name=Theme][data-val=black]').click()")
+    page.wait_for_function("$('html').hasClass('black-theme')")
+    page.reload()
+    page.wait_for_function("window.$ && $('html').hasClass('black-theme') && $('#DownloadsTab').is(':visible')")
+
+
+def test_save_settings(start_nzbget, open_window):
+    nzbget = start_nzbget('settings')
+    page = open_window(nzbget)
+    page.locator('#ConfigTabLink').click()
+    page.locator('#ConfigNav a', has_text='LOGGING').or_(page.locator('#ConfigNav a', has_text='Logging')).first.click()
+    field = page.locator('[id$="LogBuffer"]')
+    assert field.input_value() == '1000'
+    field.fill('2000')
+    page.locator('#Config_Save:visible').click()
+    nzbget.wait_for(lambda: 'LogBuffer=2000' in open(nzbget.config, encoding='utf-8').read(), 'The option was not saved')
+
+
+
+def test_login(start_nzbget, open_window):
+    nzbget = start_nzbget('login', 'ControlUsername=me', 'ControlPassword=secret', 'AuthorizedIP=', 'FormAuth=yes')
+    page = open_window(nzbget, wait=False)
+    page.locator('#LoginForm').wait_for()
+    assert not page.locator('#DownloadsTab').is_visible()
+    page.locator('#Login_Username').fill('me')
+    page.locator('#Login_Password').fill('wrong')
+    page.locator('#LoginForm button[type=submit]').click()
+    page.locator('#Login_Error').wait_for()
+    page.locator('#Login_Password').fill('secret')
+    page.locator('#LoginForm button[type=submit]').click()
+    page.locator('#DownloadsTab').wait_for()

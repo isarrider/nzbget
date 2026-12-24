@@ -1,0 +1,51 @@
+## Tests of the web-interface
+
+The tests start a real NZBGet with a small news server and use the web-interface through a real browser, like a person: they click, type, move downloads with the mouse and look at the result, in the page and through the API. They are in `tests/webui`, written in Python with [pytest](https://pytest.org) and [Playwright](https://playwright.dev/python/).
+
+GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox and Safari (workflow *web-interface*). The screenshots are in the artifact `webui-test-results` of the run, for failed tests with `FAILED` in the name.
+
+### What is tested
+
+| File | What it does |
+|---|---|
+| `test_pages.py` | All pages in all themes, looks and on phones, all sections of the settings, dialogs, menus and languages |
+| `test_downloads.py` | Add a file, pause, panel with speed limit, files of a download, rename, delete, move, search |
+| `test_lists.py` | Lists with pages, and with all records on one page |
+| `test_status.py` | Graph, statistics, certificates, appearance, saving settings, login |
+| `test_texts.py` | Without a browser: all texts and images exist, brackets of the style sheets |
+
+**In every test** the window notices errors by itself: an error in a script, a missing file or a failed request makes the test fail, no matter what it was looking for.
+
+### Run them
+
+```bash
+pip install -r tests/webui/requirements.txt
+playwright install chromium
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target nzbget
+pytest tests/webui
+```
+
+| Option | Meaning |
+|---|---|
+| `--nzbget=build/nzbget` | Program to test |
+| `--web-dir=webui` | Take the web-interface from this folder, so changes are tested without a new build. The program has to be built with `-DEMBED_WEBUI=OFF` for that |
+| `--browser=firefox` | `chromium` (default), `firefox` or `webkit` |
+| `--browser-path=/usr/bin/google-chrome` | Use an installed browser |
+| `--output=build/webui-test` | Folder for screenshots, configuration and output of NZBGet |
+| `-k move` | Only tests with this word in the name |
+
+### Write a new one
+
+```python
+def test_big_button_pauses(nzbget, open_window):
+    nzbget.add('Loading', [('movie.mkv', 400, 'slow')])   # name, number of articles, kind (see newsserver.py)
+    page = open_window(nzbget, Theme='black')             # settings of the appearance menu
+    page.locator('#PauseButton .PlayBlockInner').click()
+    nzbget.wait_for(lambda: nzbget.call('status')['DownloadPaused'], 'It is not paused')
+```
+
+- `nzbget` has an empty list and history at the start of each test.
+- Wait for something (`wait_for`), not for a time, otherwise the test fails on a slow computer.
+- `start_nzbget('name', 'Option=value')` starts another NZBGet with other options.
