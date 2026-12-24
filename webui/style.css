@@ -2060,23 +2060,23 @@ ul.help > li {
     margin: auto;
 }
 
+/* three tables next to each other, below each other in narrow windows */
+.status-tables {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+}
+
+.status-tables > div {
+    flex: 1 1 260px;
+}
+
 .statistics__server-details {
     height: 100%;
     width: 350px;
 }
 
 .server-details__table {
-    margin-bottom: 15px;
-}
-
-#StatDialog_VolumesBlock {
-    text-align: center;
-}
-
-#StatDialog_ChartBlock {
-    height: 300px;
-    width: 100%;
-    margin-top: 15px;
     margin-bottom: 15px;
 }
 
@@ -2087,12 +2087,6 @@ ul.help > li {
 .statistics__chartblock,
 .statistics__chart-block-spinner {
     height: 250px;
-}
-
-#StatDialog_Chart {
-    height: 100%;
-    width: 670px;
-    width: 100%;
 }
 
 .statistics__chart {
@@ -2135,7 +2129,6 @@ ul.help > li {
     stroke-width: 2.5;
 }
 
-#StatDialog_Tooltip,
 .statistics__tooltip {
     float: right;
     margin-top: -3px;
@@ -2159,28 +2152,17 @@ ul.help > li {
     font-weight: bold;
 }
 
-#StatDialog_TooltipSum {
-    font-weight: bold;
-}
-
-#StatDialog_CountersBlock,
 .statistics__counter-block {
     padding-right: 20px;
 }
 
-#StatDialog_Counters,
 .statistics__counters {
     margin-top: 8px;
     text-align: center;
 }
 
-#StatDialog_Counters .span3,
 .statistics__counters .span3 {
     min-height: 0;
-}
-
-#StatDialog hr {
-    margin: 5px 10px;
 }
 
 /*** CONFIG PAGE */
@@ -3441,15 +3423,6 @@ body.phone,
 }
 
 /*** STATISTICS DIALOG */
-
-.phone #StatDialog_Tooltip {
-    margin-top: 3px;
-    margin-bottom: 3px;
-}
-
-.phone #StatDialog hr {
-    margin-top: 30px;
-}
 
 input[type="date"] {
     width: auto;

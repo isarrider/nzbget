@@ -267,11 +267,11 @@
     "description": "Tooltip for History tab. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
   },
   "tab_statistics": {
-    "message": "Statistics",
+    "message": "Status and Statistics",
     "description": "Label for the Statistics tab"
   },
   "tab_statistics_title": {
-    "message": "Statistics $1",
+    "message": "Status and statistics $1",
     "description": "Tooltip for Statistics tab. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
   },
   "tab_messages": {
@@ -798,9 +798,17 @@
     "message": "News-Servers configuration",
     "description": "Tooltip for configure news servers (Usenet servers) button. 'News' here refers to the Usenet protocol, not journalism/media. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
-  "title_statistics_and_status": {
-    "message": "Statistics and Status",
-    "description": "Title for the statistics dialog"
+  "stat_status": {
+    "message": "Status",
+    "description": "Header of the table with the states of download, post-processing and directory scan"
+  },
+  "stat_program": {
+    "message": "Program",
+    "description": "Header of the table with version, uptime and other values of the program"
+  },
+  "stat_downloaded_since_start": {
+    "message": "Since start",
+    "description": "Amount of data downloaded since the start of the program"
   },
   "stat_nzbget_version": {
     "message": "NZBGet version",
@@ -813,10 +821,6 @@
   "stat_download_time": {
     "message": "Download time",
     "description": "Label for the Download time stat"
-  },
-  "stat_total_downloaded": {
-    "message": "Total downloaded",
-    "description": "Label for the Total downloaded stat"
   },
   "stat_remaining": {
     "message": "Remaining",
@@ -991,32 +995,28 @@
     "description": "Option to show last month of data"
   },
   "btn_range_month_title": {
-    "message": "Show a month or a whole year",
+    "message": "Show this month",
     "description": "Tooltip for month range"
   },
-  "btn_range_24_hours": {
-    "message": "24 hours",
-    "description": "Option to show last 24 hours of data"
+  "btn_range_year": {
+    "message": "Year",
+    "description": "Button that shows the data of this year by months"
   },
-  "btn_range_24_hours_title": {
-    "message": "Show last 24 hours",
-    "description": "Tooltip for 24 hours range"
+  "btn_range_y": {
+    "message": "Y",
+    "description": "Short form of Year for phones"
   },
-  "btn_range_24_h": {
-    "message": "24 h",
-    "description": "Short label for 24 hours range"
+  "btn_range_year_title": {
+    "message": "Show this year by months",
+    "description": "Tooltip for year range"
   },
-  "stat_months": {
-    "message": "Months",
-    "description": "Label for months period"
+  "btn_range_all": {
+    "message": "All",
+    "description": "Button that shows all recorded data"
   },
-  "stat_years": {
-    "message": "Years",
-    "description": "Label for years period"
-  },
-  "stat_older_periods": {
-    "message": "Older Periods...",
-    "description": "Label for older periods link"
+  "btn_range_all_title": {
+    "message": "Show everything since the first day",
+    "description": "Tooltip for the range All"
   },
   "stat_downloaded_size": {
     "message": "Downloaded size",
@@ -1174,21 +1174,9 @@
     "message": "Save changes",
     "description": "Button to save dialog changes"
   },
-  "stat_dialog_today": {
-    "message": "Today",
-    "description": "Label for the amount of data downloaded today, shown in the statistics dialog."
-  },
-  "stat_dialog_this_month": {
-    "message": "This Month",
-    "description": "Label for the amount of data downloaded this month, shown in the statistics dialog."
-  },
   "stat_dialog_billing_month": {
     "message": "Billing Month",
     "description": "Label for the amount of data downloaded during the current billing cycle, shown in the statistics dialog."
-  },
-  "stat_dialog_all_time": {
-    "message": "All Time",
-    "description": "Label for the total amount of data downloaded over all time, shown in the statistics dialog."
   },
   "stat_dialog_custom": {
     "message": "Custom",
@@ -1230,10 +1218,6 @@
     "message": "All news servers",
     "description": "Option to show combined statistics for all configured Usenet connections. 'News' here refers to the Usenet protocol, not journalism/media. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
-  "stat_news_servers_header": {
-    "message": "News servers",
-    "description": "Section header listing the configured Usenet service providers. 'News' here refers to the Usenet protocol, not journalism/media. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
-  },
   "msg_communication_error": {
     "message": "Communication error",
     "description": "Header for communication error alert"
@@ -1253,22 +1237,6 @@
   "menu_pause_for": {
     "message": "Pause for...",
     "description": "Header for timed pause menu"
-  },
-  "stat_range_dialog_title": {
-    "message": "Chart Range",
-    "description": "Title for the chart range dialog"
-  },
-  "stat_range_dialog_period": {
-    "message": "Period",
-    "description": "Label for period input in chart range dialog"
-  },
-  "stat_range_dialog_help": {
-    "message": "Please enter range for data volume chart. $1 Examples: $2 \"6h\" (last 6 hours), \"2d\" (last 2 days).",
-    "description": "Instructions for chart range dialog. $1 is a dynamic value/HTML tag; $2 is a dynamic value/HTML tag"
-  },
-  "stat_range_dialog_set_period": {
-    "message": "Set period",
-    "description": "Button label to apply chart range"
   },
   "limit_dialog_title": {
     "message": "Speed Limit",
@@ -3034,10 +3002,6 @@
     "message": "Debug",
     "description": "Notification text. Notification popup text"
   },
-  "notif_stat_range_error": {
-    "message": "Incorrect period",
-    "description": "Notification text. Notification popup text"
-  },
   "notif_stat_reset": {
     "message": "Volume reset",
     "description": "Notification text. Notification popup text"
@@ -3141,10 +3105,6 @@
   "label_reached": {
     "message": "Reached",
     "description": "Status label indicating that a quota or limit has been reached."
-  },
-  "label_sum": {
-    "message": "Sum",
-    "description": "Label indicating the sum total, used in chart tooltips."
   },
   "label_unpaused": {
     "message": "Unpaused",

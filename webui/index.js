@@ -490,7 +490,7 @@ var Frontend = (new function($)
 		switch (activeTab)
 		{
 			case 'Config': Config.shown(); break;
-			case 'Statistics': Statistics.redraw(); break;
+			case 'Statistics': StatusPage.redraw(); Statistics.redraw(); break;
 		}
 	}
 
@@ -594,7 +594,6 @@ var Frontend = (new function($)
 
 		alignPopupMenu('#PlayMenu');
 		alignPopupMenu('#RssMenu');
-		alignPopupMenu('#StatDialog_MonthMenu', true);
 
 		alignCenterDialogs();
 
@@ -786,7 +785,6 @@ var Frontend = (new function($)
 
 		alignPopupMenu('#PlayMenu');
 		alignPopupMenu('#RssMenu');
-		alignPopupMenu('#StatDialog_MonthMenu', true);
 
 		if (UISettings.miniTheme)
 		{
@@ -794,7 +792,6 @@ var Frontend = (new function($)
 			$('#DownloadsRecordsPerPageBlock').appendTo($('#DownloadsRecordsPerPageBlockPhone'));
 			$('#HistoryRecordsPerPageBlock').appendTo($('#HistoryRecordsPerPageBlockPhone'));
 			$('#MessagesRecordsPerPageBlock').appendTo($('#MessagesRecordsPerPageBlockPhone'));
-			$('#StatDialog_MonthMenu').appendTo($('#StatDialog_MonthBlockPhone'));
 		}
 		else
 		{
@@ -802,7 +799,6 @@ var Frontend = (new function($)
 			$('#DownloadsRecordsPerPageBlock').appendTo($('#DownloadsTableTopBlock'));
 			$('#HistoryRecordsPerPageBlock').appendTo($('#HistoryTableTopBlock'));
 			$('#MessagesRecordsPerPageBlock').appendTo($('#MessagesTableTopBlock'));
-			$('#StatDialog_MonthMenu').appendTo($('#StatDialog_MonthBlockTop'));
 		}
 
 		if (initialized && !firstLoad)
@@ -1258,6 +1254,14 @@ var ConfirmDialog = (new function($)
 		{
 			I18n.translatePage($('#ConfirmDialog'));
 		}
+
+		// The translation writes the text again and so removes the values (for example the name of a server), which
+		// were filled into the source dialog. Take them over again.
+		$('#' + id + '_Text').find('[id]').each(function()
+		{
+			$('#ConfirmDialog_Text').find('[id="' + this.id + '"]').html($(this).html());
+		});
+
 		var helpId = $('#' + id + '_Help').html();
 		$('#ConfirmDialog_Help').attr('href', '#' + helpId);
 		Util.show('#ConfirmDialog_Help', helpId !== null);

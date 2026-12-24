@@ -144,6 +144,7 @@ var Statistics = new (function ($) {
 		};
 	}
 
+	var MS_PER_DAY = 24 * 60 * 60 * 1000;
 	var $StatisticsSpinner;
 	var $StatisticsTable;
 	var $NoStatisticsAvailable;
@@ -176,6 +177,13 @@ var Statistics = new (function ($) {
 				$StatisticsSpinner.hide();
 				$NoStatisticsAvailable.show();
 				return;
+			}
+
+			// the sum of all servers has the id 0 and comes first
+			if (id > 2) {
+				var allServers = new Server();
+				allServers.id = 0;
+				serverStats[0] = allServers;
 			}
 
 			RPC.call("servervolumes", [], firstServervolumesLoaded);
@@ -213,6 +221,21 @@ var Statistics = new (function ($) {
 	this.update = function () {
 		if (serverVolumesLoaded) {
 			RPC.call("servervolumes", [], servervolumesLoaded);
+		}
+	};
+
+	// Opens the page with the data volumes instead of the speed. Without a server the sum of all servers is on top.
+	this.showVolumes = function (serverId) {
+		$(".modal.in").modal("hide");
+		$("#StatisticsTabLink").click();
+		for (var key in serverStats) {
+			if (serverStats[key].activeChart !== serverStats[key].VOLUME_CHART) {
+				serverStats[key].toggleChart();
+			}
+			redrawChart(serverStats[key]);
+		}
+		if (serverStats[serverId]) {
+			serverStats[serverId].$details[0].scrollIntoView();
 		}
 	};
 
@@ -274,6 +297,12 @@ var Statistics = new (function ($) {
 			.css("overflow", "hidden")
 			.hide();
 
+		if (server.id === 0) {
+			server.$details.find(".server-details__title").attr("data-i18n", "stat_all_news_servers").css("margin-bottom", "8px");
+			server.$details.find(".server-details__connection").hide();
+			I18n.translatePage(server.$details);
+		}
+
 		$container.append(
 			server.$details,
 			server.$spinner,
@@ -281,6 +310,18 @@ var Statistics = new (function ($) {
 			server.$volumeChart
 		);
 		$StatisticsTable.append($container, "<hr>");
+	}
+
+	function serverTitle(server) {
+		return server.id === 0 ? I18n.translate("stat_all_news_servers") : server.name || server.host;
+	}
+
+	// counter: "CUSTOM" for the counter that is also used for the quota, "" for all
+	function resetCounters(server, counter) {
+		RPC.call("resetservervolume", [server.id === 0 ? -1 : server.id, counter], function () {
+			PopupNotification.show("#Notif_StatReset");
+			Refresher.update();
+		});
 	}
 
 	function makeResetButton(server) {
@@ -293,18 +334,9 @@ var Statistics = new (function ($) {
 		I18n.translatePage($btn);
 		$btn
 			.on("click", function () {
-				$("#ServerStatResetConfirmDialog_Server").text(server.name);
+				$("#ServerStatResetConfirmDialog_Server").text(serverTitle(server));
 				$("#ServerStatResetConfirmDialog_Time").text(server.lastResetDate);
-				ConfirmDialog.showModal("ServerStatResetConfirmDialog", function () {
-					RPC.call(
-						"resetservervolume",
-						[server.id === 0 ? -1 : server.id, ""],
-						function () {
-							PopupNotification.show("#Notif_StatReset");
-							Refresher.update();
-						}
-					);
-				});
+				ConfirmDialog.showModal("ServerStatResetConfirmDialog", function () { resetCounters(server, ""); });
 			});
 		return $btn;
 	}
@@ -327,7 +359,18 @@ var Statistics = new (function ($) {
 
 		var $serverConfigBtn = makeConfigServerBtn(server);
 		var $resetCountersBtn = makeResetButton(server);
-		$controls.append($serverConfigBtn, $resetCountersBtn);
+		if (server.id === 0) {
+			$controls.append($resetCountersBtn);
+		} else {
+			$controls.append($serverConfigBtn, $resetCountersBtn);
+		}
+
+		$details.find(".server-details__custom-reset").on("click", function (ev) {
+			ev.preventDefault();
+			$("#StatDialogResetConfirmDialog_Server").text(serverTitle(server));
+			$("#StatDialogResetConfirmDialog_Time").text(server.customResetDate);
+			ConfirmDialog.showModal("StatDialogResetConfirmDialog", function () { resetCounters(server, "CUSTOM"); });
+		});
 
 		return $details.append($controls);
 	}
@@ -401,6 +444,7 @@ var Statistics = new (function ($) {
 		server.customSizeMB = serverVolume.CustomSizeMB;
 		server.customSizeLo = serverVolume.CustomSizeLo;
 		server.lastResetDate = Util.formatDateTime(serverVolume.CountersResetTime);
+		server.customResetDate = Util.formatDateTime(serverVolume.CustomTime);
 
 		var successSum = 0;
 		var failedSum = 0;
@@ -445,6 +489,9 @@ var Statistics = new (function ($) {
 		server.$details.find(".server-details__total").text(
 			Util.formatSizeMB(server.totalSizeMB, server.totalSizeLo)
 		);
+		server.$details.find(".server-details__custom")
+			.text(Util.formatSizeMB(server.customSizeMB, server.customSizeLo))
+			.attr("title", I18n.translate("stat_dialog_reset_on", server.customResetDate));
 		if (server.quota > 0) {
 			var quotaText = Util.formatSizeMB(server.customSizeMB, server.customSizeLo) + " / " + Util.formatSizeMB(server.quota, 0);
 			var $quotaCell = server.$details.find(".server-details__quota").text(quotaText);
@@ -558,6 +605,10 @@ var Statistics = new (function ($) {
 			.on("click", function () { chooseRange(server, "WEEK"); redrawVolumeChart(server); });
 		$container.find(".volume-range-month").attr("id", server.makeId(server.VOLUME_CHART + "_MONTH"))
 			.on("click", function () { chooseRange(server, "MONTH"); redrawVolumeChart(server); });
+		$container.find(".volume-range-year").attr("id", server.makeId(server.VOLUME_CHART + "_YEAR"))
+			.on("click", function () { chooseRange(server, "YEAR"); redrawVolumeChart(server); });
+		$container.find(".volume-range-all").attr("id", server.makeId(server.VOLUME_CHART + "_ALL"))
+			.on("click", function () { chooseRange(server, "ALL"); redrawVolumeChart(server); });
 
 		$container.find(".volume-range-day2").attr("id", server.makeId(server.VOLUME_CHART + "_DAY2"))
 			.on("click", function () { chooseRange(server, "DAY"); redrawVolumeChart(server); });
@@ -565,6 +616,10 @@ var Statistics = new (function ($) {
 			.on("click", function () { chooseRange(server, "WEEK"); redrawVolumeChart(server); });
 		$container.find(".volume-range-month2").attr("id", server.makeId(server.VOLUME_CHART + "_MONTH2"))
 			.on("click", function () { chooseRange(server, "MONTH"); redrawVolumeChart(server); });
+		$container.find(".volume-range-year2").attr("id", server.makeId(server.VOLUME_CHART + "_YEAR2"))
+			.on("click", function () { chooseRange(server, "YEAR"); redrawVolumeChart(server); });
+		$container.find(".volume-range-all2").attr("id", server.makeId(server.VOLUME_CHART + "_ALL2"))
+			.on("click", function () { chooseRange(server, "ALL"); redrawVolumeChart(server); });
 
 		var $startDateInput = $container.find(".statistics__start-date");
 		var $endDateInput = $container.find(".statistics__end-date");
@@ -846,6 +901,36 @@ var Statistics = new (function ($) {
 			}
 		}
 
+		// One point per month with the sum of its days. Both days are counted from 1 January 1970, like in the statistics.
+		function drawMonths(firstSlot, lastSlot) {
+			var volume = servervolumes[serverNo];
+			var today = Util.getDaySinceUnixEpoch(datetime.getCurrentDay());
+			var format = new Intl.DateTimeFormat(I18n.getLocale(), { year: "numeric", month: "short", timeZone: "UTC" });
+			var sum = null;
+			var date = null;
+
+			for (var slot = firstSlot; slot <= lastSlot; ++slot) {
+				var day = new Date(slot * MS_PER_DAY);
+				if (!date || day.getUTCMonth() !== date.getUTCMonth()) {
+					if (sum) {
+						addData(sum, format.format(date));
+					}
+					sum = { SizeMB: 0, SizeLo: 0 };
+					date = day;
+				}
+
+				var bytes = slot - volume.FirstDay <= volume.DaySlot ? volume.BytesPerDays[slot - volume.FirstDay] : null;
+				if (bytes) {
+					sum.SizeMB += bytes.SizeMB;
+					sum.SizeLo += bytes.SizeLo;
+				}
+				if (slot === today) {
+					curPoint = dataLabels.length; // the point of this month is added after its last day
+				}
+			}
+			addData(sum, format.format(date));
+		}
+
 		function drawDayGraph() {
 			if (!servervolumes[serverNo].BytesPerHours) return;
 			var h = I18n.translate('time_hours_short');
@@ -867,6 +952,20 @@ var Statistics = new (function ($) {
 		else if (curRange == "MONTH") {
 			var dates = datetime.getMonthRange();
 			drawGraph(dates);
+		}
+		else if (curRange == "YEAR") {
+			var dates = datetime.getYearRange();
+			drawMonths(Util.getDaySinceUnixEpoch(dates[0]), Util.getDaySinceUnixEpoch(dates[dates.length - 1]));
+		}
+		else if (curRange == "ALL") {
+			// from the first day with statistics: by days for up to two months, by months for a longer time
+			var today = datetime.getCurrentDay();
+			var firstSlot = servervolumes[serverNo].FirstDay;
+			if (Util.getDaySinceUnixEpoch(today) - firstSlot < 62) {
+				drawGraph(datetime.getDateRange(new Date(firstSlot * MS_PER_DAY), today));
+			} else {
+				drawMonths(firstSlot, Util.getDaySinceUnixEpoch(today));
+			}
 		}
 		else if (curRange == "CUSTOM") {
 			var dates = datetime.getDateRange(startCustomDate, endCustomDate);
@@ -930,6 +1029,7 @@ var Statistics = new (function ($) {
 		LineChart.draw($chart, {
 			values: serieData,
 			units: units,
+			labels: dataLabels,
 			marked: curPoint,
 			onHover: function(index) { volumeChartMouseOver(server, index); },
 			onLeave: function() { volumeChartMouseExit(server); }

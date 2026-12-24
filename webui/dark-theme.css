@@ -141,7 +141,6 @@ label,
 .dropdown-menu li a,
 #AddDialog_URLProp,
 .table a:hover,
-#StatDialog_Back,
 .table a {
 	color: inherit;
 }
@@ -502,8 +501,6 @@ td:hover span.none-category {
 	color: #f5f5f5;
 }
 
-#StatDialog_Custom a,
-#StatDialog_Custom a:hover,
 #AddDialog_Files a,
 #AddDialog_Files a:hover {
 	cursor: pointer;

@@ -556,7 +556,6 @@
 			if (typeof Status !== 'undefined' && Status.redraw) Status.redraw();
 			if (typeof SystemInfo !== 'undefined' && SystemInfo.redraw) SystemInfo.redraw();
 			if (typeof Statistics !== 'undefined' && Statistics.redraw) Statistics.redraw();
-			if (typeof StatDialog !== 'undefined' && StatDialog.redraw) StatDialog.redraw();
 		}
 	};
 

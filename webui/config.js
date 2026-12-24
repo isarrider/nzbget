@@ -2244,7 +2244,7 @@ var Config = (new function($)
 		var multiid = parseInt($(control).attr('data-multiid'));
 
 		// Because the settings page isn't saved yet and user can reorder servers
-		// we cannot just use the server-id in teh call to "StatDialog".
+		// we cannot just use the server-id in the call to "Statistics".
 		// Instead we need to find the server in loaded options and get its ID from there.
 
 		var serverName = getOptionValue(findOptionByName('Server' + multiid + '.Name'));
@@ -2285,7 +2285,7 @@ var Config = (new function($)
 			return;
 		}
 
-		StatDialog.showModal(serverId);
+		Statistics.showVolumes(serverId);
 	}
 
 	/*** SAVE ********************************************************************/
