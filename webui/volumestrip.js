@@ -30,10 +30,14 @@ var VolumeStrip = (new function($)
 {
 	'use strict';
 
-	var BAR_WIDTH = 5;        // one second or day in the strip: a bar of 4 pixels and a gap
-	var MAX_DAYS = 90;        // more is not shown, also on very wide pages
-	var MAX_SECONDS = 180;
-	var MIN_BARS = 14;        // with fewer bars the button is used
+	// One second or day in the strip: width of the bar and of the gap in pixels
+	var BARS = { thin: [1, 0], medium: [2, 1], wide: [4, 1] };
+	var MAX_DAYS = 370;       // more is not shown, also on very wide pages
+	var MAX_SECONDS = 900;
+	var MIN_WIDTH = 70;       // of the graph; with less space the button is used
+	var GOOD_WIDTH = 225;     // with less space there are fewer numbers
+	// "By height": the same colors as the speed in the Windows tray
+	var COLORS = [[74, 168, 255], [61, 196, 90], [255, 154, 31]];
 	var LIVE_SECONDS = 120;   // in the panel
 	var STRIP_HEIGHT = 18;
 	var PANEL_HEIGHT = 96;
@@ -55,6 +59,7 @@ var VolumeStrip = (new function($)
 	var hovered = -1;
 	var speeds = {};          // bytes of each second, the key is the time of the server in seconds
 	var lastSecond = 0;       // the newest second that is over
+	var options = { StripBars: 'wide', StripNumbers: 'all', StripColor: 'blue' };
 
 	this.init = function()
 	{
@@ -93,6 +98,10 @@ var VolumeStrip = (new function($)
 		$PanelGraph.on('mousemove', function(e) { hover($(e.target).attr('data-index')); });
 		$PanelGraph.on('mouseleave', function() { hover(undefined); });
 
+		// The server only knows the last minute, so the speeds are kept when the page is loaded again.
+		speeds = loadSpeeds();
+		$(window).on('pagehide', saveSpeeds);
+
 		$(window).on('resize', redraw);
 		$('#DownloadsTabLink').on('shown', redraw); // without a visible page there is no width
 		I18n.subscribe(redraw);
@@ -115,12 +124,20 @@ var VolumeStrip = (new function($)
 		redraw();
 	};
 
+	// StripBars, StripNumbers or StripColor
+	this.setOption = function(name, value)
+	{
+		options[name] = value;
+		redraw();
+	};
+
 	function redraw()
 	{
 		if (!$Block)
 		{
 			return; // the setting is applied before "init"
 		}
+		$Block.toggleClass('strip-color-green', options.StripColor === 'green');
 		if (!volume || mode === 'off')
 		{
 			$Block.hide().removeClass('open');
@@ -132,6 +149,29 @@ var VolumeStrip = (new function($)
 	}
 
 	/*** NUMBERS ********************************************************/
+
+	function loadSpeeds()
+	{
+		try
+		{
+			return JSON.parse(sessionStorage.getItem('StripSpeeds')) || {};
+		}
+		catch (e)
+		{
+			return {}; // no access or damaged, then the graph starts with the last minute
+		}
+	}
+
+	function saveSpeeds()
+	{
+		try
+		{
+			sessionStorage.setItem('StripSpeeds', JSON.stringify(speeds));
+		}
+		catch (e)
+		{
+		}
+	}
 
 	// The server has the last 60 seconds. They are collected here, so that the graph can show a longer time. This also
 	// fills the gaps if the page is refreshed less often than once per second.
@@ -292,7 +332,8 @@ var VolumeStrip = (new function($)
 			var barHeight = bar.size === null ? 0 : highest > 0 ? Math.max(bar.size / highest * height, 1) : 1;
 			var x = (index * step).toFixed(2);
 			var now = index === bars.length - 1 && !bar.live;
-			svg += '<rect class="volume-bar' + (now ? ' volume-bar--now' : '') + '" x="' + x + '" y="' +
+			var color = options.StripColor === 'speed' && highest > 0 ? ' style="fill:' + colorOf(bar.size / highest) + '"' : '';
+			svg += '<rect class="volume-bar' + (now ? ' volume-bar--now' : '') + '"' + color + ' x="' + x + '" y="' +
 				(height - barHeight).toFixed(2) + '" width="' + Math.max(step - gap, 1).toFixed(2) + '" height="' +
 				barHeight.toFixed(2) + '"></rect>';
 			if (areas)
@@ -302,6 +343,15 @@ var VolumeStrip = (new function($)
 			}
 		});
 		return svg + '</svg>';
+	}
+
+	// 0 is blue, 0.5 green and 1 orange
+	function colorOf(part)
+	{
+		var from = COLORS[part < 0.5 ? 0 : 1];
+		var to = COLORS[part < 0.5 ? 1 : 2];
+		var share = part < 0.5 ? part * 2 : part * 2 - 1;
+		return 'rgb(' + from.map(function(value, i) { return Math.round(value + (to[i] - value) * share); }).join(',') + ')';
 	}
 
 	function currentSpeed()
@@ -334,22 +384,29 @@ var VolumeStrip = (new function($)
 			addText('stat_this_week', Util.formatSizeMB(sumFrom(first.week)));
 		}
 		addText('stat_this_month', Util.formatSizeMB(sumFrom(first.month)));
+		if (options.StripNumbers !== 'all')
+		{
+			$StripText.children().slice(options.StripNumbers === 'one' ? 1 : 0).remove();
+		}
+		$StripText.toggle(options.StripNumbers !== 'none');
 
 		$Block.addClass('volume-block--strip');
 		$StripGraph.empty();
-		var count = fittingBars(free);
-		for (var i = $StripText.children().length - 1; i > 0 && count < 45; i--)
+		var width = freeWidth(free);
+		for (var i = $StripText.children().length - 1; i > 0 && width < GOOD_WIDTH; i--)
 		{
 			$StripText.children().eq(live ? i : 1).remove(); // fewer numbers make place for more bars
-			count = fittingBars(free);
+			width = freeWidth(free);
 		}
-		if (count < MIN_BARS)
+		if (width < MIN_WIDTH)
 		{
 			$Block.removeClass('volume-block--strip');
 			return;
 		}
-		count = Math.min(count, live ? MAX_SECONDS : MAX_DAYS);
-		$StripGraph.html(barsSvg(live ? secondBars(count) : days(lastDay() - count + 1), count * BAR_WIDTH - 1, STRIP_HEIGHT, 1));
+		var gap = BARS[options.StripBars][1];
+		var step = BARS[options.StripBars][0] + gap;
+		var count = Math.min(Math.floor(width / step), live ? MAX_SECONDS : MAX_DAYS);
+		$StripGraph.html(barsSvg(live ? secondBars(count) : days(lastDay() - count + 1), count * step - gap, STRIP_HEIGHT, gap));
 	}
 
 	function addText(name, value)
@@ -357,9 +414,10 @@ var VolumeStrip = (new function($)
 		return $('<span>').text(I18n.translate(name) + ' ').append($('<b>').text(value)).appendTo($StripText);
 	}
 
-	function fittingBars(free)
+	// Space for the graph next to the numbers
+	function freeWidth(free)
 	{
-		return Math.floor((free - $Strip.outerWidth() - 2) / BAR_WIDTH);
+		return Math.floor(free - $Strip.outerWidth() - 2);
 	}
 
 	function drawPanel()

@@ -152,7 +152,79 @@
   },
   "menu_volumes": {
     "message": "Strip",
-    "description": "Setting in the menu \"Appearance\": strip with speed and volumes next to the button \"RSS Feeds\""
+    "description": "Header in the menu for the settings of the strip with speed and volumes next to the button \"RSS Feeds\""
+  },
+  "strip_shows": {
+    "message": "Shows",
+    "description": "Setting in the menu: what the strip next to the button \"RSS Feeds\" shows"
+  },
+  "strip_bars": {
+    "message": "Bars",
+    "description": "Setting in the menu: width of the bars in the strip"
+  },
+  "strip_bars_thin": {
+    "message": "Thin",
+    "description": "Button for bars of one pixel in the strip"
+  },
+  "strip_bars_thin_title": {
+    "message": "One pixel for each second or day, shows the longest time",
+    "description": "Tooltip of the button for bars of one pixel"
+  },
+  "strip_bars_medium": {
+    "message": "Medium",
+    "description": "Button for bars of medium width in the strip"
+  },
+  "strip_bars_medium_title": {
+    "message": "Two pixels for each second or day",
+    "description": "Tooltip of the button for bars of two pixels"
+  },
+  "strip_bars_wide": {
+    "message": "Wide",
+    "description": "Button for wide bars in the strip"
+  },
+  "strip_bars_wide_title": {
+    "message": "Four pixels for each second or day",
+    "description": "Tooltip of the button for bars of four pixels"
+  },
+  "strip_numbers": {
+    "message": "Numbers",
+    "description": "Setting in the menu: which numbers are shown in the strip"
+  },
+  "strip_numbers_all": {
+    "message": "All",
+    "description": "Button that shows all numbers in the strip"
+  },
+  "strip_numbers_one": {
+    "message": "One",
+    "description": "Button that shows only the first number in the strip"
+  },
+  "strip_numbers_one_title": {
+    "message": "Only the current speed, or the volume of today",
+    "description": "Tooltip of the button that shows only one number in the strip"
+  },
+  "strip_numbers_none": {
+    "message": "None",
+    "description": "Button that shows no numbers in the strip, only the graph"
+  },
+  "strip_color": {
+    "message": "Color",
+    "description": "Setting in the menu: color of the bars in the strip"
+  },
+  "strip_color_blue": {
+    "message": "Blue",
+    "description": "Button for blue bars"
+  },
+  "strip_color_green": {
+    "message": "Green",
+    "description": "Button for green bars"
+  },
+  "strip_color_speed": {
+    "message": "By height",
+    "description": "Button for bars with a color that depends on the speed or the volume"
+  },
+  "strip_color_speed_title": {
+    "message": "Blue if low, green in the middle, orange at the top",
+    "description": "Tooltip of the button for bars with a color that depends on the speed or the volume"
   },
   "volumes_speed": {
     "message": "Speed",
@@ -225,18 +297,6 @@
   "volume_more": {
     "message": "Open \"Status and Statistics\"",
     "description": "Link to the page with all statistics"
-  },
-  "menu_speed_graph": {
-    "message": "Graph",
-    "description": "Header for the small graph behind the download speed in the top bar"
-  },
-  "speed_graph_off": {
-    "message": "Off",
-    "description": "Button that hides the speed graph in the top bar"
-  },
-  "speed_graph_on": {
-    "message": "On",
-    "description": "Button that shows the speed graph in the top bar"
   },
   "menu_theme": {
     "message": "Theme",

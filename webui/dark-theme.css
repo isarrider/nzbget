@@ -298,7 +298,12 @@ select {
 	color: #5aa9ff;
 }
 
-.volume-bar--now {
+.strip-color-green .volume-bar {
+	fill: #4fc25f;
+}
+
+.volume-bar--now,
+.strip-color-green .volume-bar--now {
 	fill: #ff9a1f;
 }
 
