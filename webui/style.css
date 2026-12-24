@@ -1941,12 +1941,139 @@ ul.help > li {
     stroke-width: 2.5;
 }
 
+/* steps of post-processing and result of the par-check in the list of downloads (repairview.js) */
+.repair-steps {
+    display: flex;
+    gap: 5px;
+    max-width: 620px;
+    margin-top: 5px;
+    font-size: 11px;
+    line-height: 15px;
+    cursor: pointer;
+}
+
+.repair-step {
+    flex: 1 0 auto;
+    white-space: nowrap;
+    opacity: 0.65;
+}
+
+.repair-step--current {
+    flex-grow: 3;
+    opacity: 1;
+    font-weight: bold;
+}
+
+.repair-step > i,
+.repair-bar {
+    display: block;
+    position: relative;
+    height: 5px;
+    margin-bottom: 1px;
+    border-radius: 3px;
+    background: var(--parts-waiting);
+    overflow: hidden;
+}
+
+.repair-step > i > i,
+.repair-bar > i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: #3f9d4b;
+}
+
+.repair-step--current > i > i {
+    background: #f0920f;
+}
+
+.repair-step--skipped,
+.repair-step--optional {
+    opacity: 0.4;
+}
+
+.repair-panel {
+    max-width: 620px;
+    margin: 8px 0 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--parts-waiting);
+    font-size: 12px;
+}
+
+.repair-balance,
+.repair-files {
+    display: grid;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.repair-balance {
+    grid-template-columns: auto minmax(60px, 1fr) auto auto;
+}
+
+.repair-files {
+    grid-template-columns: minmax(80px, 210px) minmax(60px, 1fr) auto;
+    margin-top: 8px;
+}
+
+.repair-file {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.repair-bar {
+    height: 8px;
+    margin: 0;
+}
+
+.repair-bar--file {
+    background: #3f9d4b;
+}
+
+.repair-bar > .repair-missing {
+    background: #d9403a;
+    min-width: 2px;
+}
+
+.repair-bar > .repair-repaired {
+    background: #4aa8ff;
+    min-width: 2px;
+}
+
+.repair-bar > .repair-spare {
+    background: #4aa8ff;
+    opacity: 0.45;
+}
+
+.repair-ok,
+.repair-wait,
+.repair-bad {
+    margin-top: 6px;
+    font-weight: bold;
+    color: #3f9d4b;
+}
+
+.repair-wait {
+    color: #f0920f;
+}
+
+.repair-bad {
+    color: #d9403a;
+}
+
+.repair-note {
+    margin-top: 6px;
+    opacity: 0.75;
+}
+
 /* parts of the files in the file list of a download (fileparts.js) */
-#DownloadsEdit_FileTable {
+:root {
     --parts-waiting: #d5d9de;
 }
 
-.dark-theme #DownloadsEdit_FileTable {
+.dark-theme {
     --parts-waiting: #3a4047;
 }
 
