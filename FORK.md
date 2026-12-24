@@ -23,6 +23,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [Appearance and speed graph](#appearance-and-speed-graph) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
 | [Strip with live graph](#strip-with-live-graph) | +686&nbsp;−2 | [#59](https://github.com/isarrider/nzbget/pull/59) | – |
+| [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
 | [New options of each version](#new-options-of-each-version) | +264&nbsp;−2 | [#56](https://github.com/isarrider/nzbget/pull/56) | – |
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | +839&nbsp;−16 | [#57](https://github.com/isarrider/nzbget/pull/57) | – |
 | [Dark theme without white parts](#dark-theme-without-white-parts) | +44&nbsp;−17 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
@@ -34,7 +35,7 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 
 **Lines:** added and removed lines of the pull requests in the row, as GitHub counts them. "Code only" in the details is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
 
-The program is about 1.6 MB larger because of the built-in files. The download engine, the API methods and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion.
+The program is about 1.6 MB larger because of the built-in files. The download engine and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion. The API has one method more, [`fileparts`](docs/api/FILEPARTS.md).
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
@@ -156,6 +157,15 @@ Next to the button "RSS Feeds":
 - **Upstream:** Nothing
 - **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off
 - **Lines, code only:** +610 −2
+
+### Parts of each file
+
+Page "Files" of a download:
+
+- **Upstream:** Only the percentage of each file
+- **This fork:** A bar below the name of each file shows which of its parts are on disk, in memory, downloading, waiting, failed or missing in the NZB file. A click on the bar opens a map with one square for each part, and the mouse shows its number and size. In files with very many parts a square stands for several of them. Both are updated every second while the page is open. The news server of a part is not shown, because the program does not store it
+- **API:** New method [`fileparts`](docs/api/FILEPARTS.md)
+- **Lines, code only:** +543 −5
 
 ### New options of each version
 
