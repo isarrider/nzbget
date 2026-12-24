@@ -61,11 +61,12 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | [↩️](#breaking-changes-compared-to-upstream) |
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – | – |
-| [Appearance](#appearance) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – | – |
+| [Appearance](#appearance) | +877&nbsp;−155 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – | – |
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | +8&nbsp;−4 | [#77](https://github.com/isarrider/nzbget/pull/77) | – | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – | – |
 | [Strip with live graph](#strip-with-live-graph) | +932&nbsp;−120 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72) | – | – |
-| [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,599&nbsp;−245 | [#75](https://github.com/isarrider/nzbget/pull/75) | – | – |
+| [Files in the list of downloads](#files-in-the-list-of-downloads) | +1,664&nbsp;−271 | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79) | – | – |
+| [Actions as buttons](#actions-as-buttons) | +92&nbsp;−37 | [#82](https://github.com/isarrider/nzbget/pull/82) | – | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – | – |
 | [Steps and result of the repair](#steps-and-result-of-the-repair) | +934&nbsp;−14 | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – | – |
 | [New options of each version](#new-options-of-each-version) | +311&nbsp;−7 | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | – |
@@ -75,7 +76,7 @@ Merged changes are not listed here any more, because they are no difference. In 
 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | +7,984&nbsp;−10,361 | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | – | [⚠️](#breaking-changes-compared-to-upstream) |
 | [Smaller browser icons](#smaller-browser-icons) | +4&nbsp;−14 | [#40](https://github.com/isarrider/nzbget/pull/40) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | – |
 | [Web-interface built into the program](#web-interface-built-into-the-program) | +1,057&nbsp;−179 | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | [⚠️](#breaking-changes-compared-to-upstream) |
-| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +2,758&nbsp;−518 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76) | – | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | +3,072&nbsp;−618 | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | – | [⚠️](#breaking-changes-compared-to-upstream) |
 
 **Lines:** added and removed lines of the pull requests in the row, as GitHub counts them. "Code only" in the details is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
 
@@ -211,6 +212,14 @@ List of downloads:
 - **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there
 - **API:** New method [`completedfiles`](docs/api/COMPLETEDFILES.md)
 - **Lines, code only:** +1,323 −240
+
+### Actions as buttons
+
+Dialogs of a download and of a history item:
+
+- **Upstream:** A button "Actions" with a menu. It changes all selected items if the one in the dialog is selected too
+- **This fork:** All actions are buttons in the dialog, and they are for this item only
+- **Lines, code only:** +92 −37
 
 ### Parts of each file
 
