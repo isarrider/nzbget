@@ -356,6 +356,7 @@ var Frontend = (new function($)
 		SystemInfo.init();
 		Statistics.init();
 		VolumeStrip.init();
+		Certificates.init();
 		SystemHealth.init();
 
 		DownloadsEditDialog.init();
@@ -1001,6 +1002,7 @@ var Refresher = (new function($)
 			'configtemplates', 
 			'loadextensions', 
 			'servervolumes',
+			'certificates',
 		];
 
 		$('#RefreshSelect').click(function(e) { e.stopPropagation(); });

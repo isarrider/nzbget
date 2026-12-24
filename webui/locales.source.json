@@ -86,6 +86,106 @@
     "message": "Certificates of servers are not checked, see the options CertCheck and CertStore",
     "description": "Tooltip for the red seal in the top bar. DO NOT translate the option names CertCheck and CertStore"
   },
+  "cert_title": {
+    "message": "Certificates",
+    "description": "Title of the dialog about certificates of servers"
+  },
+  "cert_checked": {
+    "message": "Encrypted connections are checked",
+    "description": "Headline in the dialog about certificates"
+  },
+  "cert_current": {
+    "message": "Root certificates are up to date",
+    "description": "Below the headline in the dialog about certificates"
+  },
+  "cert_from_file": {
+    "message": "Root certificates are read from the file in option CertStore",
+    "description": "Below the headline in the dialog about certificates. DO NOT translate the option name CertStore"
+  },
+  "cert_maybe_old": {
+    "message": "Root certificates could not be downloaded. The copy built into the program may be out of date",
+    "description": "Below the headline in the dialog about certificates"
+  },
+  "cert_none": {
+    "message": "There are no root certificates",
+    "description": "Headline in the dialog about certificates"
+  },
+  "cert_none_desc": {
+    "message": "Encrypted connections will fail until they are downloaded",
+    "description": "Below the headline in the dialog about certificates"
+  },
+  "cert_unchecked": {
+    "message": "Encrypted connections are not checked",
+    "description": "Headline in the dialog about certificates"
+  },
+  "cert_source": {
+    "message": "Source",
+    "description": "Where the root certificates come from"
+  },
+  "cert_builtin": {
+    "message": "Copy in the program",
+    "description": "Source of the root certificates"
+  },
+  "cert_downloaded": {
+    "message": "Downloaded",
+    "description": "When the root certificates were downloaded"
+  },
+  "cert_list_date": {
+    "message": "List of",
+    "description": "Date when Mozilla published the list of root certificates"
+  },
+  "cert_count": {
+    "message": "Certificates",
+    "description": "Number of root certificates"
+  },
+  "cert_expired": {
+    "message": "$1 expired",
+    "description": "Follows the number of root certificates. $1 is a placeholder for a number"
+  },
+  "cert_none_expired": {
+    "message": "none expired",
+    "description": "Follows the number of root certificates"
+  },
+  "cert_kept": {
+    "message": "Kept",
+    "description": "Where the root certificates are kept, followed by: in memory only"
+  },
+  "cert_in_memory": {
+    "message": "in memory only",
+    "description": "The root certificates are not saved on the disk"
+  },
+  "cert_connections": {
+    "message": "Connections",
+    "description": "Headline of the list of servers in the dialog about certificates"
+  },
+  "cert_no_connections": {
+    "message": "No encrypted connection since the start",
+    "description": "Shown instead of the list of servers"
+  },
+  "cert_valid_until": {
+    "message": "valid until $1",
+    "description": "$1 is a placeholder for the date when the certificate of a server expires"
+  },
+  "cert_refused": {
+    "message": "refused",
+    "description": "The connection to the server was refused because of its certificate"
+  },
+  "cert_not_checked": {
+    "message": "not checked",
+    "description": "The certificate of the server was not checked"
+  },
+  "cert_log": {
+    "message": "Log",
+    "description": "Headline of the log in the dialog about certificates"
+  },
+  "cert_download_again": {
+    "message": "Download again",
+    "description": "Button: downloads the root certificates again"
+  },
+  "cert_check_now": {
+    "message": "Check servers now",
+    "description": "Button: connects to all news servers and checks their certificates"
+  },
   "menu_icons": {
     "message": "Icons",
     "description": "Header for the icon style in the settings menu"

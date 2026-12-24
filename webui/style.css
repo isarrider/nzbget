@@ -551,6 +551,10 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     width: 20px;
     height: 20px;
     margin: 11px 10px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
 }
 #CertSeal svg {
     display: block;
@@ -566,6 +570,117 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 }
 .cert-seal--error {
     color: #ee5f5b;
+}
+
+/* dialog behind the seal (certificates.js) */
+.cert-head {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+.cert-head svg {
+    display: block;
+    width: 32px;
+    height: 32px;
+    fill: currentColor;
+}
+.cert-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 24px;
+    margin: 14px 0 0;
+}
+.cert-facts dt {
+    font-weight: normal;
+    opacity: 0.7;
+}
+.cert-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+#CertDialog_Body h4 {
+    margin: 18px 0 6px;
+}
+.cert-connections > div {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 5fr) minmax(0, 6fr) minmax(0, 5fr) 100px;
+    gap: 0 14px;
+    padding: 6px 0;
+    border-top: 1px solid rgba(128, 136, 150, 0.3);
+    overflow-wrap: anywhere;
+}
+.cert-connections .cert-dot {
+    margin: 6px 0 0;
+}
+.cert-connections small {
+    opacity: 0.7;
+}
+.cert-state {
+    text-align: right;
+}
+@media (max-width: 767px) {
+    /* two lines: name and state, below them the certificate */
+    .cert-connections > div {
+        grid-template-columns: 8px 1fr max-content;
+    }
+    .cert-connections span:not(.cert-state) {
+        grid-column: 2 / 4;
+    }
+    .cert-connections .cert-state {
+        grid-area: 1 / 3;
+    }
+}
+@media (min-width: 800px) {
+    #CertDialog {
+        top: 5vh;
+        width: 760px;
+        margin: 0 0 0 -380px;
+    }
+    #CertDialog_Body {
+        max-height: calc(90vh - 130px);
+    }
+}
+.cert-dot {
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #8a909c;
+}
+.cert-dot--good {
+    background: #5bb75b;
+}
+.cert-dot--bad {
+    background: #ee5f5b;
+}
+.cert-log {
+    max-height: 170px;
+    padding: 6px 10px;
+    overflow-y: auto;
+    border: 1px solid rgba(128, 136, 150, 0.3);
+    border-radius: 4px;
+    font-family: Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    line-height: 20px;
+}
+.cert-log div {
+    display: flex;
+    align-items: baseline;
+}
+.cert-log time {
+    margin-right: 10px;
+    opacity: 0.7;
+}
+.cert-log span {
+    overflow-wrap: anywhere;
+}
+.cert-empty {
+    opacity: 0.7;
+}
+#CertDialog_Transmit {
+    float: left;
 }
 
 #StatusTime.orange {
