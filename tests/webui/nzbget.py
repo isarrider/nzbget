@@ -4,6 +4,7 @@ import base64
 import http.client
 import json
 import os
+import re
 import socket
 import subprocess
 import time
@@ -50,10 +51,12 @@ class NZBGet:
         with open(os.path.join(SOURCE_DIR, 'nzbget.conf'), encoding='utf-8') as template:
             text = template.read()
         for setting in settings:
-            name = setting.split('=')[0]
-            text = '\n'.join(line for line in text.split('\n') if not line.startswith(name + '=')) + '\n' + setting
+            # In the place of the old line: other options use the value of MainDir, and only see it if it is above them.
+            name = re.escape(setting.split('=')[0])
+            text, found = re.subn(rf'(?m)^{name}=.*$', lambda _: setting, text, count=1)
+            assert found, f'There is no option for "{setting}"'
         with open(self.config, 'w', encoding='utf-8') as file:
-            file.write(text + '\n')
+            file.write(text)
         self.log = open(os.path.join(self.folder, 'output.txt'), 'w', encoding='utf-8')
         self.process = subprocess.Popen([binary, '-c', self.config, '-s'], stdout=self.log, stderr=subprocess.STDOUT)
         self.wait_for(lambda: self.call('version'), 'NZBGet does not answer')
