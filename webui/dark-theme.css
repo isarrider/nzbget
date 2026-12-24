@@ -173,8 +173,7 @@ a:hover {
 	color: #f5f5f5;
 }
 
-.caret,
-.dropup .caret {
+.caret {
 	border-top: 4px solid #f5f5f5;
 }
 
@@ -259,9 +258,6 @@ select {
 	color: #bbb;
 }
 
-.dropup .caret {
-	border-top: none;
-	border-bottom: 4px solid #f5f5f5;
 }
 
 .navbar .nav .active > a,

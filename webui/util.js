@@ -483,7 +483,7 @@ var Util = (new function($)
 		}
 		else
 		{
-			var URL = window.URL || window.webkitURL || window;
+			var URL = window.URL;
 			var object_url = URL.createObjectURL(blob);
 
 			var save_link = document.createElement('a');

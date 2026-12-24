@@ -322,7 +322,6 @@ var Frontend = (new function($)
 	// State
 	var initialized = false;
 	var firstLoad = true;
-	var mobileSafari = false;
 	var scrollbarWidth = 0;
 	var switchingTheme = false;
 	var activeTab = 'Downloads';
@@ -385,7 +384,6 @@ var Frontend = (new function($)
 
 	function initControls()
 	{
-		mobileSafari = /iphone|ipod|ipad/i.test(navigator.userAgent);
 		scrollbarWidth = calcScrollbarWidth();
 
 		$('#Navbar a[data-toggle="tab"]').on('show', beforeTabShow);
@@ -785,8 +783,7 @@ var Frontend = (new function($)
 			offset = offset > 0 ? offset : 0;
 			$('#NavLinks').css('margin-left', offset);
 
-			// as of Aug 2012 Mobile Safari does not support "position:fixed"
-			$('body').toggleClass('navfixed', fixed && !mobileSafari);
+			$('body').toggleClass('navfixed', fixed);
 
 			if (switchingTheme)
 			{
@@ -1228,11 +1225,7 @@ var Refresher = (new function($)
 		var degree = 360 * f / 10;
 
 		$('#RefreshAnimation').css({
-			'-webkit-transform': 'rotate(' + degree + 'deg)',
-			   '-moz-transform': 'rotate(' + degree + 'deg)',
-				'-ms-transform': 'rotate(' + degree + 'deg)',
-				 '-o-transform': 'rotate(' + degree + 'deg)',
-					'transform': 'rotate(' + degree + 'deg)'
+			'transform': 'rotate(' + degree + 'deg)'
 		});
 
 		if ((!refreshing && indicatorFrame === 0) || UISettings.connectionError)
