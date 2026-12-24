@@ -1254,6 +1254,10 @@ html.has-strip {
     gap: 18px;
 }
 
+#VolumeStrip_Time {
+    opacity: 0.6;
+}
+
 #VolumeStrip_Graph {
     flex: 1;
     min-width: 0;

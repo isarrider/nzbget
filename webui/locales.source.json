@@ -382,6 +382,14 @@
     "message": "Live",
     "description": "Time range of a graph: the speed of the last seconds"
   },
+  "strip_last_minutes": {
+    "message": "Last $1 min",
+    "description": "To the left of the graph in the strip: how much time it shows. $1 is the number of minutes"
+  },
+  "strip_last_days": {
+    "message": "Last $1 days",
+    "description": "To the left of the graph in the strip: how much time it shows. $1 is the number of days"
+  },
   "volume_2_minutes_ago": {
     "message": "2 minutes ago",
     "description": "Left end of the graph with the speed of the last seconds"
