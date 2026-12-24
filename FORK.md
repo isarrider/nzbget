@@ -20,9 +20,9 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | +20&nbsp;−5 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | +23&nbsp;−2 | [#27](https://github.com/isarrider/nzbget/pull/27) | – |
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | +443&nbsp;−516 | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
-| [Appearance and speed graph](#appearance-and-speed-graph) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
+| [Appearance](#appearance) | +859&nbsp;−107 | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
 | [Page "Status and Statistics"](#page-status-and-statistics) | +489&nbsp;−1,159 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55) | – |
-| [Strip with live graph](#strip-with-live-graph) | +686&nbsp;−2 | [#59](https://github.com/isarrider/nzbget/pull/59) | – |
+| [Strip with live graph](#strip-with-live-graph) | +879&nbsp;−116 | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67) | – |
 | [Parts of each file](#parts-of-each-file) | +729&nbsp;−7 | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
 | [New options of each version](#new-options-of-each-version) | +264&nbsp;−2 | [#56](https://github.com/isarrider/nzbget/pull/56) | – |
 | [Speed in the Windows tray](#speed-in-the-windows-tray) | +1,079&nbsp;−110 | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | – |
@@ -35,7 +35,11 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 
 **Lines:** added and removed lines of the pull requests in the row, as GitHub counts them. "Code only" in the details is without tests, documentation and option texts. Later pull requests can change lines of earlier ones again, so the difference to upstream is smaller.
 
-The program is about 1.6 MB larger because of the built-in files. The download engine and the format of the configuration and queue files are the same as upstream, so switching between both versions needs no conversion. The API has one method more, [`fileparts`](docs/api/FILEPARTS.md).
+The program is about 1.6 MB larger because of the built-in files. The download engine and the format of the queue files are the same as upstream.
+
+**Going back to upstream:** delete the options `NzbDirSubdirs`, `TrayIcons`, `TraySpeedStyle` and `TraySpeedColor` from `nzbget.conf` first. Upstream does not know them and pauses all downloads as long as they are there.
+
+The API has one method more, [`fileparts`](docs/api/FILEPARTS.md).
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
@@ -134,12 +138,12 @@ Icons, logo and download animation in the web-interface:
 - **This fork:** SVG, sharp with every screen scaling, and one file for each icon. The style "Classic" (default) or "Flat" is selected in the menu at the top right. Only one icon for phones is still PNG. All icons are loaded when the page opens; the page needs 0.7 instead of 0.2 seconds for that, measured with a release build on the same computer
 - **Lines, code only:** +422 −512
 
-### Appearance and speed graph
+### Appearance
 
 Settings for the web-interface, in the menu at the top right. They are saved in the browser:
 
 - **Upstream:** Theme light or dark
-- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), table rows (compact or roomy), icons (classic or flat), and a small speed graph behind the speed in the top bar. Without a selection only the theme follows the system, everything else looks like upstream
+- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), table rows (compact or roomy), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
 - **Lines, code only:** +794 −102
 
 ### Page "Status and Statistics"
@@ -155,8 +159,8 @@ Status of the program and data volumes:
 Next to the button "RSS Feeds":
 
 - **Upstream:** Nothing
-- **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off
-- **Lines, code only:** +610 −2
+- **This fork:** A strip with the speed of each second as a graph, the current speed and the volumes. It uses the free space of the page; if there is too little, there is only a button. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button, or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen
+- **Lines, code only:** +730 −103
 
 ### Parts of each file
 
