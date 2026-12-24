@@ -2245,7 +2245,16 @@ body #DownloadsTable tbody tr.table-details:hover {
 }
 
 /* The legend for all files is at the top. */
-.files-head.parts-legend + .files-list .parts-legend {
+.files-head.parts-legend + .files-list .parts-legend > span:not(.parts-scale) {
+    display: none;
+}
+
+.parts-scale {
+    opacity: 0.7;
+}
+
+.files-list .parts-legend:empty,
+.files-head.parts-legend + .files-list .parts-legend:not(:has(.parts-scale)) {
     display: none;
 }
 

@@ -607,6 +607,12 @@ BOOST_AUTO_TEST_CASE(ShippedLocalesNameThePerformanceSection)
 // The option does not exist any more. Older configuration files have it, with or without a value, and must still work.
 BOOST_AUTO_TEST_CASE(CertStoreIsIgnored)
 {
+	// Some builds have errors with the default options, e.g. without par-check, so this compares with a configuration
+	// without the option.
+	Options::CmdOptList cmdOptsWithout;
+	cmdOptsWithout.push_back("CertCheck=yes");
+	const bool errors = Options(&cmdOptsWithout, nullptr).GetConfigErrors();
+
 	for (const char* certStore : {"CertStore=", "CertStore=/etc/ssl/cert.pem"})
 	{
 		Options::CmdOptList cmdOpts;
@@ -614,7 +620,7 @@ BOOST_AUTO_TEST_CASE(CertStoreIsIgnored)
 		cmdOpts.push_back(certStore);
 		Options options(&cmdOpts, nullptr);
 		BOOST_CHECK(options.GetCertCheck());
-		BOOST_CHECK(!options.GetConfigErrors());
+		BOOST_CHECK_EQUAL(options.GetConfigErrors(), errors);
 	}
 }
 

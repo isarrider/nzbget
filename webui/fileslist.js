@@ -576,7 +576,19 @@ var FilesList = (new function($)
 		counts.f = (counts.f || 0) + failed;
 		counts.d = (counts.d || 0) + finished - failed;
 		panel.$el.children('.files-head').attr('class', 'files-head parts-legend');
-		setHtml(panel.$el.children('.files-head'), FileParts.legendHtml(null, counts, 0));
+		// All parts of a file have the same size, except for the last one. The largest file gives the best value.
+		var partSize = 0;
+		var largest = 0;
+		(panel.files || []).forEach(function(file)
+		{
+			var size = Util.joinInt64(file.FileSizeHi, file.FileSizeLo);
+			if (size > largest && panel.parts[file.ID] && panel.parts[file.ID].count > 0)
+			{
+				largest = size;
+				partSize = size / MB / panel.parts[file.ID].count;
+			}
+		});
+		setHtml(panel.$el.children('.files-head'), FileParts.legendHtml(null, counts, partSize, partSize > 0 ? panel.group.TotalArticles : 0));
 	}
 
 	/*** POST-PROCESSING ****************************************************/
