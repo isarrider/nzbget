@@ -45,10 +45,14 @@ What works differently after changing from upstream to this fork. Everything els
 |---|---|---|---|
 | ⚠️ | The option `CertStore` does not exist any more. Windows: root certificates are downloaded and only kept in memory. Other systems: those of the system | Anyone with own root certificates, e.g. of a company. Extensions that use `NZBOP_CERTSTORE` | Add the certificate to the system. On Windows that is not possible: set `CertVerification` of this server to `None` |
 | ⚠️ | Files of the web-interface on the disk are ignored (`WebDir`, `ConfigTemplate`), and there is no update from within the web-interface | Anyone who changed the web-interface | Build with `EMBED_WEBUI=OFF`. For an update replace the program |
-| ⚠️ | The NZB file is deleted right after a successful download, not only when it is deleted from the history | Anyone who uses "Download again" after a successful download | `NzbCleanupDisk=no` |
 | ⚠️ | API: requests from a browser page of another website need a `Content-Type` | Own web pages that use the API | Send `Content-Type: application/json` |
 | ⚠️ | jQuery 4 and only a part of Bootstrap 2 | Scripts in the browser that change the web-interface | Adapt them |
-| ⚠️ | Windows: only a 64-bit `nzbget.exe`, no setup and not signed | Anyone with 32-bit or ARM Windows | Use upstream |
+| ⚠️ | Windows: only `nzbget.exe`, no setup and not signed | Anyone who uses the setup of upstream | Replace `nzbget.exe` by hand |
+
+**Not breaking, but good to know:**
+
+- **NZB files:** with `NzbCleanupDisk=yes` they are deleted right after a successful download and not only with the entry in the history, so "Download again" does not work for these. The option is `no` if it is not set, but `yes` in the `nzbget.conf` that comes with NZBGet, here and in upstream.
+- **Windows, only 64-bit:** on purpose, nobody should use a 32-bit program any more. ASLR puts a program at random addresses to make attacks harder, and with 32 bits there are too few addresses for good protection.
 
 **↩️ Going back to upstream:** change `nzbget.conf` first, otherwise upstream pauses all downloads:
 
@@ -81,7 +85,7 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | [Dark theme without white parts](#dark-theme-without-white-parts) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | Fix | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | 🟡 [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | Small | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
 | [Smaller browser icons](#smaller-browser-icons) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | Small | +4&nbsp;−14 | −68&nbsp;KB | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
-| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | Small | +20&nbsp;−5 | 0 | [#26](https://github.com/isarrider/nzbget/pull/26) | [⚠️](#breaking-changes-compared-to-upstream) |
+| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | Small | +20&nbsp;−5 | 0 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | Small | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | [↩️](#breaking-changes-compared-to-upstream) |
 | [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | Small | +64&nbsp;−16 | −8&nbsp;KB | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
 | [New options of each version](#new-options-of-each-version) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | Medium | +311&nbsp;−7 | +4&nbsp;KB | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | – |
