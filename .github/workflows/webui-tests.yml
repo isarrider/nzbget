@@ -1,6 +1,7 @@
 name: web-interface
 
-# Tests of the web-interface with real browsers, see docs/WEBUI_TESTING.md
+# Tests of the whole program: the web-interface with real browsers (docs/WEBUI_TESTING.md), and downloads with repair,
+# renaming and unpacking (docs/FUNCTIONAL_TESTING.md)
 
 on:
   push:
@@ -29,7 +30,7 @@ jobs:
     - name: Prepare environment
       run: |
         sudo apt-get update
-        sudo apt-get install -y cmake ninja-build libxml2-dev libssl-dev libncurses-dev libboost-all-dev
+        sudo apt-get install -y cmake ninja-build libxml2-dev libssl-dev libncurses-dev libboost-all-dev par2 7zip unrar
         pip install -r tests/webui/requirements.txt
         playwright install --with-deps chromium firefox webkit
 
@@ -38,7 +39,15 @@ jobs:
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_BOOST_FROM_SOURCE=ON
         cmake --build build --target nzbget
 
+    # The built-in news server delivers the files. The sizes are smaller than normal, that is enough for the tests.
+    - name: Downloads, repair and unpacking
+      run: >
+        pytest tests/functional -o nzbget_bin=$PWD/build/nzbget
+        -o nserv_datadir=$PWD/results/functional/server -o nzbget_maindir=$PWD/results/functional/nzbget
+        -o sample_medium=60 -o sample_large=150
+
     - name: Chrome and Edge
+      if: success() || failure()
       run: pytest tests/webui --nzbget=build/nzbget --browser=chromium --output=results/chromium
 
     - name: Firefox
@@ -57,4 +66,5 @@ jobs:
         path: |
           results/*/screenshots
           results/*/*/output.txt
+          results/functional/nzbget/nzbget.log
         retention-days: 14
