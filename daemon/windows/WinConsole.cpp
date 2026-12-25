@@ -255,7 +255,8 @@ void WinConsole::Run()
 	}
 	mayStartBrowser = false;
 
-	int counter = 0;
+	constexpr ULONGLONG updateInterval = 200;
+	ULONGLONG nextUpdate = GetTickCount64() + updateInterval;
 	while (!IsStopped())
 	{
 		MSG msg;
@@ -263,17 +264,18 @@ void WinConsole::Run()
 		{
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
+			continue;
 		}
-		else
+
+		const ULONGLONG now = GetTickCount64();
+		if (now >= nextUpdate)
 		{
-			Util::Sleep(20);
-			counter += 20;
-			if (counter >= 200)
-			{
-				UpdateTrayIcon();
-				counter = 0;
-			}
+			UpdateTrayIcon();
+			nextUpdate = now + updateInterval;
 		}
+
+		// Sleeps until it is time for the next update or there is a message, also one that came since the look above.
+		MsgWaitForMultipleObjectsEx(0, nullptr, static_cast<DWORD>(nextUpdate - now), QS_ALLINPUT, MWMO_INPUTAVAILABLE);
 	}
 
 	ShowTrayIcon(m_iconData, m_iconVisible, false, false);
@@ -286,12 +288,13 @@ void WinConsole::Run()
 
 void WinConsole::Stop()
 {
+	Thread::Stop();
+
+	// after that, because the message wakes up the thread to look if it is stopped
 	if (m_appMode)
 	{
 		PostMessage(m_trayWindow, WM_QUIT, 0, 0);
 	}
-
-	Thread::Stop();
 }
 
 void WinConsole::CreateResources()
@@ -866,8 +869,13 @@ bool WinConsole::UpdateSpeedIcon(SpeedIcon::State state)
 
 	const int64_t limit = g_WorkState->GetSpeedLimit();
 	const int size = TrayIconSize();
-	const HICON icon = CreateIconFromPixels(
-		SpeedIcon::Draw(m_speedSettings, size, m_speeds, limit > 0 ? limit : m_topSpeed, state), size);
+	auto pixels = SpeedIcon::Draw(m_speedSettings, size, m_speeds, limit > 0 ? limit : m_topSpeed, state);
+	if (m_speedIcon && pixels == m_speedPixels)
+	{
+		// without a download it is always the same picture, so there is nothing to tell Windows
+		return false;
+	}
+	const HICON icon = CreateIconFromPixels(pixels, size);
 	if (!icon)
 	{
 		return false;
@@ -876,6 +884,7 @@ bool WinConsole::UpdateSpeedIcon(SpeedIcon::State state)
 	// Windows makes its own copy, so the previous icon is not needed anymore once this one is set
 	const HICON previous = m_speedIcon;
 	m_speedIcon = icon;
+	m_speedPixels = std::move(pixels);
 	m_speedIconData->hIcon = icon;
 	if (previous)
 	{
