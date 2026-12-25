@@ -216,6 +216,11 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1175](https://github.com/nzbgetcom/nzbget/pull/1175):** `bugfix/save-config-safely`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
+The same fix is also offered to the projects that this library comes from. NZBGet does not use them directly, so #11 is still needed:
+
+- **[animetosho/par2cmdline-turbo #63](https://github.com/animetosho/par2cmdline-turbo/pull/63):** `bugfix/empty-blocks`
+- **[Parchive/par2cmdline #435](https://github.com/Parchive/par2cmdline/pull/435):** `bugfix/empty-blocks-parchive`
+
 `feature/statistics-backup` (daily backup of the statistics) needs the code of [#1141](https://github.com/nzbgetcom/nzbget/pull/1141). It can be offered after upstream has merged that one.
 
 `feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in [#1131](https://github.com/nzbgetcom/nzbget/pull/1131).
