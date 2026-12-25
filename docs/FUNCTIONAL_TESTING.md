@@ -67,7 +67,7 @@ To run all tests use simple command:
 On GitHub they run with each pull request (workflow *web-interface*, step *Downloads, repair and unpacking*). The programs `par2`, `7z` and `unrar` are needed, and the test files can be smaller to save time and disk space:
 
 ```bash
-  pytest tests/functional -o nzbget_bin=$PWD/build/nzbget -o sample_medium=60 -o sample_large=150
+  pytest tests/functional -o nzbget_bin=$PWD/build/nzbget -o sample_medium=192 -o sample_large=150
 ```
 
 To run tests from one test script only pass the specific file name:

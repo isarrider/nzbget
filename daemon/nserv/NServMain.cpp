@@ -115,6 +115,12 @@ int NServMain(int argc, char* argv[])
 		gen.Execute();
 		if (opts.quit)
 		{
+			// Its thread uses the log and the options, which are gone after the return.
+			frontend.Stop();
+			while (frontend.IsRunning())
+			{
+				Util::Sleep(10);
+			}
 			return 0;
 		}
 	}
