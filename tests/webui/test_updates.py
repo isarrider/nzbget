@@ -23,7 +23,7 @@ class GitHub:
         url = route.request.url
         self.questions.append(url)
         if self.broken:
-            route.abort('aborted')
+            route.fulfill(status=503, headers={'Access-Control-Allow-Origin': '*'})
             return
         if '/compare/' in url:
             answer = {'ahead_by': len(self.official if 'nzbgetcom:' in url else self.fork)}
