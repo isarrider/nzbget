@@ -100,6 +100,20 @@ def test_known_again_after_a_reload(nzbget, download):
     assert info['DamagedFiles'][0]['States'] == '7g3m15g'
 
 
+def test_block_size_without_numbers_in_the_names(nzbget, download, open_window, monkeypatch):
+    """The names do not tell the number of blocks. The first par2-file has their size, the number comes from the size of the files."""
+    monkeypatch.setitem(globals(), 'PARS', [('m.vol-01.par2', 2, 'ok'), ('m.vol-02.par2', 4, 'ok')])
+    nzb_id = download(GOOD)
+    info_when(nzbget, nzb_id, lambda info: info['CheckedFiles'] == 1)
+    page = open_window(nzbget, FilesOpen='all')
+    line = page.locator('.files-line[data-key=pars]')
+    line.filter(has_text='2 repair files · 0.59 MB · about 15 blocks of about 0.04 MB').wait_for()
+
+    nzbget.clear()
+    nzbget.add('Unknown', [('m.part1.rar', 10, 'ok'), ('m.par2', 1, 'ok'), *PARS], paused=True)
+    line.filter(has_text='3 repair files · 0.69 MB · block size not known yet').wait_for()
+
+
 def test_line_in_the_list(nzbget, download, open_window, screenshot):
     nzb_id = download(DAMAGED)
     info_when(nzbget, nzb_id, lambda info: info['CheckedFiles'] == 1)

@@ -578,28 +578,39 @@ var FilesList = (new function($)
 	{
 		var size = sizeOf(pars);
 		var texts = [Util.formatSizeMB(size)];
-		// The number of blocks is in the name: "movie.vol015+16.par2" has 16. Their size is only known when the repair
-		// starts. Until then it comes from the file with the most blocks, there the headers matter the least.
+		// The number of blocks is in the name: "movie.vol015+16.par2" has 16. Their exact size is in the par2-files and known
+		// as soon as the first one is loaded. Until then it comes from the file with the most blocks, there the headers matter
+		// the least. With random names it is the other way round: the number comes from the size.
 		var blocks = 0;
 		var most = 0;
-		var blockSize = 0;
+		var blockSize = live && live.Live ? Util.joinInt64(live.BlockSizeHi, live.BlockSizeLo) / MB : 0;
+		var known = blockSize > 0;
+		var estimated = false;
 		pars.forEach(function(file)
 		{
+			var fileSize = Util.joinInt64(file.FileSizeHi, file.FileSizeLo) / MB;
 			var count = +(/\.vol\d+\+(\d+)\.par2$/i.exec(file.Filename) || [0, 0])[1];
+			if (count === 0 && known)
+			{
+				// Encoded for the Usenet a file is about 3 % larger. Without a whole block it only describes the files.
+				count = Math.floor(fileSize / 1.03 / blockSize + 0.1);
+				estimated = estimated || count > 0;
+			}
 			blocks += count;
 			if (count > most)
 			{
 				most = count;
-				blockSize = Util.joinInt64(file.FileSizeHi, file.FileSizeLo) / MB / count;
+				blockSize = known ? blockSize : fileSize / count;
 			}
 		});
-		if (live && live.Live)
-		{
-			blockSize = Util.joinInt64(live.BlockSizeHi, live.BlockSizeLo) / MB;
-		}
 		if (blocks > 0)
 		{
-			texts.push(I18n.translate(blocks === 1 ? 'files_pars_block' : 'files_pars_blocks', Util.formatSizeMB(blockSize), blocks));
+			texts.push(I18n.translate(blocks === 1 ? 'files_pars_block' : estimated ? 'files_pars_blocks_about' : 'files_pars_blocks',
+				Util.formatSizeMB(blockSize), blocks));
+		}
+		else if (!known)
+		{
+			texts.push(I18n.translate('files_pars_unknown'));
 		}
 		// Compared with everything else in the download. Only about, because the blocks also contain some headers.
 		if (data > 0 && size / data >= 0.01)
