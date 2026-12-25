@@ -16,10 +16,10 @@ def download(nzbget, news):
     """Adds a download with a damaged file and one that does not end before "news.released" is set."""
     news.released.clear()
 
-    def add(kinds, described=None):
+    def add(kinds, described=None, index='ok'):
         files = {'m.part1.rar': described or content(10), 'm.part2.rar': content(3)}
         CONTENTS['m.par2'] = par2.index_file(files, BLOCK)
-        nzbget.add('Live', [('m.part1.rar', 10, kinds), ('m.part2.rar', 3, ['ok', 'late', 'ok']), ('m.par2', 1, 'ok'), *PARS])
+        nzbget.add('Live', [('m.part1.rar', 10, kinds), ('m.part2.rar', 3, ['ok', 'late', 'ok']), ('m.par2', 1, index), *PARS])
         nzbget.wait_for(lambda: nzbget.call('listgroups'), 'It is not in the list')
         return nzbget.call('listgroups')[0]['NZBID']
 
@@ -39,7 +39,8 @@ def info_when(nzbget, nzb_id, condition):
 def resumed_pars(nzbget, nzb_id):
     """The repair files that are loaded or will be, without the small one."""
     waiting = [file['Filename'] for file in nzbget.call('listfiles', 0, 0, nzb_id) if not file['Paused'] and '.vol' in file['Filename']]
-    return waiting + [file['Filename'] for file in nzbget.call('completedfiles', nzb_id) if '.vol' in file['Filename']]
+    finished = [file['Filename'] for file in nzbget.call('completedfiles', nzb_id) if '.vol' in file['Filename']]
+    return sorted({*waiting, *finished})  # a file can get finished between the two questions
 
 
 def test_nothing_damaged(nzbget, download):
@@ -68,6 +69,13 @@ def test_missing_article_in_a_file_that_is_still_loading(nzbget, download):
     assert info['CheckedFiles'] == 0
     assert info['DamagedFiles'][0]['States'] == '2g3m20g'
     assert resumed_pars(nzbget, nzb_id) == ['m.vol03+04.par2']
+
+
+def test_index_file_is_missing(nzbget, download):
+    """Without any par2-file there would be no repair. The smallest repair file has the same description of the files."""
+    nzb_id = download(DAMAGED, index='missing')
+    nzbget.wait_for(lambda: resumed_pars(nzbget, nzb_id), 'No other file is loaded')
+    assert resumed_pars(nzbget, nzb_id) == ['m.vol00+01.par2']
 
 
 def test_other_content(nzbget, download):
