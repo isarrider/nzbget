@@ -26,12 +26,13 @@
 #include "FileSystem.h"
 
 #include <cerrno>
+#include <filesystem>
+#include <fstream>
 #include <system_error>
 
 #ifndef WIN32
 #include <csignal>
 #include <cstdio>
-#include <filesystem>
 #include <string>
 #include <sys/resource.h>
 #include <unistd.h>
@@ -531,5 +532,49 @@ BOOST_AUTO_TEST_CASE(CopyFileReportsFullDisk)
 }
 #endif
 #endif
+
+// A link in a directory that is deleted: only the link goes, and not the files behind it.
+BOOST_AUTO_TEST_CASE(DeleteDirectoryDoesNotFollowLinks)
+{
+	namespace stdfs = std::filesystem;
+	const stdfs::path root = stdfs::temp_directory_path() / "nzbget-links";
+	stdfs::remove_all(root);
+	stdfs::create_directories(root / "films" / "sub");
+	const stdfs::path film = root / "films" / "sub" / "film.mkv";
+	std::ofstream(film) << "film";
+
+	std::error_code ec;
+	for (const bool nested : {true, false})
+	{
+		const stdfs::path download = root / "download";
+		if (nested)
+		{
+			stdfs::create_directories(download / "folder");
+			std::ofstream(download / "folder" / "file.txt") << "x";
+			stdfs::create_directory_symlink(root / "films", download / "folder" / "link", ec);
+		}
+		else
+		{
+			stdfs::create_directory_symlink(root / "films", download, ec);
+		}
+		if (ec)
+		{
+			BOOST_TEST_MESSAGE("Links can not be created here - skipping test"); // Windows without the right to do so
+			break;
+		}
+
+		BOOST_CHECK(!FileSystem::IsDirectoryLink((root / "films").string().c_str()));
+		BOOST_CHECK(FileSystem::IsDirectoryLink((nested ? download / "folder" / "link" : download).string().c_str()));
+		BOOST_CHECK(!nested || !FileSystem::DeleteDirectory(download.string().c_str())); // it is not empty
+		BOOST_CHECK(stdfs::exists(film));
+
+		CString errmsg;
+		BOOST_CHECK(FileSystem::DeleteDirectoryWithContent(download.string().c_str(), errmsg));
+		BOOST_CHECK(!stdfs::exists(stdfs::symlink_status(download)));
+		BOOST_CHECK(stdfs::exists(film));
+	}
+
+	stdfs::remove_all(root);
+}
 
 BOOST_AUTO_TEST_SUITE_END()
