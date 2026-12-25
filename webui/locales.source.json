@@ -5483,6 +5483,10 @@
     "message": "GitHub does not answer. Please try again later.",
     "description": "The check did not work"
   },
+  "updates_hint_wait": {
+    "message": "Looking for updates on GitHub",
+    "description": "Tooltip of the symbol in the top bar, before the first answer"
+  },
   "updates_hint_fork": {
     "message": "New version available, changes: $1",
     "description": "Tooltip of the symbol in the top bar"

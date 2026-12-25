@@ -785,12 +785,33 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     height: 100%;
     fill: currentColor;
 }
-/* blue: a newer version of the fork; yellow: only the official one has something new */
+/* with the time of the last check */
 #UpdateHint {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    font-size: 11px;
+}
+#UpdateHint svg {
+    flex: none;
+    width: 20px;
+}
+#UpdateHint_Time {
+    color: #999;
+}
+.update-hint--none {
+    color: var(--ok);
+}
+.update-hint--fork {
+    color: #5ab4f0;
+}
+.update-hint--official {
     color: #f2b824;
 }
-#UpdateHint.update-hint--fork {
-    color: #5ab4f0;
+.update-hint--failed,
+.update-hint--wait {
+    color: #999;
 }
 .cert-seal--ok {
     color: var(--ok);

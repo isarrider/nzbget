@@ -20,8 +20,9 @@
  *   - what was merged into the branch "develop" of this fork since the commit this program was built from,
  *   - which commits of the official NZBGet are not in this fork yet.
  *
- * With the option "UpdateCheck" this happens by itself every few hours. If there is something, a symbol appears in the top
- * bar, no window opens. The answer is kept in the browser, because GitHub allows only 60 questions per hour.
+ * With the option "UpdateCheck" this happens by itself every few hours. A symbol in the top bar tells the result and the time
+ * of the last check, no window opens. Each check is also written into the messages. The answer is kept in the browser,
+ * because GitHub allows only 60 questions per hour.
  */
 
 /*** UPDATES *********************************************************/
@@ -40,18 +41,22 @@ var Updates = (new function($)
 	var MAX_COMMITS = 100; // in one answer of GitHub
 
 	var $Hint;
+	var $HintTime;
 	var $Dialog;
 	var $Body;
 	var $Again;
 	var $Transmit;
 	var busy = false;
 	var failed = false;
+	var triedAt = 0; // time of the last check that did not work
+	var on = false; // by itself
 	// What is new: {build, time, fork: {count, changes}, official: {count, changes}, exe}; "changes" are {name, text, time, url}
 	var news = null;
 
 	this.init = function()
 	{
 		$Hint = $('#UpdateHint');
+		$HintTime = $('#UpdateHint_Time');
 		$Dialog = $('#UpdateDialog');
 		$Body = $('#UpdateDialog_Body');
 		$Again = $('#UpdateDialog_Again');
@@ -72,19 +77,7 @@ var Updates = (new function($)
 		{
 			return;
 		}
-		try
-		{
-			news = JSON.parse(UISettings.read('Updates', 'null'));
-		}
-		catch (e)
-		{
-			news = null;
-		}
-		if (news && news.build !== Options.option('Build'))
-		{
-			news = null; // another program is running since then
-		}
-		redrawHint();
+		on = true;
 		loadIfOld();
 		setInterval(loadIfOld, TIMER_MS); // the page often stays open for days
 	}
@@ -96,8 +89,29 @@ var Updates = (new function($)
 		load();
 	}
 
+	// Another window of the same browser may have asked since then.
+	function readNews()
+	{
+		try
+		{
+			var saved = JSON.parse(UISettings.read('Updates', 'null'));
+			// Otherwise another program is running since then.
+			if (saved && saved.build === Options.option('Build') && (!news || saved.time > news.time))
+			{
+				news = saved;
+				failed = false;
+			}
+		}
+		catch (e)
+		{
+			// nothing useful was saved
+		}
+	}
+
 	function loadIfOld()
 	{
+		readNews();
+		redrawHint();
 		if (!news || Date.now() - news.time > MAX_AGE_MS)
 		{
 			load();
@@ -110,9 +124,11 @@ var Updates = (new function($)
 		{
 			return;
 		}
+		var failedBefore = failed;
 		busy = true;
 		failed = false;
 		redraw();
+		redrawHint();
 		var build = Options.option('Build') || '';
 		var commit = (/[0-9a-f]{7,}$/.exec(build) || [''])[0]; // "#118, 2026-12-25, 9452b2a4"
 		Promise.all([loadFork(commit), loadOfficial(), loadExe(commit)])
@@ -120,10 +136,16 @@ var Updates = (new function($)
 			{
 				news = {build: Options.option('Build'), time: Date.now(), fork: answers[0], official: answers[1], exe: answers[2]};
 				UISettings.write('Updates', JSON.stringify(news));
+				log('INFO', 'this version: ' + logText(news.fork) + ', official NZBGet: ' + logText(news.official));
 			})
 			.catch(function()
 			{
 				failed = true;
+				triedAt = Date.now();
+				if (!failedBefore) // it is tried again every few minutes
+				{
+					log('WARNING', 'GitHub does not answer');
+				}
 			})
 			.then(function()
 			{
@@ -131,6 +153,18 @@ var Updates = (new function($)
 				redrawHint();
 				redraw();
 			});
+	}
+
+	// Like all messages of the program these are always in English.
+	function log(kind, text)
+	{
+		RPC.call('writelog', [kind, 'Update check: ' + text], function() {}, function() {});
+	}
+
+	function logText(part)
+	{
+		return !part ? 'unknown, it was not built on GitHub' : part.count === 0 ? 'nothing new' :
+			part.count + (part.count === 1 ? ' change' : ' changes') + ' available';
 	}
 
 	function get(path)
@@ -271,9 +305,16 @@ var Updates = (new function($)
 		return !!news && !!news[part] && news[part].count > 0;
 	}
 
+	// Green: nothing new, blue: a newer version of the fork, yellow: only the official one has something, grey: no answer.
 	function redrawHint()
 	{
+		var kind = failed ? 'failed' : hasNews('fork') ? 'fork' : hasNews('official') ? 'official' : news ? 'none' : 'wait';
+		var time = failed ? triedAt : news ? news.time : 0;
 		var texts = [];
+		if (failed)
+		{
+			texts.push(I18n.translate('updates_failed'));
+		}
 		if (hasNews('fork'))
 		{
 			texts.push(I18n.translate('updates_hint_fork', news.fork.count));
@@ -282,9 +323,31 @@ var Updates = (new function($)
 		{
 			texts.push(I18n.translate('updates_hint_official', news.official.count));
 		}
-		$Hint.toggle(texts.length > 0)
-			.toggleClass('update-hint--fork', hasNews('fork'))
-			.attr({title: texts.join('\n'), 'aria-label': texts.join(', ')});
+		if (texts.length === 0)
+		{
+			texts.push(I18n.translate(!news ? 'updates_hint_wait' : news.fork ? 'updates_fork_none' : 'updates_fork_unknown'));
+		}
+		if (time)
+		{
+			texts.push(I18n.translate('updates_time', Util.formatDateTime(time / 1000)));
+		}
+		Util.setIcon($Hint, {failed: 'sync_disabled', none: 'check_circle'}[kind] || 'update');
+		$HintTime.text(shortTime(time));
+		$Hint.toggle(on || !!time)
+			.attr({'class': 'update-hint--' + kind, title: texts.join('\n'), 'aria-label': texts.join(', ')});
+	}
+
+	// The time if it was today, otherwise the day.
+	function shortTime(time)
+	{
+		if (!time)
+		{
+			return '';
+		}
+		var date = new Date(time);
+		var options = I18n.getTimeFormatOptions();
+		return new Intl.DateTimeFormat(I18n.getLocale(), Util.formatDay(date) === Util.formatDay(new Date()) ?
+			{hour: options.hour, minute: options.minute, hour12: options.hour12} : {month: 'short', day: 'numeric'}).format(date);
 	}
 
 	function redraw()
