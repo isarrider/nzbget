@@ -12,8 +12,11 @@ list(APPEND TESTS_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/ArticleWriterFailure.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/ProgressCommitGate.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/HistoryCoordinator.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/queue/LiveParCheck.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/DiskState.cpp
 )
+
+if(NOT DISABLE_PARCHECK)
+	list(APPEND TESTS_SRC ${CMAKE_CURRENT_SOURCE_DIR}/queue/LiveParCheck.cpp)
+endif()
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/testdata/nzbfile DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
