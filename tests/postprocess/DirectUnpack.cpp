@@ -394,6 +394,57 @@ BOOST_AUTO_TEST_CASE(DirectUnpackTwoArchives)
 	BOOST_REQUIRE(fs::remove_all(WORKING_DIR));
 }
 
+// Without the temporary directory the files are unpacked right into the destination. If that fails, everything there must stay.
+BOOST_AUTO_TEST_CASE(FailedDirectUnpackKeepsTheDestination)
+{
+	if (!UNRAR_PATH)
+	{
+		BOOST_TEST_MESSAGE("unrar not available - skipping test");
+		BOOST_CHECK(true);
+		return;
+	}
+
+	const std::string unrarCmd = std::string("UnrarCmd=") + UNRAR_PATH->string();
+	Options::CmdOptList cmdOpts = MakeParFailureTestOpts(unrarCmd.c_str());
+	cmdOpts.push_back("UseTempUnpackDir=no");
+	RestoreOptionsGlobal restoreOptions;
+	Options options(&cmdOpts, nullptr);
+	DirectUnpackDownloadQueueMock downloadQueue;
+	ScopedTempDir workingDir;
+	const fs::path& workPath = workingDir.Get();
+	const std::vector<const char*> parts = {"testfile3.part01.rar", "testfile3.part02.rar", "testfile3.part03.rar"};
+	for (const char* part : parts)
+	{
+		BOOST_REQUIRE(fs::copy_file(TEST_DATA_DIR / part, workPath / part));
+	}
+	{
+		// damage the second one
+		std::fstream file(workPath / parts[1], std::ios::in | std::ios::out | std::ios::binary);
+		file.seekp(static_cast<std::streamoff>(fs::file_size(workPath / parts[1]) / 2));
+		file.write("damaged", 7);
+	}
+	std::ofstream(workPath / "other.txt") << "was there before";
+
+	const int nzbId = QueueParFailureTestNzb(downloadQueue, "FailedDirectUnpackKeepsTheDestination", workPath);
+	BOOST_REQUIRE(WithNzbInfo(nzbId, [&](NzbInfo* info)
+	{
+		DirectUnpack::StartJob(info);
+		static_cast<DirectUnpack*>(info->GetUnpackThread())->NzbDownloaded(&downloadQueue, info);
+		return true;
+	}));
+	BOOST_REQUIRE(WaitFor([&]
+	{
+		return WithNzbInfo(nzbId, [](NzbInfo* info) { return info->GetUnpackThread() == nullptr; });
+	}));
+
+	BOOST_CHECK(WithNzbInfo(nzbId, [](NzbInfo* info) { return info->GetDirectUnpackStatus() == NzbInfo::nsFailure; }));
+	for (const char* part : parts)
+	{
+		BOOST_CHECK(fs::exists(workPath / part));
+	}
+	BOOST_CHECK(fs::exists(workPath / "other.txt"));
+}
+
 BOOST_AUTO_TEST_CASE(DirectUnpackParFailureStillFinalizesUnpack)
 {
 	if (!UNRAR_PATH)

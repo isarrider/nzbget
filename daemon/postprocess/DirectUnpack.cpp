@@ -565,8 +565,9 @@ void DirectUnpack::Cleanup()
 	debug("Cleanup for %s", *m_infoName);
 
 	CString errmsg;
-	// empty before the first archive, see CreateUnpackDir
-	if (!m_unpackDir.Empty() && FileSystem::DirectoryExists(m_unpackDir) &&
+	// It is empty before the first archive, see CreateUnpackDir. Without a temporary directory it is the destination itself, with
+	// the downloaded files and maybe others: nothing may be deleted there. The next unpack overwrites the unfinished files.
+	if (g_Options->GetUseTempUnpackDir() && !m_unpackDir.Empty() && FileSystem::DirectoryExists(m_unpackDir) &&
 		!FileSystem::DeleteDirectoryWithContent(m_unpackDir, errmsg))
 	{
 		PrintMessage(Message::mkError, "Could not delete temporary directory %s: %s", *m_unpackDir, *errmsg);
