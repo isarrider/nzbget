@@ -36,6 +36,22 @@ def test_brackets_of_style_sheets(name):
     assert css.count('{') == css.count('}')
 
 
+def color_table(selector):
+    css = re.sub(r'/\*.*?\*/', '', read('colors.css'), flags=re.S)
+    return set(re.findall(r'--([\w-]+):', re.search(r'(?m)^' + re.escape(selector) + r' \{([^}]*)\}', css)[1]))
+
+
+def test_colors_of_the_themes():
+    # What only the dark table has would be missing in the light theme, and is mostly a wrong name.
+    for light, dark in ((':root', '.dark-theme'), ('.modern', '.modern.dark-theme')):
+        assert sorted(color_table(dark) - color_table(light)) == []
+
+    text = ''.join(read(name) for name in files('.css') + files('.js') + ['index.html'])
+    known = set(re.findall(r'--([\w-]+)[\'"]?\s*[:,]', text))
+    assert sorted(set(re.findall(r'var\(--([\w-]+)\)', text)) - known) == []
+    assert sorted((color_table(':root') | color_table('.modern')) - set(re.findall(r'var\(--([\w-]+)', text))) == []
+
+
 def test_used_images_exist():
     text = read('index.html') + ''.join(read(name) for name in files('.css') + files('.js'))
     images = set(re.findall(r'''["'(](?:\./)?(img/[\w./-]+\.(?:svg|png|ico))''', text))
