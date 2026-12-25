@@ -500,15 +500,8 @@ void PrePostProcessor::DeleteCleanup(NzbInfo* nzbInfo)
 	{
 		if (nzbInfo->GetSkipDiskWrite() || g_Options->GetSkipWrite())
 		{
-			if (FileSystem::DirectoryExists(nzbInfo->GetDestDir()))
-			{
-				CString errmsg;
-				detail("Deleting dir %s", nzbInfo->GetDestDir());
-				if (!FileSystem::DeleteDirectoryWithContent(nzbInfo->GetDestDir(), errmsg))
-				{
-					error("Could not delete directory %s: %s", nzbInfo->GetDestDir(), *errmsg);
-				}
-			}
+			// Nothing was written, so files in the directory are from another download with the same name.
+			FileSystem::DeleteDirectory(nzbInfo->GetDestDir()); // only if it is empty
 			return;
 		}
 
