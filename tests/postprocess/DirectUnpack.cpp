@@ -546,4 +546,112 @@ BOOST_AUTO_TEST_CASE(ParFailureWithoutSuccessfulDirectUnpackStillSkipsUnpack)
 	}
 }
 
+// The last volume is missing and other files of the download are completed at the same time. Both needed the lock of the queue
+// and the one of the volumes, in different order.
+BOOST_AUTO_TEST_CASE(MissingVolumeDoesNotBlockTheQueue)
+{
+	if (!UNRAR_PATH)
+	{
+		BOOST_TEST_MESSAGE("unrar not available - skipping test");
+		BOOST_CHECK(true);
+		return;
+	}
+
+	const std::string unrarCmd = std::string("UnrarCmd=") + UNRAR_PATH->string();
+	Options::CmdOptList cmdOpts = MakeParFailureTestOpts(unrarCmd.c_str());
+	RestoreOptionsGlobal restoreOptions;
+	Options options(&cmdOpts, nullptr);
+	DirectUnpackDownloadQueueMock downloadQueue;
+
+	for (int i = 0; i < 10; ++i)
+	{
+		ScopedTempDir workingDir;
+		const fs::path& workPath = workingDir.Get();
+		for (const char* part : {"testfile3.part01.rar", "testfile3.part02.rar"})
+		{
+			BOOST_REQUIRE(fs::copy_file(TEST_DATA_DIR / part, workPath / part));
+		}
+		const int nzbId = QueueParFailureTestNzb(downloadQueue, "MissingVolumeDoesNotBlockTheQueue", workPath);
+		BOOST_REQUIRE(WithNzbInfo(nzbId, [&](NzbInfo* info)
+		{
+			DirectUnpack::StartJob(info);
+			static_cast<DirectUnpack*>(info->GetUnpackThread())->NzbDownloaded(&downloadQueue, info);
+			return true;
+		}));
+
+		FileInfo otherFile;
+		otherFile.SetFilename("release.nfo");
+		bool running = true;
+		while (running)
+		{
+			WithNzbInfo(nzbId, [&](NzbInfo* info)
+			{
+				otherFile.SetNzbInfo(info);
+				running = info->GetUnpackThread() != nullptr;
+				if (running)
+				{
+					static_cast<DirectUnpack*>(info->GetUnpackThread())->FileDownloaded(&downloadQueue, &otherFile);
+				}
+				return true;
+			});
+			std::this_thread::yield();
+		}
+		BOOST_CHECK(WithNzbInfo(nzbId, [](NzbInfo* info) { return info->GetDirectUnpackStatus() == NzbInfo::nsFailure; }));
+		BOOST_CHECK(!fs::exists(workPath / "_unpack"));
+	}
+}
+
+// The first archive is unpacked and the second one is not there yet when the download is deleted.
+BOOST_AUTO_TEST_CASE(UnpackedFilesOfDeletedDownloadAreRemoved)
+{
+	if (!UNRAR_PATH)
+	{
+		BOOST_TEST_MESSAGE("unrar not available - skipping test");
+		BOOST_CHECK(true);
+		return;
+	}
+
+	const std::string unrarCmd = std::string("UnrarCmd=") + UNRAR_PATH->string();
+	Options::CmdOptList cmdOpts = MakeParFailureTestOpts(unrarCmd.c_str());
+	RestoreOptionsGlobal restoreOptions;
+	Options options(&cmdOpts, nullptr);
+	DirectUnpackDownloadQueueMock downloadQueue;
+	ScopedTempDir workingDir;
+	const fs::path downloadPath = workingDir.Get() / "download";
+	BOOST_REQUIRE(fs::create_directory(downloadPath));
+	const std::vector<const char*> parts = {"testfile3.part01.rar", "testfile3.part02.rar", "testfile3.part03.rar"};
+	for (const char* part : parts)
+	{
+		BOOST_REQUIRE(fs::copy_file(TEST_DATA_DIR / part, downloadPath / part));
+	}
+
+	const int nzbId = QueueParFailureTestNzb(downloadQueue, "UnpackedFilesOfDeletedDownloadAreRemoved", downloadPath);
+	BOOST_REQUIRE(WithNzbInfo(nzbId, [](NzbInfo* info)
+	{
+		DirectUnpack::StartJob(info);
+		return true;
+	}));
+	const auto unpackedSize = [&]
+	{
+		std::error_code error;
+		const auto size = fs::file_size(downloadPath / "_unpack/testfile3.dat", error);
+		return error ? 0 : size;
+	};
+	BOOST_REQUIRE(WaitFor([&] { return unpackedSize() > 0; }));
+	Util::Sleep(200); // unrar ends, now it waits for the next archive
+
+	// the same as for a deleted download
+	for (const char* part : parts)
+	{
+		fs::remove(downloadPath / part);
+	}
+	{
+		GuardedDownloadQueue guard = DownloadQueue::Guard();
+		NzbInfo* info = downloadQueue.GetQueue()->Find(nzbId);
+		static_cast<DirectUnpack*>(info->GetUnpackThread())->NzbDeleted(&downloadQueue, info);
+		downloadQueue.GetQueue()->Remove(info);
+	}
+	BOOST_CHECK(WaitFor([&] { return !fs::exists(downloadPath); }));
+}
+
 BOOST_AUTO_TEST_SUITE_END()

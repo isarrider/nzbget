@@ -72,18 +72,22 @@ private:
 	CString m_password;
 	CString m_waitingFile;
 	CString m_progressLabel;
-	std::atomic<bool> m_nzbCompleted{false};
-	Mutex m_volumeMutex;
-	ArchiveList m_archives;
+	bool m_nzbCompleted = false; // guarded by m_volumeMutex
+	Mutex m_volumeMutex; // always after the lock of the download queue: whoever has this one must not lock the queue
+	ConditionVar m_volumeCond;
+	ArchiveList m_archives; // still to unpack
+	ArchiveList m_knownArchives; // all of them, also the unpacked ones
 	time_t m_extraStartTime = 0;
 	ArchiveList m_extractedArchives;
 	bool m_allOkMessageReceived = false;
 	bool m_unpackOk = false;
 	bool m_finalDirCreated = false;
 	bool m_processed = false;
-	bool m_unpacking = false;
+	std::atomic<bool> m_unpacking{false};
 	void CreateUnpackDir();
 	void FindArchiveFiles();
+	void AddArchive(const char* filename);
+	void DeleteEmptyDestDir(DownloadQueue* downloadQueue);
 	void ExecuteUnrar(const char* archiveName);
 	bool PrepareCmdParams(const char* command, ParamList* params, const char* infoName);
 	void WaitNextVolume(const char* filename);
