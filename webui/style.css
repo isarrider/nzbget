@@ -3244,6 +3244,9 @@ div.multiset-toolbar button {
     white-space: nowrap;
     opacity: 0.7;
 }
+.update-no-exe {
+    margin: 10px 0 0;
+}
 .update-links {
     display: flex;
     gap: 16px;
