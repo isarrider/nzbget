@@ -258,7 +258,7 @@ bool Connection::Bind()
 		{
 			m_socket = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
 #ifdef WIN32
-			SetHandleInformation((HANDLE)m_socket, HANDLE_FLAG_INHERIT, 0);
+			SetHandleInformation((HANDLE)m_socket.load(), HANDLE_FLAG_INHERIT, 0);
 #endif
 			if (m_socket != INVALID_SOCKET)
 			{
@@ -638,7 +638,7 @@ bool Connection::DoConnect()
 
 			m_socket = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
 #ifdef WIN32
-			SetHandleInformation((HANDLE)m_socket, HANDLE_FLAG_INHERIT, 0);
+			SetHandleInformation((HANDLE)m_socket.load(), HANDLE_FLAG_INHERIT, 0);
 #endif
 			if (m_socket == INVALID_SOCKET)
 			{
