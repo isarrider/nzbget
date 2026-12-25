@@ -34,6 +34,10 @@ endif()
 
 if(USE_SANITIZERS)
 	apply_sanitizers(rapidyenc_static)
+	# Its checksum code (crcutil) uses a pointer with the address 1 on purpose, the program would stop at the start.
+	if(NOT MSVC)
+		target_compile_options(rapidyenc_static PRIVATE -fno-sanitize=undefined)
+	endif()
 endif()
 
 # The upstream project provides target: rapidyenc_static (static library)
