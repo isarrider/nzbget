@@ -2,6 +2,8 @@
 
 import json
 import os
+import shutil
+import subprocess
 import time
 import urllib.request
 import xml.dom.minidom
@@ -95,3 +97,39 @@ def test_two_split_files_in_one_download(nzbget):
     for name, content in data.items():
         with open(os.path.join(entry['DestDir'], name), 'rb') as file:
             assert file.read() == content
+
+
+@pytest.mark.skipif(not shutil.which('7z'), reason='needs 7z')
+def test_process_again_with_existing_folders(start_nzbget, tmp_path):
+    """The folders of the archive are already there from the first time. That was an error, although nothing was wrong."""
+    nzbget = start_nzbget('again', 'UnpackCleanupDisk=no')  # it is not unpacked again without the archive
+    source = tmp_path / 'source'
+    (source / 'Sample' / 'deep').mkdir(parents=True)
+    names = ['film.mkv', 'Sample/s.mkv', 'Sample/deep/x.txt']
+    for name in names:
+        (source / name).write_bytes(os.urandom(1000))
+    subprocess.run(['7z', 'a', '-mx0', str(tmp_path / 'm.7z'), '.'], cwd=source, check=True, stdout=subprocess.DEVNULL)
+    CONTENTS['m.7z'] = (tmp_path / 'm.7z').read_bytes()
+    try:
+        nzbget.add('Again', [('m.7z', 1, 'ok')])
+        nzbget.wait_for(lambda: nzbget.call('history'), 'It is not finished', 60)
+    finally:
+        del CONTENTS['m.7z']
+    entry = nzbget.call('history')[0]
+    assert entry['Status'] == 'SUCCESS/UNPACK'
+    with open(os.path.join(entry['DestDir'], 'Sample', 's.mkv'), 'wb') as file:
+        file.write(b'old')
+    own = os.path.join(entry['DestDir'], 'Sample', 'subtitles.srt')
+    with open(own, 'wb') as file:
+        file.write(b'added by the user')
+
+    nzbget.call('editqueue', 'HistoryProcess', '', [entry['NZBID']])
+    nzbget.wait_for(lambda: not nzbget.call('history'), 'It does not start')
+    nzbget.wait_for(lambda: nzbget.call('history'), 'It is not finished again', 60)
+    entry = nzbget.call('history')[0]
+    assert entry['Status'] == 'SUCCESS/UNPACK'
+    found = {os.path.relpath(os.path.join(folder, name), entry['DestDir']).replace(os.sep, '/')
+             for folder, _, files in os.walk(entry['DestDir']) for name in files}
+    assert found == {*names, 'm.7z', 'Sample/subtitles.srt'}  # and no "_unpack"
+    with open(os.path.join(entry['DestDir'], 'Sample', 's.mkv'), 'rb') as file:
+        assert len(file.read()) == 1000  # from the archive again
