@@ -72,6 +72,18 @@ BOOST_AUTO_TEST_CASE(URLEncodeTest)
 	BOOST_CHECK(strcmp(testString, correctedUrl) == 0);
 }
 
+BOOST_AUTO_TEST_CASE(HeaderValueTest)
+{
+	BOOST_CHECK_EQUAL(WebUtil::HeaderValue("Location: /path", "Location"), "/path");
+	BOOST_CHECK_EQUAL(WebUtil::HeaderValue("location:/path", "Location"), "/path");
+	BOOST_CHECK_EQUAL(WebUtil::HeaderValue("Location: \t /path", "Location"), "/path");
+	BOOST_CHECK_EQUAL(WebUtil::HeaderValue("Location:", "Location"), "");
+	BOOST_CHECK(WebUtil::HeaderValue("Location", "Location") == nullptr);
+	BOOST_CHECK(WebUtil::HeaderValue("Location-Other: /path", "Location") == nullptr);
+	BOOST_CHECK(WebUtil::HeaderValue("Loc", "Location") == nullptr);
+	BOOST_CHECK(WebUtil::HeaderValue("", "Location") == nullptr);
+}
+
 BOOST_AUTO_TEST_CASE(ParseContentDispositionFilenameTest)
 {
 	// quoted and unquoted parameter values

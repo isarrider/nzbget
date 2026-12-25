@@ -1610,6 +1610,18 @@ BreakLoop:
 	*output = '\0';
 }
 
+const char* WebUtil::HeaderValue(const char* line, const char* name)
+{
+	const size_t len = strlen(name);
+	if (strncasecmp(line, name, len) || line[len] != ':')
+	{
+		return nullptr;
+	}
+	const char* value = line + len + 1;
+	while (*value == ' ' || *value == '\t') value++;
+	return value;
+}
+
 CString WebUtil::ParseContentDispositionFilename(const char* contentDisposition)
 {
 	// Examples:
