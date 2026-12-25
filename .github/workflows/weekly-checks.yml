@@ -6,6 +6,11 @@ name: weekly checks
 on:
   schedule:
   - cron: '43 3 * * 0'
+  # to try a change of the checks themselves
+  pull_request:
+    paths:
+    - .github/workflows/weekly-checks.yml
+    - tests/webui/load.py
   workflow_dispatch:
 
 permissions:

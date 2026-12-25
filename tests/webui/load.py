@@ -17,14 +17,6 @@ import time
 from newsserver import NewsServer
 from nzbget import NZBGet
 
-# Reports that are known and not a mistake: (current access, earlier access), each the first function of NZBGet.
-KNOWN = {
-    # The thread reads its last flag, says "not running any more", and then its owner deletes the object. That is the right
-    # order, and both flags are atomic. The checker only complains after thousands of threads, never in a short run.
-    ('operator delete', 'Thread::thread_handler'),
-}
-
-
 class Load:
     def __init__(self, nzbget, seconds):
         self.nzbget = nzbget
@@ -61,6 +53,8 @@ class Load:
                 self.call(method, group['NZBID'])
             self.call('listfiles', 0, 0, group['NZBID'])
         self.call('log', 0, 50)
+        # Each question is a thread. After tens of thousands of them the checker loses track and reports things that are right.
+        time.sleep(0.5)
 
     def change(self):
         if groups := self.call('listgroups'):
@@ -91,13 +85,13 @@ def own_function(stack):
 
 
 def reports(output):
-    """All reports of the checkers that are not known: {title: whole text}."""
+    """All reports of the checkers: {title: whole text}. The same place often comes several times."""
     found = {}
     for text in re.findall(r'WARNING: ThreadSanitizer.*?SUMMARY[^\n]*', output, re.S):
         stacks = text.split('\n\n')
-        sides = tuple(own_function(stack) for stack in stacks[:2])
-        if sides not in KNOWN:
-            found[' / '.join(sides)] = text
+        # current and earlier access
+        sides = [own_function(stack) for stack in stacks[:2]]
+        found[' / '.join(sides)] = text
     for text in re.findall(r'ERROR: AddressSanitizer.*?SUMMARY[^\n]*|[^\n]*runtime error:[^\n]*', output, re.S):
         found[text.split('\n')[0]] = text
     return found
@@ -127,7 +121,7 @@ def main(program, seconds):
     print(f'{load.answers} answers, {done} downloads in the history, failed during a reload: {dict(load.failed)}')
     for title, text in found.items():
         print(f'\n===== {title}\n{text}')
-    print(f'\n{len(found)} new reports')
+    print(f'\n{len(found)} reports, output: {folder}')
     assert load.answers > 100 and done, 'Almost nothing has happened, so this says nothing'
     return 1 if found else 0
 

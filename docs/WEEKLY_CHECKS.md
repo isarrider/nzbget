@@ -21,6 +21,6 @@ python3 tests/webui/load.py build/nzbget 300
 
 For the job *memory* use `-DUSE_SANITIZERS=address,undefined`. With GCC the build does not work, take Clang.
 
-### Known reports
+### If there is a report
 
-The checker for threads sometimes complains about a thread object that is deleted right after its thread has ended. The order there is right, and it only comes after thousands of threads. This report is ignored in the list `KNOWN` of `load.py`, every other one counts.
+There is no list of exceptions: at the moment nothing is reported, so every report is new. One thing is known: after tens of thousands of threads the checker loses track and complains about things that are right. Each question of the API is a thread, so `load.py` waits a little between them.
