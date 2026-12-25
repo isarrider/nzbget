@@ -296,50 +296,36 @@ BOOST_AUTO_TEST_CASE(RenameDuplicateTest)
 	BOOST_CHECK_EQUAL(rarRenamer.GetRenamedCount(), 3);
 }
 
-// BOOST_AUTO_TEST_CASE(RenameRar5EncryptedTest)
-// {
-// 	std::string workingDir = currDir / "RenameRar5EncryptedTest";
+BOOST_AUTO_TEST_CASE(RenameRar5EncryptedTest)
+{
+	const fs::path workingDir = CURR_DIR / "RenameRar5EncryptedTest";
 
-// 	std::string testFile = workingDir / "testfile5encnam.part01.rar";
-// 	std::string testFile2 = workingDir / "testfile5encnam.part02.rar";
-// 	std::string testFile3 = workingDir / "testfile5encnam.part03.rar";
-// 	std::string renamedTestFile = workingDir / "12348";
-// 	std::string renamedTestFile2 = workingDir / "12343";
-// 	std::string renamedTestFile3 = workingDir / "12344";
+	RarRenamerMock rarRenamer(workingDir);
+	rarRenamer.SetPassword("123");
 
-// 	RarRenamerMock rarRenamer(workingDir);
-// 	rarRenamer.SetPassword("123");
+	fs::rename(workingDir / "testfile5encnam.part01.rar", workingDir / "12348");
+	fs::rename(workingDir / "testfile5encnam.part02.rar", workingDir / "12343");
+	fs::rename(workingDir / "testfile5encnam.part03.rar", workingDir / "12344");
 
-// 	BOOST_CHECK(FileSystem::MoveFile(testFile.c_str(), renamedTestFile);
-// 	BOOST_CHECK(FileSystem::MoveFile(testFile2.c_str(), renamedTestFile2);
-// 	BOOST_CHECK(FileSystem::MoveFile(testFile3.c_str(), renamedTestFile3);
+	rarRenamer.Execute();
 
-// 	rarRenamer.Execute();
+	BOOST_CHECK_EQUAL(rarRenamer.GetRenamedCount(), 3);
+}
 
-// 	BOOST_CHECK(rarRenamer.GetRenamedCount() == 3);
-// }
+BOOST_AUTO_TEST_CASE(RenameRar3EncryptedTest)
+{
+	const fs::path workingDir = CURR_DIR / "RenameRar3EncryptedTest";
 
-// BOOST_AUTO_TEST_CASE(RenameRar3EncryptedTest)
-// {
-// 	std::string workingDir = currDir / "RenameRar3EncryptedTest";
+	RarRenamerMock rarRenamer(workingDir);
+	rarRenamer.SetPassword("123");
 
-// 	std::string testFile = workingDir / "testfile3encnam.part01.rar";
-// 	std::string testFile2 = workingDir / "testfile3encnam.part02.rar";
-// 	std::string testFile3 = workingDir / "testfile3encnam.part03.rar";
-// 	std::string renamedTestFile = workingDir / "12348";
-// 	std::string renamedTestFile2 = workingDir / "12343";
-// 	std::string renamedTestFile3 = workingDir / "12344";
+	fs::rename(workingDir / "testfile3encnam.part01.rar", workingDir / "12348");
+	fs::rename(workingDir / "testfile3encnam.part02.rar", workingDir / "12343");
+	fs::rename(workingDir / "testfile3encnam.part03.rar", workingDir / "12344");
 
-// 	RarRenamerMock rarRenamer(workingDir);
-// 	rarRenamer.SetPassword("123");
+	rarRenamer.Execute();
 
-// 	BOOST_CHECK(FileSystem::MoveFile(testFile.c_str(), renamedTestFile);
-// 	BOOST_CHECK(FileSystem::MoveFile(testFile2.c_str(), renamedTestFile2);
-// 	BOOST_CHECK(FileSystem::MoveFile(testFile3.c_str(), renamedTestFile3);
-
-// 	rarRenamer.Execute();
-
-// 	BOOST_CHECK(rarRenamer.GetRenamedCount() == 3);
-// }
+	BOOST_CHECK_EQUAL(rarRenamer.GetRenamedCount(), 3);
+}
 
 BOOST_AUTO_TEST_SUITE_END()
