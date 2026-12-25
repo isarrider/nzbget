@@ -41,8 +41,9 @@ def test_duplicate(one_folder, same, status, command):
     assert os.path.getsize(good_file) == 300000
 
 
-def test_stopped(one_folder):
+def test_stopped(one_folder, news):
     """The files of a stopped download are deleted, but not if the folder also belongs to a download in the queue."""
+    news.released.clear()  # so that the second file does not come
     one_folder.clear()
 
     def add(*files):
