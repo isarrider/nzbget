@@ -44,6 +44,7 @@ What works differently after changing from upstream to this fork. Everything els
 | | What is different | Who notices it | What to do |
 |---|---|---|---|
 | ⚠️ | The option `CertStore` does not exist any more. Windows: root certificates are downloaded and only kept in memory. Other systems: those of the system | Anyone with own root certificates, e.g. of a company. Extensions that use `NZBOP_CERTSTORE` | Add the certificate to the system. On Windows that is not possible: set `CertVerification` of this server to `None` |
+| ⚠️ | Only English and German | Anyone who uses another language: the web-interface is in German if the browser is, otherwise in English | Add the language to the list `__LOCALES__` in `webui/locales.source.json` and build it |
 | ⚠️ | Files of the web-interface on the disk are ignored (`WebDir`, `ConfigTemplate`), and there is no update from within the web-interface | Anyone who changed the web-interface | Build with `EMBED_WEBUI=OFF`. For an update replace the program |
 | ⚠️ | API: requests from a browser page of another website need a `Content-Type` | Own web pages that use the API | Send `Content-Type: application/json` |
 | ⚠️ | jQuery 4 and only a part of Bootstrap 2 | Scripts in the browser that change the web-interface | Adapt them |
@@ -106,6 +107,8 @@ First the changes for issues that upstream has asked for, then other fixes, then
 |---|---|---|---|---|---|---|
 | 🟢 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Nothing, the branch is ready. It goes to the library [par2cmdline-turbo](https://github.com/nzbgetcom/par2cmdline-turbo). Solves [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
+| 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Nothing, two small commits. The same crashes there, one of them at every start | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
+| 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Three small commits, without the weekly checks. The same bugs there | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
 | 🟢 | [Right day after midnight and after 2033](#right-day-after-midnight-and-after-2033) | A few lines in five files. The same bugs there | +72&nbsp;−38 | 0 | [#117](https://github.com/isarrider/nzbget/pull/117) | – |
 | 🟢 | [Adding a download during a reload](#adding-a-download-during-a-reload) | Four files. The same bug there, and adding is faster | +98&nbsp;−16 | +4&nbsp;KB | [#116](https://github.com/isarrider/nzbget/pull/116) | – |
@@ -129,6 +132,8 @@ First the changes for issues that upstream has asked for, then other fixes, then
 |---|---|---|---|---|---|
 | [Appearance](#appearance) | The look "Modern" and the flat icons are a matter of taste and would have to be maintained twice | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | Removes the option `CertStore`, and downloads a file at every start | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | [⚠️](#breaking-changes-compared-to-upstream) |
+| [Update check for this fork](#update-check-for-this-fork) | Asks for the news of this fork | +564&nbsp;−608 | 0 | [#121](https://github.com/isarrider/nzbget/pull/121) | – |
+| [Only English and German](#only-english-and-german) | Upstream is for people with other languages too | +35&nbsp;−22 | −824&nbsp;KB | [#118](https://github.com/isarrider/nzbget/pull/118), [#122](https://github.com/isarrider/nzbget/pull/122) | [⚠️](#breaking-changes-compared-to-upstream) |
 
 ### About the numbers
 
@@ -136,13 +141,13 @@ First the changes for issues that upstream has asked for, then other fixes, then
 
 **Size:** how much larger or smaller the program became with these pull requests. Measured with the Linux version (64-bit, Release, without debug symbols), which grows in steps of 4 KB, so "0" can also be a little more or less. On Windows it can differ, for example for the regular expressions: there the old library was part of the program, on Linux it belongs to the system.
 
-The program is about 1.6 MB larger because of the built-in files. The download engine is the same as upstream, except for [articles that always fail](#articles-that-always-fail-are-given-up). The format of the queue files is the same.
+The program is about 0.8 MB larger because of the built-in files. The download engine is the same as upstream, except for [articles that always fail](#articles-that-always-fail-are-given-up). The format of the queue files is the same.
 
 The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`confirmcertificates`](docs/api/CONFIRMCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md). The method `status` has some fields more, and `config` the read-only value `Build`.
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
-Two workflows only exist in this fork: *web-interface* [tests all pages with Chrome, Firefox and Safari](docs/WEBUI_TESTING.md), and *upstream check* [looks every night if new changes of upstream fit](docs/UPSTREAM_CHECK.md).
+Three workflows only exist in this fork: *web-interface* [tests all pages with Chrome, Firefox and Safari](docs/WEBUI_TESTING.md), *upstream check* [looks every night if new changes of upstream fit](docs/UPSTREAM_CHECK.md), and *weekly checks* [looks for mistakes with memory and threads](docs/WEEKLY_CHECKS.md).
 
 More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [files needed next to `nzbget.exe`](docs/WINDOWS.md#7-files-needed-next-to-nzbgetexe).
 
@@ -333,6 +338,18 @@ The check of a damaged file before the repair, if the original has a block that 
 - **Also:** `PostStageProgress` in the API was a random number for downloads that are not in post-processing
 - **Lines, code only:** +177 −1
 
+### No crash with old options and percent signs
+
+- **Upstream:** Crashes at every start if an old `nzbget.conf` still has `PostProcess`, `NZBProcess` or `NZBAddedProcess`, or if an obsolete option is on the command line and there is no configuration file. A `%` in the error text of an extension gives a random number or a crash
+- **This fork:** A message that the option is obsolete, and the right text. The compiler checks all text templates in every build now, so a value that does not fit is an error. This is how the crashes were found
+- **Lines, code only:** +137 −123, nearly all of them only `const` at the templates
+
+### Numbers used by two threads
+
+- **Upstream:** Two downloads that are added at the same moment can get the same number. The list of open connections is read while another thread changes it. State and times of the post-processing are not protected
+- **This fork:** All of them are protected. The weekly checks that found it only exist here
+- **Lines, code only:** +36 −23
+
 ### Right day after midnight and after 2033
 
 Statistics for each day, and everything that uses them:
@@ -461,6 +478,18 @@ Root certificates for checking encrypted connections:
 - **Lines, code only:** +2,105 −345
 - **Proposed upstream:** No, only in this fork
 
+### Update check for this fork
+
+- **Upstream:** Asks nzbget.com for a new version and installs it if NZBGet was installed with the setup. In this fork that would replace it with the official version
+- **This fork:** Asks GitHub what was merged since the running program was built, with a button for the newest `nzbget.exe`, and what upstream has that is not here yet. If there is something, a symbol appears in the top bar: blue for this fork, yellow for upstream only. Every three hours, off with `UpdateCheck=none`
+- **Lines, code only:** +392 −501
+
+### Only English and German
+
+- **Upstream:** 21 languages
+- **This fork:** English and German. The files of the other languages stay in the source tree, because upstream changes them often and each change would be a conflict. The list `__LOCALES__` in `webui/locales.source.json` decides what is built in
+- **Lines, code only:** +18 −20
+
 ## Memory use of the new download engine
 
 Measured with the upstream engine (`3e5fe0e5`): `ArticleCache` is by far the largest part. A download of 1 GB with 8 connections used about 210 MB with `ArticleCache=200` and 25 MB with `ArticleCache=0`, at the same speed. This was measured on a RAM disk.
@@ -494,7 +523,7 @@ There are no releases of this fork. A Windows build is made with the workflow *w
 | Speed | 1,000 downloads: the list takes 31 ms. The web-interface needs 3 to 6 % of a CPU core with a refresh every second, and its memory does not grow |
 | This file | Lines of all changes compared with the pull requests |
 
-Not fixed yet from the check of the threads: a few numbers of the post-processing are read while another thread writes them. At worst a number on the page is one second old.
+What was left from the check of the threads is fixed in [#123](https://github.com/isarrider/nzbget/pull/123). Since then memory and threads are checked [every week](docs/WEEKLY_CHECKS.md).
 
 ## Keeping this file up to date
 
