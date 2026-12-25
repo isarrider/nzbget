@@ -5,6 +5,7 @@ import json
 import pytest
 
 COMMIT = 'https://github.com/x/commit/'
+EXE = 'f' * 40
 
 
 def commit(sha, message):
@@ -14,8 +15,9 @@ def commit(sha, message):
 class GitHub:
     """Answers instead of api.github.com and counts the questions."""
 
-    def __init__(self, page, fork=(), official=(), broken=False):
+    def __init__(self, page, fork=(), official=(), exe=(1, 0), broken=False):
         self.fork, self.official, self.broken = list(fork), list(official), broken
+        self.exe = exe  # commits that the newest exe has more and less than the running program
         self.questions = []
         page.route('https://api.github.com/**', self.answer)
 
@@ -25,14 +27,16 @@ class GitHub:
         if self.broken:
             route.fulfill(status=503, headers={'Access-Control-Allow-Origin': '*'})
             return
-        if '/compare/' in url:
+        if '/compare/' in url and EXE in url:
+            answer = {'ahead_by': self.exe[0], 'behind_by': self.exe[1]}
+        elif '/compare/' in url:
             answer = {'ahead_by': len(self.official if 'nzbgetcom:' in url else self.fork)}
         elif '/commits?' in url:
             answer = self.official if '/nzbgetcom/' in url else self.fork
         elif url.endswith('/artifacts'):
             answer = {'artifacts': [{'id': 7, 'name': 'nzbget.exe', 'expired': False}]}
         else:
-            answer = {'workflow_runs': [{'id': 5, 'head_sha': 'f' * 40,
+            answer = {'workflow_runs': [{'id': 5, 'head_sha': EXE,
                                          'head_commit': {'message': 'Merge pull request #131 from isarrider/x\n\nTitle'}}]}
         route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'},
                       body=json.dumps(answer))
@@ -67,6 +71,17 @@ def test_something_new(open_dialog, screenshot):
     assert fork.locator('.btn').get_attribute('href') == 'https://github.com/isarrider/nzbget/actions/runs/5/artifacts/7'
     assert page.locator('#UpdateHint.update-hint--fork').is_visible()
     screenshot(page, 'updates')
+
+
+@pytest.mark.parametrize('exe', [(0, 19), (0, 0), (2, 1)], ids=['older', 'same', 'other branch'])
+def test_exe_that_is_not_newer(open_dialog, screenshot, exe):
+    """An older exe was offered, because it was only compared if it is another one."""
+    page, _ = open_dialog(fork=FORK, exe=exe)
+    fork = page.locator('.update-section').first
+    assert fork.locator('li').count() == 2
+    assert fork.locator('.btn').count() == 0
+    assert fork.locator('.update-no-exe a').get_attribute('href').endswith('/actions/workflows/windows.yml')
+    screenshot(page, 'updates-no-exe')
 
 
 def test_only_the_official_one_is_new(open_dialog):

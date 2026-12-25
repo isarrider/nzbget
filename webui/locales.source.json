@@ -5448,16 +5448,24 @@
     "description": "Headline; $1 is the name of the original project on GitHub"
   },
   "updates_official_none": {
-    "message": "Nothing new, all changes are already in this version.",
+    "message": "Nothing new, everything is already in this fork.",
     "description": "The original project has nothing that the fork does not have"
   },
   "updates_official_count": {
-    "message": "Not in this version yet: $1",
+    "message": "Not in this fork yet: $1",
     "description": "$1 is the number of changes"
   },
   "updates_exe": {
     "message": "Download nzbget.exe ($1)",
     "description": "Button; $1 is the last change in it, e.g. #118"
+  },
+  "updates_no_exe": {
+    "message": "There is no newer nzbget.exe yet.",
+    "description": "There are changes, but no program with them"
+  },
+  "updates_build": {
+    "message": "Build it on GitHub",
+    "description": "Link, after \"There is no newer nzbget.exe yet.\""
   },
   "updates_all": {
     "message": "All changes on GitHub",

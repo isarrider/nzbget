@@ -214,31 +214,54 @@ var Updates = (new function($)
 		});
 	}
 
-	// The newest program for Windows that GitHub has built from the branch, if it is not the one that is running.
+	// Does "to" have everything that "from" has, and more? A program that is only different can also be older: GitHub does
+	// not build each change of the branch, and the running program can come from another branch.
+	function isNewer(from, to)
+	{
+		return get(FORK + '/compare/' + from + '...' + to + '?per_page=1&page=2').then(function(answer)
+		{
+			return answer.ahead_by > 0 && answer.behind_by === 0;
+		});
+	}
+
+	// The newest program for Windows that GitHub has built from the branch. "null": it is not newer than the running one.
+	// "undefined": not known, because there was no answer.
 	function loadExe(commit)
 	{
+		if (!commit)
+		{
+			return Promise.resolve(undefined); // built without git
+		}
 		return get(FORK + '/actions/workflows/windows.yml/runs?branch=' + BRANCH + '&status=success&per_page=1')
 			.then(function(answer)
 			{
 				var run = answer.workflow_runs[0];
-				if (!run || commit && run.head_sha.indexOf(commit) === 0)
+				if (!run)
 				{
 					return null;
 				}
-				return get(FORK + '/actions/runs/' + run.id + '/artifacts').then(function(files)
+				return isNewer(commit, run.head_sha).then(function(newer)
 				{
-					var file = files.artifacts.filter(function(entry) { return entry.name === EXE && !entry.expired; })[0];
-					var merge = /^Merge pull request (#\d+) /.exec(run.head_commit.message);
-					return file ? {
-						name: merge ? merge[1] : run.head_sha.substring(0, 8),
-						url: 'https://github.com/' + FORK + '/actions/runs/' + run.id + '/artifacts/' + file.id
-					} : null;
+					return newer ? loadFile(run) : null;
 				});
 			})
 			.catch(function()
 			{
-				return null; // only the button is missing then
+				return undefined; // only the button is missing then
 			});
+	}
+
+	function loadFile(run)
+	{
+		return get(FORK + '/actions/runs/' + run.id + '/artifacts').then(function(files)
+		{
+			var file = files.artifacts.filter(function(entry) { return entry.name === EXE && !entry.expired; })[0];
+			var merge = /^Merge pull request (#\d+) /.exec(run.head_commit.message);
+			return file ? {
+				name: merge ? merge[1] : run.head_sha.substring(0, 8),
+				url: 'https://github.com/' + FORK + '/actions/runs/' + run.id + '/artifacts/' + file.id
+			} : null;
+		});
 	}
 
 	/*** DISPLAY *********************************************************/
@@ -283,9 +306,10 @@ var Updates = (new function($)
 			section(FORK, news.fork, news.fork ? 'updates_fork_none' : 'updates_fork_unknown', 'updates_fork_count',
 				'https://github.com/' + FORK + '/commits/' + BRANCH, news.exe),
 			section(I18n.translate('updates_official', OFFICIAL), news.official, 'updates_official_none', 'updates_official_count',
-				'https://github.com/' + FORK + '/compare/' + BRANCH + '...' + OFFICIAL.split('/')[0] + ':' + BRANCH, null));
+				'https://github.com/' + FORK + '/compare/' + BRANCH + '...' + OFFICIAL.split('/')[0] + ':' + BRANCH));
 	}
 
+	// "exe" as in loadExe; the official one has none.
 	function section(title, part, noneText, countText, url, exe)
 	{
 		var number = part ? part.count : 0;
@@ -303,6 +327,12 @@ var Updates = (new function($)
 					$('<time>').text(Util.formatDay(new Date(entry.time * 1000)))));
 			});
 			$section.append($list);
+		}
+		if (number > 0 && exe === null)
+		{
+			$section.append($('<p class="update-no-exe">').append(
+				document.createTextNode(I18n.translate('updates_no_exe') + ' '),
+				link('https://github.com/' + FORK + '/actions/workflows/windows.yml', I18n.translate('updates_build'))));
 		}
 		if (number > 0 || exe)
 		{
