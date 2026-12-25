@@ -675,7 +675,7 @@ var SystemInfo = (new function($)
 		$SysInfo_AppVersion.text(version + (build ? ' (' + build + ')' : ''));
 		var updateBtn = $('<button type="button" class="btn btn-default" data-i18n="btn_updates"></button>');
 		updateBtn.css('margin-left', '5px');
-		updateBtn.on('click', Config.checkUpdates);
+		updateBtn.on('click', Updates.show);
 		$SysInfo_AppVersion.append(updateBtn);
 		I18n.translatePage($SysInfo_AppVersion);
 	}

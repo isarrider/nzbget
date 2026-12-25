@@ -364,7 +364,7 @@ var Frontend = (new function($)
 		Config.init({ updateTabInfo: updateTabInfo });
 		ConfigBackupRestore.init();
 		ConfirmDialog.init();
-		UpdateDialog.init();
+		Updates.init();
 		ExecScriptDialog.init();
 		AlertDialog.init();
 		ScriptListDialog.init();
@@ -464,7 +464,7 @@ var Frontend = (new function($)
 			selectInitialTab();
 			windowResized();
 			firstLoad = false;
-			UpdateDialog.checkUpdate();
+			Updates.start();
 		}
 	}
 

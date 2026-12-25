@@ -369,13 +369,6 @@ span.help-option-title {
 	color: #005580;
 }
 
-.table .update-release-notes {
-	color: #005580;
-	font-size: 11px;
-	height: 10px;
-	outline: none;
-}
-
 .log-dialog .modal-body pre {
 	min-height: 270px;
 	background-color: #222222;

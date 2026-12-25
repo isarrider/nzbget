@@ -1,0 +1,320 @@
+/*!
+ * This file is part of nzbget. See <https://nzbget.com>.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
+ * Is there something new? Two questions to the public API of GitHub, asked directly by the browser and without a login:
+ *   - what was merged into the branch "develop" of this fork since the commit this program was built from,
+ *   - which commits of the official NZBGet are not in this fork yet.
+ *
+ * With the option "UpdateCheck" this happens by itself every few hours. If there is something, a symbol appears in the top
+ * bar, no window opens. The answer is kept in the browser, because GitHub allows only 60 questions per hour.
+ */
+
+/*** UPDATES *********************************************************/
+
+var Updates = (new function($)
+{
+	'use strict';
+
+	var API = 'https://api.github.com/repos/';
+	var FORK = 'isarrider/nzbget';
+	var OFFICIAL = 'nzbgetcom/nzbget';
+	var BRANCH = 'develop';
+	var EXE = 'nzbget.exe';
+	var MAX_AGE_MS = 3 * 60 * 60 * 1000;
+	var TIMER_MS = 10 * 60 * 1000;
+	var MAX_COMMITS = 100; // in one answer of GitHub
+
+	var $Hint;
+	var $Dialog;
+	var $Body;
+	var $Again;
+	var $Transmit;
+	var busy = false;
+	var failed = false;
+	// What is new: {build, time, fork: {count, changes}, official: {count, changes}, exe}; "changes" are {name, text, time, url}
+	var news = null;
+
+	this.init = function()
+	{
+		$Hint = $('#UpdateHint');
+		$Dialog = $('#UpdateDialog');
+		$Body = $('#UpdateDialog_Body');
+		$Again = $('#UpdateDialog_Again');
+		$Transmit = $('#UpdateDialog_Transmit');
+
+		$Hint.click(this.show);
+		$Again.click(function(e)
+		{
+			e.preventDefault();
+			load();
+		});
+	}
+
+	// Called once, when the options are known.
+	this.start = function()
+	{
+		if (Options.option('UpdateCheck') === 'none')
+		{
+			return;
+		}
+		try
+		{
+			news = JSON.parse(UISettings.read('Updates', 'null'));
+		}
+		catch (e)
+		{
+			news = null;
+		}
+		if (news && news.build !== Options.option('Build'))
+		{
+			news = null; // another program is running since then
+		}
+		redrawHint();
+		loadIfOld();
+		setInterval(loadIfOld, TIMER_MS); // the page often stays open for days
+	}
+
+	this.show = function()
+	{
+		redraw();
+		$Dialog.modal({backdrop: true});
+		load();
+	}
+
+	function loadIfOld()
+	{
+		if (!news || Date.now() - news.time > MAX_AGE_MS)
+		{
+			load();
+		}
+	}
+
+	function load()
+	{
+		if (busy)
+		{
+			return;
+		}
+		busy = true;
+		failed = false;
+		redraw();
+		var build = Options.option('Build') || '';
+		var commit = (/[0-9a-f]{7,}$/.exec(build) || [''])[0]; // "#118, 2026-12-25, 9452b2a4"
+		Promise.all([loadFork(commit), loadOfficial(), loadExe(commit)])
+			.then(function(answers)
+			{
+				news = {build: Options.option('Build'), time: Date.now(), fork: answers[0], official: answers[1], exe: answers[2]};
+				UISettings.write('Updates', JSON.stringify(news));
+			})
+			.catch(function()
+			{
+				failed = true;
+			})
+			.then(function()
+			{
+				busy = false;
+				redrawHint();
+				redraw();
+			});
+	}
+
+	function get(path)
+	{
+		return fetch(API + path).then(function(response)
+		{
+			if (!response.ok)
+			{
+				var error = new Error(response.status);
+				error.status = response.status;
+				throw error;
+			}
+			return response.json();
+		});
+	}
+
+	// Number of commits that "to" has and "from" does not. The first page also has all changed files, which can be several
+	// megabytes. The second one does not have them, but the same number.
+	function count(from, to)
+	{
+		return get(FORK + '/compare/' + from + '...' + to + '?per_page=1&page=2').then(function(answer) { return answer.ahead_by; });
+	}
+
+	function loadCommits(repository, number)
+	{
+		return number === 0 ? Promise.resolve([]) :
+			get(repository + '/commits?sha=' + BRANCH + '&per_page=' + Math.min(number, MAX_COMMITS));
+	}
+
+	function change(commit, name, text)
+	{
+		return {name: name, text: text, time: Date.parse(commit.commit.committer.date) / 1000, url: commit.html_url};
+	}
+
+	// Each change of the fork is a pull request, its title is in the text of the merge.
+	function loadFork(commit)
+	{
+		if (!commit)
+		{
+			return Promise.resolve(null); // built without git
+		}
+		return count(commit, BRANCH)
+			.then(function(number)
+			{
+				return loadCommits(FORK, number).then(function(commits)
+				{
+					var changes = [];
+					commits.forEach(function(entry)
+					{
+						var merge = /^Merge pull request (#\d+) from \S+\s+(.+)/.exec(entry.commit.message);
+						if (merge)
+						{
+							changes.push(change(entry, merge[1], merge[2]));
+						}
+					});
+					return {count: changes.length || number, changes: changes};
+				});
+			})
+			.catch(function(error)
+			{
+				if (error.status === 404)
+				{
+					return null; // the commit is not on GitHub, somebody has built it on the own computer
+				}
+				throw error;
+			});
+	}
+
+	function loadOfficial()
+	{
+		return count(BRANCH, OFFICIAL.split('/')[0] + ':' + BRANCH).then(function(number)
+		{
+			return loadCommits(OFFICIAL, number).then(function(commits)
+			{
+				return {count: number, changes: commits.map(function(entry)
+				{
+					var parts = /^(.*?)(?: \((#\d+)\))?$/.exec(entry.commit.message.split('\n')[0]);
+					return change(entry, parts[2] || entry.sha.substring(0, 8), parts[1]);
+				})};
+			});
+		});
+	}
+
+	// The newest program for Windows that GitHub has built from the branch, if it is not the one that is running.
+	function loadExe(commit)
+	{
+		return get(FORK + '/actions/workflows/windows.yml/runs?branch=' + BRANCH + '&status=success&per_page=1')
+			.then(function(answer)
+			{
+				var run = answer.workflow_runs[0];
+				if (!run || commit && run.head_sha.indexOf(commit) === 0)
+				{
+					return null;
+				}
+				return get(FORK + '/actions/runs/' + run.id + '/artifacts').then(function(files)
+				{
+					var file = files.artifacts.filter(function(entry) { return entry.name === EXE && !entry.expired; })[0];
+					var merge = /^Merge pull request (#\d+) /.exec(run.head_commit.message);
+					return file ? {
+						name: merge ? merge[1] : run.head_sha.substring(0, 8),
+						url: 'https://github.com/' + FORK + '/actions/runs/' + run.id + '/artifacts/' + file.id
+					} : null;
+				});
+			})
+			.catch(function()
+			{
+				return null; // only the button is missing then
+			});
+	}
+
+	/*** DISPLAY *********************************************************/
+
+	function hasNews(part)
+	{
+		return !!news && !!news[part] && news[part].count > 0;
+	}
+
+	function redrawHint()
+	{
+		var texts = [];
+		if (hasNews('fork'))
+		{
+			texts.push(I18n.translate('updates_hint_fork', news.fork.count));
+		}
+		if (hasNews('official'))
+		{
+			texts.push(I18n.translate('updates_hint_official', news.official.count));
+		}
+		$Hint.toggle(texts.length > 0)
+			.toggleClass('update-hint--fork', hasNews('fork'))
+			.attr({title: texts.join('\n'), 'aria-label': texts.join(', ')});
+	}
+
+	function redraw()
+	{
+		$Again.toggleClass('disabled', busy);
+		Util.show($Transmit, busy);
+		$Body.empty().append($('<p>').text(I18n.translate('updates_installed',
+			Options.option('Version') + (Options.option('Build') ? ' (' + Options.option('Build') + ')' : ''))));
+		if (failed)
+		{
+			$Body.append($('<p class="failure-message">').text(I18n.translate('updates_failed')));
+		}
+		if (!news)
+		{
+			return;
+		}
+		$Body.append(
+			$('<p class="update-time">').text(I18n.translate('updates_time', Util.formatDateTime(news.time / 1000))),
+			section(FORK, news.fork, news.fork ? 'updates_fork_none' : 'updates_fork_unknown', 'updates_fork_count',
+				'https://github.com/' + FORK + '/commits/' + BRANCH, news.exe),
+			section(I18n.translate('updates_official', OFFICIAL), news.official, 'updates_official_none', 'updates_official_count',
+				'https://github.com/' + FORK + '/compare/' + BRANCH + '...' + OFFICIAL.split('/')[0] + ':' + BRANCH, null));
+	}
+
+	function section(title, part, noneText, countText, url, exe)
+	{
+		var number = part ? part.count : 0;
+		var $section = $('<div class="update-section">').append(
+			$('<h4>').text(title),
+			$('<p>').toggleClass('update-none', number === 0).text(I18n.translate(number ? countText : noneText, number)));
+		if (number > 0)
+		{
+			var $list = $('<ul>');
+			part.changes.forEach(function(entry)
+			{
+				$list.append($('<li>').append(
+					link(entry.url, entry.name),
+					$('<span>').text(entry.text),
+					$('<time>').text(Util.formatDay(new Date(entry.time * 1000)))));
+			});
+			$section.append($list);
+		}
+		if (number > 0 || exe)
+		{
+			$section.append($('<div class="update-links">').append(
+				exe ? link(exe.url, I18n.translate('updates_exe', exe.name)).addClass('btn btn-primary') : null,
+				link(url, I18n.translate('updates_all'))));
+		}
+		return $section;
+	}
+
+	function link(url, text)
+	{
+		return $('<a target="_blank" rel="noopener">').attr('href', url).text(text);
+	}
+}(jQuery));

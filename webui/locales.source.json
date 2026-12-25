@@ -3051,82 +3051,6 @@
     "message": "The option was set to default value and will be written to your configuration file when you save it.",
     "description": "Help text. Configuration UI text"
   },
-  "update_dialog_title": {
-    "message": "Update NZBGet",
-    "description": "Dialog title. Title or heading | Update dialog text"
-  },
-  "update_dialog_installed_info": {
-    "message": "Currently installed: $1",
-    "description": "Dialog text. Update dialog text. $1 is a dynamic value/HTML tag"
-  },
-  "update_dialog_check_progress": {
-    "message": "Checking for updates",
-    "description": "Dialog text. Update dialog text"
-  },
-  "update_dialog_check_failed": {
-    "message": "Check failed. Please try again later.",
-    "description": "Dialog text. Update dialog text"
-  },
-  "update_dialog_update_avail": {
-    "message": "An update is available!",
-    "description": "Dialog text. Update dialog text"
-  },
-  "update_dialog_download_avail": {
-    "message": "A new version is available!",
-    "description": "Dialog text. Update dialog text"
-  },
-  "update_dialog_update_not_avail": {
-    "message": "You are running the most current version.",
-    "description": "Dialog text. Update dialog text"
-  },
-  "update_dialog_stable": {
-    "message": "Stable",
-    "description": "Table column header. Update dialog text"
-  },
-  "update_dialog_testing": {
-    "message": "Testing",
-    "description": "Table column header. Update dialog text"
-  },
-  "update_dialog_official_releases": {
-    "message": "Official releases",
-    "description": "Table row label for official stable/testing releases."
-  },
-  "update_dialog_release_notes": {
-    "message": "release notes",
-    "description": "Link text to view release notes/changelog for an update."
-  },
-  "update_dialog_for_your_platform": {
-    "message": "For your platform",
-    "description": "Table row label. Update dialog text"
-  },
-  "update_dialog_package_info": {
-    "message": "package info",
-    "description": "Link text. Update dialog text"
-  },
-  "update_dialog_install": {
-    "message": "Install",
-    "description": "Button label. Update dialog text"
-  },
-  "update_dialog_download": {
-    "message": "Download",
-    "description": "Button label. Update dialog text"
-  },
-  "update_help_title": {
-    "message": "Help: Explaining update options",
-    "description": "Help title. Title or heading | Update dialog text"
-  },
-  "update_help_desc1": {
-    "message": "When installed using official installer the program offers automatic installation of updates directly via web-interface. For packages provided by third-parties please refer to their update instructions.",
-    "description": "Help text. Update dialog text"
-  },
-  "update_help_desc2": {
-    "message": "The program can also automatically check for new versions. By default you'll be notified about new $1stable$2 releases. To disable notifications or to activate them also for $3testing$4 releases use option $5UpdateCheck$6 in section $7.",
-    "description": "Help text. Update dialog text. $1, $2, $3, $4, $5, $6 are HTML tags. $7 is the translated name of the SECURITY section."
-  },
-  "update_progress_dialog_title": {
-    "message": "Updating NZBGet",
-    "description": "Dialog title. Title or heading | Update dialog text"
-  },
   "exec_script_dialog_status": {
     "message": "You may close this dialog any time, the script remains running in background.",
     "description": "Dialog status text"
@@ -3335,10 +3259,6 @@
     "message": "Restoring settings...",
     "description": "Notification text. Notification popup text"
   },
-  "notif_update_start_failed": {
-    "message": "Could not start update script",
-    "description": "Notification text. Notification popup text"
-  },
   "notif_debug": {
     "message": "Debug",
     "description": "Notification text. Notification popup text"
@@ -3424,11 +3344,11 @@
     "description": "Description text explaining how the restore settings feature works."
   },
   "config_system_update_label": {
-    "message": "Update NZBGet",
+    "message": "Updates",
     "description": "Label for the configuration option to update NZBGet."
   },
   "config_system_update_desc": {
-    "message": "Should a new version be found you'll be asked to install it.",
+    "message": "Shows what is new in this version and in the official NZBGet, with a link to the download.",
     "description": "Description text explaining the update NZBGet feature."
   },
   "label_paused": {
@@ -3751,14 +3671,6 @@
     "message": "No sections found.",
     "description": "Message when settings table is empty"
   },
-  "msg_terminated_waiting": {
-    "message": "NZBGet has been terminated. Waiting for restart...",
-    "description": "Status message during update"
-  },
-  "msg_started_refreshing": {
-    "message": "Successfully started. Refreshing the page...",
-    "description": "Status message after successful restart"
-  },
   "msg_scheduler_script_info": {
     "message": "This button is to choose scheduler scripts when option TaskX.Command is set to \"Script\".",
     "description": "Alert message. System message or dialog text"
@@ -3891,10 +3803,6 @@
     "message": "Please edit your configuration file ($1$2$3) in a text editor and set the option $4ConfigTemplate$5 to point to the template configuration file $6nzbget.conf$7.",
     "description": "Config loading error detail. $1 is a dynamic value/HTML tag; $2 is a dynamic value/HTML tag; $3 is a dynamic value/HTML tag; $4 is a dynamic value/HTML tag; $5 is a dynamic value/HTML tag; $6 is a dynamic value/HTML tag; $7 is a dynamic value/HTML tag"
   },
-  "msg_package_info_error": {
-    "message": "Something is wrong with the package configuration file \"package-info.json\".",
-    "description": "Error message during update check"
-  },
   "label_executing_script": {
     "message": "Executing script $1",
     "description": "Status message. UI Label. $1 is a dynamic value/HTML tag"
@@ -3902,10 +3810,6 @@
   "msg_error_in_source": {
     "message": "Error in $1 (line $2)",
     "description": "Browser error message. $1 is a dynamic value/HTML tag; $2 is a dynamic value/HTML tag"
-  },
-  "btn_remind_later": {
-    "message": "Remind Me Later",
-    "description": "Button label. Button label"
   },
   "btn_reorder": {
     "message": "Reorder",
@@ -4308,8 +4212,8 @@
     "description": "Description for the option CertCheck DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
   "config_desc_updatecheck": {
-    "message": "Automatically check for new releases.\n\n None    - do not show notifications;\n Stable  - show notifications about new stable releases;\n Testing - show notifications about new testing releases;",
-    "description": "Description for the option UpdateCheck DO NOT translate configuration option values (None, Stable, Testing) as they are fixed configuration values."
+    "message": "Automatically check for new versions.\n\nIf there is something new in this version or in the official NZBGet, a symbol\nappears at the top of the web-interface. The browser asks GitHub for that\nevery three hours. Nothing is installed.\n\n None    - do not check;\n Stable  - check;\n Testing - same as \"Stable\".",
+    "description": "Description for the option UpdateCheck DO NOT translate technical values enclosed in quotes. DO NOT translate configuration option values (None, Stable, Testing) as they are fixed configuration values."
   },
   "config_desc_daemonusername": {
     "message": "User name for daemon-mode, POSIX only.\n\nSet the user that the daemon normally runs at (POSIX in daemon-mode only).\nSet MainDir with an absolute path to be sure where it will write.\nThis allows NZBGet daemon to be launched in rc.local (at boot), and\ndownload items as a specific user id.\n\nNOTE: If DaemonUsername is not \"root\" and doesn't exist the daemon will not start.\nNOTE: If the daemon is running as root (superuser) and DaemonUsername exists,\nnzbget will drop root privileges to the user specified by DaemonUsername.",
@@ -4955,10 +4859,6 @@
     "message": "History",
     "description": "Title of the history edit dialog"
   },
-  "notif_update_started": {
-    "message": "Update started",
-    "description": "Notification shown when an update starts"
-  },
   "stat_queue_scripts": {
     "message": "Queue Scripts",
     "description": "Table row label in statistics dialog for queue scripts count"
@@ -5526,5 +5426,61 @@
   "control_servers_off": {
     "message": "News servers switched off: $1",
     "description": "Panel that opens with the button in the top bar. $1 is a placeholder for a number"
+  },
+  "updates_installed": {
+    "message": "Installed: $1",
+    "description": "Dialog \"Updates\". $1 is the version"
+  },
+  "updates_fork_none": {
+    "message": "You have the newest version.",
+    "description": "Nothing new in the fork"
+  },
+  "updates_fork_unknown": {
+    "message": "This program was not built on GitHub, so it cannot be compared.",
+    "description": "The commit of the program is not known on GitHub"
+  },
+  "updates_fork_count": {
+    "message": "New since your version: $1",
+    "description": "$1 is the number of changes"
+  },
+  "updates_official": {
+    "message": "$1 (official)",
+    "description": "Headline; $1 is the name of the original project on GitHub"
+  },
+  "updates_official_none": {
+    "message": "Nothing new, all changes are already in this version.",
+    "description": "The original project has nothing that the fork does not have"
+  },
+  "updates_official_count": {
+    "message": "Not in this version yet: $1",
+    "description": "$1 is the number of changes"
+  },
+  "updates_exe": {
+    "message": "Download nzbget.exe ($1)",
+    "description": "Button; $1 is the last change in it, e.g. #118"
+  },
+  "updates_all": {
+    "message": "All changes on GitHub",
+    "description": "Link"
+  },
+  "updates_time": {
+    "message": "Checked: $1",
+    "description": "$1 is date and time"
+  },
+  "updates_again": {
+    "message": "Check again",
+    "description": "Button"
+  },
+  "updates_failed": {
+    "message": "GitHub does not answer. Please try again later.",
+    "description": "The check did not work"
+  },
+  "updates_hint_fork": {
+    "message": "New version available, changes: $1",
+    "description": "Tooltip of the symbol in the top bar"
+  },
+  "updates_hint_official": {
+    "message": "New in the official NZBGet: $1",
+    "description": "Tooltip of the symbol in the top bar"
   }
 }

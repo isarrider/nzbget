@@ -64,12 +64,13 @@
 	<script language="javascript" type="text/javascript" src="volumestrip.js"></script>
 	<script language="javascript" type="text/javascript" src="certificates.js"></script>
 	<script language="javascript" type="text/javascript" src="controlpanel.js"></script>
+	<script language="javascript" type="text/javascript" src="updates.js"></script>
 	<script language="javascript" type="text/javascript" src="system-health.js"></script>
 	%end% -->
 
 	<!-- Loading all javascript files from libraries and NZBGet in one request -->
 	<!-- %if-not-debug% -->
-	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+lib/bootstrap.min.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+fileslist.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+controlpanel.js+system-health.js"></script>
+	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+lib/bootstrap.min.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+fileslist.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+controlpanel.js+updates.js+system-health.js"></script>
 	<!-- %end% -->
 
 	<style>.hide{display:none;}</style>
@@ -161,6 +162,8 @@
 			</div>
 			<!-- seal for the root certificates, see Status.redrawCertSeal -->
 			<button type="button" id="CertSeal" style="display:none"><svg aria-hidden="true"><use href="img/icons/verified.svg#icon"></use></svg></button>
+			<!-- something new on GitHub (updates.js) -->
+			<button type="button" id="UpdateHint" style="display:none"><svg aria-hidden="true"><use href="img/icons/update.svg#icon"></use></svg></button>
 			
 			<!-- *** UI SETTINGS *** -->
 			<div id="RefreshBlockDesktop" class="pull-right phone-hide">
@@ -1170,7 +1173,7 @@
 											<div class="control-group config-static config-system">
 												<label class="control-label nowrap" data-i18n="config_system_update_label"></label>
 												<div class="controls">
-													<button type="button" class="btn btn-default" onclick="Config.checkUpdates()" data-i18n="btn_check_updates"></button>
+													<button type="button" class="btn btn-default" onclick="Updates.show()" data-i18n="btn_check_updates"></button>
 													<p class="help-block">
 														<span class="help-option-title" data-i18n="config_system_update_title"></span><br><br>
 														<span data-i18n="config_system_update_desc"></span>
@@ -3019,84 +3022,15 @@
 
 <!-- *** UPDATE DIALOG ************************************************** -->
 
-<div class="modal modal-padded-small modal-center hide" id="UpdateDialog">
+<div class="modal hide" id="UpdateDialog">
 	<div class="modal-header">
 	<a class="close" href='#' data-dismiss="modal" data-i18n-title="btn_close"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/close.svg#icon"></use></svg></i></a>
-	<h3 data-i18n="update_dialog_title"></h3>
+	<h3 data-i18n="btn_updates"></h3>
 	</div>
-	<div class="modal-body">
-
-	<p id="UpdateDialog_InstalledInfo" style="margin-top:0px; margin-bottom:5px;" data-i18n-html="update_dialog_installed_info" data-i18n-html-arg-1="<span id='UpdateDialog_VerInstalled'></span>"></p>
-	<p id="UpdateDialog_CheckProgress" class="hide"><span data-i18n="update_dialog_check_progress"></span> <i class="material-icon spinner" style="margin-left:5px;"><svg aria-hidden="true"><use href="img/icons/progress_activity.svg#icon"></use></svg></i></p>
-	<p id="UpdateDialog_CheckFailed" class="hide failure-message"><strong data-i18n="update_dialog_check_failed"></strong></p>
-	<p id="UpdateDialog_UpdateAvail"><strong data-i18n="update_dialog_update_avail"></strong></p>
-	<p id="UpdateDialog_DownloadAvail"><strong data-i18n="update_dialog_download_avail"></strong></p>
-	<p id="UpdateDialog_UpdateNotAvail" class="hide"><strong data-i18n="update_dialog_update_not_avail"></strong></p>
-
-	<table id="UpdateDialog_Versions" class="table" style="margin-top:10px;">
-	<thead>
-		<tr>
-			<th></th>
-			<th class="text-center" width="150" data-i18n="update_dialog_stable"></th>
-			<th class="text-center" width="150" data-i18n="update_dialog_testing"></th>
-		</tr>
-	</thead>
-	<tbody>
-		<tr>
-			<td class="update-row-name" data-i18n="update_dialog_official_releases"></td>
-			<td class="text-center"><span id="UpdateDialog_CurStable">11.0</span><br>
-			<a class="update-release-notes" id="UpdateDialog_CurNotesStable" href="#" target="_blank" data-i18n="update_dialog_release_notes"></a></td>
-			<td class="text-center"><span id="UpdateDialog_CurTesting">12.0-r870</span><br>
-			<a class="update-release-notes" id="UpdateDialog_CurNotesTesting" href="#" target="_blank" data-i18n="update_dialog_release_notes"></a></td>
-		</tr>
-		<tr id="UpdateDialog_AvailRow">
-			<td class="update-row-name" data-i18n="update_dialog_for_your_platform"></td>
-			<td class="text-center"><span id="UpdateDialog_AvailStableBlock"><span id="UpdateDialog_AvailStable"></span><br></span>
-			<span id="UpdateDialog_AvailNotesStableBlock"><a class="update-release-notes" id="UpdateDialog_AvailNotesStable" href="#" target="_blank" data-i18n="update_dialog_package_info"></a><br></span>
-			<a class="btn btn-success" id="UpdateDialog_InstallStable" data-kind="stable" href="#" data-i18n="update_dialog_install"></a></td>
-			<td class="text-center"><span id="UpdateDialog_AvailTestingBlock"><span id="UpdateDialog_AvailTesting"></span><br></span>
-			<span id="UpdateDialog_AvailNotesTestingBlock"><a class="update-release-notes" id="UpdateDialog_AvailNotesTesting" href="#" target="_blank" data-i18n="update_dialog_package_info"></a><br></span>
-			<a class="btn btn-success" id="UpdateDialog_InstallTesting" data-kind="testing" href="#" data-i18n="update_dialog_install"></a></td>
-		</tr>
-		<tr id="UpdateDialog_DownloadRow">
-			<td class="update-row-name"></td>
-			<td class="text-center"><a class="btn btn-success" id="UpdateDialog_DownloadStable" href="https://nzbget.com/download/" target="_blank" data-i18n="update_dialog_download"></a></td>
-			<td class="text-center"><a class="btn btn-success" id="UpdateDialog_DownloadTesting" href="https://nzbget.com/download/" target="_blank" data-i18n="update_dialog_download"></a></td>			
-		</tr>
-	</tbody></table>
-
-	</div>
+	<div class="modal-body" id="UpdateDialog_Body"></div>
 	<div class="modal-footer">
-		<div class="btn-group pull-left">
-			<a data-toggle="modal" href="#UpdateDialogHelp" class="btn btn-default pull-left" data-i18n="btn_quick_help"></a>
-		</div>
-		<a href="#" class="btn btn-default" id="UpdateDialog_Close" data-dismiss="modal" data-i18n="btn_close"></a>
-	</div>
-</div>
-
-<!-- *** QUICK HELP: EXPLAINING UPDATE OPTIONS ************************************************************ -->
-
-<div class="modal no-footer hide" id="UpdateDialogHelp">
-	<div class="modal-header">
-	<a class="close" href='#' data-dismiss="modal" data-i18n-title="btn_close"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/close.svg#icon"></use></svg></i></a>
-	<h3 data-i18n="update_help_title"></h3>
-	</div>
-	<div class="modal-body">
-	<p data-i18n="update_help_desc1"></p>
-	<p data-i18n-html="update_help_desc2" data-i18n-html-arg-1="<strong>" data-i18n-html-arg-2="</strong>" data-i18n-html-arg-3="<strong>" data-i18n-html-arg-4="</strong>" data-i18n-html-arg-5="<strong>" data-i18n-html-arg-6="</strong>" data-i18n-html-arg-7="<strong>&quot;<span data-i18n='config_section_security' class='text-uppercase'></span>&quot;</strong>"></p>
-	</div>
-</div>
-	
-<!-- *** INSTALL DIALOG ************************************************** -->
-
-<div class="modal modal-center hide log-dialog" id="UpdateProgressDialog">
-	<div class="modal-header">
-	<a class="close" href='#' data-dismiss="modal" data-i18n-title="btn_close"><i class="material-icon"><svg aria-hidden="true"><use href="img/icons/close.svg#icon"></use></svg></i></a>
-	<h3 data-i18n="update_progress_dialog_title"></h3>
-	</div>
-	<div class="modal-body">
-		<pre id="UpdateProgressDialog_Log">
-		</pre>
+		<div class="dialog-transmit hide" id="UpdateDialog_Transmit"><i class="material-icon spinner"><svg aria-hidden="true"><use href="img/icons/progress_activity.svg#icon"></use></svg></i></div>
+		<a href="#" class="btn btn-default" id="UpdateDialog_Again" data-i18n="updates_again"></a>
 	</div>
 </div>
 
@@ -3391,14 +3325,6 @@
 
 <div id="Notif_Config_Restoring" class="alert alert-inverse alert-center alert-center-small hide">
     <strong data-i18n="notif_config_restoring"></strong>
-</div>
-
-<div id="Notif_UpdateStarted" data-duration="2000" class="alert alert-info alert-center alert-center-small hide">
-    <strong data-i18n="notif_update_started"></strong>
-</div>
-
-<div id="Notif_StartUpdate_Failed" data-duration="2000" class="alert alert-error alert-center alert-center-small hide">
-    <strong data-i18n="notif_update_start_failed"></strong>
 </div>
 
 <div id="Notif_Debug" data-duration="400" class="alert alert-inverse alert-center alert-center-small hide">

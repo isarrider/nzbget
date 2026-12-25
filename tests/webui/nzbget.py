@@ -42,7 +42,7 @@ class NZBGet:
         settings = [
             f'MainDir={self.folder}', 'ControlIP=127.0.0.1', f'ControlPort={self.port}', 'ControlPassword=', 'OutputMode=log',
             'Server1.Host=127.0.0.1', f'Server1.Port={news_port}', 'Server1.Encryption=no', 'Server1.Connections=4',
-            'Server1.Username=', 'Server1.Password=', 'HealthCheck=none', 'DiskSpace=0', 'DetailTarget=both',
+            'Server1.Username=', 'Server1.Password=', 'HealthCheck=none', 'DiskSpace=0', 'DetailTarget=both', 'UpdateCheck=none',
         ]
         if web_dir:  # only for a program without the built-in web-interface
             settings += [f'WebDir={web_dir}', f'ConfigTemplate={SOURCE_DIR}/nzbget.conf']
