@@ -19,8 +19,8 @@
  * In this module:
  *   LineChart.draw: a line with filled area, grid lines, one marked point and the point under the mouse, as SVG.
  *
- * Used for the speed and the data volumes in statistics.js and status.js. The colors are in style.css and the theme
- * files (classes "chart-..."), so the chart follows the selected theme without being drawn again.
+ * Used for the speed and the data volumes in statistics.js and status.js. The colors are in colors.css (names "chart-..."),
+ * so the chart follows the selected theme without being drawn again.
  */
 
 var LineChart = (new function()

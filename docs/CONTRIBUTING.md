@@ -165,3 +165,10 @@ Icons that cannot live in the sprite stay as separate files in `webui/img/`:
 `unfold_more_fill.svg` (used as a CSS `mask`, where a `file.svg#id` fragment does not work) and the
 brand marks loaded with `<img>` (`github.svg`, `discord.svg`, `reddit.svg`, `nzbget.svg`).
 
+### WebUI Colors
+
+`webui/colors.css` is the table with the colors of all themes: one block each for light, dark, black and the look
+"Modern". A color that is different in the dark theme gets a name there and is used with `var(--name)`; it needs no
+second rule. `webui/theme.css` has the rules of the look "Classic", `webui/modern.css` those of "Modern", and
+`webui/style.css` everything else.
+

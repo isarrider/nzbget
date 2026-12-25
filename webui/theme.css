@@ -1,0 +1,890 @@
+/*!
+ * This file is part of nzbget. See <https://nzbget.com>.
+ *
+ * Copyright (C) 2024 Denis <denis@nzbget.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
+ * Colors of the look "Classic". The colors themselves are in colors.css. ":where" is for rules that only one theme needs: it
+ * does not make a rule stronger than the same one without it.
+ */
+
+html {
+	scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+
+:where(.dark-theme) body {
+	background-color: #333333;
+	color: var(--body-text);
+}
+
+:where(.dark-theme) ::-webkit-calendar-picker-indicator {
+	filter: invert(1);
+}
+
+.btn-default {
+	color: var(--body-text);
+	background-color: var(--button);
+	background-image: linear-gradient(var(--button-top), var(--button-bottom));
+	background-repeat: repeat-x;
+	border-color: var(--button-border) var(--button-border) var(--button-border-bottom);
+}
+
+:where(html:not(.dark-theme)) .btn-default {
+	background-origin: border-box;
+	border-bottom-color: #b3b3b3;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.btn-active {
+	color: var(--page-soft);
+	background-color: var(--pressed);
+	background-image: linear-gradient(var(--pressed-top), var(--pressed-bottom));
+	background-repeat: repeat-x;
+	border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.25);
+}
+
+:where(.dark-theme) .btn-active {
+	border-bottom-color: #b3b3b3;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.btn-active .caret {
+	border-top: 4px solid var(--pressed-caret);
+	opacity: unset;
+}
+
+:where(html:not(.dark-theme)) .btn-active:hover {
+	color: #f5f5f5;
+	background-color: #000000;
+	background-image: none;
+}
+
+:where(.dark-theme) textarea,
+:where(.dark-theme) .btn-default:hover:not(.btn-active) {
+	color: inherit;
+	background-color: var(--field);
+	background-origin: border-box;
+}
+
+:where(.dark-theme) .back {
+	color: inherit;
+}
+
+:where(.dark-theme) .pagination a {
+	border-color: var(--border);
+}
+
+:where(.dark-theme) .pagination a:hover,
+:where(.dark-theme) .pagination .active a,
+:where(.dark-theme) .modal .input-xlarge {
+	background-color: var(--field);
+}
+
+:where(.dark-theme) .btn-primary {
+	background-color: #0074cc;
+}
+
+:where(.dark-theme) .btn-primary:hover {
+	background-color: #0055cc;
+}
+
+:where(.dark-theme) .btn-danger {
+	background-color: #da4f49;
+}
+
+:where(.dark-theme) .btn-danger:hover {
+	background-color: #bd362f;
+}
+
+:where(.dark-theme) .btn-info {
+	background-color: #5bc0de;
+}
+
+:where(.dark-theme) .btn-info:hover {
+	background-color: #2f96b4;
+}
+
+.txt-success {
+	color: var(--good-text);
+}
+
+.txt-error,
+.txt-important {
+	color: var(--error-text);
+}
+
+.txt-warning {
+	color: var(--warning-text);
+}
+
+.txt-info {
+	color: #3a87ad;
+}
+
+:where(html:not(.dark-theme)) #InfoBlock div:hover {
+	color: #ffffff;
+}
+
+:where(.dark-theme) #InfoBlock div:hover,
+:where(.dark-theme) .close,
+:where(.dark-theme) label,
+:where(.dark-theme) .control-label,
+:where(.dark-theme) .dropdown-menu li a,
+:where(.dark-theme) #AddDialog_URLProp {
+	color: inherit;
+}
+
+/* links in black color */
+:where(html:not(.dark-theme)) .table a:hover {
+	color: #000000;
+}
+
+:where(.dark-theme) .table a:hover {
+	color: inherit;
+}
+
+/* links in black color */
+:where(html:not(.dark-theme)) .table a {
+	color: #000000;
+}
+
+:where(.dark-theme) .table a {
+	color: inherit;
+}
+
+:where(.dark-theme) .help-block {
+	background-color: var(--field);
+	color: #cccccc;
+}
+
+:where(.dark-theme) .close:hover,
+:where(.dark-theme) a:hover {
+	color: #ffffff;
+}
+
+:where(.dark-theme) .table td:hover {
+	background-color: var(--field);
+}
+
+:where(.dark-theme) .table tbody tr:hover td {
+	background-color: #333333;
+}
+
+:where(.dark-theme) .accordion-inner,
+:where(.dark-theme) .accordion-group,
+:where(.dark-theme) .accordion-heading {
+	border: 0.5px solid var(--border);
+}
+
+:where(.dark-theme) .table th,
+:where(.dark-theme) .table td {
+	border-top: 1px solid var(--border);
+}
+
+:where(.dark-theme) .table {
+	border-spacing: 0;
+}
+
+:where(.dark-theme) .table-bordered th,
+:where(.dark-theme) .table-bordered td {
+	border-left: 1px solid var(--border);
+}
+
+:where(.dark-theme) .table-striped tbody tr:nth-child(odd) td,
+:where(.dark-theme) .table-striped tbody tr:nth-child(odd) th {
+	background-color: var(--field);
+}
+
+:where(.dark-theme) .progress-block {
+	color: var(--body-text);
+}
+
+:where(.dark-theme) .caret {
+	border-top: 4px solid var(--body-text);
+}
+
+:where(.dark-theme) .input-append .add-on,
+:where(.dark-theme) .add-on {
+	background-color: var(--border);
+	color: inherit;
+	text-shadow: none;
+	border: 1px solid var(--border);
+}
+
+:where(.dark-theme) input {
+	background-color: var(--field);
+	color: inherit;
+	border: 1px solid var(--border);
+}
+
+:where(.dark-theme) table.table-cancheck tr.checked div.img-check {
+	background: url("img/common/check-dark.svg") -3px -3px no-repeat;
+}
+
+:where(.dark-theme) table.table-cancheck tr.checkremove div.img-check {
+	background: url("img/common/check-remove-dark.svg") -2px -2px no-repeat;
+}
+
+/* phone view: the check mark is black in the image, and the lines between the rows are light grey in style.css */
+:where(.dark-theme) .phone table.table-cancheck tr.checked div.img-check {
+	filter: invert(1);
+}
+
+:where(.dark-theme) .phone table.datatable > tbody > tr > td:first-child,
+:where(.dark-theme) .phone table.datatable > tbody > tr > td:last-child {
+	border-color: var(--border);
+}
+
+:where(.dark-theme) .modal,
+:where(.dark-theme) .modal-body,
+:where(.dark-theme) .modal-footer {
+	background-color: var(--field);
+	color: inherit;
+}
+
+:where(.dark-theme) .modal-header {
+	border-bottom: 1px solid var(--border);
+}
+
+:where(.dark-theme) .modal-footer {
+	border-top: 1px solid var(--border);
+	box-shadow: none; /* removes the white line of bootstrap.css */
+}
+
+:where(.dark-theme) .nav > li > a:hover {
+	background-color: var(--row-selected);
+}
+
+:where(.dark-theme) .dropdown-menu .divider {
+	background-color: var(--border);
+	border-bottom: 0;
+}
+
+:where(.dark-theme) select[disabled] {
+	background-color: #3a3a3a;
+}
+
+:where(.dark-theme) .nav-list .divider {
+	background-color: var(--border);
+	border: 1px solid var(--border);
+}
+
+:where(.dark-theme) .btn-group.open .btn.dropdown-toggle:not(.btn-active) {
+	color: inherit;
+	background-color: var(--field);
+}
+
+.config-header .btn {
+	background-color: var(--field);
+}
+
+:where(html:not(.dark-theme)) .config-header .btn {
+	margin-top: 7px;
+	margin-right: 0;
+	background-image: none;
+	border: none;
+	box-shadow: none;
+}
+
+:where(.dark-theme) .config-header .btn {
+	color: inherit;
+}
+
+:where(.dark-theme) .dropdown-menu,
+:where(.dark-theme) select {
+	color: inherit;
+	background-color: var(--field);
+}
+
+.navbar-fixed-top .navbar-inner {
+	padding: 0;
+	min-height: 0;
+	box-shadow: none;
+	color: #bbbbbb;
+}
+
+#PlayCaret {
+	margin-top: 3px;
+	margin-left: 9px;
+	opacity: 0.75;
+}
+
+:where(html:not(.dark-theme)) #PlayCaret {
+	border-top-color: #ffffff;
+	border-bottom-color: #ffffff;
+}
+
+.navbar .nav .active > a,
+.navbar .nav .active > a:hover {
+	outline: 0;
+	color: var(--menu-active-text);
+	text-shadow: none;
+}
+
+:where(html:not(.dark-theme)) .navbar .nav .active > a,
+:where(html:not(.dark-theme)) .navbar .nav .active > a:hover {
+	background: linear-gradient(to bottom,  #ffffff 0%,rgb(238,238,238) 45%,rgb(231,231,231) 55%,#ffffff 100%);
+}
+
+:where(.dark-theme) .navbar .nav .active > a,
+:where(.dark-theme) .navbar .nav .active > a:hover {
+	background: #333333; /* like the page below */
+}
+
+/* headers in navbar menu */
+.menu-header {
+	display: block;
+	font-size: 11px;
+	font-weight: bold;
+	line-height: 18px;
+	color: var(--menu-header);
+	text-shadow: 0 1px 0 var(--menu-header-shadow);
+	text-transform: uppercase;
+}
+
+.search-caret-button .caret {
+	margin-top: 3px;
+	margin-left: 9px;
+	border-top-color: var(--bright);
+	border-bottom-color: var(--bright);
+	opacity: 0.75;
+}
+
+/* the search box is white while typing */
+.focused .search-caret-button .caret {
+	margin-left: 5px;
+	border-top-color: #000000;
+	border-bottom-color: #000000;
+}
+
+.badge-active {
+	background-color: var(--menu-badge);
+	color: var(--menu-active-text);
+	text-shadow: none;
+}
+
+:where(.dark-theme) .table-bordered {
+	border: 1px solid var(--border);
+	border-collapse: separate;
+	border-spacing: 0;
+	border-left: 0;
+}
+
+.table-bordered:not(.table-fixed) th,
+.table-bordered:not(.table-fixed) td {
+	border-left: 1px solid var(--border);
+}
+
+:where(html:not(.dark-theme)) .table-striped tbody tr:nth-child(odd) {
+	background-color: #f9f9f9;
+}
+
+:where(.dark-theme) .table tbody tr:hover td,
+:where(.dark-theme) .table tbody tr:hover th {
+	background-color: var(--field);
+}
+
+.table tbody tr:hover {
+	background-color: var(--field-over);
+}
+
+:where(.dark-theme) hr {
+	border: 1px solid var(--border);
+}
+
+table > thead > tr > th.table-selector {
+	text-align: center;
+	background: repeating-linear-gradient(-45deg, var(--selection-top), var(--selection-middle) 6px, var(--selection-stripe) 6px, var(--selection-stripe) 12px);
+	padding: 2px;
+	font-size: 12px;
+	line-height: 14px;
+}
+
+:where(html:not(.dark-theme)) table > thead > tr > th.table-selector {
+	color: inherit;
+	text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.75), 0 1px 0 rgba(255, 255, 255, 0.75), -1px 0 0 rgba(255, 255, 255, 0.75);
+}
+
+div.check {
+	width: 12px;
+	height: 12px;
+	border: 1px solid var(--border);
+	margin-top: 2px;
+	margin-bottom: 3px;
+	border-radius: 2px;
+}
+
+div.check:hover {
+	border: 1px solid #0088cc;
+}
+
+tr.checked,
+tr.checked td {
+	background-color: var(--row-selected);
+}
+
+:where(html:not(.dark-theme)) tr.checked:nth-child(odd) .progress {
+	background-color: #ffffe8;
+}
+
+:where(.dark-theme) tr.checked:nth-child(odd) {
+	background-color: var(--row-selected);
+}
+
+.table-striped tbody tr.checked:nth-child(odd) td,
+.checked .progress {
+	background-color: var(--row-selected-odd);
+}
+
+.table tbody tr.checked:hover,
+.table tbody tr.checked:hover td {
+	background-color: var(--row-selected-over);
+}
+
+.table.check-simple tbody tr.checked:hover,
+.table.check-simple tbody tr.checked:hover td {
+	background-color: var(--row-selected-over-simple);
+}
+
+.progress {
+	margin-bottom: 0px;
+	background: var(--bar-track);
+}
+
+.checked .progress {
+	background-color: var(--row-selected-bar);
+}
+
+/* darker than in bootstrap.css, so that the light text stays readable */
+:where(.dark-theme) .progress-success.progress-striped .bar {
+	background-color: #2f7a3f;
+}
+
+:where(.dark-theme) .progress-warning.progress-striped .bar {
+	background-color: #9a5f06;
+}
+
+/* style for queued downloads, based on ".progress-success.progress-striped .bar" from bootstrap.css */
+:where(.dark-theme) .progress-danger.progress-striped .bar {
+	background-color: #96322d;
+}
+
+/* style for queued downloads, based on ".progress-success.progress-striped .bar" from bootstrap.css */
+.progress-none.progress-striped .bar {
+	background-color: var(--bar-waiting);
+	background-image: linear-gradient(-45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+}
+
+td.dropdown-cell > div:not(.dropdown-disabled):hover::after {
+	border-top: 4px solid var(--cell-arrow);
+	border-right: 4px solid transparent;
+	border-left: 4px solid transparent;
+	content: "";
+	position: absolute;
+	margin-bottom: 8px;
+	margin-left: 2px;
+}
+
+.dropdown-menu li:not(:hover) .empty-item {
+	color: #bbbbbb;
+}
+
+:where(.dark-theme) #RssMenu {
+	color: var(--body-text);
+}
+
+/* The panel is a dark surface, so it must not inherit the navbar's grey text. */
+.settings-menu-panel {
+	color: var(--body-text);
+}
+
+.dropdown-warning {
+	text-align: center;
+	background: repeating-linear-gradient(-45deg, var(--selection-top), var(--selection-middle) 6px, var(--selection-stripe) 6px, var(--selection-stripe) 12px);
+	padding: 2px;
+	font-size: 12px;
+	line-height: 14px;
+	border-top: solid 1px var(--border-strong);
+	border-bottom: solid 1px var(--border-strong);
+	margin-bottom: 1px;
+}
+
+:where(html:not(.dark-theme)) .dropdown-warning {
+	color: #966c38;
+	text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.75), 0 1px 0 rgba(255, 255, 255, 0.75), -1px 0 0 rgba(255, 255, 255, 0.75);
+}
+
+td:hover span.none-category {
+	color: #aaaaaa;
+}
+
+.dragover,
+.dragover .table-striped tbody tr:nth-child(odd) td,
+.dragover .table-striped tbody tr:nth-child(odd) th {
+	background-color: var(--drag-over);
+}
+
+/* Messages in the page, e.g. "Download queue is empty". Those that pop up have their own colors. */
+:where(.dark-theme) .alert:not(.alert-center):not(.alert-inverse) {
+	color: #dcb56a;
+	text-shadow: none;
+	background-color: #35301f;
+	border-color: #55491f;
+}
+
+:where(.dark-theme) .alert.alert-info:not(.alert-center) {
+	color: #8dbfdb;
+	background-color: #1c2c36;
+	border-color: #2b4656;
+}
+
+:where(.dark-theme) .alert.alert-success:not(.alert-center) {
+	color: #86c991;
+	background-color: #1e3123;
+	border-color: #2f4f37;
+}
+
+:where(.dark-theme) .alert.alert-danger:not(.alert-center),
+:where(.dark-theme) .alert.alert-error:not(.alert-center) {
+	color: #ee918b;
+	background-color: #3a2221;
+	border-color: #5c3331;
+}
+
+.alert-inverse {
+	color: var(--bright);
+	text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+	background-color: #414141;
+	border-color: #222222;
+}
+
+.confirm-help-block {
+	color: var(--help-text);
+	font-size: 13px;
+	line-height: 16px;
+	margin-bottom: 0;
+}
+
+.table .btn-success,
+.table .btn-success:hover {
+	color: var(--bright);
+}
+
+#AddDialog_Files a,
+#AddDialog_Files a:hover {
+	cursor: pointer;
+}
+
+:where(html:not(.dark-theme)) #AddDialog_Files a,
+:where(html:not(.dark-theme)) #AddDialog_Files a:hover {
+	color: #000000;
+}
+
+#ConfigNav.nav-list a {
+	color: var(--settings-menu-text);
+	text-decoration: none;
+	padding-top: 5px;
+	padding-bottom: 5px;
+	font-size: 12px;
+}
+
+#ConfigNav.nav-list > .active > a,
+#ConfigNav.nav-list > .active > a:hover {
+	color: var(--bright);
+	background-color: var(--settings-menu-active);
+}
+
+#ConfigNav {
+	border-radius: 3px;
+	border: 1px solid var(--border-soft);
+	padding: 8px 15px;
+	background-color: var(--settings-menu);
+	margin-bottom: 15px;
+}
+
+#ConfigContent .config-header {
+	padding: 7px;
+	border-radius: 3px;
+	margin-bottom: 20px;
+	padding-right: 0;
+	padding-top: 0;
+	border-bottom: 1px solid var(--border-soft);
+}
+
+:where(html:not(.dark-theme)) #ConfigContent .help-block pre.help-desc {
+	border: 1px solid #eeeeee;
+	color: inherit;
+}
+
+:where(.dark-theme) .help-block pre.help-desc {
+	background-color: var(--field);
+	color: inherit;
+}
+
+:where(.dark-theme) .config-header .btn {
+	margin-top: 7px;
+	margin-right: 0;
+	background-image: none;
+	border: none;
+	box-shadow: none;
+}
+
+.failure-message,
+span.help-option-title,
+.help-desc::first-line {
+	color: var(--failure-text);
+}
+
+.config-settitle {
+	font-size: 14px;
+	font-weight: bold;
+	background-color: #505050;
+	color: var(--bright);
+	padding: 7px;
+	border-radius: 3px;
+	margin-bottom: 20px;
+	border-bottom: 1px solid var(--border-soft);
+}
+
+.config-multicaption {
+	color: #c0c0c0;
+	font-weight: normal;
+}
+
+#DownloadsEdit_ParamTab div.control-group.wants-divider,
+#HistoryEdit_ParamTab div.control-group.wants-divider,
+#ConfigContent div.control-group,
+#ConfigContent.search div.control-group.multiset {
+	border-bottom: 1px solid var(--border-soft);
+	margin-bottom: 15px;
+	padding-bottom: 12px;
+}
+
+.btn-switch input:focus {
+	border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.25);
+	box-shadow: none;
+}
+
+.search .option-name:hover {
+	cursor: pointer;
+	text-decoration: underline;
+	color: #005580;
+}
+
+.log-dialog .modal-body pre {
+	min-height: 270px;
+	background-color: #222222;
+	color: #cccccc;
+	padding: 3px 6px;
+	margin-bottom: 0px;
+	position: absolute;
+	top: 15px;
+	bottom: 15px;
+	left: 15px;
+	right: 15px;
+	overflow-y: auto;
+	border-radius: 3px;
+}
+
+:where(.dark-theme) .log-dialog .modal-body pre {
+	border: 1px solid var(--border);
+}
+
+#FeedFilterDialog_FilterBlock {
+	position: absolute;
+	left: 15px;
+	width: 300px;
+	bottom: 0;
+	height: auto;
+	padding-top: 0;
+	margin-bottom: 12px;
+	padding: 0;
+	font-size: 12px;
+	line-height: 18px;
+	border: 1px solid var(--border-filter);
+	border-radius: 4px;
+}
+
+#FeedFilterDialog_FilterHeader {
+	font-size: 13px;
+	font-weight: bold;
+	margin-top: 5px;
+	padding-left: 6px;
+	height: 23px;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+#FeedFilterDialog_FilterLines {
+	position: absolute;
+	left: 0;
+	top: 29px;
+	bottom: 0px;
+	width: 32px;
+	height: auto;
+	overflow: hidden;
+	border-right: 1px solid var(--border-filter);
+}
+
+:where(html:not(.dark-theme)) #FeedFilterDialog_FilterLines {
+	background-color: #ffffff;
+}
+
+#FeedFilterDialog_FilterNumbers .lineno {
+	color: #3a87ad;
+	padding-right: 5px;
+	padding-top: 0;
+	text-align: right;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+#FeedFilterDialog_FilterClient {
+	position: absolute;
+	left: 33px;
+	right: 0px;
+	top: 29px;
+	bottom: 0px;
+	width: auto;
+	padding-left: 3px;
+	height: auto;
+}
+
+#TableDragBox {
+	position: absolute;
+	left: 100px;
+	top: 100px;
+	text-align: center;
+	border: 1px solid var(--border-strong);
+	background-color: #f8f8f8;
+	display: none;
+	cursor: grabbing;
+	z-index: 5000;
+}
+
+#TableDragBox .badge {
+	position: absolute;
+	left: 0px;
+	top: -12px;
+	text-align: center;
+	padding: 1px 6px;
+	color: var(--bright);
+	background-color: #d70015;
+}
+
+tr.drag-source > td {
+	background-color: var(--bright) !important;
+	color: var(--bright) !important;
+	visibility: visible;
+}
+
+.table-striped tbody tr.drag-finish td,
+.table-striped tbody tr.drag-finish .progress,
+.table-striped tbody tr.drag-finish td a {
+	background-color: var(--drag-finish) !important;
+}
+
+@media (max-width: 768px) {
+	:where(.dark-theme) .config-save-mobile {
+		background-color: var(--field);
+		border-top: 1px solid var(--border);
+		box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.4);
+	}
+
+}
+
+/* WEB LOGIN SCREEN */
+#LoginScreen,
+#AuthSpinner {
+	background-color: var(--page-soft);
+}
+
+:where(.dark-theme) html.auth-checking #AuthSpinner .material-icon {
+	color: var(--body-text);
+}
+
+#LoginScreen .login-card {
+	background-color: var(--login-card);
+	color: var(--body-text);
+	box-shadow: 0 6px 24px var(--login-shadow);
+}
+
+:where(.dark-theme) #LoginScreen #Login_Username,
+:where(.dark-theme) #LoginScreen #Login_Password {
+	background-color: var(--field);
+	color: inherit;
+	border: 1px solid var(--border);
+}
+
+:where(.dark-theme) #LoginScreen .login-password-append .add-on {
+	background-color: var(--border);
+	border-color: var(--border);
+}
+
+/* Theme "Black": the dark theme with black areas, because the pixels of OLED screens are off there. index.js sets the class "black-theme" at <html>. */
+.black-theme body,
+.black-theme .navbar-inner,
+.black-theme .navbar .nav .active > a,
+.black-theme .navbar .nav .active > a:hover,
+.black-theme .table-striped tbody tr:nth-child(odd) td,
+.black-theme .table-striped tbody tr:nth-child(odd) th {
+	background-color: #000000;
+	background-image: none;
+}
+
+/* without the grey areas a line shows the borders */
+.black-theme .modal,
+.black-theme .modal-header,
+.black-theme .modal-body,
+.black-theme .modal-footer,
+.black-theme .dropdown-menu,
+.black-theme #ConfigNav,
+.black-theme #LoginScreen,
+.black-theme #AuthSpinner,
+.black-theme #LoginScreen .login-card,
+.black-theme .help-block pre.help-desc,
+.black-theme select,
+.black-theme textarea,
+.black-theme input:not(.search-query) {
+	background-color: #000000;
+	background-image: none;
+}
+
+.black-theme .modal,
+.black-theme .dropdown-menu,
+.black-theme #LoginScreen .login-card {
+	border: 1px solid #444444;
+}
+
+.black-theme .navbar-inner {
+	border-bottom: 1px solid #333333;
+}
+
+.black-theme .btn-default:not(.btn-active):not(.btn-primary):not(.btn-danger),
+.black-theme .btn-inverse {
+	background-color: #1a1a1a;
+	background-image: none;
+	border-color: #444444;
+}
+
+.black-theme .progress {
+	background: #2a2a2a;
+}
+
+.black-theme tr.checked .progress {
+	background: #003d5c;
+}
+

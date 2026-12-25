@@ -161,9 +161,6 @@ var UISettings = (new function($)
 
 $(document).ready(function()
 {
-	var lightThemeStyleSheet = 'light-theme.css';
-	var darkThemeStyleSheet = 'dark-theme.css';
-	var themeStyleSheet = $('#ThemeStyleSheet');
 
 	// Language elements
 	var $langSelect = $('#LanguageSelect');
@@ -258,9 +255,9 @@ $(document).ready(function()
 			// "Auto" is black and not dark if the system is dark
 			var black = value === 'black' || (value === 'auto' && systemDark && systemDark.matches);
 			var dark = black || value === 'dark';
-			themeStyleSheet.attr('href', dark ? darkThemeStyleSheet : lightThemeStyleSheet);
-			$('html').toggleClass('dark-theme', dark); // for modern.css
-			$('html').toggleClass('black-theme', black); // the dark theme with black areas
+			// The colors of the themes are in colors.css.
+			$('html').toggleClass('dark-theme', dark);
+			$('html').toggleClass('black-theme', black);
 		}
 		else if (name === 'Icons')
 		{
