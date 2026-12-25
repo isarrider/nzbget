@@ -237,6 +237,8 @@ function(apply_sanitizers target)
 			-fsanitize=${USE_SANITIZERS}
 			-fno-omit-frame-pointer
 			-fno-sanitize-recover=all
+			# Needs type information (RTTI), and the program is built without.
+			$<$<COMPILE_LANG_AND_ID:CXX,Clang>:-fno-sanitize=vptr>
 		)
 	endif()
 

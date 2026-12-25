@@ -34,6 +34,11 @@ endif()
 
 if(USE_SANITIZERS)
 	apply_sanitizers(rapidyenc_static)
+	# Not its fast code: that reads the last bytes of a buffer as a whole block of 32 bytes (never beyond the page), and
+	# crcutil uses a pointer with the address 1. Both are on purpose, but the program would stop there.
+	if(NOT MSVC)
+		target_compile_options(rapidyenc PRIVATE -fno-sanitize=all)
+	endif()
 endif()
 
 # The upstream project provides target: rapidyenc_static (static library)
