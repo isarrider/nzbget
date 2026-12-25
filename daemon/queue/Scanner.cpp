@@ -190,22 +190,39 @@ void Scanner::CheckIncomingArchives(const fs::path& dir)
 std::vector<fs::path> Scanner::FindArchives(const fs::path& dir)
 {
 	std::vector<fs::path> archives;
-	for (auto it = fs::recursive_directory_iterator(dir); it != fs::recursive_directory_iterator(); ++it)
+
+	// With error codes everywhere: the directory can disappear at any time, for example if it is on another computer.
+	fs::error_code ec;
+	auto it = fs::recursive_directory_iterator(dir, fs::directory_options::skip_permission_denied, ec);
+	if (ec)
+	{
+		if (!m_nzbDirMissing)
+		{
+			warn("Could not read directory %s: %s", fs::u8string(dir).c_str(), ec.message().c_str());
+		}
+		m_nzbDirMissing = true; // once is enough, it is tried again every few seconds
+		return archives;
+	}
+	m_nzbDirMissing = false;
+
+	for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
 	{
 		const auto& path = it->path();
 		const std::string filename = fs::u8string(path.filename());
+		fs::error_code statusError;
+		const bool isDirectory = it->is_directory(statusError);
 
 		// NzbDirSubdirs=no applies to archives with nzb-files too.
-		if (ShouldSkipItem(filename) || (!g_Options->GetNzbDirSubdirs() && it->is_directory()))
+		if (ShouldSkipItem(filename) || (!g_Options->GetNzbDirSubdirs() && isDirectory))
 		{
-			if (it->is_directory()) 
+			if (isDirectory)
 			{
 				it.disable_recursion_pending();
 			}
 			continue;
 		}
 
-		if (!it->is_regular_file())
+		if (!it->is_regular_file(statusError))
 		{
 			continue;
 		}
@@ -332,11 +349,11 @@ bool Scanner::CanProcessFile(const char* fullFilename, bool checkStat)
 			}
 			else
 			{
-				fileData.SetSize(size);
 				if (fileData.GetSize() != size)
 				{
 					fileData.SetLastChange(current);
 				}
+				fileData.SetSize(size);
 			}
 			break;
 		}
