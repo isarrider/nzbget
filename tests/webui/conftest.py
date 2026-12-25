@@ -81,6 +81,9 @@ class Window:
                 sessionStorage.setItem('TestSettings', '1');
                 for (const [name, value] of Object.entries({json.dumps(settings)})) localStorage.setItem(name, value);
             }}''')
+        # Never ask the real GitHub, its answer changes with each merge. A test can give own answers with page.route().
+        self.context.route('https://api.github.com/**', lambda route: route.fulfill(
+            status=503, headers={'Access-Control-Allow-Origin': '*'}))
         self.page = self.context.new_page()
         self.errors = []
         self.page.on('pageerror', lambda error: self.errors.append(f'Error in the script: {error}'))
