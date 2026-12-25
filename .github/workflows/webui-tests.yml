@@ -44,7 +44,7 @@ jobs:
       run: >
         pytest tests/functional -o nzbget_bin=$PWD/build/nzbget
         -o nserv_datadir=$PWD/results/functional/server -o nzbget_maindir=$PWD/results/functional/nzbget
-        -o sample_medium=60 -o sample_large=150
+        -o sample_medium=192 -o sample_large=150
 
     - name: Chrome and Edge
       if: success() || failure()
