@@ -1,11 +1,14 @@
 """Without a browser: the answers of the API are valid as JSON and as XML, also with names that need care."""
 
 import json
+import os
 import time
 import urllib.request
 import xml.dom.minidom
 
 import pytest
+
+from newsserver import CONTENTS
 
 NAME = 'Name <&> "x" \\ %s %i 100% ü'
 
@@ -73,3 +76,22 @@ def test_delete_at_any_moment(nzbget):
             nzbget.add(f'Delete {index} {number}', [(f'x{number}.mkv', 2 + index % 4, 'ok'), ('b.vol0+5.par2', 3, 'ok')])
         time.sleep(index * 0.012)
         nzbget.clear()  # notices if the program has stopped
+
+
+def test_two_split_files_in_one_download(nzbget):
+    """All parts in the folder were counted together, so neither of the two files was joined."""
+    data = {'a.mkv': os.urandom(250000), 'b.mkv': os.urandom(210000)}
+    parts = {f'{name}.{number + 1:03}': content[number * 100000:(number + 1) * 100000]
+             for name, content in data.items() for number in range(3)}
+    CONTENTS.update(parts)
+    try:
+        nzbget.add('Split', [(name, 1, 'ok') for name in parts])
+        nzbget.wait_for(lambda: nzbget.call('history'), 'It is not finished', 60)
+    finally:
+        for name in parts:
+            del CONTENTS[name]
+    entry = nzbget.call('history')[0]
+    assert entry['Status'] == 'SUCCESS/UNPACK'
+    for name, content in data.items():
+        with open(os.path.join(entry['DestDir'], name), 'rb') as file:
+            assert file.read() == content
