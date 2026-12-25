@@ -71,8 +71,9 @@ def test_archive(nzbget, address, file, queue, failed):
     assert added or history
 
 
-def test_duplicate_from_feed(start_nzbget, address):
+def test_duplicate_from_feed(start_nzbget, news, address):
     """It is skipped without an entry in the history."""
+    news.released.clear()  # so that the first one stays in the queue
     nzbget = start_nzbget('feed', 'Feed1.Name=feed', f'Feed1.URL={address}/feed', 'Feed1.Interval=60', 'Feed1.Backlog=no', 'UrlForce=yes')
     nzbget.wait_for(lambda: any('Skipping duplicate' in entry['Text'] for entry in nzbget.call('log', 0, 1000)), 'No duplicate')
     queue, history = entries(nzbget)
