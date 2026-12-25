@@ -38,6 +38,13 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Buttons stay visible](#buttons-stay-visible) | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) |
 | 🟡 | Volume of today and what is left of the daily quota, part of the [strip](#strip-with-live-graph) | [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) |
 | 🟡 | [Two downloads never get the same number](#numbers-used-by-two-threads) | [#1163](https://github.com/nzbgetcom/nzbget/pull/1163) |
+| 🟡 | [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | [#1165](https://github.com/nzbgetcom/nzbget/pull/1165) |
+| 🟡 | [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | [#1166](https://github.com/nzbgetcom/nzbget/pull/1166) |
+| 🟡 | [Repair without the main par2 file](#repair-without-the-main-par2-file) | [#1167](https://github.com/nzbgetcom/nzbget/pull/1167) |
+| 🟡 | [Repair looks into all files](#repair-looks-into-all-files) | [#1168](https://github.com/nzbgetcom/nzbget/pull/1168) |
+| 🟡 | [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | [#1169](https://github.com/nzbgetcom/nzbget/pull/1169) |
+| 🟡 | [Split files on a full disk](#split-files-on-a-full-disk) | [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) |
+| 🟡 | [Copying to a full disk](#copying-to-a-full-disk) | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) |
 
 ## Breaking changes compared to upstream
 
@@ -83,6 +90,13 @@ First the changes for issues that upstream has asked for, then other fixes, then
 |---|---|---|---|---|---|---|
 | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | 🟡 [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) | Fix, [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
 | [Buttons stay visible](#buttons-stay-visible) | 🟡 [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) | Feature, [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
+| [Split files on a full disk](#split-files-on-a-full-disk) | 🟡 [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) | Fix | +51&nbsp;−15 | 0 | [#146](https://github.com/isarrider/nzbget/pull/146) | – |
+| [Repair looks into all files](#repair-looks-into-all-files) | 🟡 [#1168](https://github.com/nzbgetcom/nzbget/pull/1168) | Fix | +21&nbsp;−2 | +4&nbsp;KB | [#138](https://github.com/isarrider/nzbget/pull/138) | – |
+| [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | 🟡 [#1169](https://github.com/nzbgetcom/nzbget/pull/1169) | Fix | +111 | 0 | [#136](https://github.com/isarrider/nzbget/pull/136) | – |
+| [Repair without the main par2 file](#repair-without-the-main-par2-file) | 🟡 [#1167](https://github.com/nzbgetcom/nzbget/pull/1167) | Fix | +75&nbsp;−3 | 0 | [#140](https://github.com/isarrider/nzbget/pull/140) | – |
+| [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | 🟡 [#1166](https://github.com/nzbgetcom/nzbget/pull/1166) | Fix | +29&nbsp;−15 | 0 | [#131](https://github.com/isarrider/nzbget/pull/131) | – |
+| [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | 🟡 [#1165](https://github.com/nzbgetcom/nzbget/pull/1165) | Fix | +76&nbsp;−67 | 0 | [#139](https://github.com/isarrider/nzbget/pull/139) | – |
+| [Copying to a full disk](#copying-to-a-full-disk) | 🟡 [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) | Fix | +61&nbsp;−5 | 0 | [#147](https://github.com/isarrider/nzbget/pull/147) | – |
 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | Fix | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | – |
 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | Fix | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | Fix | +79&nbsp;−6 | 0 | [#11](https://github.com/isarrider/nzbget/pull/11) | [⚠️](#breaking-changes-compared-to-upstream) |
@@ -107,11 +121,10 @@ First the changes for issues that upstream has asked for, then other fixes, then
 
 | | Change | What is needed for upstream | Lines | Size | Fork | Breaking |
 |---|---|---|---|---|---|---|
-| 🟢 | [Repair looks into all files](#repair-looks-into-all-files) | A missing `&`, two lines. The branch is ready: `bugfix/par-scan-other-files`. The same bug there since 26.0 | +21&nbsp;−2 | +4&nbsp;KB | [#138](https://github.com/isarrider/nzbget/pull/138) | – |
-| 🟢 | [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | The branch is ready: `bugfix/unfinished-par-files`. The same bug there | +111 | 0 | [#136](https://github.com/isarrider/nzbget/pull/136) | – |
-| 🟢 | [Repair without the main par2 file](#repair-without-the-main-par2-file) | The branch is ready: `bugfix/missing-main-par`. The same bug there | +75&nbsp;−3 | 0 | [#140](https://github.com/isarrider/nzbget/pull/140) | – |
-| 🟢 | [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | The branch is ready: `bugfix/post-delete-crash`. The same crash there | +29&nbsp;−15 | 0 | [#131](https://github.com/isarrider/nzbget/pull/131) | – |
-| 🟢 | [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | The branch is ready: `bugfix/rar-header-decryption`. The same bug there, its tests are switched off | +76&nbsp;−67 | 0 | [#139](https://github.com/isarrider/nzbget/pull/139) | – |
+| 🟢 | [Settings on a full disk](#settings-on-a-full-disk) | The branch is ready: `bugfix/save-config-safely`. The same bug there | +159&nbsp;−19 | +8&nbsp;KB | [#148](https://github.com/isarrider/nzbget/pull/148) | – |
+| 🟢 | [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | The branch is ready: `bugfix/merge-unpacked-folders`. The same bug there | +89&nbsp;−18 | 0 | [#150](https://github.com/isarrider/nzbget/pull/150) | – |
+| 🟢 | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | The branch is ready: `bugfix/url-write-errors`. The same bug there | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
+| 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | The branch for the unit test is ready: `bugfix/random-test-failure` | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | 🟢 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Nothing, the branch is ready. It goes to the library [par2cmdline-turbo](https://github.com/nzbgetcom/par2cmdline-turbo). Solves [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
@@ -376,6 +389,45 @@ Archives with encrypted file names in files with random names:
 - **Upstream:** Not unpacked even with the right password (`renamed archive files`), because the headers are not decrypted with OpenSSL 3. The tests for it are commented out
 - **This fork:** Works with RAR 3 and RAR 5
 - **Lines, code only:** +5 −3
+
+### Split files on a full disk
+
+Downloads that are split into `movie.mkv.001`, `movie.mkv.002` and so on, which NZBGet joins:
+
+- **Upstream:** If the disk gets full, the joined file is cut off, the download is successful, and the complete parts are deleted. Two split files in one download are never joined
+- **This fork:** `WARNING/SPACE`, and all parts stay. Each split file is joined on its own
+- **Lines, code only:** +29 −15
+
+### Copying to a full disk
+
+- **Upstream:** Copying counts as successful even if nothing was written. Moving a finished download to a full disk leaves half a file with the right name
+- **This fork:** Both are noticed, the half file is removed, and the original stays
+- **Lines, code only:** +28 −5
+
+### Settings on a full disk
+
+- **Upstream:** `nzbget.conf` is overwritten without a check. If the disk is full, the options at the end are lost, and the answer is still "saved"
+- **This fork:** Writes a complete copy first (`nzbget.conf.new`, deleted afterwards). If that does not work, the old settings stay, and the page says so
+- **Lines, code only:** +84 −19
+
+### Unpacking again with existing folders
+
+"Post-process again" for archives that stay after unpacking (`UnpackCleanupDisk=no`):
+
+- **Upstream:** Always fails if the archive has a folder, and leaves a second copy in `_unpack`
+- **This fork:** Puts the folders together. Files that are not from the archive stay. The permissions of the target of a link are not changed
+- **Lines, code only:** +51 −18
+
+### NZB file by URL on a full disk
+
+- **Upstream:** An empty or cut-off file counts as loaded, then comes `Error parsing nzb-file`
+- **This fork:** Says that there is no space left
+- **Lines, code only:** +23 −4
+
+### Tests do not fail at random
+
+- **Upstream:** The unit test `UnreachableDesiredServerFailsItsArticles` fails sometimes on a busy computer, and the built-in test news server can crash when it ends (`-q`)
+- **This fork:** Both are fixed. Nothing changes for downloads
 
 ### Damaged files are checked in seconds
 
