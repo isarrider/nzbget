@@ -780,7 +780,7 @@ private:
 	EPostRenameStatus m_rarRenameStatus = rsNone;
 	EParStatus m_parStatus = psNone;
 	EDirectUnpackStatus m_directUnpackStatus = nsNone;
-	EPostUnpackStatus m_unpackStatus = usNone;
+	std::atomic<EPostUnpackStatus> m_unpackStatus{usNone}; // set by the post-processing, read by the API at the same time
 	ECleanupStatus m_cleanupStatus = csNone;
 	EMoveStatus m_moveStatus = msNone;
 	PostUnpackRenamingStatus m_postUnpackRenamingStatus = PostUnpackRenamingStatus::None;
@@ -822,7 +822,7 @@ private:
 	int m_postTotalSec = 0;
 	int m_parSec = 0;
 	int m_repairSec = 0;
-	int m_unpackSec = 0;
+	std::atomic<int> m_unpackSec{0};
 	bool m_reprocess = false;
 	bool m_changed = false;
 	time_t m_queueScriptTime = 0;
@@ -928,7 +928,7 @@ private:
 	bool m_passListTried = false;
 	int m_lastUnpackStatus = 0;
 	bool m_needParCheck = false;
-	EStage m_stage = ptQueued;
+	std::atomic<EStage> m_stage{ptQueued};
 	CString m_progressLabel = "";
 	int m_fileProgress = 0;
 	std::atomic<int> m_stageProgress{0};

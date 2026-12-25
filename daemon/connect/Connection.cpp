@@ -221,7 +221,7 @@ bool Connection::Bind()
 		}
 		unlink(m_host.c_str());
 
-		if (bind(m_socket, (struct sockaddr *)&addr, sizeof(addr)) == -1)
+		if (::bind(m_socket, (struct sockaddr *)&addr, sizeof(addr)) == -1)
 		{
 			// Connection failed
 			closesocket(m_socket);
@@ -264,7 +264,7 @@ bool Connection::Bind()
 			{
 				int opt = 1;
 				setsockopt(m_socket, SOL_SOCKET, SO_REUSEADDR, (char*)&opt, sizeof(opt));
-				res = bind(m_socket, addr->ai_addr, addr->ai_addrlen);
+				res = ::bind(m_socket, addr->ai_addr, addr->ai_addrlen);
 				if (res != -1)
 				{
 					// Connection established
@@ -307,7 +307,7 @@ bool Connection::Bind()
 		int opt = 1;
 		setsockopt(m_socket, SOL_SOCKET, SO_REUSEADDR, (char*)&opt, sizeof(opt));
 
-		int res = bind(m_socket, (struct sockaddr *) &sSocketAddress, sizeof(sSocketAddress));
+		int res = ::bind(m_socket, (struct sockaddr *) &sSocketAddress, sizeof(sSocketAddress));
 		if (res == -1)
 		{
 			// Connection failed
