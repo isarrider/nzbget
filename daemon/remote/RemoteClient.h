@@ -71,7 +71,7 @@ private:
 	bool InitConnection();
 	void InitMessageBase(SNzbRequestBase* messageBase, int request, int size);
 	bool ReceiveBoolResponse();
-	void printf(const char* msg, ...);
+	void printf(const char* msg, ...) PRINTF_SYNTAX(2);
 	void perror(const char* msg);
 };
 

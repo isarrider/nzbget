@@ -52,6 +52,13 @@
 #include "Xml.h"
 #include "nzbget.h"
 
+// The compiler compares the values with the text templates of the answers. This needs templates that it can see: a
+// template that is chosen in a variable would not be checked, so this is an error here. Declare them "const char* const".
+#ifdef __GNUC__
+#pragma GCC diagnostic error "-Wformat"
+#pragma GCC diagnostic error "-Wformat-nonliteral"
+#endif
+
 namespace
 {
 	// Pauses downloads for the duration of the disk test and restores the previous state.
@@ -1152,13 +1159,13 @@ void XmlCommand::AppendCondResponse(const char* part, bool cond)
 
 void XmlCommand::BuildErrorResponse(int errCode, const char* errText, ...)
 {
-	const char* XML_RESPONSE_ERROR_BODY =
+	const char* const XML_RESPONSE_ERROR_BODY =
 		"<struct>\n"
 		"<member><name>faultCode</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>faultString</name><value><string>%s</string></value></member>\n"
 		"</struct>\n";
 
-	const char* JSON_RESPONSE_ERROR_BODY =
+	const char* const JSON_RESPONSE_ERROR_BODY =
 		"{\n"
 		"\"name\" : \"JSONRPCError\",\n"
 		"\"code\" : %i,\n"
@@ -1183,8 +1190,8 @@ void XmlCommand::BuildErrorResponse(int errCode, const char* errText, ...)
 
 void XmlCommand::BuildBoolResponse(bool ok)
 {
-	const char* XML_RESPONSE_BOOL_BODY = "<boolean>%s</boolean>";
-	const char* JSON_RESPONSE_BOOL_BODY = "%s";
+	const char* const XML_RESPONSE_BOOL_BODY = "<boolean>%s</boolean>";
+	const char* const JSON_RESPONSE_BOOL_BODY = "%s";
 
 	BString<1024> content(IsJson() ? JSON_RESPONSE_BOOL_BODY : XML_RESPONSE_BOOL_BODY,
 		BoolToStr(ok));
@@ -1194,8 +1201,8 @@ void XmlCommand::BuildBoolResponse(bool ok)
 
 void XmlCommand::BuildIntResponse(int value)
 {
-	const char* XML_RESPONSE_INT_BODY = "<i4>%i</i4>";
-	const char* JSON_RESPONSE_INT_BODY = "%i";
+	const char* const XML_RESPONSE_INT_BODY = "<i4>%i</i4>";
+	const char* const JSON_RESPONSE_INT_BODY = "%i";
 
 	BString<1024> content(IsJson() ? JSON_RESPONSE_INT_BODY : XML_RESPONSE_INT_BODY, value);
 
@@ -1516,8 +1523,8 @@ void ReloadXmlCommand::Execute()
 
 void VersionXmlCommand::Execute()
 {
-	const char* XML_RESPONSE_STRING_BODY = "<string>%s</string>";
-	const char* JSON_RESPONSE_STRING_BODY = "\"%s\"";
+	const char* const XML_RESPONSE_STRING_BODY = "<string>%s</string>";
+	const char* const JSON_RESPONSE_STRING_BODY = "\"%s\"";
 
 	BString<1024> content(IsJson() ? JSON_RESPONSE_STRING_BODY : XML_RESPONSE_STRING_BODY, Util::VersionRevision());
 
@@ -1545,7 +1552,7 @@ void SetDownloadRateXmlCommand::Execute()
 
 void StatusXmlCommand::Execute()
 {
-	const char* XML_STATUS_START =
+	const char* const XML_STATUS_START =
 		"<struct>\n"
 		"<member><name>RemainingSizeLo</name><value><i4>%u</i4></value></member>\n"
 		"<member><name>RemainingSizeHi</name><value><i4>%u</i4></value></member>\n"
@@ -1607,11 +1614,11 @@ void StatusXmlCommand::Execute()
 		"<member><name>ChangedServers</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>NewsServers</name><value><array><data>\n";
 
-	const char* XML_STATUS_END =
+	const char* const XML_STATUS_END =
 		"</data></array></value></member>\n"
 		"</struct>\n";
 
-	const char* JSON_STATUS_START =
+	const char* const JSON_STATUS_START =
 		"{\n"
 		"\"RemainingSizeLo\" : %u,\n"
 		"\"RemainingSizeHi\" : %u,\n"
@@ -1673,18 +1680,18 @@ void StatusXmlCommand::Execute()
 		"\"ChangedServers\" : %i,\n"
 		"\"NewsServers\" : [\n";
 
-	const char* JSON_STATUS_END =
+	const char* const JSON_STATUS_END =
 		"]\n"
 		"}";
 
-	const char* XML_NEWSSERVER_ITEM =
+	const char* const XML_NEWSSERVER_ITEM =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Active</name><value><boolean>%s</boolean></value></member>\n"
 		"<member><name>QuotaReached</name><value><boolean>%s</boolean></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_NEWSSERVER_ITEM =
+	const char* const JSON_NEWSSERVER_ITEM =
 		"{\n"
 		"\"ID\" : %i,\n"
 		"\"Active\" : %s,\n"
@@ -1917,7 +1924,7 @@ void LogXmlCommand::Execute()
 		}
 	}
 
-	const char* XML_LOG_ITEM =
+	const char* const XML_LOG_ITEM =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Kind</name><value><string>%s</string></value></member>\n"
@@ -1925,7 +1932,7 @@ void LogXmlCommand::Execute()
 		"<member><name>Text</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_LOG_ITEM =
+	const char* const JSON_LOG_ITEM =
 		"{\n"
 		"\"ID\" : %i,\n"
 		"\"Kind\" : \"%s\",\n"
@@ -1982,7 +1989,7 @@ void ListFilesXmlCommand::Execute()
 
 	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
 
-	const char* XML_LIST_ITEM =
+	const char* const XML_LIST_ITEM =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>FileSizeLo</name><value><i4>%u</i4></value></member>\n"
@@ -2005,7 +2012,7 @@ void ListFilesXmlCommand::Execute()
 		"<member><name>Progress</name><value><i4>%u</i4></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_LIST_ITEM =
+	const char* const JSON_LIST_ITEM =
 		"{\n"
 		"\"ID\" : %i,\n"
 		"\"FileSizeLo\" : %u,\n"
@@ -2073,13 +2080,13 @@ void FilePartsXmlCommand::Execute()
 		return;
 	}
 
-	const char* XML_ITEM =
+	const char* const XML_ITEM =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Parts</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_ITEM =
+	const char* const JSON_ITEM =
 		"{\n"
 		"\"ID\" : %i,\n"
 		"\"Parts\" : \"%s\"\n"
@@ -2138,7 +2145,7 @@ void RepairInfoXmlCommand::Execute()
 	// Rounded up: a ParBuffer with this value has to be enough.
 	const auto toMB = [](int64 bytes) { return static_cast<int>((bytes + 1024 * 1024 - 1) / (1024 * 1024)); };
 
-	const char* XML_START =
+	const char* const XML_START =
 		"<struct>\n"
 		"<member><name>Checked</name><value><boolean>%s</boolean></value></member>\n"
 		"<member><name>Repaired</name><value><boolean>%s</boolean></value></member>\n"
@@ -2160,7 +2167,7 @@ void RepairInfoXmlCommand::Execute()
 		"<member><name>ClockMs</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>ProcessMemoryMB</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>DamagedFiles</name><value><array><data>\n";
-	const char* JSON_START =
+	const char* const JSON_START =
 		"{\n"
 		"\"Checked\" : %s,\n"
 		"\"Repaired\" : %s,\n"
@@ -2182,14 +2189,14 @@ void RepairInfoXmlCommand::Execute()
 		"\"ClockMs\" : %i,\n"
 		"\"ProcessMemoryMB\" : %i,\n"
 		"\"DamagedFiles\" : [\n";
-	const char* XML_FILE =
+	const char* const XML_FILE =
 		"<value><struct>\n"
 		"<member><name>Filename</name><value><string>%s</string></value></member>\n"
 		"<member><name>Blocks</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>MissingBlocks</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>States</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
-	const char* JSON_FILE =
+	const char* const JSON_FILE =
 		"{\n"
 		"\"Filename\" : \"%s\",\n"
 		"\"Blocks\" : %i,\n"
@@ -2224,14 +2231,14 @@ void CompletedFilesXmlCommand::Execute()
 		return;
 	}
 
-	const char* XML_ITEM =
+	const char* const XML_ITEM =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Filename</name><value><string>%s</string></value></member>\n"
 		"<member><name>Status</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_ITEM =
+	const char* const JSON_ITEM =
 		"{\n"
 		"\"ID\" : %i,\n"
 		"\"Filename\" : \"%s\",\n"
@@ -2260,7 +2267,7 @@ void CompletedFilesXmlCommand::Execute()
 
 void NzbInfoXmlCommand::AppendNzbInfoFields(NzbInfo* nzbInfo)
 {
-	const char* XML_NZB_ITEM_START =
+	const char* const XML_NZB_ITEM_START =
 		"<member><name>NZBID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>NZBName</name><value><string>%s</string></value></member>\n"
 		"<member><name>NZBNicename</name><value><string>%s</string></value></member>\n"	// deprecated, use "NZBName" instead
@@ -2305,18 +2312,18 @@ void NzbInfoXmlCommand::AppendNzbInfoFields(NzbInfo* nzbInfo)
 		"<member><name>ExtraParBlocks</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Parameters</name><value><array><data>\n";
 
-	const char* XML_NZB_ITEM_SCRIPT_START =
+	const char* const XML_NZB_ITEM_SCRIPT_START =
 		"</data></array></value></member>\n"
 		"<member><name>ScriptStatuses</name><value><array><data>\n";
 
-	const char* XML_NZB_ITEM_STATS_START =
+	const char* const XML_NZB_ITEM_STATS_START =
 		"</data></array></value></member>\n"
 		"<member><name>ServerStats</name><value><array><data>\n";
 
-	const char* XML_NZB_ITEM_END =
+	const char* const XML_NZB_ITEM_END =
 		"</data></array></value></member>\n";
 
-	const char* JSON_NZB_ITEM_START =
+	const char* const JSON_NZB_ITEM_START =
 		"\"NZBID\" : %i,\n"
 		"\"NZBName\" : \"%s\",\n"
 		"\"NZBNicename\" : \"%s\",\n"		// deprecated, use NZBName instead
@@ -2361,49 +2368,49 @@ void NzbInfoXmlCommand::AppendNzbInfoFields(NzbInfo* nzbInfo)
 		"\"ExtraParBlocks\" : %i,\n"
 		"\"Parameters\" : [\n";
 
-	const char* JSON_NZB_ITEM_SCRIPT_START =
+	const char* const JSON_NZB_ITEM_SCRIPT_START =
 		"],\n"
 		"\"ScriptStatuses\" : [\n";
 
-	const char* JSON_NZB_ITEM_STATS_START =
+	const char* const JSON_NZB_ITEM_STATS_START =
 		"],\n"
 		"\"ServerStats\" : [\n";
 
-	const char* JSON_NZB_ITEM_END =
+	const char* const JSON_NZB_ITEM_END =
 		"]\n";
 
-	const char* XML_PARAMETER_ITEM =
+	const char* const XML_PARAMETER_ITEM =
 		"<value><struct>\n"
 		"<member><name>Name</name><value><string>%s</string></value></member>\n"
 		"<member><name>Value</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_PARAMETER_ITEM =
+	const char* const JSON_PARAMETER_ITEM =
 		"{\n"
 		"\"Name\" : \"%s\",\n"
 		"\"Value\" : \"%s\"\n"
 		"}";
 
-	const char* XML_SCRIPT_ITEM =
+	const char* const XML_SCRIPT_ITEM =
 		"<value><struct>\n"
 		"<member><name>Name</name><value><string>%s</string></value></member>\n"
 		"<member><name>Status</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_SCRIPT_ITEM =
+	const char* const JSON_SCRIPT_ITEM =
 		"{\n"
 		"\"Name\" : \"%s\",\n"
 		"\"Status\" : \"%s\"\n"
 		"}";
 
-	const char* XML_STAT_ITEM =
+	const char* const XML_STAT_ITEM =
 		"<value><struct>\n"
 		"<member><name>ServerID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>SuccessArticles</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>FailedArticles</name><value><i4>%i</i4></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_STAT_ITEM =
+	const char* const JSON_STAT_ITEM =
 		"{\n"
 		"\"ServerID\" : %i,\n"
 		"\"SuccessArticles\" : %i,\n"
@@ -2489,42 +2496,42 @@ void NzbInfoXmlCommand::AppendNzbInfoFields(NzbInfo* nzbInfo)
 
 void NzbInfoXmlCommand::AppendPostInfoFields(PostInfo* postInfo, int logEntries, bool postQueue)
 {
-	const char* XML_GROUPQUEUE_ITEM_START =
+	const char* const XML_GROUPQUEUE_ITEM_START =
 		"<member><name>PostInfoText</name><value><string>%s</string></value></member>\n"
 		"<member><name>PostStageProgress</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>PostStageTimeSec</name><value><i4>%i</i4></value></member>\n";
 		// PostTotalTimeSec is printed by method "AppendNZBInfoFields"
 
-	const char* XML_POSTQUEUE_ITEM_START =
+	const char* const XML_POSTQUEUE_ITEM_START =
 		"<member><name>ProgressLabel</name><value><string>%s</string></value></member>\n"
 		"<member><name>StageProgress</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>StageTimeSec</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>TotalTimeSec</name><value><i4>%i</i4></value></member>\n";
 
-	const char* XML_LOG_START =
+	const char* const XML_LOG_START =
 		"<member><name>Log</name><value><array><data>\n";
 
-	const char* XML_POSTQUEUE_ITEM_END =
+	const char* const XML_POSTQUEUE_ITEM_END =
 		"</data></array></value></member>\n";
 
-	const char* JSON_GROUPQUEUE_ITEM_START =
+	const char* const JSON_GROUPQUEUE_ITEM_START =
 		"\"PostInfoText\" : \"%s\",\n"
 		"\"PostStageProgress\" : %i,\n"
 		"\"PostStageTimeSec\" : %i,\n";
 
-	const char* JSON_POSTQUEUE_ITEM_START =
+	const char* const JSON_POSTQUEUE_ITEM_START =
 		"\"ProgressLabel\" : \"%s\",\n"
 		"\"StageProgress\" : %i,\n"
 		"\"StageTimeSec\" : %i,\n"
 		"\"TotalTimeSec\" : %i,\n";
 
-	const char* JSON_LOG_START =
+	const char* const JSON_LOG_START =
 		"\"Log\" : [\n";
 
-	const char* JSON_POSTQUEUE_ITEM_END =
+	const char* const JSON_POSTQUEUE_ITEM_END =
 		"]\n";
 
-	const char* XML_LOG_ITEM =
+	const char* const XML_LOG_ITEM =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Kind</name><value><string>%s</string></value></member>\n"
@@ -2532,7 +2539,7 @@ void NzbInfoXmlCommand::AppendPostInfoFields(PostInfo* postInfo, int logEntries,
 		"<member><name>Text</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_LOG_ITEM =
+	const char* const JSON_LOG_ITEM =
 		"{\n"
 		"\"ID\" : %i,\n"
 		"\"Kind\" : \"%s\",\n"
@@ -2542,21 +2549,20 @@ void NzbInfoXmlCommand::AppendPostInfoFields(PostInfo* postInfo, int logEntries,
 
 	const char* messageType[] = { "INFO", "WARNING", "ERROR", "DEBUG", "DETAIL"};
 
-	const char* itemStart = postQueue ? IsJson() ? JSON_POSTQUEUE_ITEM_START : XML_POSTQUEUE_ITEM_START :
-		IsJson() ? JSON_GROUPQUEUE_ITEM_START : XML_GROUPQUEUE_ITEM_START;
+	const time_t curTime = Util::CurrentTime();
+	const auto secondsSince = [curTime](time_t start) { return static_cast<int>(start ? curTime - start : 0); };
+	const CString label = postInfo ? EncodeStr(postInfo->GetProgressLabel()) : CString("NONE");
+	const int progress = postInfo ? postInfo->GetStageProgress() : 0;
+	const int stageSec = postInfo ? secondsSince(postInfo->GetStageTime()) : 0;
 
-	if (postInfo)
+	if (postQueue)
 	{
-		time_t curTime = Util::CurrentTime();
-
-		AppendFmtResponse(itemStart, *EncodeStr(postInfo->GetProgressLabel()),
-			postInfo->GetStageProgress(),
-			(int)(postInfo->GetStageTime() ? curTime - postInfo->GetStageTime() : 0),
-			(int)(postInfo->GetStartTime() ? curTime - postInfo->GetStartTime() : 0));
+		AppendFmtResponse(IsJson() ? JSON_POSTQUEUE_ITEM_START : XML_POSTQUEUE_ITEM_START, *label, progress, stageSec,
+			postInfo ? secondsSince(postInfo->GetStartTime()) : 0);
 	}
 	else
 	{
-		AppendFmtResponse(itemStart, "NONE", 0, 0, 0);
+		AppendFmtResponse(IsJson() ? JSON_GROUPQUEUE_ITEM_START : XML_GROUPQUEUE_ITEM_START, *label, progress, stageSec);
 	}
 
 	AppendResponse(IsJson() ? JSON_LOG_START : XML_LOG_START);
@@ -2609,7 +2615,7 @@ void ListGroupsXmlCommand::Execute()
 
 	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
 
-	const char* XML_LIST_ITEM_START =
+	const char* const XML_LIST_ITEM_START =
 		"<value><struct>\n"
 		"<member><name>FirstID</name><value><i4>%i</i4></value></member>\n"				// deprecated, use "NZBID" instead
 		"<member><name>LastID</name><value><i4>%i</i4></value></member>\n"				// deprecated, use "NZBID" instead
@@ -2626,10 +2632,10 @@ void ListGroupsXmlCommand::Execute()
 		"<member><name>ActiveDownloads</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Status</name><value><string>%s</string></value></member>\n";
 
-	const char* XML_LIST_ITEM_END =
+	const char* const XML_LIST_ITEM_END =
 		"</struct></value>\n";
 
-	const char* JSON_LIST_ITEM_START =
+	const char* const JSON_LIST_ITEM_START =
 		"{\n"
 		"\"FirstID\" : %i,\n"					// deprecated, use "NZBID" instead
 		"\"LastID\" : %i,\n"					// deprecated, use "NZBID" instead
@@ -2646,7 +2652,7 @@ void ListGroupsXmlCommand::Execute()
 		"\"ActiveDownloads\" : %i,\n"
 		"\"Status\" : \"%s\",\n";
 
-	const char* JSON_LIST_ITEM_END =
+	const char* const JSON_LIST_ITEM_END =
 		"}";
 
 	int index = 0;
@@ -3008,7 +3014,7 @@ void PostQueueXmlCommand::Execute()
 
 	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
 
-	const char* XML_POSTQUEUE_ITEM_START =
+	const char* const XML_POSTQUEUE_ITEM_START =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>InfoName</name><value><string>%s</string></value></member>\n"
@@ -3016,10 +3022,10 @@ void PostQueueXmlCommand::Execute()
 		"<member><name>Stage</name><value><string>%s</string></value></member>\n"
 		"<member><name>FileProgress</name><value><i4>%i</i4></value></member>\n";
 
-	const char* XML_POSTQUEUE_ITEM_END =
+	const char* const XML_POSTQUEUE_ITEM_END =
 		"</struct></value>\n";
 
-	const char* JSON_POSTQUEUE_ITEM_START =
+	const char* const JSON_POSTQUEUE_ITEM_START =
 		"{\n"
 		"\"ID\" : %i,\n"
 		"\"InfoName\" : \"%s\",\n"
@@ -3027,7 +3033,7 @@ void PostQueueXmlCommand::Execute()
 		"\"Stage\" : \"%s\",\n"
 		"\"FileProgress\" : %i,\n";
 
-	const char* JSON_POSTQUEUE_ITEM_END =
+	const char* const JSON_POSTQUEUE_ITEM_END =
 		"}";
 
 	const char* postStageName[] = { "QUEUED", "LOADING_PARS", "VERIFYING_SOURCES", "REPAIRING",
@@ -3126,7 +3132,7 @@ void HistoryXmlCommand::Execute()
 {
 	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
 
-	const char* XML_HISTORY_ITEM_START =
+	const char* const XML_HISTORY_ITEM_START =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"					// Deprecated, use "NZBID" instead
 		"<member><name>Name</name><value><string>%s</string></value></member>\n"
@@ -3136,7 +3142,7 @@ void HistoryXmlCommand::Execute()
 		"<member><name>Status</name><value><string>%s</string></value></member>\n"
 		"<member><name>Log</name><value><array><data></data></array></value></member>\n";	// Deprected, always empty
 
-	const char* JSON_HISTORY_ITEM_START =
+	const char* const JSON_HISTORY_ITEM_START =
 		"{\n"
 		"\"ID\" : %i,\n"								// Deprecated, use "NZBID" instead
 		"\"Name\" : \"%s\",\n"
@@ -3146,13 +3152,13 @@ void HistoryXmlCommand::Execute()
 		"\"Status\" : \"%s\",\n"
 		"\"Log\" : [],\n";								// Deprected, always empty
 
-	const char* XML_HISTORY_ITEM_END =
+	const char* const XML_HISTORY_ITEM_END =
 		"</struct></value>";
 
-	const char* JSON_HISTORY_ITEM_END =
+	const char* const JSON_HISTORY_ITEM_END =
 		"}";
 
-	const char* XML_HISTORY_DUP_ITEM =
+	const char* const XML_HISTORY_DUP_ITEM =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"				// Deprecated, use "NZBID" instead
 		"<member><name>NZBID</name><value><i4>%i</i4></value></member>\n"
@@ -3168,7 +3174,7 @@ void HistoryXmlCommand::Execute()
 		"<member><name>DupStatus</name><value><string>%s</string></value></member>\n"
 		"<member><name>Status</name><value><string>%s</string></value></member>\n";
 
-	const char* JSON_HISTORY_DUP_ITEM =
+	const char* const JSON_HISTORY_DUP_ITEM =
 		"{\n"
 		"\"ID\" : %i,\n"							// Deprecated, use "NZBID" instead
 		"\"NZBID\" : %i,\n"
@@ -3267,7 +3273,7 @@ void UrlQueueXmlCommand::Execute()
 {
 	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
 
-	const char* XML_URLQUEUE_ITEM =
+	const char* const XML_URLQUEUE_ITEM =
 		"<value><struct>\n"
 		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>NZBFilename</name><value><string>%s</string></value></member>\n"
@@ -3277,7 +3283,7 @@ void UrlQueueXmlCommand::Execute()
 		"<member><name>Priority</name><value><i4>%i</i4></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_URLQUEUE_ITEM =
+	const char* const JSON_URLQUEUE_ITEM =
 		"{\n"
 		"\"ID\" : %i,\n"
 		"\"NZBFilename\" : \"%s\",\n"
@@ -3307,13 +3313,13 @@ void UrlQueueXmlCommand::Execute()
 // struct[] config()
 void ConfigXmlCommand::Execute()
 {
-	const char* XML_CONFIG_ITEM =
+	const char* const XML_CONFIG_ITEM =
 		"<value><struct>\n"
 		"<member><name>Name</name><value><string>%s</string></value></member>\n"
 		"<member><name>Value</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_CONFIG_ITEM =
+	const char* const JSON_CONFIG_ITEM =
 		"{\n"
 		"\"Name\" : \"%s\",\n"
 		"\"Value\" : \"%s\"\n"
@@ -3339,13 +3345,13 @@ void ConfigXmlCommand::Execute()
 // struct[] loadconfig()
 void LoadConfigXmlCommand::Execute()
 {
-	const char* XML_CONFIG_ITEM =
+	const char* const XML_CONFIG_ITEM =
 		"<value><struct>\n"
 		"<member><name>Name</name><value><string>%s</string></value></member>\n"
 		"<member><name>Value</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_CONFIG_ITEM =
+	const char* const JSON_CONFIG_ITEM =
 		"{\n"
 		"\"Name\" : \"%s\",\n"
 		"\"Value\" : \"%s\"\n"
@@ -3574,12 +3580,12 @@ void SaveConfigXmlCommand::Execute()
 // parameter "loadFromDisk" is optional (new in v14)
 void ConfigTemplatesXmlCommand::Execute()
 {
-	const char* XML_CONFIG_ITEM =
+	const char* const XML_CONFIG_ITEM =
 		"<value><struct>\n"
 		"<member><name>Template</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_CONFIG_ITEM =
+	const char* const JSON_CONFIG_ITEM =
 		"{\n"
 		"\"Template\" : \"%s\"\n"
 		"}";
@@ -3715,7 +3721,7 @@ void ViewFeedXmlCommand::Execute()
 		return;
 	}
 
-	const char* XML_FEED_ITEM =
+	const char* const XML_FEED_ITEM =
 		"<value><struct>\n"
 		"<member><name>Title</name><value><string>%s</string></value></member>\n"
 		"<member><name>Filename</name><value><string>%s</string></value></member>\n"
@@ -3736,7 +3742,7 @@ void ViewFeedXmlCommand::Execute()
 		"<member><name>Status</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
 
-	const char* JSON_FEED_ITEM =
+	const char* const JSON_FEED_ITEM =
 		"{\n"
 		"\"Title\" : \"%s\",\n"
 		"\"Filename\" : \"%s\",\n"
@@ -3964,7 +3970,7 @@ GuardedMessageList LogUpdateXmlCommand::GuardMessages()
 // struct[] servervolumes(bool BytesPerSeconds, bool BytesPerMinutes, bool BytesPerHours, bool BytesPerDays, bool ArticlesPerDays)
 void ServerVolumesXmlCommand::Execute()
 {
-	const char* XML_VOLUME_ITEM_START =
+	const char* const XML_VOLUME_ITEM_START =
 	"<value><struct>\n"
 	"<member><name>ServerID</name><value><i4>%i</i4></value></member>\n"
 	"<member><name>DataTime</name><value><i4>%i</i4></value></member>\n"
@@ -3982,29 +3988,29 @@ void ServerVolumesXmlCommand::Execute()
 	"<member><name>HourSlot</name><value><i4>%i</i4></value></member>\n"
 	"<member><name>DaySlot</name><value><i4>%i</i4></value></member>\n";
 
-	const char* XML_ARRAY_START =
+	const char* const XML_ARRAY_START =
 	"<member><name>%s</name><value><array><data>\n";
 
-	const char* XML_BYTES_ARRAY_ITEM =
+	const char* const XML_BYTES_ARRAY_ITEM =
 	"<value><struct>\n"
 	"<member><name>SizeLo</name><value><i4>%u</i4></value></member>\n"
 	"<member><name>SizeHi</name><value><i4>%u</i4></value></member>\n"
 	"<member><name>SizeMB</name><value><i4>%i</i4></value></member>\n"
 	"</struct></value>\n";
 
-	const char* XML_ARTICLES_ARRAY_ITEM =
+	const char* const XML_ARTICLES_ARRAY_ITEM =
 	"<value><struct>\n"
 	"<member><name>Failed</name><value><i4>%u</i4></value></member>\n"
 	"<member><name>Success</name><value><i4>%u</i4></value></member>\n"
 	"</struct></value>\n";
 
-	const char* XML_ARRAY_END =
+	const char* const XML_ARRAY_END =
 	"</data></array></value></member>\n";
 
-	const char* XML_VOLUME_ITEM_END =
+	const char* const XML_VOLUME_ITEM_END =
 	"</struct></value>\n";
 
-	const char* JSON_VOLUME_ITEM_START =
+	const char* const JSON_VOLUME_ITEM_START =
 	"{\n"
 	"\"ServerID\" : %i,\n"
 	"\"DataTime\" : %i,\n"
@@ -4022,26 +4028,26 @@ void ServerVolumesXmlCommand::Execute()
 	"\"HourSlot\" : %i,\n"
 	"\"DaySlot\" : %i,\n";
 
-	const char* JSON_ARRAY_START =
+	const char* const JSON_ARRAY_START =
 	"\"%s\" : [\n";
 
-	const char* JSON_BYTES_ARRAY_ITEM =
+	const char* const JSON_BYTES_ARRAY_ITEM =
 	"{\n"
 	"\"SizeLo\" : %u,\n"
 	"\"SizeHi\" : %u,\n"
 	"\"SizeMB\" : %i\n"
 	"}";
 
-	const char* JSON_ARTICLES_ARRAY_ITEM =
+	const char* const JSON_ARTICLES_ARRAY_ITEM =
 	"{\n"\
 	"\"Failed\" : %u,\n"
 	"\"Success\" : %u\n"
 	"}";
 
-	const char* JSON_ARRAY_END =
+	const char* const JSON_ARRAY_END =
 	"]\n";
 
-	const char* JSON_VOLUME_ITEM_END =
+	const char* const JSON_VOLUME_ITEM_END =
 	"}\n";
 
 	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
@@ -4238,8 +4244,8 @@ GuardedMessageList LoadLogXmlCommand::GuardMessages()
 // string testserver(string host, int port, string username, string password, bool encryption, string cipher, int timeout, int certVerifLevel);
 void TestServerXmlCommand::Execute()
 {
-	const char* XML_RESPONSE_STR_BODY = "<string>%s</string>";
-	const char* JSON_RESPONSE_STR_BODY = "\"%s\"";
+	const char* const XML_RESPONSE_STR_BODY = "<string>%s</string>";
+	const char* const JSON_RESPONSE_STR_BODY = "\"%s\"";
 
 	TestServerXmlCommand::ServerParams params;
 	char* host;
@@ -4340,7 +4346,7 @@ void CertificatesXmlCommand::Execute()
 {
 	using network::CertMonitor;
 
-	const char* XML_START =
+	const char* const XML_START =
 		"<struct>\n"
 		"<member><name>Source</name><value><string>%s</string></value></member>\n"
 		"<member><name>File</name><value><string>%s</string></value></member>\n"
@@ -4351,7 +4357,7 @@ void CertificatesXmlCommand::Execute()
 		"<member><name>UnsafeServers</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>ChangedServers</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Connections</name><value><array><data>\n";
-	const char* JSON_START =
+	const char* const JSON_START =
 		"{\n"
 		"\"Source\" : \"%s\",\n"
 		"\"File\" : \"%s\",\n"
@@ -4363,7 +4369,7 @@ void CertificatesXmlCommand::Execute()
 		"\"ChangedServers\" : %i,\n"
 		"\"Connections\" : [\n";
 
-	const char* XML_CONNECTION =
+	const char* const XML_CONNECTION =
 		"<value><struct>\n"
 		"<member><name>Host</name><value><string>%s</string></value></member>\n"
 		"<member><name>Status</name><value><string>%s</string></value></member>\n"
@@ -4374,7 +4380,7 @@ void CertificatesXmlCommand::Execute()
 		"<member><name>Reason</name><value><string>%s</string></value></member>\n"
 		"<member><name>Time</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Changes</name><value><array><data>\n";
-	const char* JSON_CONNECTION =
+	const char* const JSON_CONNECTION =
 		"{\n"
 		"\"Host\" : \"%s\",\n"
 		"\"Status\" : \"%s\",\n"
@@ -4386,14 +4392,14 @@ void CertificatesXmlCommand::Execute()
 		"\"Time\" : %i,\n"
 		"\"Changes\" : [";
 
-	const char* XML_CHANGE =
+	const char* const XML_CHANGE =
 		"<value><struct>\n"
 		"<member><name>What</name><value><string>%s</string></value></member>\n"
 		"<member><name>Before</name><value><string>%s</string></value></member>\n"
 		"<member><name>Now</name><value><string>%s</string></value></member>\n"
 		"<member><name>Time</name><value><i4>%i</i4></value></member>\n"
 		"</struct></value>\n";
-	const char* JSON_CHANGE =
+	const char* const JSON_CHANGE =
 		"{\n"
 		"\"What\" : \"%s\",\n"
 		"\"Before\" : \"%s\",\n"
@@ -4401,13 +4407,13 @@ void CertificatesXmlCommand::Execute()
 		"\"Time\" : %i\n"
 		"}";
 
-	const char* XML_EVENT =
+	const char* const XML_EVENT =
 		"<value><struct>\n"
 		"<member><name>Time</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>Kind</name><value><string>%s</string></value></member>\n"
 		"<member><name>Text</name><value><string>%s</string></value></member>\n"
 		"</struct></value>\n";
-	const char* JSON_EVENT =
+	const char* const JSON_EVENT =
 		"{\n"
 		"\"Time\" : %i,\n"
 		"\"Kind\" : \"%s\",\n"

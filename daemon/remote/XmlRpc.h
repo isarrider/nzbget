@@ -119,11 +119,11 @@ protected:
 	XmlRpcProcessor::EHttpMethod m_httpMethod;
 	XmlRpcProcessor::EUserAccess m_userAccess;
 
-	void BuildErrorResponse(int errCode, const char* errText, ...);
+	void BuildErrorResponse(int errCode, const char* errText, ...) PRINTF_SYNTAX(3);
 	void BuildBoolResponse(bool ok);
 	void BuildIntResponse(int value);
 	void AppendResponse(const char* part);
-	void AppendFmtResponse(const char* format, ...);
+	void AppendFmtResponse(const char* format, ...) PRINTF_SYNTAX(2);
 	void AppendCondResponse(const char* part, bool cond);
 	bool IsJson();
 	bool NextParamAsInt(int* value);

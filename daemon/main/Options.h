@@ -754,8 +754,8 @@ private:
 		bool allowEmpty, bool create);
 	bool ParseTime(const char* time, int* hours, int* minutes);
 	bool ParseWeekDays(const char* weekDays, int* weekDaysBits);
-	void ConfigError(const char* msg, ...);
-	void ConfigWarn(const char* msg, ...);
+	void ConfigError(const char* msg, ...) PRINTF_SYNTAX(2);
+	void ConfigWarn(const char* msg, ...) PRINTF_SYNTAX(2);
 	void LocateOptionSrcPos(const char *optionName);
 	static void ConvertOldOption(CString& option, CString& value);
 	static void MergeOldScriptOption(OptEntries* optEntries, const char* optname, bool mergeCategories);
