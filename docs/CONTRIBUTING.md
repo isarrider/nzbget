@@ -69,6 +69,11 @@ webui/
   > management process. Do **not** edit them manually — any changes will be
   > overwritten. All translation work should be done in `locales.source.json`
   > (new keys) or through the translation platform (existing keys).
+
+  > **Languages in this fork:** Only those in the list `__LOCALES__` at the
+  > top of `locales.source.json` can be selected and are built into the
+  > program: English and German. To add another one, add its line there, the
+  > files of all languages of upstream are still in `_locales/`.
 ```
 
 #### Adding a new translatable message

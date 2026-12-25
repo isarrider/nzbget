@@ -93,7 +93,7 @@ def test_all_menus_open(nzbget, open_window, size):
 def test_languages(nzbget, open_window):
     page = open_window(nzbget)
     codes = page.evaluate("$('#LanguageSelect option').map(function() { return this.value }).get()")
-    assert 'de' in codes
+    assert sorted(codes) == ['de', 'en']
     for code in codes:
         page.evaluate("code => $('#LanguageSelect').val(code).trigger('change')", code)
         page.wait_for_function('code => I18n.getLocale() === code', arg=code)
