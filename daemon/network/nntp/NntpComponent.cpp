@@ -566,7 +566,12 @@ void NntpComponent::CloseSession(Slot slot)
 
 NntpComponent::Slot NntpComponent::TakeSlot(int serverId)
 {
-	if (std::optional<Slot> idle = m_idle.TakeNewest(serverId))
+	std::optional<Slot> idle;
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		idle = m_idle.TakeNewest(serverId);
+	}
+	if (idle)
 	{
 		return std::move(*idle);
 	}
@@ -692,7 +697,12 @@ std::vector<std::future<void>> NntpComponent::QuitIdleSessionsOnControl()
 										  RunGuarded("idle drain",
 													 [&]
 													 {
-														 for (NntpSlot& slot : m_idle.DrainAll())
+														 std::vector<NntpSlot> idle;
+														 {
+															 std::lock_guard<std::mutex> lock(m_mutex);
+															 idle = m_idle.DrainAll();
+														 }
+														 for (NntpSlot& slot : idle)
 														 {
 															 // Stop() is noexcept: a session that cannot be spawned is dropped.
 															 RunGuarded("quit spawn",
