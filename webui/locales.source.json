@@ -4212,7 +4212,7 @@
     "description": "Description for the option CertCheck DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
   "config_desc_updatecheck": {
-    "message": "Automatically check for new versions.\n\nA symbol at the top of the web-interface tells if there is something new in\nthis version or in the official NZBGet, and when that was checked. Each check\nis also written into the messages. The browser asks GitHub for that every\nthree hours. Nothing is installed.\n\n None    - do not check;\n Stable  - check;\n Testing - same as \"Stable\".",
+    "message": "Automatically check for new versions.\n\nA symbol at the top of the web-interface tells if there is something new in\nthis version or in the official NZBGet, and when that was checked. Each check\nis also written into the messages. The browser asks GitHub for that every\nthree hours. Nothing is installed. Changes that are only documentation or\ntests do not count.\n\n None    - do not check;\n Stable  - check;\n Testing - same as \"Stable\".",
     "description": "Description for the option UpdateCheck DO NOT translate technical values enclosed in quotes. DO NOT translate configuration option values (None, Stable, Testing) as they are fixed configuration values."
   },
   "config_desc_daemonusername": {
@@ -5450,6 +5450,10 @@
   "updates_fork_count": {
     "message": "New since your version: $1",
     "description": "$1 is the number of changes"
+  },
+  "updates_others": {
+    "message": "Also changed, but not in the program (documentation and tests): $1",
+    "description": "$1 are the numbers of the changes, e.g. #142, #143"
   },
   "updates_official": {
     "message": "$1 (official)",

@@ -20,6 +20,8 @@
  *   - what was merged into the branch "develop" of this fork since the commit this program was built from,
  *   - which commits of the official NZBGet are not in this fork yet.
  *
+ * Changes of the fork that are only documentation, tests or workflows do not count: the program would be the same.
+ *
  * With the option "UpdateCheck" this happens by itself every few hours. A symbol in the top bar tells the result and the time
  * of the last check, no window opens. Each check is also written into the messages. The answer is kept in the browser,
  * because GitHub allows only 60 questions per hour.
@@ -39,6 +41,9 @@ var Updates = (new function($)
 	var MAX_AGE_MS = 3 * 60 * 60 * 1000;
 	var TIMER_MS = 10 * 60 * 1000;
 	var MAX_COMMITS = 100; // in one answer of GitHub
+	var MAX_LOOKUPS = 20; // changes whose files are asked for in one check
+	// Files that are not part of the program. Everything else counts, also what is not known here.
+	var NOT_IN_PROGRAM = /^(docs|tests|docker|\.github)\/|^[^\/]+\.md$|^\.[^\/]+$/;
 
 	var $Hint;
 	var $HintTime;
@@ -50,7 +55,8 @@ var Updates = (new function($)
 	var failed = false;
 	var triedAt = 0; // time of the last check that did not work
 	var on = false; // by itself
-	// What is new: {build, time, fork: {count, changes}, official: {count, changes}, exe}; "changes" are {name, text, time, url}
+	// What is new: {build, time, fork: {count, changes, others}, official: {count, changes}, exe}. "changes" are {name, text, time,
+	// url, sha}, "others" are changes of the fork that are not in the program.
 	var news = null;
 
 	this.init = function()
@@ -134,7 +140,8 @@ var Updates = (new function($)
 		Promise.all([loadFork(commit), loadOfficial(), loadExe(commit)])
 			.then(function(answers)
 			{
-				news = {build: Options.option('Build'), time: Date.now(), fork: answers[0], official: answers[1], exe: answers[2]};
+				news = {build: Options.option('Build'), time: Date.now(), fork: answers[0], official: answers[1],
+					exe: usefulExe(answers[2], answers[0])};
 				UISettings.write('Updates', JSON.stringify(news));
 				log('INFO', 'this version: ' + logText(news.fork) + ', official NZBGet: ' + logText(news.official));
 			})
@@ -196,7 +203,50 @@ var Updates = (new function($)
 
 	function change(commit, name, text)
 	{
-		return {name: name, text: text, time: Date.parse(commit.commit.committer.date) / 1000, url: commit.html_url};
+		return {name: name, text: text, time: Date.parse(commit.commit.committer.date) / 1000, url: commit.html_url, sha: commit.sha};
+	}
+
+	// Sorts the changes into those of the program and the others. What a change contains never changes, so it is only asked for
+	// once. A change counts as long as nothing is known about it.
+	function sortChanges(changes)
+	{
+		var known = {};
+		if (news && news.fork)
+		{
+			news.fork.changes.forEach(function(entry) { known[entry.sha] = entry.checked; });
+			(news.fork.others || []).forEach(function(entry) { known[entry.sha] = 'other'; });
+		}
+		var lookups = 0;
+		return Promise.all(changes.map(function(entry)
+			{
+				entry.checked = known[entry.sha];
+				if (entry.checked || ++lookups > MAX_LOOKUPS)
+				{
+					return null;
+				}
+				return get(FORK + '/commits/' + entry.sha)
+					.then(function(answer)
+					{
+						entry.checked = answer.files.every(function(file) { return NOT_IN_PROGRAM.test(file.filename); }) ? 'other' : 'program';
+					})
+					.catch(function() {}); // asked again next time
+			}))
+			.then(function()
+			{
+				var isOther = function(entry) { return entry.checked === 'other'; };
+				return {
+					changes: changes.filter(function(entry) { return !isOther(entry); }),
+					others: changes.filter(isOther)
+				};
+			});
+	}
+
+	// A newer exe that only has changes outside of the program would be the same again.
+	function usefulExe(exe, fork)
+	{
+		var all = exe && fork ? fork.changes.concat(fork.others) : [];
+		var last = all.filter(function(entry) { return entry.sha === exe.sha; })[0];
+		return !last || fork.changes.some(function(entry) { return entry.time <= last.time; }) ? exe : null;
 	}
 
 	// Each change of the fork is a pull request, its title is in the text of the merge.
@@ -220,7 +270,10 @@ var Updates = (new function($)
 							changes.push(change(entry, merge[1], merge[2]));
 						}
 					});
-					return {count: changes.length || number, changes: changes};
+					return sortChanges(changes).then(function(sorted)
+					{
+						return {count: changes.length > 0 ? sorted.changes.length : number, changes: sorted.changes, others: sorted.others};
+					});
 				});
 			})
 			.catch(function(error)
@@ -293,6 +346,7 @@ var Updates = (new function($)
 			var merge = /^Merge pull request (#\d+) /.exec(run.head_commit.message);
 			return file ? {
 				name: merge ? merge[1] : run.head_sha.substring(0, 8),
+				sha: run.head_sha,
 				url: 'https://github.com/' + FORK + '/actions/runs/' + run.id + '/artifacts/' + file.id
 			} : null;
 		});
@@ -391,13 +445,18 @@ var Updates = (new function($)
 			});
 			$section.append($list);
 		}
+		if (part && part.others && part.others.length > 0)
+		{
+			$section.append($('<p class="update-others">').text(I18n.translate('updates_others',
+				part.others.map(function(entry) { return entry.name; }).join(', '))));
+		}
 		if (number > 0 && exe === null)
 		{
 			$section.append($('<p class="update-no-exe">').append(
 				document.createTextNode(I18n.translate('updates_no_exe') + ' '),
 				link('https://github.com/' + FORK + '/actions/workflows/windows.yml', I18n.translate('updates_build'))));
 		}
-		if (number > 0 || exe)
+		if (number > 0)
 		{
 			$section.append($('<div class="update-links">').append(
 				exe ? link(exe.url, I18n.translate('updates_exe', exe.name)).addClass('btn btn-primary') : null,

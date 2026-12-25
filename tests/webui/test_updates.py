@@ -15,9 +15,10 @@ def commit(sha, message):
 class GitHub:
     """Answers instead of api.github.com and counts the questions."""
 
-    def __init__(self, page, fork=(), official=(), exe=(1, 0), broken=False):
+    def __init__(self, page, fork=(), official=(), exe=(1, 0), exe_sha=EXE, broken=False):
         self.fork, self.official, self.broken = list(fork), list(official), broken
         self.exe = exe  # commits that the newest exe has more and less than the running program
+        self.exe_sha = exe_sha
         self.questions = []
         page.route('https://api.github.com/**', self.answer)
 
@@ -27,16 +28,18 @@ class GitHub:
         if self.broken:
             route.fulfill(status=503, headers={'Access-Control-Allow-Origin': '*'})
             return
-        if '/compare/' in url and EXE in url:
+        if '/compare/' in url and self.exe_sha + '?' in url:
             answer = {'ahead_by': self.exe[0], 'behind_by': self.exe[1]}
         elif '/compare/' in url:
             answer = {'ahead_by': len(self.official if 'nzbgetcom:' in url else self.fork)}
+        elif '/commits/' in url:
+            answer = {'files': [{'filename': name} for name in FILES.get(url.rsplit('/', 1)[1], ['daemon/main/nzbget.cpp', 'docs/API.md'])]}
         elif '/commits?' in url:
             answer = self.official if '/nzbgetcom/' in url else self.fork
         elif url.endswith('/artifacts'):
             answer = {'artifacts': [{'id': 7, 'name': 'nzbget.exe', 'expired': False}]}
         else:
-            answer = {'workflow_runs': [{'id': 5, 'head_sha': EXE,
+            answer = {'workflow_runs': [{'id': 5, 'head_sha': self.exe_sha,
                                          'head_commit': {'message': 'Merge pull request #131 from isarrider/x\n\nTitle'}}]}
         route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'},
                       body=json.dumps(answer))
@@ -45,6 +48,9 @@ class GitHub:
 FORK = [commit('aaaaaaaa', 'Merge pull request #131 from isarrider/feature/x\n\nA <b>new</b> thing'),
         commit('bbbbbbbb', 'feat: a commit of it'),
         commit('cccccccc', 'Merge pull request #130 from isarrider/feature/y\n\nAnother one')]
+DOCS = [commit('eeeeeeee', 'Merge pull request #133 from isarrider/docs/z\n\nMore text'),
+        commit('99999999', 'Merge pull request #132 from isarrider/feature/ci\n\nNew workflow')]
+FILES = {'eeeeeeee' * 5: ['FORK.md', 'docs/API.md'], '99999999' * 5: ['.github/workflows/tests.yml', 'tests/queue/queue.cmake', '.gitignore']}
 OFFICIAL = [commit('dddddddd', 'fix(queue): something (#1200)\n\nmore')]
 
 
@@ -82,6 +88,38 @@ def test_exe_that_is_not_newer(open_dialog, screenshot, exe):
     assert fork.locator('.btn').count() == 0
     assert fork.locator('.update-no-exe a').get_attribute('href').endswith('/actions/workflows/windows.yml')
     screenshot(page, 'updates-no-exe')
+
+
+def test_only_documentation_and_tests(nzbget, open_dialog, screenshot):
+    """The program would be the same, so it is not outdated."""
+    before = len(messages(nzbget))
+    page, github = open_dialog(fork=DOCS)
+    fork = page.locator('.update-section').first
+    assert page.locator('#UpdateHint.update-hint--none').is_visible()
+    assert fork.locator('.update-none').inner_text() == 'You have the newest version.'
+    assert '#133, #132' in fork.locator('.update-others').inner_text()
+    assert fork.locator('li').count() == fork.locator('a').count() == 0
+    nzbget.wait_for(lambda: len(messages(nzbget)) > before, 'It is not in the messages')
+    assert 'this version: nothing new' in messages(nzbget)[-1]
+    screenshot(page, 'updates-only-docs')
+    # The content of a change stays the same: not asked for again.
+    asked = [url for url in github.questions if '/commits/' in url]
+    page.locator('#UpdateDialog_Again').click()
+    page.locator('#UpdateDialog_Transmit').wait_for(state='visible')
+    page.locator('#UpdateDialog_Transmit').wait_for(state='hidden')
+    assert [url for url in github.questions if '/commits/' in url] == asked and len(asked) == 2
+
+
+@pytest.mark.parametrize('exe_sha, offered', [(DOCS[0]['sha'], False), (FORK[0]['sha'], True)], ids=['only documentation', 'program'])
+def test_exe_without_changes_of_the_program(open_dialog, exe_sha, offered):
+    """The newest exe is newer, but perhaps it was built before the first change of the program."""
+    changes = [*FORK, *DOCS]
+    for age, entry in enumerate(changes):  # the newest first
+        entry['commit']['committer']['date'] = f'2026-12-25T{20 - age:02}:00:00Z'
+    page, _ = open_dialog(fork=changes, exe_sha=exe_sha)
+    fork = page.locator('.update-section').first
+    assert fork.locator('li').count() == 2
+    assert (fork.locator('.btn').count() == 1) == offered
 
 
 def test_only_the_official_one_is_new(open_dialog):

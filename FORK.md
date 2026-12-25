@@ -542,7 +542,7 @@ Root certificates for checking encrypted connections:
 ### Update check for this fork
 
 - **Upstream:** Asks nzbget.com for a new version and installs it if NZBGet was installed with the setup. In this fork that would replace it with the official version
-- **This fork:** Asks GitHub what was merged since the running program was built, with a button for the newest `nzbget.exe`, and what upstream has that is not here yet. A symbol next to the seal shows the result and the time of the last check: green for nothing new, blue for this fork, yellow for upstream only, gray if GitHub did not answer. Each check is written into the messages. Every three hours, off with `UpdateCheck=none`. An older `nzbget.exe` is never offered
+- **This fork:** Asks GitHub what was merged since the running program was built, with a button for the newest `nzbget.exe`, and what upstream has that is not here yet. A symbol next to the seal shows the result and the time of the last check: green for nothing new, blue for this fork, yellow for upstream only, gray if GitHub did not answer. Each check is written into the messages. Every three hours, off with `UpdateCheck=none`. An older `nzbget.exe` is never offered. Changes that are only documentation, tests or workflows do not count, because the program would be the same
 - **Lines, code only:** +543 −535
 
 ### Only English and German

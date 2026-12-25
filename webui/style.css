@@ -3248,6 +3248,7 @@ div.multiset-toolbar button {
     white-space: nowrap;
     opacity: 0.7;
 }
+.update-others,
 .update-no-exe {
     margin: 10px 0 0;
 }
