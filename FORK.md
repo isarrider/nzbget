@@ -23,10 +23,10 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
 | 🟡 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) |
 | 🟡 | [New options of each version](#new-options-of-each-version) | [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) |
-| 🟡 | [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) |
+| 🟡 | [ScriptDir and InterDir can be empty](#scriptdir-and-interdir-can-be-empty) | [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) |
 | 🟡 | [Dark theme without white parts](#dark-theme-without-white-parts) | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) |
 | 🟡 | [Smaller browser icons](#smaller-browser-icons) | [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) |
-| 🟡 | [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
+| 🟡 | [Subfolders of NzbDir can be ignored](#subfolders-of-nzbdir-can-be-ignored) | [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
 | 🟡 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) |
 | 🟡 | [Charts without old libraries](#charts-without-old-libraries) | [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) |
 | 🟡 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) |
@@ -36,7 +36,7 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) |
 | 🟡 | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) |
 | 🟡 | [Buttons stay visible](#buttons-stay-visible) | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) |
-| 🟡 | Volume of today and what is left of the daily quota, part of the [strip](#strip-with-live-graph) | [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) |
+| 🟡 | [Volume of today and what is left of the daily quota](#strip-with-live-graph) | [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) |
 | 🟡 | [Two downloads never get the same number](#numbers-used-by-two-threads) | [#1163](https://github.com/nzbgetcom/nzbget/pull/1163) |
 | 🟡 | [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | [#1165](https://github.com/nzbgetcom/nzbget/pull/1165) |
 | 🟡 | [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | [#1166](https://github.com/nzbgetcom/nzbget/pull/1166) |
@@ -45,6 +45,7 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | [#1169](https://github.com/nzbgetcom/nzbget/pull/1169) |
 | 🟡 | [Split files on a full disk](#split-files-on-a-full-disk) | [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) |
 | 🟡 | [Copying to a full disk](#copying-to-a-full-disk) | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) |
+| 🟡 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11) |
 
 ## Breaking changes compared to upstream
 
@@ -89,6 +90,7 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | Change | Upstream | Kind | Lines | Size | Fork | Breaking |
 |---|---|---|---|---|---|---|
 | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | 🟡 [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) | Fix, [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
+| [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | 🟡 [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11) | Fix, [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | [Buttons stay visible](#buttons-stay-visible) | 🟡 [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) | Feature, [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
 | [Split files on a full disk](#split-files-on-a-full-disk) | 🟡 [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) | Fix | +51&nbsp;−15 | 0 | [#146](https://github.com/isarrider/nzbget/pull/146) | – |
 | [Repair looks into all files](#repair-looks-into-all-files) | 🟡 [#1168](https://github.com/nzbgetcom/nzbget/pull/1168) | Fix | +21&nbsp;−2 | +4&nbsp;KB | [#138](https://github.com/isarrider/nzbget/pull/138) | – |
@@ -104,8 +106,8 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | 🟡 [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | Small | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
 | [Smaller browser icons](#smaller-browser-icons) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | Small | +4&nbsp;−14 | −68&nbsp;KB | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | Small | +20&nbsp;−5 | 0 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
-| [Subfolders of `NzbDir` can be ignored](#subfolders-of-nzbdir-can-be-ignored) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | Small | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | [↩️](#breaking-changes-compared-to-upstream) |
-| [`ScriptDir` and `InterDir` can be empty](#scriptdir-and-interdir-can-be-empty) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | Small | +64&nbsp;−16 | −8&nbsp;KB | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
+| [Subfolders of NzbDir can be ignored](#subfolders-of-nzbdir-can-be-ignored) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | Small | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | [↩️](#breaking-changes-compared-to-upstream) |
+| [ScriptDir and InterDir can be empty](#scriptdir-and-interdir-can-be-empty) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | Small | +64&nbsp;−16 | −8&nbsp;KB | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
 | [New options of each version](#new-options-of-each-version) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | Medium | +311&nbsp;−7 | +4&nbsp;KB | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | – |
 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | 🟡 [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) | Medium | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
 | [Charts without old libraries](#charts-without-old-libraries) | 🟡 [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) | Medium | +293&nbsp;−10,170 | −128&nbsp;KB | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
@@ -125,7 +127,6 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | 🟢 | [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | The branch is ready: `bugfix/merge-unpacked-folders`. The same bug there | +89&nbsp;−18 | 0 | [#150](https://github.com/isarrider/nzbget/pull/150) | – |
 | 🟢 | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | The branch is ready: `bugfix/url-write-errors`. The same bug there | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | The branch for the unit test is ready: `bugfix/random-test-failure` | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
-| 🟢 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Nothing, the branch is ready. It goes to the library [par2cmdline-turbo](https://github.com/nzbgetcom/par2cmdline-turbo). Solves [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | The numbers are offered: 🟡 [#1163](https://github.com/nzbgetcom/nzbget/pull/1163). Left: two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
@@ -175,33 +176,41 @@ More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [f
 
 ### Branches of the upstream pull requests
 
-Each branch has only this one change on top of the upstream version, except #1151:
+Each branch has only this one change on top of the upstream version, except [#1151](https://github.com/nzbgetcom/nzbget/pull/1151):
 
-- **#1135:** `fix/rpc-csrf-content-type`
-- **#1137:** `feature/built-in-webui`. This fork ignores the files on disk, so expect conflicts, e.g. in `daemon/remote/WebServer.cpp`, after upstream has merged it: keep the version of this fork.
-- **#1138:** `bugfix/endless-article-retry`
-- **#1141:** `bugfix/keep-state-files-on-full-disk`
-- **#1144:** `feature/delete-nzb-after-success`
-- **#1145:** `feature/new-options-page`
-- **#1146:** `feature/allow-empty-script-and-inter-dir`
-- **#1147:** `bugfix/dark-theme-white-parts`
-- **#1148:** `feature/svg-favicon`
-- **#1149:** `feature/nzbdir-ignore-subdirs`
-- **#1151:** `feature/current-jquery`. It contains the change of #1152, because the old chart library does not work with a current jQuery, so #1152 has to be merged first.
-- **#1152:** `feature/charts-without-libraries`. Conflicts with #1145 in one place in `webui/index.html`.
-- **#1153:** `feature/remaining-time-in-title`
-- **#1154:** `chore/remove-unused-code`
-- **#1155:** `feature/single-regex-library`
-- **#1156:** `feature/tray-speed-icon`. Off by default there (`TrayIcons=nzbget`), in this fork it is on.
-- **#1157:** `feature/svg-icons-files`. Only the classic icons, in `webui/img/icons`. This fork has them in `webui/img/classic`, so after upstream has merged it: keep the version of this fork and delete the second copies.
-- **#1158:** `bugfix/unlisted-segments-health`. The same code as in this fork
-- **#1159:** `feature/list-buttons-stay-visible`. Other code than in this fork, because the page selection is above the list there. After upstream has merged it: keep the version of this fork
-- **#1160:** `feature/show-daily-quota`. Only the volume of today and the daily quota, in the top bar and the statistics dialog, because upstream has no strip. After upstream has merged it: keep the version of this fork
-- **#1163:** `bugfix/unique-download-ids`. The same code as in this fork, plus a unit test
+- **[#1135](https://github.com/nzbgetcom/nzbget/pull/1135):** `fix/rpc-csrf-content-type`
+- **[#1137](https://github.com/nzbgetcom/nzbget/pull/1137):** `feature/built-in-webui`. This fork ignores the files on disk, so expect conflicts, e.g. in `daemon/remote/WebServer.cpp`, after upstream has merged it: keep the version of this fork.
+- **[#1138](https://github.com/nzbgetcom/nzbget/pull/1138):** `bugfix/endless-article-retry`
+- **[#1141](https://github.com/nzbgetcom/nzbget/pull/1141):** `bugfix/keep-state-files-on-full-disk`
+- **[#1144](https://github.com/nzbgetcom/nzbget/pull/1144):** `feature/delete-nzb-after-success`
+- **[#1145](https://github.com/nzbgetcom/nzbget/pull/1145):** `feature/new-options-page`
+- **[#1146](https://github.com/nzbgetcom/nzbget/pull/1146):** `feature/allow-empty-script-and-inter-dir`
+- **[#1147](https://github.com/nzbgetcom/nzbget/pull/1147):** `bugfix/dark-theme-white-parts`
+- **[#1148](https://github.com/nzbgetcom/nzbget/pull/1148):** `feature/svg-favicon`
+- **[#1149](https://github.com/nzbgetcom/nzbget/pull/1149):** `feature/nzbdir-ignore-subdirs`
+- **[#1151](https://github.com/nzbgetcom/nzbget/pull/1151):** `feature/current-jquery`. It contains the change of [#1152](https://github.com/nzbgetcom/nzbget/pull/1152), because the old chart library does not work with a current jQuery, so [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) has to be merged first.
+- **[#1152](https://github.com/nzbgetcom/nzbget/pull/1152):** `feature/charts-without-libraries`. Conflicts with [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) in one place in `webui/index.html`.
+- **[#1153](https://github.com/nzbgetcom/nzbget/pull/1153):** `feature/remaining-time-in-title`
+- **[#1154](https://github.com/nzbgetcom/nzbget/pull/1154):** `chore/remove-unused-code`
+- **[#1155](https://github.com/nzbgetcom/nzbget/pull/1155):** `feature/single-regex-library`
+- **[#1156](https://github.com/nzbgetcom/nzbget/pull/1156):** `feature/tray-speed-icon`. Off by default there (`TrayIcons=nzbget`), in this fork it is on.
+- **[#1157](https://github.com/nzbgetcom/nzbget/pull/1157):** `feature/svg-icons-files`. Only the classic icons, in `webui/img/icons`. This fork has them in `webui/img/classic`, so after upstream has merged it: keep the version of this fork and delete the second copies.
+- **[#1158](https://github.com/nzbgetcom/nzbget/pull/1158):** `bugfix/unlisted-segments-health`. The same code as in this fork
+- **[#1159](https://github.com/nzbgetcom/nzbget/pull/1159):** `feature/list-buttons-stay-visible`. Other code than in this fork, because the page selection is above the list there. After upstream has merged it: keep the version of this fork
+- **[#1160](https://github.com/nzbgetcom/nzbget/pull/1160):** `feature/show-daily-quota`. Only the volume of today and the daily quota, in the top bar and the statistics dialog, because upstream has no strip. After upstream has merged it: keep the version of this fork
+- **[#1163](https://github.com/nzbgetcom/nzbget/pull/1163):** `bugfix/unique-download-ids`. The same code as in this fork, plus a unit test
+- **[#1165](https://github.com/nzbgetcom/nzbget/pull/1165):** `bugfix/rar-header-decryption`
+- **[#1166](https://github.com/nzbgetcom/nzbget/pull/1166):** `bugfix/post-delete-crash`
+- **[#1167](https://github.com/nzbgetcom/nzbget/pull/1167):** `bugfix/missing-main-par`
+- **[#1168](https://github.com/nzbgetcom/nzbget/pull/1168):** `bugfix/par-scan-other-files`
+- **[#1169](https://github.com/nzbgetcom/nzbget/pull/1169):** `bugfix/unfinished-par-files`
+- **[#1170](https://github.com/nzbgetcom/nzbget/pull/1170):** `bugfix/join-files-on-full-disk`
+- **[#1171](https://github.com/nzbgetcom/nzbget/pull/1171):** `bugfix/copy-errors`
+- **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
-`feature/statistics-backup` (daily backup of the statistics) needs the code of #1141. It can be offered after upstream has merged that one.
+`feature/statistics-backup` (daily backup of the statistics) needs the code of [#1141](https://github.com/nzbgetcom/nzbget/pull/1141). It can be offered after upstream has merged that one.
 
-`feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in #1131.
+`feature/read-path` (larger read size in the old download engine) is only kept for reference: upstream removed that engine in [#1131](https://github.com/nzbgetcom/nzbget/pull/1131).
 
 ## Details of the changes
 
@@ -644,3 +653,4 @@ What was left from the check of the threads is fixed in [#123](https://github.co
 - **After a breaking change:** add it to "Breaking changes compared to upstream" and mark it in the table.
 - **After a pull request to upstream:** move the change to "Offered to upstream", and add it to "Status in upstream" and the list of branches.
 - **After a sync with upstream:** update the commit in "Based on", and remove changes that upstream has taken over.
+- **Links:** in the tables the whole name of a change is the link, without code format. Changes that upstream has merged have no link, because their description is gone. Numbers of pull requests are always links
