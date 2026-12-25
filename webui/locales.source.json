@@ -5051,6 +5051,14 @@
     "message": "$2 blocks of about $1",
     "description": "Files of a download in the list of downloads, after the number of repair files. $1 is the size of a block for the repair, e.g. 11.5 MB, $2 the number of blocks"
   },
+  "files_pars_blocks_about": {
+    "message": "about $2 blocks of about $1",
+    "description": "Like \"files_pars_blocks\", but the number is not exact either"
+  },
+  "files_pars_unknown": {
+    "message": "block size not known yet",
+    "description": "Files of a download in the list of downloads, after the number of repair files: the names do not tell the number of blocks"
+  },
   "files_pars_enough": {
     "message": "enough for about $1 % damage",
     "description": "Files of a download in the list of downloads, after the number of repair files. $1 is a number"
