@@ -13,6 +13,7 @@ GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox 
 | `test_lists.py` | Lists with pages, and with all records on one page |
 | `test_status.py` | Graph, statistics, certificates, appearance, saving settings, login |
 | `test_texts.py` | Without a browser: all texts and images exist, brackets of the style sheets |
+| `load.py` | No test of pytest: many things at the same time, for the [weekly checks](WEEKLY_CHECKS.md) |
 
 **In every test** the window notices errors by itself: an error in a script, a missing file or a failed request makes the test fail, no matter what it was looking for.
 
