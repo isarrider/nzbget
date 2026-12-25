@@ -106,7 +106,7 @@ private:
 	{
 	public:
 		FeedCacheItem(const char* url, int cacheTimeSec,const char* cacheId,
-				time_t lastUsage, std::shared_ptr<FeedItemList> feedItems) :
+				time_t lastUsage, std::shared_ptr<const FeedItemList> feedItems) :
 			m_url(url), m_cacheTimeSec(cacheTimeSec), m_cacheId(cacheId),
 			m_lastUsage(lastUsage), m_feedItems(feedItems) {}
 		const char* GetUrl() { return m_url; }
@@ -114,14 +114,14 @@ private:
 		const char* GetCacheId() { return m_cacheId; }
 		time_t GetLastUsage() { return m_lastUsage; }
 		void SetLastUsage(time_t lastUsage) { m_lastUsage = lastUsage; }
-		std::shared_ptr<FeedItemList> GetFeedItems() { return m_feedItems; }
+		std::shared_ptr<const FeedItemList> GetFeedItems() { return m_feedItems; }
 
 	private:
 		CString m_url;
 		int m_cacheTimeSec;
 		CString m_cacheId;
 		time_t m_lastUsage;
-		std::shared_ptr<FeedItemList> m_feedItems;
+		std::shared_ptr<const FeedItemList> m_feedItems;
 	};
 
 	class FilterHelper : public FeedFilterHelper

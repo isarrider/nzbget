@@ -556,8 +556,9 @@ std::shared_ptr<FeedItemList> FeedCoordinator::PreviewFeed(int id,
 		filter, pauseNzb, category, categorySource, priority, feedScript, certVerifLevel);
 	feedInfo->SetPreview(true);
 
+	// The list in the cache is never changed: several previews with different filters can use it at the same time.
+	std::shared_ptr<const FeedItemList> cachedItems;
 	std::shared_ptr<FeedItemList> feedItems;
-	bool hasCache = false;
 	if (cacheTimeSec > 0 && *cacheId != '\0')
 	{
 		std::lock_guard<std::mutex> guard(m_downloadsMutex);
@@ -566,14 +567,17 @@ std::shared_ptr<FeedItemList> FeedCoordinator::PreviewFeed(int id,
 			if (!strcmp(feedCacheItem.GetCacheId(), cacheId))
 			{
 				feedCacheItem.SetLastUsage(Util::CurrentTime());
-				feedItems = feedCacheItem.GetFeedItems();
-				hasCache = true;
+				cachedItems = feedCacheItem.GetFeedItems();
 				break;
 			}
 		}
 	}
 
-	if (!hasCache)
+	if (cachedItems)
+	{
+		feedItems = std::make_shared<FeedItemList>(*cachedItems);
+	}
+	else
 	{
 		bool firstFetch = true;
 
@@ -623,6 +627,8 @@ std::shared_ptr<FeedItemList> FeedCoordinator::PreviewFeed(int id,
 		feedItems = feedFile->DetachFeedItems();
 		feedFile.reset();
 
+		std::lock_guard<std::mutex> guard(m_downloadsMutex); // for the history
+
 		for (FeedItemInfo& feedItemInfo : feedItems.get())
 		{
 			feedItemInfo.SetStatus(firstFetch && feedInfo->GetBacklog() ? FeedItemInfo::isBacklog : FeedItemInfo::isNew);
@@ -632,16 +638,14 @@ std::shared_ptr<FeedItemList> FeedCoordinator::PreviewFeed(int id,
 				feedItemInfo.SetStatus((FeedItemInfo::EStatus)feedHistoryInfo->GetStatus());
 			}
 		}
+
+		if (cacheTimeSec > 0 && *cacheId != '\0')
+		{
+			m_feedCache.emplace_back(url, cacheTimeSec, cacheId, Util::CurrentTime(), std::make_shared<const FeedItemList>(*feedItems));
+		}
 	}
 
 	FilterFeed(feedInfo.get(), feedItems.get());
-	feedInfo.reset();
-
-	if (cacheTimeSec > 0 && *cacheId != '\0' && !hasCache)
-	{
-		std::lock_guard<std::mutex> guard(m_downloadsMutex);
-		m_feedCache.emplace_back(url, cacheTimeSec, cacheId, Util::CurrentTime(), feedItems);
-	}
 
 	return feedItems;
 }

@@ -171,6 +171,7 @@ public:
 	};
 
 	FeedItemInfo() {}
+	explicit FeedItemInfo(const FeedItemInfo&) = default; // only for the cache of the preview
 	FeedItemInfo(FeedItemInfo&&) = delete; // catch performance issues
 	void SetFeedFilterHelper(FeedFilterHelper* feedFilterHelper) { m_feedFilterHelper = feedFilterHelper; }
 	const char* GetTitle() const { return m_title.c_str(); }
