@@ -666,6 +666,7 @@ bool ParChecker::LoadMainParBak()
 			std::lock_guard guard{ m_queuedParFilesMtx };
 			hasMorePars = !m_queuedParFiles.empty();
 			m_queuedParFiles.clear();
+			m_queuedParFilesChanged = false; // before the request, so that a change right after it is not lost
 		}
 
 		if (hasMorePars)
@@ -685,7 +686,6 @@ bool ParChecker::LoadMainParBak()
 		{
 			std::lock_guard guard{ m_queuedParFilesMtx };
 			hasMorePars = !m_queuedParFiles.empty();
-			m_queuedParFilesChanged = false;
 		}
 
 		if (!requested && !hasMorePars)
@@ -695,16 +695,7 @@ bool ParChecker::LoadMainParBak()
 
 		if (!hasMorePars)
 		{
-			// wait until new files are added by "AddParFile" or a change is signaled by "QueueChanged"
-			bool queuedParFilesChanged = false;
-			while (!queuedParFilesChanged && !IsStopped())
-			{
-				{
-					std::lock_guard guard{ m_queuedParFilesMtx };
-					queuedParFilesChanged = m_queuedParFilesChanged;
-				}
-				Util::Sleep(100);
-			}
+			WaitForQueueChange();
 		}
 	}
 
@@ -733,6 +724,7 @@ int ParChecker::ProcessMorePars()
 		{
 			std::lock_guard guard{ m_queuedParFilesMtx };
 			hasMorePars = !m_queuedParFiles.empty();
+			m_queuedParFilesChanged = false; // before the request, so that a change right after it is not lost
 		}
 
 		if (!hasMorePars)
@@ -749,7 +741,6 @@ int ParChecker::ProcessMorePars()
 			{
 				std::lock_guard guard{ m_queuedParFilesMtx };
 				hasMorePars = !m_queuedParFiles.empty();
-				m_queuedParFilesChanged = false;
 			}
 
 			if (!requested && !hasMorePars)
@@ -764,16 +755,7 @@ int ParChecker::ProcessMorePars()
 
 			if (!hasMorePars)
 			{
-				// wait until new files are added by "AddParFile" or a change is signaled by "QueueChanged"
-				bool queuedParFilesChanged = false;
-				while (!queuedParFilesChanged && !IsStopped())
-				{
-					{
-						std::lock_guard guard{ m_queuedParFilesMtx };
-						queuedParFilesChanged = m_queuedParFilesChanged;
-					}
-					Util::Sleep(100);
-				}
+				WaitForQueueChange();
 			}
 		}
 
@@ -823,12 +805,21 @@ void ParChecker::AddParFile(const char * parFilename)
 	std::lock_guard guard{ m_queuedParFilesMtx };
 	m_queuedParFiles.push_back(parFilename);
 	m_queuedParFilesChanged = true;
+	m_queuedParFilesCond.notify_all();
 }
 
 void ParChecker::QueueChanged()
 {
 	std::lock_guard guard{ m_queuedParFilesMtx };
 	m_queuedParFilesChanged = true;
+	m_queuedParFilesCond.notify_all();
+}
+
+/// Waits for "AddParFile" or "QueueChanged". "Cancel" calls the latter, so the wait also ends if the check is stopped.
+void ParChecker::WaitForQueueChange()
+{
+	std::unique_lock lock{ m_queuedParFilesMtx };
+	m_queuedParFilesCond.wait(lock, [this] { return m_queuedParFilesChanged || IsStopped(); });
 }
 
 bool ParChecker::AddSplittedFragments()

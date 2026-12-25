@@ -203,6 +203,7 @@ private:
 	std::ostream m_parCout{&m_parOutStream};
 	std::ostream m_parCerr{&m_parErrStream};
 	std::mutex m_queuedParFilesMtx;
+	std::condition_variable m_queuedParFilesCond;
 	mutable std::mutex m_repairerMtx;
 	std::mutex m_signalMtx;
 
@@ -217,7 +218,7 @@ private:
 	std::atomic<bool> m_parQuick{false};
 	std::atomic<bool> m_parFull{false};
 
-	bool m_queuedParFilesChanged;
+	bool m_queuedParFilesChanged = false; // guarded by m_queuedParFilesMtx
 	bool m_verifyingExtraFiles;
 	bool m_cancelled;
 	bool m_hasDamagedFiles;
@@ -237,6 +238,7 @@ private:
 	bool LoadMainParBak();
 	int ProcessMorePars();
 	bool LoadMorePars();
+	void WaitForQueueChange();
 	bool AddSplittedFragments();
 	bool AddMissingFiles();
 	bool AddDupeFiles();
