@@ -32,10 +32,14 @@ def output(request):
 
 
 @pytest.fixture(scope='session')
-def start_nzbget(request, output):
+def news():
+    return NewsServer()
+
+
+@pytest.fixture(scope='session')
+def start_nzbget(request, output, news):
     """Function that starts a further NZBGet with other options."""
     started = []
-    news = NewsServer()
 
     def start(name, *options):
         folder = os.path.join(output, name)

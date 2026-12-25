@@ -11,8 +11,9 @@ import subprocess
 import time
 import urllib.request
 
-SOURCE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from newsserver import CONTENTS, PART_SIZE
 
+SOURCE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 def free_port():
     with socket.socket() as s:
@@ -21,13 +22,15 @@ def free_port():
 
 
 def make_nzb(files):
-    """"files" is a list of (name, number of parts, kind of the articles), see newsserver.py."""
+    """"files" is a list of (name, number of parts, kind of the articles), see newsserver.py. With a list of kinds each part
+    has its own."""
     nzb = '<?xml version="1.0" encoding="UTF-8"?><nzb xmlns="http://www.newzbin.com/DTD/2003/nzb">'
     for name, parts, kind in files:
         nzb += (f'<file poster="test" date="{int(time.time()) - 86400 * 3}" subject="&quot;{html.escape(name)}&quot; yEnc (1/{parts})">'
                 '<groups><group>alt.binaries.test</group></groups><segments>')
+        size = 103 * max(PART_SIZE, len(CONTENTS.get(name, b''))) // 100
         for part in range(1, parts + 1):
-            nzb += f'<segment bytes="103000" number="{part}">{kind}-{html.escape(name)}-{part}-{parts}@test</segment>'
+            nzb += f'<segment bytes="{size}" number="{part}">{kind if isinstance(kind, str) else kind[part - 1]}-{html.escape(name)}-{part}-{parts}@test</segment>'
         nzb += '</segments></file>'
     return nzb + '</nzb>'
 

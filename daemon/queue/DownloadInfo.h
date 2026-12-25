@@ -37,6 +37,7 @@
 class NzbInfo;
 class DownloadQueue;
 class PostInfo;
+struct LiveParState;
 
 class ServerStat
 {
@@ -720,6 +721,8 @@ public:
 	void SetWaitingPar(bool waitingPar) { m_waitingPar = waitingPar; }
 	bool GetLoadingPar() { return m_loadingPar; }
 	void SetLoadingPar(bool loadingPar) { m_loadingPar = loadingPar; }
+	const std::shared_ptr<LiveParState>& GetLiveParState() const { return m_liveParState; }
+	void SetLiveParState(std::shared_ptr<LiveParState> state) { m_liveParState = std::move(state); }
 	Thread* GetUnpackThread() { return m_unpackThread; }
 	void SetUnpackThread(Thread* unpackThread) { m_unpackThread = unpackThread; }
 	void UpdateCurrentStats();
@@ -834,6 +837,7 @@ private:
 	bool m_allFirst = false;
 	bool m_waitingPar = false;
 	bool m_loadingPar = false;
+	std::shared_ptr<LiveParState> m_liveParState; // comparison with the par2-file, see LiveParCheck
 	Thread* m_unpackThread = nullptr;
 	int m_desiredServerId = 0;
 	bool m_skipScriptProcessing = false;

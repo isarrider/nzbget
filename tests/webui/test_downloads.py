@@ -75,13 +75,13 @@ def test_arrow_in_the_panel(nzbget, open_window):
 
 
 def test_repair_files_if_needed(nzbget, open_window, screenshot):
-    # The smallest repair file is always loaded, the others are paused.
+    # The small repair file is loaded first, the others are paused.
     nzbget.add('Loading', [('movie.r00', 300, 'slow'), ('movie.r01', 300, 'slow'), ('movie.par2', 1, 'slow')] +
                [(f'movie.vol{first:03}+{blocks:02}.par2', blocks, 'slow') for first, blocks in ((0, 16), (16, 32), (48, 64))])
     page = open_window(nzbget, FilesOpen='all', FilesWaiting='all', Theme='black')
     panel = page.locator('.files-panel')
     line = panel.locator('.files-line--link', has_text='repair files')
-    line.filter(has_text=re.compile(r'4 repair files · [\d.]+ MB · 112 blocks of about 0\.10 MB · enough for about 18 % damage · only loaded if needed')).wait_for()
+    line.filter(has_text=re.compile(r'3 repair files · [\d.]+ MB · 112 blocks of about 0\.10 MB · enough for about 18 % damage · only loaded if needed')).wait_for()
     assert panel.locator('.files-name', has_text='.par2').count() == 0
     screenshot(page, 'pars')
     # As if one of them was needed.
@@ -90,7 +90,7 @@ def test_repair_files_if_needed(nzbget, open_window, screenshot):
     nzbget.call('editqueue', 'FileResume', '', [needed])
     panel.locator('.files-name', has_text='vol016+32').wait_for()
     line.filter(has_text='2 repair files').wait_for()
-    assert panel.locator('.files-name', has_text='.par2').count() == 2  # and the smallest one, which is loaded too
+    assert panel.locator('.files-name', has_text='.par2').count() == 1
     screenshot(page, 'pars-needed')
     line.click()
     panel.locator('.files-name', has_text='vol048+64').wait_for()

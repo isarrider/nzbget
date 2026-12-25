@@ -138,6 +138,35 @@ var RepairView = (new function($)
 			I18n.translate(possible ? 'repair_loading_more' : 'repair_not_enough', -spare) + '</b><br>' + details;
 	};
 
+	// The comparison with the par2-file while the download is still loading, in one line
+	this.live = function(info)
+	{
+		if (!info || !info.Live || (info.CheckedFiles === 0 && info.MissingBlocks === 0))
+		{
+			return '';
+		}
+		var texts = [];
+		if (info.MissingBlocks > 0)
+		{
+			var available = info.RepairBlocks + info.MoreRepairBlocks;
+			var enough = available >= info.MissingBlocks;
+			texts.push('<b class="' + (enough ? 'repair-wait' : 'repair-bad') + '">' +
+				I18n.translate('repair_live_missing', info.MissingBlocks, sizeText(info, info.MissingBlocks)) + '</b>');
+			texts.push(enough ? I18n.translate('repair_live_enough', available) :
+				'<span class="repair-bad">' + I18n.translate('repair_not_enough', info.MissingBlocks - available) + '</span>');
+		}
+		else if (info.DifferentFiles === 0)
+		{
+			texts.push('<b class="repair-ok">✓ ' + I18n.translate('repair_live_good') + '</b>');
+		}
+		if (info.DifferentFiles > 0)
+		{
+			texts.push('<span class="repair-wait">' + I18n.translate('repair_live_different', info.DifferentFiles) + '</span>');
+		}
+		texts.push(I18n.translate('repair_live_files', info.CheckedFiles, info.TotalFiles));
+		return texts.join(' · ');
+	};
+
 	// What the repair needs, known as soon as the check is finished
 	function needsHtml(info)
 	{

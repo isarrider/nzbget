@@ -5490,5 +5490,25 @@
   "updates_hint_official": {
     "message": "New in the official NZBGet: $1",
     "description": "Tooltip of the symbol in the top bar"
+  },
+  "repair_live_missing": {
+    "message": "$1 blocks missing ($2)",
+    "description": "While downloading: comparison with the par2-file. $1 is a number, $2 a size"
+  },
+  "repair_live_enough": {
+    "message": "$1 repair blocks available, that is enough",
+    "description": "While downloading: $1 is a number"
+  },
+  "repair_live_good": {
+    "message": "Nothing damaged so far",
+    "description": "While downloading: comparison with the par2-file"
+  },
+  "repair_live_different": {
+    "message": "files that differ from the par2-file: $1",
+    "description": "While downloading: $1 is a number"
+  },
+  "repair_live_files": {
+    "message": "$1 of $2 files compared with the par2-file",
+    "description": "While downloading: $1 and $2 are numbers"
   }
 }

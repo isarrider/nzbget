@@ -260,6 +260,8 @@ void QueueCoordinator::Load()
 		}
 	}
 
+	m_liveParCheck.QueueLoaded(downloadQueue);
+
 	CoordinatorDownloadQueue::Loaded();
 }
 
@@ -485,6 +487,11 @@ NzbInfo* QueueCoordinator::AddNzbFileToQueue(std::unique_ptr<NzbInfo> nzbInfo, N
 	{
 		DownloadQueue::Aspect addedAspect = { DownloadQueue::eaNzbAdded, downloadQueue, addedNzb, nullptr };
 		downloadQueue->Notify(&addedAspect);
+	}
+
+	if (deleteStatus == NzbInfo::dsNone)
+	{
+		m_liveParCheck.NzbAdded(downloadQueue, addedNzb);
 	}
 
 	// Not every listener reorders on add (ParCheck=force does not), so the new NZB's rank is checked here too.
@@ -1203,6 +1210,7 @@ void QueueCoordinator::OnArticleResult(const network::nntp::ArticleResult& resul
 		if (!retry)
 		{
 			CountSettled(fileInfo, nzbInfo, articleInfo, result.attempts);
+			m_liveParCheck.ArticleSettled(downloadQueue, fileInfo, articleInfo);
 			fileCompleted = (int)fileInfo->GetArticles()->size() == fileInfo->GetCompletedArticles();
 		}
 
@@ -1661,6 +1669,11 @@ void QueueCoordinator::DeleteFileInfo(DownloadQueue* downloadQueue, FileInfo* fi
 			fileInfo->GetHash16k() ? fileInfo->GetHash16k() : "", 
 			fileInfo->GetParSetId() ? fileInfo->GetParSetId() : ""
 		);
+	}
+
+	if (completed)
+	{
+		m_liveParCheck.FileCompleted(downloadQueue, fileInfo);
 	}
 
 	if (g_Options->GetDirectRename())
@@ -2256,6 +2269,7 @@ void QueueCoordinator::DirectRenameCompleted(DownloadQueue* downloadQueue, NzbIn
 		downloadQueue->EditEntry(nzbInfo->GetId(), DownloadQueue::eaGroupResume, nullptr);
 		downloadQueue->EditEntry(nzbInfo->GetId(), DownloadQueue::eaGroupPauseAllPars, nullptr);
 	}
+	m_liveParCheck.FilesRenamed(downloadQueue, nzbInfo);
 
 	if (g_Options->GetReorderFiles())
 	{
