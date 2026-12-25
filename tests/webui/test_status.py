@@ -1,6 +1,8 @@
 """Speed graph, statistics, settings and login."""
 
-from conftest import DESKTOP
+import pytest
+
+from conftest import DESKTOP, PHONE
 
 
 def test_strip(nzbget, open_window):
@@ -95,6 +97,21 @@ def test_save_settings(start_nzbget, open_window):
     page.locator('#Config_Save:visible').click()
     nzbget.wait_for(lambda: 'LogBuffer=2000' in open(nzbget.config, encoding='utf-8').read(), 'The option was not saved')
 
+
+
+@pytest.mark.parametrize('size', [DESKTOP, PHONE], ids=['desktop', 'phone'])
+def test_save_button_waits(start_nzbget, open_window, size):
+    """There are two buttons, one for wide and one for narrow windows. No second click while the settings are saved."""
+    page = open_window(start_nzbget(f'save{size[0]}'), size)
+    page.locator('#ConfigTabLink').click()
+    button = page.locator('.config-save-btn:visible')
+    button.wait_for()
+    assert button.count() == 1 and button.is_enabled()
+    page.evaluate("$('[id$=LogBuffer]').val('2000').trigger('change')")
+    page.evaluate("window.realCall = RPC.call; RPC.call = method => { window.called = method; }")  # no answer
+    button.click()
+    page.wait_for_function("window.called === 'saveconfig'")
+    assert button.is_disabled()
 
 
 def test_login(start_nzbget, open_window):

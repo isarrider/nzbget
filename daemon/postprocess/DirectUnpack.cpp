@@ -565,7 +565,8 @@ void DirectUnpack::Cleanup()
 	debug("Cleanup for %s", *m_infoName);
 
 	CString errmsg;
-	if (FileSystem::DirectoryExists(m_unpackDir) &&
+	// empty before the first archive, see CreateUnpackDir
+	if (!m_unpackDir.Empty() && FileSystem::DirectoryExists(m_unpackDir) &&
 		!FileSystem::DeleteDirectoryWithContent(m_unpackDir, errmsg))
 	{
 		PrintMessage(Message::mkError, "Could not delete temporary directory %s: %s", *m_unpackDir, *errmsg);

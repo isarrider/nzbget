@@ -107,11 +107,14 @@ void Thread::thread_handler()
 
 	debug("Thread-func exited");
 
-	m_running = false;
+	// As soon as the thread is not running any more, its owner can delete this object. So nothing of it may be used after that.
+	const bool autoDestroy = m_autoDestroy;
 
 	--m_threadCount;
 
-	if (m_autoDestroy)
+	m_running = false;
+
+	if (autoDestroy)
 	{
 		debug("Autodestroying Thread-object");
 		delete this;
