@@ -1,0 +1,65 @@
+"""Without a browser: the answers of the API are valid as JSON and as XML, also with names that need care."""
+
+import json
+import urllib.request
+import xml.dom.minidom
+
+import pytest
+
+NAME = 'Name <&> "x" \\ %s %i 100% ü'
+
+# Methods that only read, with their parameters. "ID" is the download, "OLD" the one in the history.
+METHODS = [
+    ('version',), ('status',), ('health',), ('sysinfo',), ('systemhealth',), ('listgroups', 5), ('listgroups',), ('history', True),
+    ('history',), ('listfiles', 0, 0, 'ID'), ('listfiles',), ('postqueue', 10), ('log', 0, 100), ('loadlog', 'ID', 0, 100),
+    ('loadlog', 'OLD', 0, 100), ('logscript', 0, 100), ('logupdate', 0, 100), ('config',), ('loadconfig',),
+    ('configtemplates', False), ('configtemplates', True), ('loadextensions', True), ('servervolumes',), ('certificates',),
+    ('fileparts', 'ID'), ('completedfiles', 'ID'), ('completedfiles', 'OLD'), ('repairinfo', 'ID'), ('urlqueue',),
+    ('viewfeed', 1, False),
+    # answers with an error
+    ('unknownmethod',), ('listfiles', 'x'), ('loadlog', 99999, 0, 5), ('deleteextension', NAME),
+]
+
+
+def xml_value(value):
+    if isinstance(value, bool):
+        return f'<boolean>{int(value)}</boolean>'
+    if isinstance(value, int):
+        return f'<i4>{value}</i4>'
+    return '<string>' + value.replace('&', '&amp;').replace('<', '&lt;') + '</string>'
+
+
+def ask(nzbget, path, kind, body):
+    request = urllib.request.Request(nzbget.url + path, body.encode(), {'Content-Type': kind})
+    with urllib.request.urlopen(request, timeout=30) as answer:
+        return answer.read()
+
+
+@pytest.fixture
+def ids(nzbget):
+    nzbget.add(NAME + ' old', [('a.mkv', 3, 'ok')])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'It is not finished')
+    nzbget.add(NAME, [('b "x" <y> %s.mkv', 200, 'slow'), ('b.vol0+5.par2', 3, 'slow')])
+    nzbget.wait_for(lambda: nzbget.call('listgroups'), 'It is not in the list')
+    return {'ID': nzbget.call('listgroups')[0]['NZBID'], 'OLD': nzbget.call('history')[0]['NZBID']}
+
+
+def test_all_answers_are_valid(nzbget, ids):
+    for method, *parameters in METHODS:
+        parameters = [ids.get(value, value) if isinstance(value, str) else value for value in parameters]
+        answer = ask(nzbget, 'jsonrpc', 'application/json', json.dumps({'method': method, 'params': parameters}))
+        assert set(json.loads(answer)) & {'result', 'error'}, method
+        values = ''.join(f'<param><value>{xml_value(value)}</value></param>' for value in parameters)
+        answer = ask(nzbget, 'xmlrpc', 'text/xml',
+                     f'<?xml version="1.0"?><methodCall><methodName>{method}</methodName><params>{values}</params></methodCall>')
+        xml.dom.minidom.parseString(answer)
+
+
+def test_names_come_back_unchanged(nzbget, ids):
+    assert '%s %i 100%' in nzbget.call('listgroups')[0]['NZBName']
+
+
+def test_percent_sign_in_an_error(nzbget):
+    """The text of an error was used as a template, so "%i" became a random number."""
+    answer = json.loads(ask(nzbget, 'jsonrpc', 'application/json', json.dumps({'method': 'deleteextension', 'params': ['50%i 100%']})))
+    assert "'50%i 100%'" in answer['error']['message']
