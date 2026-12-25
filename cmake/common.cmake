@@ -140,6 +140,14 @@ function(apply_compiler_flags target)
 		$<$<NOT:$<CONFIG:Debug>>:OPENSSL_SUPPRESS_DEPRECATED>
 	)
 
+	# Values that do not fit to their text template ("%s" with a number, one too many, a foreign text as template) are errors
+	# in every build. They would print random numbers or crash. Functions with templates need PRINTF_SYNTAX for that.
+	if(NOT MSVC)
+		target_compile_options(${target} PRIVATE
+			$<$<COMPILE_LANGUAGE:CXX>:-Wformat> $<$<COMPILE_LANGUAGE:CXX>:-Werror=format>
+			$<$<COMPILE_LANGUAGE:CXX>:-Wformat-security> $<$<COMPILE_LANGUAGE:CXX>:-Werror=format-security>)
+	endif()
+
 	# Compiler-specific warnings and options (multi-config generator aware via $<CONFIG:...>)
 	if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang")
 		target_compile_options(${target} PRIVATE

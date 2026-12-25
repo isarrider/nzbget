@@ -88,7 +88,7 @@ private:
 		std::string finalPath;
 		std::string tempPath;
 	};
-	void Report(Message::EKind kind, const char* format, ...);
+	void Report(Message::EKind kind, const char* format, ...) PRINTF_SYNTAX(3);
 	void RunSteps(disk::OpenFiles& openFiles);
 	void LogStartMessage(std::string_view infoFilename, bool directWrite, bool cached);
 	std::optional<OutputPaths> SetupOutputFile(DiskFile &outfile,

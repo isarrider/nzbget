@@ -88,7 +88,7 @@ public:
 	CString& operator=(const char* str) { Set(str); return *this; }
 	bool operator==(const CString& other) const;
 	bool operator==(const char* other) const;
-	static CString FormatStr(const char* format, ...);
+	static CString FormatStr(const char* format, ...) PRINTF_SYNTAX(1);
 	operator char*() const { return m_data; }
 	char* operator*() const { return m_data; }
 	const char* Str() const { return m_data ? m_data : ""; }
