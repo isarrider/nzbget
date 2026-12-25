@@ -1,0 +1,254 @@
+/*!
+ * This file is part of nzbget. See <https://nzbget.com>.
+ *
+ * Copyright (C) 2024 Denis <denis@nzbget.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
+ * All colors that change with the theme or are used in several places. index.js sets the classes at <html>:
+ *   (nothing)     light
+ *   dark-theme    dark
+ *   black-theme   dark with black areas, always together with "dark-theme"
+ *   modern        the look "Modern", with one of the three themes
+ * theme.css has the rules for the look "Classic", style.css everything else. A color that only one rule needs stays there.
+ */
+
+/* *** LIGHT *************************************************************** */
+
+:root {
+	/* Page */
+	--body-text: #333333; /* Text */
+	--page-soft: #f5f5f5; /* Page of the login, text of a pressed button */
+	--login-card: #ffffff; /* Window of the login */
+	--login-shadow: rgba(0, 0, 0, 0.15);
+	--help-text: #555555;
+	--scroll-thumb: #bbbbbb;
+	--scroll-track: #f5f5f5;
+	--bright: #ffffff; /* Text and arrows on dark areas */
+	--page-background: #ffffff; /* Behind everything */
+	--panel-text: #333333;
+
+	/* Lines */
+	--border-soft: #eeeeee; /* Lines, from soft to strong */
+	--border: #dddddd;
+	--border-strong: #cccccc;
+	--border-filter: rgba(0, 0, 0, 0.15);
+
+	/* Fields and buttons */
+	--field: #ffffff; /* Input fields and lists */
+	--field-over: #f5f5f5;
+	--button: #f5f5f5;
+	--button-top: #ffffff;
+	--button-bottom: #e6e6e6;
+	--button-border: rgba(0, 0, 0, 0.1);
+	--button-border-bottom: rgba(0, 0, 0, 0.25);
+	--pressed: #414141; /* Pressed button */
+	--pressed-top: #555555;
+	--pressed-bottom: #222222;
+	--pressed-caret: #ffffff;
+
+	/* Menu and settings */
+	--menu-active-text: #000000;
+	--menu-badge: #ffffff;
+	--menu-header: #999999;
+	--menu-header-shadow: rgba(255, 255, 255, 0.5);
+	--settings-menu: #f7f7f9;
+	--settings-menu-text: #000000;
+	--settings-menu-active: #505050;
+
+	/* Lists */
+	--row-selected: #ffffe8; /* Selected rows */
+	--row-selected-odd: #ffffd8;
+	--row-selected-over: #ffffc0;
+	--row-selected-over-simple: #f5f5f5;
+	--row-selected-bar: #ffffe1;
+	--selection-top: #ffffd8; /* Line "x records selected" above a list */
+	--selection-middle: #ffffd8;
+	--selection-stripe: #e7e8d1;
+	--bar-track: #f0f0f0; /* Bar with the progress */
+	--bar-waiting: #c0c0c0;
+	--cell-arrow: #888888; /* Arrow of a cell with a menu */
+	--drag-over: #dff0d8; /* While moving rows or files */
+	--drag-finish: #e6fae4;
+
+	/* Messages */
+	--good-text: #468847; /* Texts with a meaning */
+	--warning-text: #f89406;
+	--error-text: #b94a48;
+	--failure-text: #8d1212;
+	--cert-warning: #c9a400;
+
+	/* Volume, strip and charts */
+	--volume-bar: #2f7fd1; /* Bars with the volume */
+	--volume-bar-green: #3f9d4b;
+	--volume-bar-now: #f0920f;
+	--volume-link: #2f7fd1;
+	--chart-grid: #e0e0e0;
+	--chart-label: #3a87ad;
+	--chart-dot-border: #ffffff;
+	--parts-waiting: #d5d9de; /* Parts of a file that are not loaded yet */
+
+	/* The same in all themes */
+	--good: #3f9d4b; /* Repaired, complete */
+	--wait: #f0920f; /* Still working on it */
+	--bad: #d9403a; /* Damaged, missing */
+	--ok: #5bb75b; /* Seal of the certificates and results of scripts */
+	--change: #f07800;
+	--error: #ee5f5b;
+	--control: #3b74d9; /* Panel at the big button */
+	--soft: rgba(128, 136, 150, 0.2);
+	--softer: rgba(128, 136, 150, 0.35);
+	--chart: #55aaff; /* Lines of the charts */
+	--chart-marked: #f21860;
+}
+
+/* *** DARK **************************************************************** */
+
+.dark-theme {
+	/* Page */
+	--body-text: #f5f5f5;
+	--page-soft: #333333;
+	--login-card: #414141;
+	--login-shadow: rgba(0, 0, 0, 0.5);
+	--help-text: #f5f5f5;
+	--scroll-thumb: #a1a1a1;
+	--scroll-track: #626262;
+	--bright: #f5f5f5;
+	--page-background: #333333;
+	--panel-text: #f5f5f5;
+
+	/* Lines */
+	--border-soft: #626262;
+	--border: #626262;
+	--border-strong: #626262;
+	--border-filter: #626262;
+
+	/* Fields and buttons */
+	--field: #212529;
+	--field-over: #212529;
+	--button: #414141;
+	--button-top: #555555;
+	--button-bottom: #222222;
+	--button-border: #222222;
+	--button-border-bottom: #000000;
+	--pressed: #bbbbbb;
+	--pressed-top: #ffffff;
+	--pressed-bottom: #e6e6e6;
+	--pressed-caret: #333333;
+
+	/* Menu and settings */
+	--menu-active-text: #ffffff;
+	--menu-badge: #3a87ad;
+	--menu-header: #f5f5f5;
+	--menu-header-shadow: rgba(0, 0, 0, 0.5);
+	--settings-menu: #212529;
+	--settings-menu-text: #f5f5f5;
+	--settings-menu-active: #005580;
+
+	/* Lists */
+	--row-selected: #005580;
+	--row-selected-odd: #005580;
+	--row-selected-over: #005580;
+	--row-selected-over-simple: #005580;
+	--row-selected-bar: #003d5c;
+	--selection-top: #1a1a1a;
+	--selection-middle: #333333;
+	--selection-stripe: #666666;
+	--bar-track: #4a4a4a;
+	--bar-waiting: #6a6a6a;
+	--cell-arrow: #f5f5f5;
+	--drag-over: #414141;
+	--drag-finish: #1f4a2c;
+
+	/* Messages */
+	--good-text: #479f76;
+	--warning-text: #ffc107;
+	--error-text: #e35d6a;
+	--failure-text: #ffda6a;
+	--cert-warning: #f2d024;
+
+	/* Volume, strip and charts */
+	--volume-bar: #5aa9ff;
+	--volume-bar-green: #4fc25f;
+	--volume-bar-now: #ff9a1f;
+	--volume-link: #5aa9ff;
+	--chart-grid: #555555;
+	--chart-label: #7ab8d8;
+	--chart-dot-border: #333333;
+	--parts-waiting: #3a4047;
+}
+
+/* *** BLACK *************************************************************** */
+
+.black-theme {
+	--page-background: #000000;
+}
+
+/* *** LOOK "MODERN" ******************************************************* */
+
+.modern {
+	--page: #f6f7f9;
+	--card: #ffffff;
+	--line: #e2e6ec;
+	--text: #1d2433;
+	--muted: #667085;
+	--accent: #2f6fd6;
+	--accent-hover: #255bb3;
+	--hover: #eef3fb;
+	--selected: #dbe8fd;
+	--track: #e7ebf1;
+	--bar-done: #8fd0a8;
+	--bar-paused: #f5cd8a;
+	--bar-error: #f2a9a4;
+	--bar-queued: #c9d0da;
+	--top: #161a22;
+	--top-active: #2c3442;
+}
+
+.modern.dark-theme {
+	--page: #12151b;
+	--card: #1b1f27;
+	--line: #2d333f;
+	--text: #e6e9ef;
+	--muted: #98a1b3;
+	--accent: #3b78d8;
+	--accent-hover: #4b88e8;
+	--hover: #232935;
+	--selected: #223b61;
+	--track: #2d333f;
+	--bar-done: #2f7a4c;
+	--bar-paused: #8a5a14;
+	--bar-error: #8f2f2a;
+	--bar-queued: #4b5363;
+	--top: #0c0e13;
+}
+
+.modern.black-theme {
+	--page: #000000;
+	--card: #000000;
+	--line: #2a2a2a;
+	--hover: #161616;
+	--selected: #14284a;
+	--track: #222222;
+	--bar-queued: #3c3c3c;
+	--top: #000000;
+	--top-active: #1f1f1f;
+}
+
+html.modern {
+	--page-background: var(--page);
+	--panel-text: var(--text);
+}

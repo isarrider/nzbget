@@ -52,7 +52,7 @@ body {
 }
 
 .txt-success {
-    color: #5bb75b;
+    color: var(--ok);
 }
 
 .txt-important {
@@ -542,8 +542,6 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 
 /* The panel behind the arrow at the big button (controlpanel.js) */
 #ControlPanel {
-    --soft: rgba(128, 136, 150, 0.2);
-    --softer: rgba(128, 136, 150, 0.35);
     box-sizing: border-box;
     width: 350px;
     max-width: none;
@@ -613,7 +611,7 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     gap: 6px;
     padding: 9px 15px;
     border-radius: 10px;
-    background: #3b74d9;
+    background: var(--control);
     color: #fff;
     font-weight: bold;
 }
@@ -709,13 +707,13 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 #ControlPanel_Slider::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(to right, #3b74d9 var(--fill, 100%), var(--softer) var(--fill, 100%));
+    background: linear-gradient(to right, var(--control) var(--fill, 100%), var(--softer) var(--fill, 100%));
 }
 
 #ControlPanel_Slider::-moz-range-track {
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(to right, #3b74d9 var(--fill, 100%), var(--softer) var(--fill, 100%));
+    background: linear-gradient(to right, var(--control) var(--fill, 100%), var(--softer) var(--fill, 100%));
 }
 
 #ControlPanel_Slider::-webkit-slider-thumb {
@@ -758,7 +756,7 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     margin-top: 10px;
     padding: 0;
     background: none;
-    color: #f0920f;
+    color: var(--wait);
 }
 
 .navbar-inner i {
@@ -795,20 +793,17 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     color: #5ab4f0;
 }
 .cert-seal--ok {
-    color: #5bb75b;
+    color: var(--ok);
 }
 .cert-seal--warning {
-    color: #c9a400;
-}
-.dark-theme .cert-seal--warning {
-    color: #f2d024;
+    color: var(--cert-warning);
 }
 .cert-seal--changed,
 .cert-change {
-    color: #f07800;
+    color: var(--change);
 }
 .cert-seal--error {
-    color: #ee5f5b;
+    color: var(--error);
 }
 
 /* dialog behind the seal (certificates.js) */
@@ -901,13 +896,13 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     background: #8a909c;
 }
 .cert-dot--good {
-    background: #5bb75b;
+    background: var(--ok);
 }
 .cert-dot--change {
-    background: #f07800;
+    background: var(--change);
 }
 .cert-dot--bad {
-    background: #ee5f5b;
+    background: var(--error);
 }
 .cert-log {
     max-height: 170px;
@@ -1217,10 +1212,6 @@ ul.dropdown-menu > li > a > i {
 /* BEGIN: Downloaded volumes, as a strip below the top bar or as a button next to "RSS Feeds" */
 :root {
     --strip-height: 0px;
-    --page-background: #fff;
-    --panel-text: #333;
-    --volume-bar: #2f7fd1;
-    --volume-bar-now: #f0920f;
 }
 
 html.has-strip {
@@ -1289,7 +1280,7 @@ html.has-strip {
 }
 
 .strip-color-green {
-    --volume-bar: #3f9d4b;
+    --volume-bar: var(--volume-bar-green);
 }
 
 .volume-bar--now {
@@ -1358,7 +1349,7 @@ html.has-strip {
 #VolumePanel_More {
     display: inline-block;
     padding: 0;
-    color: #2f7fd1;
+    color: var(--volume-link);
     background: none;
 }
 
@@ -2390,37 +2381,37 @@ ul.help > li {
 }
 
 .chart-grid {
-    stroke: #e0e0e0;
+    stroke: var(--chart-grid);
     stroke-width: 1;
 }
 
 .chart-label {
-    fill: #3a87ad;
+    fill: var(--chart-label);
     font-size: 13px;
 }
 
 .chart-line {
     fill: none;
-    stroke: #5af;
+    stroke: var(--chart);
     stroke-width: 3;
     stroke-linejoin: round;
 }
 
 .chart-area {
-    fill: #5af;
+    fill: var(--chart);
     fill-opacity: 0.3;
 }
 
 .chart-dot {
-    fill: #5af;
-    stroke: #fff;
+    fill: var(--chart);
+    stroke: var(--chart-dot-border);
     stroke-width: 1;
 }
 
 /* the current time */
 .chart-dot-marked {
-    fill: #f21860;
-    stroke: #f21860;
+    fill: var(--chart-marked);
+    stroke: var(--chart-marked);
     stroke-width: 2.5;
 }
 
@@ -2465,11 +2456,11 @@ ul.help > li {
     top: 0;
     bottom: 0;
     left: 0;
-    background: #3f9d4b;
+    background: var(--good);
 }
 
 .repair-step--current > i > i {
-    background: #f0920f;
+    background: var(--wait);
 }
 
 .repair-step--skipped,
@@ -2478,15 +2469,15 @@ ul.help > li {
 }
 
 .repair-ok {
-    color: #3f9d4b;
+    color: var(--good);
 }
 
 .repair-wait {
-    color: #f0920f;
+    color: var(--wait);
 }
 
 .repair-bad {
-    color: #d9403a;
+    color: var(--bad);
 }
 
 .repair-note {
@@ -2608,7 +2599,7 @@ body #DownloadsTable tbody tr.table-details:hover {
 }
 
 .files-failed {
-    color: #d9403a;
+    color: var(--bad);
     opacity: 1;
 }
 
@@ -2632,7 +2623,7 @@ body #DownloadsTable tbody tr.table-details:hover {
 }
 
 .files-good {
-    color: #3f9d4b;
+    color: var(--good);
     opacity: 1;
 }
 
@@ -2664,7 +2655,7 @@ body #DownloadsTable tbody tr.table-details:hover {
 
 .files-buttons .files-sure {
     border-radius: 3px;
-    background: #d9403a;
+    background: var(--bad);
     color: #fff;
     opacity: 1;
 }
@@ -2716,14 +2707,6 @@ body.phone #DownloadsTable tbody tr.table-details > td {
 }
 
 /* parts of the files in the file list of a download (fileparts.js) */
-:root {
-    --parts-waiting: #d5d9de;
-}
-
-.dark-theme {
-    --parts-waiting: #3a4047;
-}
-
 .parts {
     clear: both;
 }

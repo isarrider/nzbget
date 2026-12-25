@@ -18,62 +18,11 @@
 /*
  * The look "Modern" of the menu "Appearance". index.js sets the class "modern" at <html>, without it nothing here is
  * used. Each rule starts with ".modern" and so wins against style.css and the theme, which is loaded after this file.
- * All colors are here at the top: light first, then dark (class "dark-theme" at <html>).
+ * The colors are in colors.css.
  */
 
 .modern {
-    --page: #f6f7f9;
-    --card: #ffffff;
-    --line: #e2e6ec;
-    --text: #1d2433;
-    --muted: #667085;
-    --accent: #2f6fd6;
-    --accent-hover: #255bb3;
-    --hover: #eef3fb;
-    --selected: #dbe8fd;
-    --track: #e7ebf1;
-    --bar-done: #8fd0a8;
-    --bar-paused: #f5cd8a;
-    --bar-error: #f2a9a4;
-    --bar-queued: #c9d0da;
-    --top: #161a22;
-    --top-active: #2c3442;
     scrollbar-color: var(--line) var(--page);
-}
-
-.modern.dark-theme {
-    --page: #12151b;
-    --card: #1b1f27;
-    --line: #2d333f;
-    --text: #e6e9ef;
-    --muted: #98a1b3;
-    --accent: #3b78d8;
-    --accent-hover: #4b88e8;
-    --hover: #232935;
-    --selected: #223b61;
-    --track: #2d333f;
-    --bar-done: #2f7a4c;
-    --bar-paused: #8a5a14;
-    --bar-error: #8f2f2a;
-    --bar-queued: #4b5363;
-    --top: #0c0e13;
-}
-
-.modern.black-theme {
-    --page: #000000;
-    --card: #000000;
-    --line: #2a2a2a;
-    --hover: #161616;
-    --selected: #14284a;
-    --track: #222222;
-    --bar-queued: #3c3c3c;
-    --top: #000000;
-    --top-active: #1f1f1f;
-}
-
-html.modern {
-    --page-background: var(--page);
-    --panel-text: var(--text);
 }
 
 .modern body {
