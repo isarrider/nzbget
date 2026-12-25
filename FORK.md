@@ -45,6 +45,7 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | [#1169](https://github.com/nzbgetcom/nzbget/pull/1169) |
 | 🟡 | [Split files on a full disk](#split-files-on-a-full-disk) | [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) |
 | 🟡 | [Copying to a full disk](#copying-to-a-full-disk) | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) |
+| 🟡 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11) |
 
 ## Breaking changes compared to upstream
 
@@ -89,6 +90,7 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | Change | Upstream | Kind | Lines | Size | Fork | Breaking |
 |---|---|---|---|---|---|---|
 | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | 🟡 [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) | Fix, [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
+| [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | 🟡 [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11) | Fix, [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | [Buttons stay visible](#buttons-stay-visible) | 🟡 [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) | Feature, [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
 | [Split files on a full disk](#split-files-on-a-full-disk) | 🟡 [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) | Fix | +51&nbsp;−15 | 0 | [#146](https://github.com/isarrider/nzbget/pull/146) | – |
 | [Repair looks into all files](#repair-looks-into-all-files) | 🟡 [#1168](https://github.com/nzbgetcom/nzbget/pull/1168) | Fix | +21&nbsp;−2 | +4&nbsp;KB | [#138](https://github.com/isarrider/nzbget/pull/138) | – |
@@ -125,7 +127,6 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | 🟢 | [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | The branch is ready: `bugfix/merge-unpacked-folders`. The same bug there | +89&nbsp;−18 | 0 | [#150](https://github.com/isarrider/nzbget/pull/150) | – |
 | 🟢 | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | The branch is ready: `bugfix/url-write-errors`. The same bug there | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | The branch for the unit test is ready: `bugfix/random-test-failure` | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
-| 🟢 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Nothing, the branch is ready. It goes to the library [par2cmdline-turbo](https://github.com/nzbgetcom/par2cmdline-turbo). Solves [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | The numbers are offered: 🟡 [#1163](https://github.com/nzbgetcom/nzbget/pull/1163). Left: two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
@@ -205,6 +206,7 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1169](https://github.com/nzbgetcom/nzbget/pull/1169):** `bugfix/unfinished-par-files`
 - **[#1170](https://github.com/nzbgetcom/nzbget/pull/1170):** `bugfix/join-files-on-full-disk`
 - **[#1171](https://github.com/nzbgetcom/nzbget/pull/1171):** `bugfix/copy-errors`
+- **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
 `feature/statistics-backup` (daily backup of the statistics) needs the code of [#1141](https://github.com/nzbgetcom/nzbget/pull/1141). It can be offered after upstream has merged that one.
 
