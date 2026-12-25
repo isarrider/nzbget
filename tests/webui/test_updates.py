@@ -86,18 +86,40 @@ def test_exe_that_is_not_newer(open_dialog, screenshot, exe):
 
 def test_only_the_official_one_is_new(open_dialog):
     page, _ = open_dialog(official=OFFICIAL)
-    assert page.locator('#UpdateHint:not(.update-hint--fork)').is_visible()
+    assert page.locator('#UpdateHint.update-hint--official').is_visible()
 
 
-def test_nothing_new(open_dialog):
+def messages(nzbget):
+    return [message['Text'] for message in nzbget.call('log', 0, 1000) if message['Text'].startswith('Update check: ')]
+
+
+def test_nothing_new(nzbget, open_dialog, screenshot):
+    """The symbol also tells that there is nothing new, and when that was."""
+    before = len(messages(nzbget))
     page, _ = open_dialog()
     assert page.locator('.update-none').count() == 2
-    assert not page.locator('#UpdateHint').is_visible()
+    hint = page.locator('#UpdateHint.update-hint--none')
+    assert hint.is_visible()
+    assert ':' in page.locator('#UpdateHint_Time').inner_text()
+    assert 'You have the newest version.' in hint.get_attribute('title')
+    assert 'Checked: ' in hint.get_attribute('title')
+    nzbget.wait_for(lambda: len(messages(nzbget)) > before, 'It is not in the messages')
+    assert messages(nzbget)[before:] == ['Update check: this version: nothing new, official NZBGet: nothing new']
+    page.evaluate("$('#UpdateDialog').modal('hide')")
+    page.locator('.modal-backdrop').wait_for(state='detached')
+    screenshot(page, 'updates-hint')
 
 
-def test_no_answer(open_dialog):
+def test_no_answer(nzbget, open_dialog):
+    before = len(messages(nzbget))
     page, github = open_dialog(broken=True)
     assert page.locator('#UpdateDialog .failure-message').is_visible()
+    assert page.locator('#UpdateHint.update-hint--failed').is_visible()
+    nzbget.wait_for(lambda: len(messages(nzbget)) > before, 'It is not in the messages')
+    assert messages(nzbget)[before:] == ['Update check: GitHub does not answer']
+    page.evaluate('Updates.show()')  # the second time in a row is not written
+    page.locator('#UpdateDialog_Transmit').wait_for(state='hidden')
+    assert len(messages(nzbget)) == before + 1
     github.broken = False
     page.locator('#UpdateDialog_Again').click()
     page.locator('.update-section').first.wait_for()
@@ -121,3 +143,4 @@ def test_switched_off(nzbget, open_window):
     page.reload()
     page.wait_for_function("$('#DownloadsTab').is(':visible')")
     assert not github.questions
+    assert not page.locator('#UpdateHint').is_visible()
