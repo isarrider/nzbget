@@ -10,6 +10,7 @@ GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox 
 |---|---|
 | `test_pages.py` | All pages in all themes, looks and on phones, all sections of the settings, dialogs, menus and languages |
 | `test_downloads.py` | Add a file, pause, panel with speed limit, files of a download, rename, delete, move, search |
+| `test_unpack.py` | Without a browser: which archives are deleted after unpacking |
 | `test_lists.py` | Lists with pages, and with all records on one page |
 | `test_status.py` | Graph, statistics, certificates, appearance, saving settings, login |
 | `test_api.py` | Without a browser: all reading methods of the API answer with valid JSON and XML, also with special names |
