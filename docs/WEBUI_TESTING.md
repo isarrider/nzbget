@@ -13,10 +13,10 @@ GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox 
 | `test_lists.py` | Lists with pages, and with all records on one page |
 | `test_status.py` | Graph, statistics, certificates, appearance, saving settings, login |
 | `test_api.py` | Without a browser: all reading methods of the API answer with valid JSON and XML, also with special names |
-| `test_urls.py` | Without a browser: URLs that deliver archives with several NZB files, duplicates from a feed |
 | `test_updates.py` | Question to GitHub if there is something new, with made-up answers |
 | `test_live_check.py` | Comparison with the par2-file while loading; `par2.py` makes the par2-files |
 | `test_texts.py` | Without a browser: all texts and images exist, brackets of the style sheets |
+| `test_urls.py` | Without a browser: URLs that deliver archives with several NZB files, duplicates from a feed |
 | `load.py` | No test of pytest: many things at the same time, for the [weekly checks](WEEKLY_CHECKS.md) |
 
 **In every test** the window notices errors by itself: an error in a script, a missing file or a failed request makes the test fail, no matter what it was looking for.
