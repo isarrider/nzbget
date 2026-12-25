@@ -107,6 +107,11 @@ First the changes for issues that upstream has asked for, then other fixes, then
 
 | | Change | What is needed for upstream | Lines | Size | Fork | Breaking |
 |---|---|---|---|---|---|---|
+| 🟢 | [Repair looks into all files](#repair-looks-into-all-files) | A missing `&`, two lines. The branch is ready: `bugfix/par-scan-other-files`. The same bug there since 26.0 | +21&nbsp;−2 | +4&nbsp;KB | [#138](https://github.com/isarrider/nzbget/pull/138) | – |
+| 🟢 | [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | The branch is ready: `bugfix/unfinished-par-files`. The same bug there | +111 | 0 | [#136](https://github.com/isarrider/nzbget/pull/136) | – |
+| 🟢 | [Repair without the main par2 file](#repair-without-the-main-par2-file) | The branch is ready: `bugfix/missing-main-par`. The same bug there | +75&nbsp;−3 | 0 | [#140](https://github.com/isarrider/nzbget/pull/140) | – |
+| 🟢 | [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | The branch is ready: `bugfix/post-delete-crash`. The same crash there | +29&nbsp;−15 | 0 | [#131](https://github.com/isarrider/nzbget/pull/131) | – |
+| 🟢 | [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | The branch is ready: `bugfix/rar-header-decryption`. The same bug there, its tests are switched off | +76&nbsp;−67 | 0 | [#139](https://github.com/isarrider/nzbget/pull/139) | – |
 | 🟢 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Nothing, the branch is ready. It goes to the library [par2cmdline-turbo](https://github.com/nzbgetcom/par2cmdline-turbo). Solves [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
@@ -117,6 +122,7 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | 🟢 | [Small findings of the review](#small-findings-of-the-review) | Each finding is its own commit. All but one are bugs there too | +30&nbsp;−12 | 0 | [#115](https://github.com/isarrider/nzbget/pull/115) | – |
 | 🟢 | [Build number](#build-number) | Two places. The link to the commit has to point to upstream | +110&nbsp;−5 | 0 | [#106](https://github.com/isarrider/nzbget/pull/106) | – |
 | 🟡 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | The branch is ready, but needs [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) first | +362&nbsp;−22 | +4&nbsp;KB | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
+| 🟡 | [Colors of the themes in one file](#colors-of-the-themes-in-one-file) | Replaces two files of upstream. Better after [#1147](https://github.com/nzbgetcom/nzbget/pull/1147), and without "Modern" and "Black" | +1,206&nbsp;−1,405 | 0 | [#134](https://github.com/isarrider/nzbget/pull/134) | – |
 | 🟡 | [Theme "Black" for OLED, "Auto" like the system](#appearance) | Without the rest of "Appearance". Better after [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +81&nbsp;−4 | 0 | [#41](https://github.com/isarrider/nzbget/pull/41), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
 | 🟡 | [Actions as buttons](#actions-as-buttons) | Easy to move over, but it changes how "Actions" works, so upstream has to want it | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – |
 | 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
@@ -124,7 +130,8 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | 🟡 | [Lists without pages](#lists-without-pages) | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
 | 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
 | 🔴 | [Steps and result of the repair](#steps-and-result-of-the-repair) | Changes the par-check and the list, and needs a new API method | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – |
-| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Needs "Parts of each file" and "Steps and result of the repair" first | +1,869&nbsp;−301 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114) | – |
+| 🔴 | [Comparison with the par2 file while loading](#comparison-with-the-par2-file-while-loading) | Needs "Steps and result of the repair" first. Without the display it could stand alone | +1,251&nbsp;−79 | +40&nbsp;KB | [#130](https://github.com/isarrider/nzbget/pull/130) | – |
+| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Needs "Parts of each file" and "Steps and result of the repair" first | +1,910&nbsp;−309 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114), [#141](https://github.com/isarrider/nzbget/pull/141) | – |
 | 🔴 | [Strip with live graph](#strip-with-live-graph) | Needs "Status and Statistics" first. Its quota is offered: 🟡 [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | +1,047&nbsp;−149 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – |
 | 🔴 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | Needs the strip first, and replaces the menu in the top bar | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – |
 
@@ -134,7 +141,7 @@ First the changes for issues that upstream has asked for, then other fixes, then
 |---|---|---|---|---|---|
 | [Appearance](#appearance) | The look "Modern" and the flat icons are a matter of taste and would have to be maintained twice | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – |
 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | Removes the option `CertStore`, and downloads a file at every start | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | [⚠️](#breaking-changes-compared-to-upstream) |
-| [Update check for this fork](#update-check-for-this-fork) | Asks for the news of this fork | +564&nbsp;−608 | 0 | [#121](https://github.com/isarrider/nzbget/pull/121) | – |
+| [Update check for this fork](#update-check-for-this-fork) | Asks for the news of this fork | +781&nbsp;−657 | 0 | [#121](https://github.com/isarrider/nzbget/pull/121), [#127](https://github.com/isarrider/nzbget/pull/127), [#135](https://github.com/isarrider/nzbget/pull/135) | – |
 | [Only English and German](#only-english-and-german) | Upstream is for people with other languages too | +35&nbsp;−22 | −824&nbsp;KB | [#118](https://github.com/isarrider/nzbget/pull/118), [#122](https://github.com/isarrider/nzbget/pull/122) | [⚠️](#breaking-changes-compared-to-upstream) |
 
 ### About the numbers
@@ -149,7 +156,7 @@ The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedf
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
-Three workflows only exist in this fork: *web-interface* [tests all pages with Chrome, Firefox and Safari](docs/WEBUI_TESTING.md), *upstream check* [looks every night if new changes of upstream fit](docs/UPSTREAM_CHECK.md), and *weekly checks* [looks for mistakes with memory and threads](docs/WEEKLY_CHECKS.md).
+Three workflows only exist in this fork: *web-interface* [tests all pages with Chrome, Firefox and Safari](docs/WEBUI_TESTING.md) and [130 downloads with repair, renaming and unpacking](docs/FUNCTIONAL_TESTING.md), *upstream check* [looks every night if new changes of upstream fit](docs/UPSTREAM_CHECK.md), and *weekly checks* [looks for mistakes with memory and threads](docs/WEEKLY_CHECKS.md).
 
 More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [files needed next to `nzbget.exe`](docs/WINDOWS.md#7-files-needed-next-to-nzbgetexe).
 
@@ -332,6 +339,44 @@ For RSS filters, the selection of downloads by name, archives and obfuscated nam
 - **This fork:** Removed
 - **Lines, code only:** +4 −202
 
+### Repair looks into all files
+
+If blocks are missing, the repair looks for them in files with other names, e.g. with random names (`ParScan=extended`, the default):
+
+- **Upstream:** Says `Performing extra par-scan`, but does not read a single file, because the list of files gets lost. Since version 26.0. Downloads with random names fail with "not enough par-blocks" if the first article of a file is missing, although nearly everything is there. The same with `ParScan=dupe`
+- **This fork:** The files are read, and only the blocks that are really missing are repaired
+- **Lines, code only:** +2 −2
+
+### Downloads do not pause because of a leftover file
+
+Downloads with random names, where a part of the repair files was loaded before NZBGet knew what they are:
+
+- **Upstream:** Leaves an unfinished file like `105.out.tmp` in the finished folder. Sometimes the article cache still has a piece of it when the folder is already moved. That looks like a full disk, and all downloads are paused until somebody resumes them
+- **This fork:** What is loaded of paused files is removed before unpacking and moving
+- **Lines, code only:** +42
+
+### Repair without the main par2 file
+
+The small par2 file that describes all others is missing on the server:
+
+- **Upstream:** `Nothing to par-check`: a damaged download is not repaired, although all files with repair blocks are there
+- **This fork:** Loads the smallest of them instead, it has the same description
+- **Lines, code only:** +64
+
+### No crash when deleting during post-processing
+
+- **Upstream:** Crashes if a download is deleted exactly between two steps of the post-processing
+- **This fork:** It is only marked, and removed in the next round
+- **Lines, code only:** +9 −11
+
+### RAR archives with encrypted file names
+
+Archives with encrypted file names in files with random names:
+
+- **Upstream:** Not unpacked even with the right password (`renamed archive files`), because the headers are not decrypted with OpenSSL 3. The tests for it are commented out
+- **This fork:** Works with RAR 3 and RAR 5
+- **Lines, code only:** +5 −3
+
 ### Damaged files are checked in seconds
 
 The check of a damaged file before the repair, if the original has a block that is all zeros:
@@ -390,6 +435,12 @@ The file with the data volumes (`stats` in `QueueDir`):
 - **This fork:** Saved once a day as `stats.bak`. A file that cannot be read is kept as `stats.unreadable-<date>-<time>`, and the backup is used
 - **Lines, code only:** +197 −22
 
+### Colors of the themes in one file
+
+- **Upstream:** `light-theme.css` and `dark-theme.css` are two copies of the same rules, most of them with the same value
+- **This fork:** `colors.css` has the colors of all themes as a table with names, `theme.css` the rules, once. Nothing looks different: compared for 950,220 elements in all themes. If upstream changes one of its two files, the sync has a conflict, and the change belongs into the new files
+- **Lines, code only:** +1,183 −1,405
+
 ### Actions as buttons
 
 Dialogs of a download and of a history item:
@@ -439,14 +490,21 @@ Downloads in post-processing, in the list of downloads:
 - **API:** New method [`repairinfo`](docs/api/REPAIRINFO.md)
 - **Lines, code only:** +746 −12
 
+### Comparison with the par2 file while loading
+
+- **Upstream:** Checks after the download, and only loads the needed repair files then
+- **This fork:** Compares each file with the par2 file as soon as it is loaded, with the checksums of its articles, so nothing is read from the disk. The panel below the download shows how many blocks are missing so far and in which files. The needed repair files are loaded at once, so the repair does not have to wait. The par-check at the end has the last word
+- **API:** The method [`repairinfo`](docs/api/REPAIRINFO.md) has the fields `Live` and `DifferentFiles`
+- **Lines, code only:** +857 −68
+
 ### Files in the list of downloads
 
 List of downloads:
 
 - **Upstream:** Only the downloads. The files are in the dialog behind the name
-- **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there. "On disk", "In memory", "Downloading" and "Waiting" show the number of parts, their size and the percentage. The repair files (par2) are in one line, e.g. "8 repair files · 2.87 GB · 255 blocks of about 11.5 MB · enough for about 12 % damage", and only those that are needed are listed
+- **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there. "On disk", "In memory", "Downloading" and "Waiting" show the number of parts, their size and the percentage. The repair files (par2) are in one line, e.g. "8 repair files · 2.87 GB · 255 blocks of about 11.5 MB · enough for about 12 % damage", and only those that are needed are listed. If the names do not tell the number of blocks, it comes from the size of a block in the first par2 file
 - **API:** New method [`completedfiles`](docs/api/COMPLETEDFILES.md)
-- **Lines, code only:** +1,435 −258
+- **Lines, code only:** +1,454 −266
 
 ### Strip with live graph
 
@@ -484,8 +542,8 @@ Root certificates for checking encrypted connections:
 ### Update check for this fork
 
 - **Upstream:** Asks nzbget.com for a new version and installs it if NZBGet was installed with the setup. In this fork that would replace it with the official version
-- **This fork:** Asks GitHub what was merged since the running program was built, with a button for the newest `nzbget.exe`, and what upstream has that is not here yet. If there is something, a symbol appears in the top bar: blue for this fork, yellow for upstream only. Every three hours, off with `UpdateCheck=none`
-- **Lines, code only:** +392 −501
+- **This fork:** Asks GitHub what was merged since the running program was built, with a button for the newest `nzbget.exe`, and what upstream has that is not here yet. A symbol next to the seal shows the result and the time of the last check: green for nothing new, blue for this fork, yellow for upstream only, gray if GitHub did not answer. Each check is written into the messages. Every three hours, off with `UpdateCheck=none`. An older `nzbget.exe` is never offered
+- **Lines, code only:** +543 −535
 
 ### Only English and German
 
