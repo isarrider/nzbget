@@ -982,7 +982,7 @@ var Statistics = new (function ($) {
 			var currDaySlot = Util.getDaySinceUnixEpoch(datetime.getCurrentDay());
 			for (var i = 0; i < dates.length; ++i) {
 				var date = dates[i];
-				var label = new Intl.DateTimeFormat(I18n.getLocale(), { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
+				var label = Util.formatDay(date, true);
 				var slot = Util.getDaySinceUnixEpoch(date);
 				if (slot >= firstDay) {
 					var idx = slot - firstDay;
@@ -1060,12 +1060,13 @@ var Statistics = new (function ($) {
 		}
 		else if (curRange == "ALL") {
 			// from the first day with statistics: by days for up to two months, by months for a longer time
-			var today = datetime.getCurrentDay();
 			var firstSlot = servervolumes[serverNo].FirstDay;
-			if (Util.getDaySinceUnixEpoch(today) - firstSlot < 62) {
-				drawGraph(datetime.getDateRange(new Date(firstSlot * MS_PER_DAY), today));
+			// NZBGet can run in another time zone, where it is already tomorrow.
+			var lastSlot = Math.max(Util.getDaySinceUnixEpoch(datetime.getCurrentDay()), firstSlot + servervolumes[serverNo].DaySlot);
+			if (lastSlot - firstSlot < 62) {
+				drawGraph(datetime.getDateRange(new Date(firstSlot * MS_PER_DAY), new Date(lastSlot * MS_PER_DAY)));
 			} else {
-				drawMonths(firstSlot, Util.getDaySinceUnixEpoch(today));
+				drawMonths(firstSlot, lastSlot);
 			}
 		}
 		else if (curRange == "CUSTOM") {

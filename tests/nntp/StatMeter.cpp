@@ -28,6 +28,28 @@
 
 BOOST_AUTO_TEST_SUITE(NNTPTest)
 
+// The days are counted for a long time: there was a limit in 2033, and from 2038 on the time does not fit into 32 bits.
+BOOST_AUTO_TEST_CASE(FarFutureTest)
+{
+	const time_t day = 86400;
+	const time_t start = 1798156800; // 25 December 2026, 0:00
+	ServerVolume volume;
+	volume.CalcSlots(start);
+	const int first = volume.GetFirstDay();
+	BOOST_CHECK_EQUAL(first, start / day);
+
+	for (const int years : {6, 7, 11, 12, 20, 30})
+	{
+		const time_t time = start + years * 365 * day + 13 * 3600 + 7 * 60 + 5;
+		volume.CalcSlots(time);
+		BOOST_CHECK_EQUAL(volume.GetFirstDay(), first);
+		BOOST_CHECK_EQUAL(volume.GetDaySlot(), years * 365);
+		BOOST_CHECK_EQUAL(volume.GetHourSlot(), 13);
+		BOOST_CHECK_EQUAL(volume.GetMinSlot(), 7);
+		BOOST_CHECK_EQUAL(volume.GetSecSlot(), 5);
+	}
+}
+
 BOOST_AUTO_TEST_CASE(ServerVolumeTest)
 {
 	ServerVolume volume;

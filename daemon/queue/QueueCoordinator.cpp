@@ -782,7 +782,7 @@ bool QueueCoordinator::GetNextArticle(DownloadQueue* downloadQueue, FileInfo*& f
 
 bool QueueCoordinator::IsPropagationWait(time_t postTime, int propagationDelay, time_t curDate)
 {
-	return propagationDelay > 0 && (int)postTime + propagationDelay >= (int)curDate;
+	return propagationDelay > 0 && postTime + propagationDelay >= curDate;
 }
 
 bool QueueCoordinator::GetNextFirstArticle(NzbInfo* nzbInfo, FileInfo* &fileInfo, ArticleInfo* &articleInfo)

@@ -28,16 +28,18 @@
 #include "Util.h"
 
 static const int DAYS_UP_TO_2013_JAN_1 = 15706;
-static const int DAYS_IN_TWENTY_YEARS = 366*20;
+// A clock that is wrong by many years must not create a huge list. Was 20 years, so nothing would be counted from 2033 on.
+static const int DAYS_IN_FIFTY_YEARS = 366*50;
 
 void ServerVolume::CalcSlots(time_t locCurTime)
 {
-	m_secSlot = (int)locCurTime % 60;
-	m_minSlot = ((int)locCurTime / 60) % 60;
-	m_hourSlot = ((int)locCurTime % 86400) / 3600;
-	int daysSince1970 = (int)locCurTime / 86400;
+	// first the calculation, then the smaller type: the time itself is too large for it from 2038 on
+	m_secSlot = static_cast<int>(locCurTime % 60);
+	m_minSlot = static_cast<int>((locCurTime / 60) % 60);
+	m_hourSlot = static_cast<int>((locCurTime % 86400) / 3600);
+	int daysSince1970 = static_cast<int>(locCurTime / 86400);
 	m_daySlot = daysSince1970 - DAYS_UP_TO_2013_JAN_1 + 1;
-	if (0 <= m_daySlot && m_daySlot < DAYS_IN_TWENTY_YEARS)
+	if (0 <= m_daySlot && m_daySlot < DAYS_IN_FIFTY_YEARS)
 	{
 		int curDay = daysSince1970;
 		if (m_firstDay == 0 || m_firstDay > curDay)
