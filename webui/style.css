@@ -769,7 +769,8 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     opacity: 1;
 }
 
-#CertSeal {
+#CertSeal,
+#UpdateHint {
     float: left;
     width: 20px;
     height: 20px;
@@ -779,11 +780,19 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     background: none;
     cursor: pointer;
 }
-#CertSeal svg {
+#CertSeal svg,
+#UpdateHint svg {
     display: block;
     width: 100%;
     height: 100%;
     fill: currentColor;
+}
+/* blue: a newer version of the fork; yellow: only the official one has something new */
+#UpdateHint {
+    color: #f2b824;
+}
+#UpdateHint.update-hint--fork {
+    color: #5ab4f0;
 }
 .cert-seal--ok {
     color: #5bb75b;
@@ -3198,16 +3207,48 @@ div.multiset-toolbar button {
     pointer-events: none;
 }
 
-/* UPDATE DIALOG */
+/* UPDATE DIALOG (updates.js) */
 
-#UpdateDialog_InstallStable,
-#UpdateDialog_InstallTesting {
-    margin-top: 5px;
+.update-section {
+    margin-top: 18px;
 }
-
-.table .update-row-name {
-    font-weight: bold;
-    padding-top: 14px;
+.update-section h4 {
+    margin: 0 0 4px;
+}
+.update-none,
+.update-time {
+    opacity: 0.7;
+}
+.update-time {
+    margin: 0;
+}
+.update-section ul {
+    max-height: 260px;
+    margin: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+.update-section li {
+    display: flex;
+    gap: 10px;
+    padding: 4px 0;
+}
+.update-section li a {
+    flex: 0 0 70px;
+}
+.update-section li span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+.update-section time {
+    white-space: nowrap;
+    opacity: 0.7;
+}
+.update-links {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 10px;
 }
 
 .log-dialog {
@@ -3220,7 +3261,6 @@ div.multiset-toolbar button {
     position: relative;
 }
 
-.update-log-error,
 .script-log-error {
     color: #dd0000;
 }
