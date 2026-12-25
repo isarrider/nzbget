@@ -89,8 +89,8 @@ class Window:
         self.page.goto(url)
 
     def check_response(self, response):
-        # 401: before the login
-        if response.status >= 400 and response.status != 401:
+        # 401: before the login. Errors of GitHub are part of a test.
+        if response.status >= 400 and response.status != 401 and not response.url.startswith('https://api.github.com/'):
             self.errors.append(f'{response.status} for {response.url}')
 
     def check_request(self, request):
