@@ -1054,6 +1054,7 @@ void NZBGet::StopServices()
 #ifdef WIN32
 	m_winConsole->Stop();
 #endif
+	m_scanner->Stop(); // the last one, it waits for a running scan
 }
 
 void NZBGet::PrintOptions()

@@ -1,6 +1,9 @@
 """What people do every day: add, watch, pause, move and delete downloads."""
 
+import base64
+import os
 import re
+import time
 
 import pytest
 
@@ -166,3 +169,19 @@ def test_search(nzbget, open_window):
     assert page.locator('#DownloadsTable', has_text='Banana').is_visible()
     page.locator('#DownloadsTable_clearfilter').click()
     page.locator('#DownloadsTable', has_text='Apple').wait_for()
+
+
+def test_add_while_reloading(start_nzbget):
+    """Another program adds a download in the moment the settings are saved: it is added completely or gets a clear "no"."""
+    nzbget = start_nzbget('adding', 'Category1.Name=Movies')
+    content = base64.b64encode(make_nzb([('movie.r00', 3, 'ok')]).encode()).decode()
+    nzbget.call('reload')
+    start = time.time()
+    number = nzbget.call('append', 'While reloading', content, 'Movies', 50, False, True, '', 0, 'SCORE')
+    assert time.time() - start < 3, 'The request was only answered when it was killed'
+    nzbget.wait_for(lambda: nzbget.call('status')['UpTimeSec'] < 5, 'It is not back')
+    files = os.listdir(os.path.join(nzbget.folder, 'nzb'))
+    if number > 0:
+        assert [(entry['Category'], entry['MaxPriority']) for entry in nzbget.call('listgroups')] == [('Movies', 50)]
+    else:
+        assert not files, 'It would be added later without its category'
