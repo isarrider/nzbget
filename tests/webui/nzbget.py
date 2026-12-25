@@ -99,12 +99,18 @@ class NZBGet:
         self.call('scheduleresume', 0)
         for what in ('pausedownload', 'pausepost', 'pausescan'):
             self.call(what)
-        for method, command in (('listgroups', 'GroupFinalDelete'), ('history', 'HistoryFinalDelete')):
-            if ids := [entry['NZBID'] for entry in self.call(method)]:
-                self.call('editqueue', command, '', ids)
-        self.wait_for(lambda: not self.call('listgroups') and not self.call('history'), 'The list does not become empty')
+        self.wait_for(self.delete_all, 'The list does not become empty')
         for what in ('resumedownload', 'resumepost', 'resumescan'):
             self.call(what)
+
+    def delete_all(self):
+        """True as soon as the list and the history are empty. A download can get into post-processing at any time, then only
+        PostDelete stops it, and the rest works in the next round."""
+        for method, commands in (('listgroups', ('PostDelete', 'GroupFinalDelete')), ('history', ('HistoryFinalDelete',))):
+            if ids := [entry['NZBID'] for entry in self.call(method)]:
+                for command in commands:
+                    self.call('editqueue', command, '', ids)
+        return not self.call('listgroups') and not self.call('history')
 
     def stop(self):
         if self.process.poll() is None:
