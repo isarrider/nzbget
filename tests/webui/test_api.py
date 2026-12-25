@@ -1,6 +1,7 @@
 """Without a browser: the answers of the API are valid as JSON and as XML, also with names that need care."""
 
 import json
+import time
 import urllib.request
 import xml.dom.minidom
 
@@ -63,3 +64,12 @@ def test_percent_sign_in_an_error(nzbget):
     """The text of an error was used as a template, so "%i" became a random number."""
     answer = json.loads(ask(nzbget, 'jsonrpc', 'application/json', json.dumps({'method': 'deleteextension', 'params': ['50%i 100%']})))
     assert "'50%i 100%'" in answer['error']['message']
+
+
+def test_delete_at_any_moment(nzbget):
+    """Between two steps of the post-processing the program kept a pointer to the deleted download and crashed later."""
+    for index in range(30):
+        for number in range(3):
+            nzbget.add(f'Delete {index} {number}', [(f'x{number}.mkv', 2 + index % 4, 'ok'), ('b.vol0+5.par2', 3, 'ok')])
+        time.sleep(index * 0.012)
+        nzbget.clear()  # notices if the program has stopped
