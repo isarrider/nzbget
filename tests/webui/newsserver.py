@@ -4,7 +4,8 @@ The message-id says what is sent: "<kind>-<file>-<part>-<parts>@test". The kinds
   ok      the article
   slow    the article, but it takes a second, so that a download can be watched
   missing "430 no such article"
-Nothing is read from the disk, the content of an article is made from its number.
+  late    the article, but only after "released" of the server was set
+Nothing is read from the disk, the content of an article is made from its number. Other content is in CONTENTS.
 """
 
 import socketserver
@@ -13,6 +14,25 @@ import time
 import zlib
 
 PART_SIZE = 100 * 1000
+CONTENTS = {}  # {name: content} of files that have only one part
+
+
+def content(parts):
+    """The content of a file with this number of parts."""
+    return b''.join(bytes([60 + part % 100]) * PART_SIZE for part in range(1, parts + 1))
+
+
+def real_article(name, data):
+    """A file with any content in one article."""
+    encoded = bytearray()
+    for start in range(0, len(data), 128):
+        for byte in data[start:start + 128]:
+            byte = (byte + 42) % 256
+            encoded += bytes([61, (byte + 64) % 256]) if byte in b'\0\n\r=.' else bytes([byte])
+        encoded += b'\r\n'
+    return (
+        f'=ybegin part=1 total=1 line=128 size={len(data)} name={name}\r\n=ypart begin=1 end={len(data)}\r\n'
+    ).encode() + encoded + f'=yend size={len(data)} part=1 pcrc32={zlib.crc32(data):08x}\r\n.\r\n'.encode()
 
 
 def article(name, part, parts):
@@ -58,8 +78,10 @@ class Connection(socketserver.StreamRequestHandler):
             return
         if kind == 'slow':
             time.sleep(1)
+        if kind == 'late':
+            self.server.released.wait(60)
         self.answer(b'222 0 <' + message_id.encode() + b'>')
-        self.wfile.write(article(name, int(part), int(parts)))
+        self.wfile.write(real_article(name, CONTENTS[name]) if name in CONTENTS else article(name, int(part), int(parts)))
 
 
 class NewsServer(socketserver.ThreadingTCPServer):
@@ -69,4 +91,5 @@ class NewsServer(socketserver.ThreadingTCPServer):
     def __init__(self):
         super().__init__(('127.0.0.1', 0), Connection)
         self.port = self.server_address[1]
+        self.released = threading.Event()
         threading.Thread(target=self.serve_forever, daemon=True).start()

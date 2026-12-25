@@ -36,6 +36,7 @@
 #include "NntpComponent.h"
 #include "Options.h"
 #include "ParParser.h"
+#include "LiveParCheck.h"
 #include "GroupStatus.h"
 #include "QueueScript.h"
 #include "RootCertificates.h"
@@ -2124,7 +2125,7 @@ void RepairInfoXmlCommand::Execute()
 		GuardedDownloadQueue downloadQueue = DownloadQueue::Guard();
 		if (NzbInfo* nzbInfo = downloadQueue->GetQueue()->Find(nzbId))
 		{
-			info = nzbInfo->GetPostInfo() ? nzbInfo->GetPostInfo()->GetRepairInfo() : nullptr;
+			info = nzbInfo->GetPostInfo() ? nzbInfo->GetPostInfo()->GetRepairInfo() : LiveParCheck::MakeInfo(nzbInfo);
 			// The par2-files not downloaded yet have the number of their blocks in the name.
 			for (FileInfo* fileInfo : nzbInfo->GetFileList())
 			{
@@ -2154,6 +2155,8 @@ void RepairInfoXmlCommand::Execute()
 		"<member><name>MissingBlocks</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>RepairBlocks</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>MoreRepairBlocks</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Live</name><value><boolean>%s</boolean></value></member>\n"
+		"<member><name>DifferentFiles</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>GoodFiles</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>CheckedFiles</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>TotalFiles</name><value><i4>%i</i4></value></member>\n"
@@ -2176,6 +2179,8 @@ void RepairInfoXmlCommand::Execute()
 		"\"MissingBlocks\" : %i,\n"
 		"\"RepairBlocks\" : %i,\n"
 		"\"MoreRepairBlocks\" : %i,\n"
+		"\"Live\" : %s,\n"
+		"\"DifferentFiles\" : %i,\n"
 		"\"GoodFiles\" : %i,\n"
 		"\"CheckedFiles\" : %i,\n"
 		"\"TotalFiles\" : %i,\n"
@@ -2205,7 +2210,8 @@ void RepairInfoXmlCommand::Execute()
 		"}";
 
 	AppendFmtResponse(IsJson() ? JSON_START : XML_START, BoolToStr(info && info->finished), BoolToStr(repair.repaired),
-		blockSizeLo, blockSizeHi, repair.missingBlocks, repair.repairBlocks, moreRepairBlocks, repair.goodFiles,
+		blockSizeLo, blockSizeHi, repair.missingBlocks, repair.repairBlocks, moreRepairBlocks,
+		BoolToStr(repair.live), repair.differentFiles, repair.goodFiles,
 		repair.checkedFiles, repair.totalFiles, repair.threads, repair.plan.passes, toMB(repair.plan.memory),
 		repair.plan.bestPasses, toMB(repair.plan.memoryForBestPlan), Util::NumberOfCpuCores(),
 		static_cast<int>(usage.cpuTimeMs & 0x7fffffff), static_cast<int>((Util::CurrentTicks() / 1000) & 0x7fffffff),

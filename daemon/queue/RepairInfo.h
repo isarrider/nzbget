@@ -59,6 +59,30 @@ struct RepairPlan
 	}
 };
 
+/// The blocks of a file in their order, see RepairInfo::File::states.
+template <typename IsGood> std::string EncodeBlockStates(int count, IsGood isGood)
+{
+	std::string states;
+	int runLength = 0;
+	bool runGood = true;
+	for (int i = 0; i < count; ++i)
+	{
+		const bool good = isGood(i);
+		if (good != runGood && runLength > 0)
+		{
+			states += std::to_string(runLength) + (runGood ? 'g' : 'm');
+			runLength = 0;
+		}
+		runGood = good;
+		++runLength;
+	}
+	if (runLength > 0)
+	{
+		states += std::to_string(runLength) + (runGood ? 'g' : 'm');
+	}
+	return states;
+}
+
 /// What the par-check has found, for the web-interface. Written once and then only read, so it is shared between the
 /// threads without a lock.
 struct RepairInfo
@@ -79,6 +103,10 @@ struct RepairInfo
 	int goodFiles = 0;
 	/// False while the check is running: then the numbers are about the files checked so far.
 	bool finished = true;
+	/// The download is still loading, see LiveParCheck.
+	bool live = false;
+	/// Files that were loaded without a problem, but the par2-file describes another content. Only with "live".
+	int differentFiles = 0;
 	int checkedFiles = 0;
 	int totalFiles = 0;
 	bool repaired = false;

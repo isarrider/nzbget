@@ -502,35 +502,6 @@ ParChecker::EStatus ParChecker::RunParCheck(std::string parFilename)
 	return status;
 }
 
-namespace
-{
-
-// The blocks of a file in their order, see RepairInfo::File::states.
-template <typename IsGood> std::string EncodeStates(int count, IsGood isGood)
-{
-	std::string states;
-	int runLength = 0;
-	bool runGood = true;
-	for (int i = 0; i < count; ++i)
-	{
-		const bool good = isGood(i);
-		if (good != runGood && runLength > 0)
-		{
-			states += std::to_string(runLength) + (runGood ? 'g' : 'm');
-			runLength = 0;
-		}
-		runGood = good;
-		++runLength;
-	}
-	if (runLength > 0)
-	{
-		states += std::to_string(runLength) + (runGood ? 'g' : 'm');
-	}
-	return states;
-}
-
-} // namespace
-
 // The first check of a download can take minutes. During this time the result of each file is passed on as soon as the
 // file is finished, so that the web-interface can already show it.
 void ParChecker::StartRunningInfo()
@@ -613,7 +584,7 @@ std::shared_ptr<RepairInfo> ParChecker::CollectRepairInfo()
 		RepairInfo::File file;
 		file.blocks = static_cast<int>(sourceFile->BlockCount());
 		auto block = file.blocks > 0 ? sourceFile->SourceBlocks() : std::vector<Par2::DataBlock>::iterator{};
-		file.states = EncodeStates(file.blocks, [&](int)
+		file.states = EncodeBlockStates(file.blocks, [&](int)
 			{
 				const bool good = (block++)->IsSet();
 				file.missingBlocks += good ? 0 : 1;
@@ -1448,7 +1419,7 @@ ParChecker::EFileStatus ParChecker::VerifyDataFile(Par2::DiskFile& diskFile, Par
 
 	if (fileStatus == fsPartial)
 	{
-		std::string states = EncodeStates(static_cast<int>(packet->BlockCount()), [&](int i) { return validBlocks.at(i); });
+		std::string states = EncodeBlockStates(static_cast<int>(packet->BlockCount()), [&](int i) { return validBlocks.at(i); });
 		std::lock_guard guard{ m_signalMtx };
 		m_quickStates[FileSystem::BaseFileName(filename.c_str())] = std::move(states);
 	}

@@ -37,6 +37,7 @@
 #include "OpenFiles.h"
 #include "ProgressCommitGate.h"
 #include "QueueEditor.h"
+#include "LiveParCheck.h"
 #include "WorkerService.h"
 #include <unordered_map>
 
@@ -142,6 +143,7 @@ private:
 	uint64_t m_nextToken = 1;
 	QueueEditor m_queueEditor;
 	CoordinatorDirectRenamer m_directRenamer; // the init list passes the ctor parameter: m_openFiles is declared after this member
+	LiveParCheck m_liveParCheck{[this](DownloadQueue* downloadQueue) { WithdrawWaitingArticles(downloadQueue); }};
 	std::atomic<bool> m_hasMoreJobs{true};
 	std::atomic<bool> m_pumpPending{false}; // set by WakeUp while a pump is queued, cleared at the start of Pump
 	std::atomic<bool> m_workStateChanged{false}; // set by Update(); the pump withdraws under the queue lock

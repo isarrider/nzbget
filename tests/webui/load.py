@@ -14,7 +14,8 @@ import tempfile
 import threading
 import time
 
-from newsserver import NewsServer
+import par2
+from newsserver import CONTENTS, NewsServer, content
 from nzbget import NZBGet
 
 class Load:
@@ -41,6 +42,10 @@ class Load:
         number = random.randrange(10 ** 6)
         kinds = ['ok', 'ok', 'ok', 'slow', 'missing']
         files = [(f'a{number}x{index}.r0{index}', random.randint(1, 30), random.choice(kinds)) for index in range(4)]
+        # With a par2-file the articles are compared while they are loading, and repair files are resumed.
+        if number % 2:
+            CONTENTS[f'a{number}.par2'] = par2.index_file({name: content(parts) for name, parts, _ in files}, 40000)
+            files += [(f'a{number}.par2', 1, 'ok'), (f'a{number}.vol00+20.par2', 20, 'ok'), (f'a{number}.vol20+40.par2', 40, 'ok')]
         self.nzbget.add(f'N{number}', files)
         time.sleep(0.3)
 

@@ -12,6 +12,7 @@ list(APPEND TESTS_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/ArticleWriterFailure.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/ProgressCommitGate.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/HistoryCoordinator.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/queue/LiveParCheck.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/queue/DiskState.cpp
 )
 

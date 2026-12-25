@@ -175,7 +175,7 @@ var FilesList = (new function($)
 		if (!panel)
 		{
 			panel = panels[group.NZBID] = { id: group.NZBID, open: {}, maps: {}, items: {}, active: {}, files: null, parts: {},
-				finished: [], repair: null, loading: false, loaded: 0,
+				finished: [], repair: null, live: null, loading: false, loaded: 0,
 				$el: $('<div class="files-panel"><div class="files-head"></div><div class="files-list"></div></div>') };
 			panel.$el.attr('data-nzbid', group.NZBID);
 		}
@@ -299,6 +299,7 @@ var FilesList = (new function($)
 				});
 				panel.parts = parts;
 			}]);
+			calls.push(['repairinfo', [panel.id], function(info) { panel.live = info; }]);
 			var ready = panel.group.FileCount - panel.group.RemainingFileCount;
 			if (ready !== panel.finishedCount)
 			{
@@ -390,7 +391,7 @@ var FilesList = (new function($)
 	function isLineOpen(panel, name)
 	{
 		return panel.open[name] !== undefined ? panel.open[name] : name === 'ready' ? options.FilesReady === 'each' :
-			name === 'pars' ? options.FilesPars === 'each' : options.FilesWaiting === 'all';
+			name === 'pars' ? options.FilesPars === 'each' : name === 'live' ? false : options.FilesWaiting === 'all';
 	}
 
 	function toggle(element, what, name)
@@ -531,13 +532,20 @@ var FilesList = (new function($)
 				I18n.translate('files_more_waiting', rest.length, Util.formatSizeMB(sizeOf(rest))) : I18n.translate('files_fewer'), 'waiting'));
 		}
 
-		// NZBGet pauses the repair files and only resumes as many as the repair needs. The smallest one is always loaded, for
-		// the check. So a single one does not count as needed as long as there are other files to load.
-		var needed = pars.filter(function(file) { return !file.Paused; });
-		if (needed.length === 1 && waiting.length + loading.length > 0)
+		var live = RepairView.live(panel.live);
+		if (live)
 		{
-			needed = [];
+			var damaged = panel.live.DamagedFiles.length > 0;
+			lines.push(line(panel, 'live', live, damaged ? 'live' : ''));
+			if (damaged && isLineOpen(panel, 'live'))
+			{
+				addDamaged(panel, panel.live, lines, false);
+			}
 		}
+
+		// NZBGet pauses the repair files and only resumes as many as the repair needs. The small one without blocks is always
+		// loaded, so it does not count as needed.
+		var needed = pars.filter(function(file) { return !file.Paused && /\.vol[^.]*\.par2$/i.test(file.Filename); });
 		var data = panel.group.FileSizeMB - sizeOf(pars);
 		// With "If needed" these are listed, the others stay in one line.
 		if (options.FilesPars === 'needed' && !isLineOpen(panel, 'pars'))
@@ -548,7 +556,7 @@ var FilesList = (new function($)
 		}
 		if (pars.length > 0)
 		{
-			lines.push(line(panel, 'pars', parsText(pars, needed.length, data), 'pars'));
+			lines.push(line(panel, 'pars', parsText(pars, needed.length, data, panel.live), 'pars'));
 			if (isLineOpen(panel, 'pars'))
 			{
 				pars.forEach(function(file) { lines.push(fileRow(panel, file, false, false)); });
@@ -566,7 +574,7 @@ var FilesList = (new function($)
 
 	// "8 repair files · 2.87 GB · 255 blocks of about 11.5 MB · enough for about 12 % damage · only loaded if needed"
 	// "data" is the size of the other files in MB.
-	function parsText(pars, needed, data)
+	function parsText(pars, needed, data, live)
 	{
 		var size = sizeOf(pars);
 		var texts = [Util.formatSizeMB(size)];
@@ -585,6 +593,10 @@ var FilesList = (new function($)
 				blockSize = Util.joinInt64(file.FileSizeHi, file.FileSizeLo) / MB / count;
 			}
 		});
+		if (live && live.Live)
+		{
+			blockSize = Util.joinInt64(live.BlockSizeHi, live.BlockSizeLo) / MB;
+		}
 		if (blocks > 0)
 		{
 			texts.push(I18n.translate(blocks === 1 ? 'files_pars_block' : 'files_pars_blocks', Util.formatSizeMB(blockSize), blocks));
@@ -663,6 +675,37 @@ var FilesList = (new function($)
 
 	/*** POST-PROCESSING ****************************************************/
 
+	// The damaged files with their blocks. "withMaps": the first ones are open.
+	function addDamaged(panel, info, lines, withMaps)
+	{
+		var damaged = info.DamagedFiles.slice();
+		if (info.Checked)
+		{
+			// The worst first. While the check is running the order does not change.
+			damaged.sort(function(a, b) { return b.MissingBlocks - a.MissingBlocks; });
+		}
+		var blockSize = Util.joinInt64(info.BlockSizeHi, info.BlockSizeLo);
+		damaged.slice(0, MAX_DAMAGED).forEach(function(file, index)
+		{
+			var key = 'd' + file.Filename;
+			var repaired = info.Repaired;
+			lines.push(row(panel, key, {
+				name: file.Filename,
+				percent: '',
+				size: file.Blocks * blockSize,
+				note: I18n.translate(repaired ? 'repair_file_repaired' : 'repair_file_missing', file.MissingBlocks, file.Blocks),
+				noteClass: repaired ? 'files-good' : 'files-failed',
+				parts: RepairView.blocksOf(file, repaired),
+				map: panel.maps[key] !== undefined ? panel.maps[key] :
+					withMaps && index < AUTO_BLOCK_MAPS && !!file.States
+			}));
+		});
+		if (damaged.length > MAX_DAMAGED)
+		{
+			lines.push(line(panel, 'moredamaged', I18n.translate('repair_more_files', damaged.length - MAX_DAMAGED)));
+		}
+	}
+
 	function drawRepair(panel)
 	{
 		var info = panel.repair;
@@ -676,32 +719,7 @@ var FilesList = (new function($)
 		}
 		if (info && info.TotalFiles > 0)
 		{
-			var damaged = info.DamagedFiles.slice();
-			if (info.Checked)
-			{
-				// The worst first. While the check is running the order does not change.
-				damaged.sort(function(a, b) { return b.MissingBlocks - a.MissingBlocks; });
-			}
-			var blockSize = Util.joinInt64(info.BlockSizeHi, info.BlockSizeLo);
-			damaged.slice(0, MAX_DAMAGED).forEach(function(file, index)
-			{
-				var key = 'd' + file.Filename;
-				var repaired = info.Repaired;
-				lines.push(row(panel, key, {
-					name: file.Filename,
-					percent: '',
-					size: file.Blocks * blockSize,
-					note: I18n.translate(repaired ? 'repair_file_repaired' : 'repair_file_missing', file.MissingBlocks, file.Blocks),
-					noteClass: repaired ? 'files-good' : 'files-failed',
-					parts: RepairView.blocksOf(file, repaired),
-					map: panel.maps[key] !== undefined ? panel.maps[key] :
-						options.FilesMap === 'loading' && index < AUTO_BLOCK_MAPS && !!file.States
-				}));
-			});
-			if (damaged.length > MAX_DAMAGED)
-			{
-				lines.push(line(panel, 'moredamaged', I18n.translate('repair_more_files', damaged.length - MAX_DAMAGED)));
-			}
+			addDamaged(panel, info, lines, options.FilesMap === 'loading');
 			if (info.GoodFiles > 0 && (info.MissingBlocks > 0 || !info.Checked))
 			{
 				lines.push(line(panel, 'good', '✓ ' + I18n.translate('repair_good_files', info.GoodFiles)));

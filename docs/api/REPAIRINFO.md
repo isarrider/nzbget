@@ -9,6 +9,9 @@ struct repairinfo(int NZBID);
 What the par-check of a download has found. The web-interface shows it while the download is checked and repaired. This
 method exists only in the fork isarrider/nzbget.
 
+While the download is still loading, it is compared with its small par2-file, which is loaded first. Then **Live** is
+`true` and the fields are about the articles loaded so far.
+
 ### Arguments
 - **NZBID** `(int)` - NZBID of the group.
 
@@ -35,6 +38,11 @@ checked last.
 - **RepairBlocks** `(int)` - Repair blocks in the par2-files loaded so far. A repair needs at least as many as there are
   missing blocks.
 - **MoreRepairBlocks** `(int)` - Repair blocks in the par2-files that are not downloaded yet.
+- **Live** `(bool)` - `true` while the download is loading: the result comes from the checksums of the articles, nothing was
+  read from the disk. The par-check at the end has the last word. **CheckedFiles** counts finished files, a file that is
+  still loading can already be in **DamagedFiles**.
+- **DifferentFiles** `(int)` - Only with **Live**: files without a missing article, but the par2-file describes another
+  content. Which blocks are damaged is only known after the par-check.
 - **GoodFiles** `(int)` - Number of files without missing blocks.
 - **DamagedFiles** `(struct[])` - All other files:
   - **Filename** `(string)`
