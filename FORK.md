@@ -2,7 +2,7 @@
 
 This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork of [nzbgetcom/nzbget](https://github.com/nzbgetcom/nzbget). It follows the upstream branch `develop` and adds the changes below. It is not an official version: please report problems with these changes here, not upstream.
 
-- **Based on:** upstream `develop` at [`721a5941`](https://github.com/nzbgetcom/nzbget/commit/721a5941) (25 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
+- **Based on:** upstream `develop` at [`572bf49a`](https://github.com/nzbgetcom/nzbget/commit/572bf49a) (25 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
 - **All differences:** [compare the fork with upstream](https://github.com/nzbgetcom/nzbget/compare/develop...isarrider:nzbget:develop)
 
 ## Status in upstream
@@ -16,6 +16,7 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | ✅ | Lower priorities use the idle connections of a download that waits for its last articles | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
 | ✅ | Sharp icons in the web-interface with a screen scaling of 125 % and 150 % | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) |
 | ✅ | No crash while starting if a quota is set | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
+| ✅ | No crash at the start with obsolete options | [#1164](https://github.com/nzbgetcom/nzbget/pull/1164) |
 | 🟡 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
 | 🟡 | [Web-interface built into the program](#web-interface-built-into-the-program) | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
 | 🟡 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
@@ -36,6 +37,7 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) |
 | 🟡 | [Buttons stay visible](#buttons-stay-visible) | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) |
 | 🟡 | Volume of today and what is left of the daily quota, part of the [strip](#strip-with-live-graph) | [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) |
+| 🟡 | [Two downloads never get the same number](#numbers-used-by-two-threads) | [#1163](https://github.com/nzbgetcom/nzbget/pull/1163) |
 
 ## Breaking changes compared to upstream
 
@@ -107,8 +109,8 @@ First the changes for issues that upstream has asked for, then other fixes, then
 |---|---|---|---|---|---|---|
 | 🟢 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Nothing, the branch is ready. It goes to the library [par2cmdline-turbo](https://github.com/nzbgetcom/par2cmdline-turbo). Solves [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
-| 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Nothing, two small commits. The same crashes there, one of them at every start | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
-| 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Three small commits, without the weekly checks. The same bugs there | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
+| 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
+| 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | The numbers are offered: 🟡 [#1163](https://github.com/nzbgetcom/nzbget/pull/1163). Left: two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
 | 🟢 | [Right day after midnight and after 2033](#right-day-after-midnight-and-after-2033) | A few lines in five files. The same bugs there | +72&nbsp;−38 | 0 | [#117](https://github.com/isarrider/nzbget/pull/117) | – |
 | 🟢 | [Adding a download during a reload](#adding-a-download-during-a-reload) | Four files. The same bug there, and adding is faster | +98&nbsp;−16 | +4&nbsp;KB | [#116](https://github.com/isarrider/nzbget/pull/116) | – |
@@ -175,6 +177,7 @@ Each branch has only this one change on top of the upstream version, except #115
 - **#1158:** `bugfix/unlisted-segments-health`. The same code as in this fork
 - **#1159:** `feature/list-buttons-stay-visible`. Other code than in this fork, because the page selection is above the list there. After upstream has merged it: keep the version of this fork
 - **#1160:** `feature/show-daily-quota`. Only the volume of today and the daily quota, in the top bar and the statistics dialog, because upstream has no strip. After upstream has merged it: keep the version of this fork
+- **#1163:** `bugfix/unique-download-ids`. The same code as in this fork, plus a unit test
 
 `feature/statistics-backup` (daily backup of the statistics) needs the code of #1141. It can be offered after upstream has merged that one.
 
