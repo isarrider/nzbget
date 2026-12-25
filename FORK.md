@@ -45,6 +45,10 @@ Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/
 | 🟡 | [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | [#1169](https://github.com/nzbgetcom/nzbget/pull/1169) |
 | 🟡 | [Split files on a full disk](#split-files-on-a-full-disk) | [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) |
 | 🟡 | [Copying to a full disk](#copying-to-a-full-disk) | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) |
+| 🟡 | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | [#1172](https://github.com/nzbgetcom/nzbget/pull/1172) |
+| 🟡 | [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | [#1173](https://github.com/nzbgetcom/nzbget/pull/1173) |
+| 🟡 | [Tests do not fail at random](#tests-do-not-fail-at-random) | [#1174](https://github.com/nzbgetcom/nzbget/pull/1174) |
+| 🟡 | [Settings on a full disk](#settings-on-a-full-disk) | [#1175](https://github.com/nzbgetcom/nzbget/pull/1175) |
 | 🟡 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11) |
 
 ## Breaking changes compared to upstream
@@ -98,6 +102,10 @@ First the changes for issues that upstream has asked for, then other fixes, then
 | [Repair without the main par2 file](#repair-without-the-main-par2-file) | 🟡 [#1167](https://github.com/nzbgetcom/nzbget/pull/1167) | Fix | +75&nbsp;−3 | 0 | [#140](https://github.com/isarrider/nzbget/pull/140) | – |
 | [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | 🟡 [#1166](https://github.com/nzbgetcom/nzbget/pull/1166) | Fix | +29&nbsp;−15 | 0 | [#131](https://github.com/isarrider/nzbget/pull/131) | – |
 | [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | 🟡 [#1165](https://github.com/nzbgetcom/nzbget/pull/1165) | Fix | +76&nbsp;−67 | 0 | [#139](https://github.com/isarrider/nzbget/pull/139) | – |
+| [Settings on a full disk](#settings-on-a-full-disk) | 🟡 [#1175](https://github.com/nzbgetcom/nzbget/pull/1175) | Fix | +159&nbsp;−19 | +8&nbsp;KB | [#148](https://github.com/isarrider/nzbget/pull/148) | – |
+| [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | 🟡 [#1173](https://github.com/nzbgetcom/nzbget/pull/1173) | Fix | +89&nbsp;−18 | 0 | [#150](https://github.com/isarrider/nzbget/pull/150) | – |
+| [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | 🟡 [#1172](https://github.com/nzbgetcom/nzbget/pull/1172) | Fix | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
+| [Tests do not fail at random](#tests-do-not-fail-at-random) | 🟡 [#1174](https://github.com/nzbgetcom/nzbget/pull/1174) | Tests | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | [Copying to a full disk](#copying-to-a-full-disk) | 🟡 [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) | Fix | +61&nbsp;−5 | 0 | [#147](https://github.com/isarrider/nzbget/pull/147) | – |
 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | Fix | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | – |
 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | Fix | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
@@ -123,10 +131,6 @@ First the changes for issues that upstream has asked for, then other fixes, then
 
 | | Change | What is needed for upstream | Lines | Size | Fork | Breaking |
 |---|---|---|---|---|---|---|
-| 🟢 | [Settings on a full disk](#settings-on-a-full-disk) | The branch is ready: `bugfix/save-config-safely`. The same bug there | +159&nbsp;−19 | +8&nbsp;KB | [#148](https://github.com/isarrider/nzbget/pull/148) | – |
-| 🟢 | [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | The branch is ready: `bugfix/merge-unpacked-folders`. The same bug there | +89&nbsp;−18 | 0 | [#150](https://github.com/isarrider/nzbget/pull/150) | – |
-| 🟢 | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | The branch is ready: `bugfix/url-write-errors`. The same bug there | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
-| 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | The branch for the unit test is ready: `bugfix/random-test-failure` | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | The numbers are offered: 🟡 [#1163](https://github.com/nzbgetcom/nzbget/pull/1163). Left: two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
@@ -206,6 +210,10 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1169](https://github.com/nzbgetcom/nzbget/pull/1169):** `bugfix/unfinished-par-files`
 - **[#1170](https://github.com/nzbgetcom/nzbget/pull/1170):** `bugfix/join-files-on-full-disk`
 - **[#1171](https://github.com/nzbgetcom/nzbget/pull/1171):** `bugfix/copy-errors`
+- **[#1172](https://github.com/nzbgetcom/nzbget/pull/1172):** `bugfix/url-write-errors`
+- **[#1173](https://github.com/nzbgetcom/nzbget/pull/1173):** `bugfix/merge-unpacked-folders`
+- **[#1174](https://github.com/nzbgetcom/nzbget/pull/1174):** `bugfix/random-test-failure`. Only the unit test, the crash of the test news server is not offered yet
+- **[#1175](https://github.com/nzbgetcom/nzbget/pull/1175):** `bugfix/save-config-safely`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
 `feature/statistics-backup` (daily backup of the statistics) needs the code of [#1141](https://github.com/nzbgetcom/nzbget/pull/1141). It can be offered after upstream has merged that one.
