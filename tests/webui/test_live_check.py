@@ -87,8 +87,7 @@ def test_paused_download_loads_nothing(nzbget, download):
 def test_known_again_after_a_reload(nzbget, download):
     nzb_id = download(DAMAGED)
     info_when(nzbget, nzb_id, lambda info: info['CheckedFiles'] == 1)
-    nzbget.call('reload')
-    nzbget.wait_for(lambda: nzbget.call('version'), 'It does not start again')
+    nzbget.reload()
     info = info_when(nzbget, nzb_id, lambda info: info['CheckedFiles'] == 1)
     assert info['DamagedFiles'][0]['States'] == '7g3m15g'
 

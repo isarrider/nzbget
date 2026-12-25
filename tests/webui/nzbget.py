@@ -88,7 +88,16 @@ class NZBGet:
 
     def add(self, name, files, paused=False):
         nzb = base64.b64encode(make_nzb(files).encode()).decode()
-        return self.call('append', name + '.nzb', nzb, '', 0, False, paused, '', 0, 'FORCE', [])
+        number = self.call('append', name + '.nzb', nzb, '', 0, False, paused, '', 0, 'FORCE', [])
+        assert number > 0, f'{name} was not added'
+        return number
+
+    def reload(self):
+        """Returns when it runs again. The old one still answers for a moment, but does not add anything."""
+        before = time.time() - self.call('status')['UpTimeSec']
+        self.wait_for(lambda: time.time() - before > 3, 'The time stands still')  # to see the difference below
+        self.call('reload')
+        self.wait_for(lambda: self.call('status')['UpTimeSec'] < time.time() - before - 1.5, 'It does not start again')
 
     def names(self):
         return [group['NZBName'] for group in self.call('listgroups')]
