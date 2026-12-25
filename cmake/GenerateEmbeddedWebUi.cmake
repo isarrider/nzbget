@@ -111,6 +111,23 @@ if(ENABLED)
 	file(GLOB_RECURSE webFiles RELATIVE "${SOURCE_DIR}" "${SOURCE_DIR}/*")
 	# Hidden files (".DS_Store" and the like) are not part of the web-interface.
 	list(FILTER webFiles EXCLUDE REGEX "(^|/)\\.")
+
+	# Only the languages of the list "__LOCALES__", these are the ones that can be selected. The other translations stay in
+	# the source tree: upstream changes them often, and every change would be a conflict if they were deleted here.
+	file(READ "${SOURCE_DIR}/locales.source.json" texts)
+	string(JSON languageCount LENGTH "${texts}" "__LOCALES__")
+	math(EXPR lastLanguage "${languageCount} - 1")
+	set(languages "")
+	foreach(number RANGE ${lastLanguage})
+		string(JSON language MEMBER "${texts}" "__LOCALES__" ${number})
+		list(APPEND languages "${language}")
+	endforeach()
+	foreach(name IN LISTS webFiles)
+		if(name MATCHES "^_locales/([^/]+)/" AND NOT CMAKE_MATCH_1 IN_LIST languages)
+			list(REMOVE_ITEM webFiles "${name}")
+		endif()
+	endforeach()
+
 	# Sorted by byte value: the program relies on this order for its binary search.
 	list(SORT webFiles COMPARE STRING CASE SENSITIVE)
 

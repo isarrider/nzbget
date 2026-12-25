@@ -1,26 +1,7 @@
 {
   "__LOCALES__": {
-    "cs": "Čeština",
-    "da": "Dansk",
     "de": "Deutsch",
-    "el": "Ελληνικά",
-    "en": "English",
-    "es": "Español",
-    "fi": "Suomi",
-    "fr": "Français",
-    "hu": "Magyar",
-    "it": "Italiano",
-    "nb": "Norsk bokmål",
-    "nl": "Nederlands",
-    "pl": "Polski",
-    "pt-BR": "Português (Brasil)",
-    "pt-PT": "Português (Portugal)",
-    "ro": "Română",
-    "ru": "Русский",
-    "sr": "Српски",
-    "sv": "Svenska",
-    "tr": "Türkçe",
-    "uk": "Українська"
+    "en": "English"
   },
   "play_btn_paused": {
     "message": "Download paused (click to resume) $1",
