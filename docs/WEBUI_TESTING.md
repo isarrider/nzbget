@@ -12,6 +12,7 @@ GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox 
 | `test_downloads.py` | Add a file, pause, panel with speed limit, files of a download, rename, delete, move, search |
 | `test_lists.py` | Lists with pages, and with all records on one page |
 | `test_status.py` | Graph, statistics, certificates, appearance, saving settings, login |
+| `test_api.py` | Without a browser: all reading methods of the API answer with valid JSON and XML, also with special names |
 | `test_texts.py` | Without a browser: all texts and images exist, brackets of the style sheets |
 | `load.py` | No test of pytest: many things at the same time, for the [weekly checks](WEEKLY_CHECKS.md) |
 

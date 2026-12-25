@@ -43,7 +43,8 @@ BOOST_AUTO_TEST_SUITE(RemoteTest)
 
 BOOST_AUTO_TEST_SUITE(EmbeddedWebUiSuite)
 
-// Every file of the "webui" folder is built in and unpacks to exactly the file in the source tree.
+// Every file of the "webui" folder is built in and unpacks to exactly the file in the source tree. Of the translations only
+// the languages in the list "__LOCALES__" of locales.source.json, the others cannot be selected.
 BOOST_AUTO_TEST_CASE(EveryWebUiFileIsBuiltInUnchanged)
 {
 	if (!EmbeddedWebUi::IsAvailable())
@@ -53,6 +54,10 @@ BOOST_AUTO_TEST_CASE(EveryWebUiFileIsBuiltInUnchanged)
 	}
 
 	const std::filesystem::path webuiDir = SOURCE_DIR / "webui";
+	const boost::json::value texts = boost::json::parse(ReadFile(webuiDir / "locales.source.json"));
+	const boost::json::object& languages = texts.at("__LOCALES__").as_object();
+	BOOST_REQUIRE(languages.contains("en"));
+
 	size_t checked = 0;
 	for (const auto& entry : std::filesystem::recursive_directory_iterator(webuiDir))
 	{
@@ -63,6 +68,11 @@ BOOST_AUTO_TEST_CASE(EveryWebUiFileIsBuiltInUnchanged)
 
 		const std::string relPath = entry.path().lexically_relative(webuiDir).generic_string();
 		const EmbeddedWebUi::Asset* asset = EmbeddedWebUi::FindWebFile(relPath);
+		if (relPath.starts_with("_locales/") && !languages.contains(entry.path().parent_path().filename().string()))
+		{
+			BOOST_CHECK_MESSAGE(!asset, "language is not in the list, but built in: " << relPath);
+			continue;
+		}
 		BOOST_REQUIRE_MESSAGE(asset, "not built in: " << relPath);
 
 		std::string content;

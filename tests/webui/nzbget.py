@@ -1,6 +1,7 @@
 """Starts NZBGet for the tests and talks to its API."""
 
 import base64
+import html
 import http.client
 import json
 import os
@@ -23,10 +24,10 @@ def make_nzb(files):
     """"files" is a list of (name, number of parts, kind of the articles), see newsserver.py."""
     nzb = '<?xml version="1.0" encoding="UTF-8"?><nzb xmlns="http://www.newzbin.com/DTD/2003/nzb">'
     for name, parts, kind in files:
-        nzb += (f'<file poster="test" date="{int(time.time()) - 86400 * 3}" subject="&quot;{name}&quot; yEnc (1/{parts})">'
+        nzb += (f'<file poster="test" date="{int(time.time()) - 86400 * 3}" subject="&quot;{html.escape(name)}&quot; yEnc (1/{parts})">'
                 '<groups><group>alt.binaries.test</group></groups><segments>')
         for part in range(1, parts + 1):
-            nzb += f'<segment bytes="103000" number="{part}">{kind}-{name}-{part}-{parts}@test</segment>'
+            nzb += f'<segment bytes="103000" number="{part}">{kind}-{html.escape(name)}-{part}-{parts}@test</segment>'
         nzb += '</segments></file>'
     return nzb + '</nzb>'
 
