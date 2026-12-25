@@ -86,7 +86,7 @@ protected:
 	int m_port;
 	bool m_tls;
 	EIPVersion m_ipVersion = ipAuto;
-	SOCKET m_socket = INVALID_SOCKET;
+	std::atomic<SOCKET> m_socket{INVALID_SOCKET}; // Cancel() comes from another thread
 	CharBuffer m_readBuf;
 	int m_bufAvail = 0;
 	char* m_bufPtr = nullptr;

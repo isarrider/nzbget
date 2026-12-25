@@ -30,8 +30,8 @@
 namespace network::nntp
 {
 
-/// Open sessions kept between articles, per server. Not thread-safe: the owner calls it on its control executor, and
-/// the owner's mutex is held around the calls that also read the owner's state.
+/// Open sessions kept between articles, per server. Not thread-safe: the owner holds its
+/// mutex around every call.
 class IdlePool
 {
 public:

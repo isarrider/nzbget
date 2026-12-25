@@ -265,7 +265,7 @@ private:
 	ServerTable m_servers; // guarded by m_mutex; replaced by SetServers
 	SinkFactory m_sinkFactory;
 	NntpDispatcher m_dispatcher;			 // guarded by m_mutex
-	IdlePool m_idle; // control executor only; Park and ExtractExpired run under m_mutex
+	IdlePool m_idle; // guarded by m_mutex; changed on the control executor only, but the leases ask for the number
 	mutable std::mutex m_mutex;
 	LeaseRegistry m_running; // guarded by m_mutex
 	std::atomic<bool> m_stopped{false}; // written under m_mutex; read lock-free on the per-article path

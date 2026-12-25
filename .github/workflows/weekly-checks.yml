@@ -1,0 +1,98 @@
+name: weekly checks
+
+# Every week: does the program use memory or values of other threads in a wrong way? These mistakes are not visible in the
+# normal tests, because mostly nothing happens. Special builds report them. See docs/WEEKLY_CHECKS.md
+
+on:
+  schedule:
+  - cron: '43 3 * * 0'
+  # to try a change of the checks themselves
+  pull_request:
+    paths:
+    - .github/workflows/weekly-checks.yml
+    - tests/webui/load.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  memory:
+    if: github.repository != 'nzbgetcom/nzbget'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      # The leaks are in the unit tests themselves, which do not clean up.
+      ASAN_OPTIONS: detect_leaks=0
+      UBSAN_OPTIONS: print_stacktrace=1
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+
+    - name: Prepare environment
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y clang cmake ninja-build libxml2-dev libssl-dev libncurses-dev libboost-all-dev unrar 7zip
+        pip install -r tests/webui/requirements.txt
+        playwright install --with-deps chromium
+
+    - name: Build
+      run: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DUSE_SANITIZERS=address,undefined -DENABLE_TESTS=ON -DBUILD_BOOST_FROM_SOURCE=ON
+        cmake --build build
+
+    - name: Unit tests
+      run: ctest --test-dir build --output-on-failure
+
+    - name: Web-interface
+      if: success() || failure()
+      run: pytest tests/webui --nzbget=build/nzbget --output=results
+
+    - name: Load
+      if: success() || failure()
+      run: python3 tests/webui/load.py build/nzbget 300
+
+    - name: Upload output
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: memory
+        path: |
+          results/screenshots
+          results/*/output.txt
+        retention-days: 14
+
+  threads:
+    if: github.repository != 'nzbgetcom/nzbget'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+
+    - name: Prepare environment
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y clang cmake ninja-build libxml2-dev libssl-dev libncurses-dev libboost-all-dev
+
+    - name: Build
+      run: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DUSE_SANITIZERS=thread -DBUILD_BOOST_FROM_SOURCE=ON
+        cmake --build build --target nzbget
+
+    # The newer kernels of the runners spread the memory in a way that this checker cannot work with.
+    - name: Load
+      run: |
+        sudo sysctl vm.mmap_rnd_bits=28
+        python3 tests/webui/load.py build/nzbget 600
