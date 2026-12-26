@@ -141,12 +141,13 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟡 | [Actions as buttons](#actions-as-buttons) | Look | Easy to move over, but it changes how "Actions" works, so upstream has to want it | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – |
 | 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Performance | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
 | 🟡 | [Parts of each file](#parts-of-each-file) | Feature | Stands alone and few conflicts, but about 700 lines and a new API method | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
+| 🟡 | [What each connection does](#what-each-connection-does) | Feature | The page stands alone, about 1,100 lines and a new API method. The panel needs the strip | +1,571&nbsp;−21 | +36&nbsp;KB | [#199](https://github.com/isarrider/nzbget/pull/199) | – |
 | 🟡 | [Lists without pages](#lists-without-pages) | Feature | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
 | 🟡 | [Own code for windows and menus](#own-code-for-windows-and-menus) | Clean-up | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) first | +333&nbsp;−678 | −4&nbsp;KB | [#174](https://github.com/isarrider/nzbget/pull/174) | [⚠️](#breaking-changes-compared-to-upstream) |
 | 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Feature | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
 | 🔴 | [Steps and result of the repair](#steps-and-result-of-the-repair) | Feature | Changes the par-check and the list, and needs a new API method | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – |
 | 🔴 | [Comparison with the par2 file while loading](#comparison-with-the-par2-file-while-loading) | Feature | Needs "Steps and result of the repair" first. Without the display it could stand alone | +1,251&nbsp;−79 | +40&nbsp;KB | [#130](https://github.com/isarrider/nzbget/pull/130) | – |
-| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Feature | Needs "Parts of each file" and "Steps and result of the repair" first | +1,936&nbsp;−320 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114), [#141](https://github.com/isarrider/nzbget/pull/141), [#189](https://github.com/isarrider/nzbget/pull/189) | – |
+| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Feature | Needs "Parts of each file" and "Steps and result of the repair" first | +1,989&nbsp;−351 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114), [#141](https://github.com/isarrider/nzbget/pull/141), [#189](https://github.com/isarrider/nzbget/pull/189), [#200](https://github.com/isarrider/nzbget/pull/200) | – |
 | 🔴 | [Strip with live graph](#strip-with-live-graph) | Feature | Needs "Status and Statistics" first. Its quota is offered: ⏳ [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | +1,047&nbsp;−149 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – |
 | 🔴 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | Feature | Needs the strip first, and replaces the menu in the top bar | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – |
 
@@ -184,7 +185,7 @@ Memory leaks (memory that is never given back) were searched for once, on 26 Dec
 
 The program is about 0.8 MB larger because of the built-in files. The download engine is the same as upstream, except for [articles that always fail](#articles-that-always-fail-are-given-up). The format of the queue files is the same.
 
-The API has six methods more: [`fileparts`](docs/api/FILEPARTS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`confirmcertificates`](docs/api/CONFIRMCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md). The method `status` has some fields more, and `config` the read-only value `Build`.
+The API has seven methods more: [`fileparts`](docs/api/FILEPARTS.md), [`connections`](docs/api/CONNECTIONS.md), [`completedfiles`](docs/api/COMPLETEDFILES.md), [`repairinfo`](docs/api/REPAIRINFO.md), [`certificates`](docs/api/CERTIFICATES.md), [`confirmcertificates`](docs/api/CONFIRMCERTIFICATES.md) and [`downloadcertificates`](docs/api/DOWNLOADCERTIFICATES.md). The method `status` has some fields more, and `config` the read-only value `Build`.
 
 The workflow *windows build* makes only the 64-bit `nzbget.exe` and uploads it without a zip file, no setup. The workflow *tests* runs only on Windows and Linux, and a new run cancels the older one of the same branch.
 
@@ -738,6 +739,13 @@ Page "Files" of a download:
 - **API:** New method [`fileparts`](docs/api/FILEPARTS.md)
 - **Lines, code only:** +543 −5
 
+### What each connection does
+
+- **Upstream:** Not shown
+- **This fork:** The page "Connections" has a square for each connection: loads, waits for the server, has nothing to do or is not connected. Below is a row for each connection with its last 20 seconds. Each block is a part of a file with its number, so slow parts, waiting times and missing parts can be seen. The mouse shows the file and how long the part took. The squares are also in the panel that opens with a click on the strip. Each connection notes twice per part what it does, and the browser only asks while the page or the panel is open
+- **API:** New method [`connections`](docs/api/CONNECTIONS.md)
+- **Lines, code only:** +1,124 −20
+
 ### Lists without pages
 
 Downloads, history and messages:
@@ -784,15 +792,16 @@ List of downloads:
 - **Upstream:** Only the downloads. The files are in the dialog behind the name
 - **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there. "On disk", "In memory", "Downloading" and "Waiting" show the number of parts, their size and the percentage. The repair files (par2) are in one line, e.g. "8 repair files · 2.87 GB · 255 blocks of about 11.5 MB · enough for about 12 % damage", and only those that are needed are listed. If the names do not tell the number of blocks, it comes from the size of a block in the first par2 file
 - **Squares:** Each part of a file is a square: after a click, automatically for the first two files that are loading, or for all files (menu "Appearance", "Map")
+- **Names:** Always complete. The bar takes the space that is left, or goes below the name
 - **API:** New method [`completedfiles`](docs/api/COMPLETEDFILES.md)
-- **Lines, code only:** +1,466 −277
+- **Lines, code only:** +1,494 −308
 
 ### Strip with live graph
 
 Next to the button "RSS Feeds":
 
 - **Upstream:** Nothing
-- **This fork:** A strip below the top bar of all pages, with the speed of each second as a graph, the current speed and the volumes. The graph fills the width of the page and shows up to one hour; how much it is, is to the left of it. A bar is the average speed of the last 30 seconds, like the icon in the Windows tray, and a full bar is the full speed. A click opens a panel with more numbers and graphs. In the menu at the top right it can be changed to one bar per day, to a button next to "RSS Feeds" (always on phones), or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "Auto", which is the default, the graph is green at full speed, by the same rule as the icon in the Windows tray. If `DailyQuota` or `MonthlyQuota` is set, it shows how much of it is used, requested in [issue #767](https://github.com/nzbgetcom/nzbget/issues/767)
+- **This fork:** A strip below the top bar of all pages, with the speed of each second as a graph, the current speed and the volumes. The graph fills the width of the page and shows up to one hour; how much it is, is to the left of it. A bar is the average speed of the last 30 seconds, like the icon in the Windows tray, and a full bar is the full speed. A click opens a large panel in the middle of the window with more numbers and graphs, and the [connections](#what-each-connection-does). In the menu at the top right it can be changed to one bar per day, to a button next to "RSS Feeds" (always on phones), or switched off, and the width of the bars (one pixel for each second, two or four), the numbers and the color can be chosen. With the color "Auto", which is the default, the graph is green at full speed, by the same rule as the icon in the Windows tray. If `DailyQuota` or `MonthlyQuota` is set, it shows how much of it is used, requested in [issue #767](https://github.com/nzbgetcom/nzbget/issues/767)
 - **Lines, code only:** +806 −108
 
 ### Panel to pause and limit the speed
