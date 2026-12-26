@@ -39,6 +39,7 @@ protected:
 	void AddMessage(Message::EKind kind, const char* text) override;
 	bool MoveFiles();
 	bool MoveFiles(const fs::path& src, const fs::path& dest);
+	bool DeleteEmptyDirectories(const fs::path& dir);
 	void RemoveStaleHardlinks(NzbInfo& nzbInfo, const fs::path& destDir);
 
 private:
