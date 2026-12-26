@@ -1,5 +1,6 @@
 """Without a browser: NZB files from a URL."""
 
+import base64
 import http.server
 import io
 import threading
@@ -89,3 +90,12 @@ def test_speed_test_without_history(start_nzbget, address):
         done = lambda: sum('Successfully downloaded speed/speed.bin [5/5]' in message['Text'] for message in nzbget.call('log', 0, 1000))
         nzbget.wait_for(lambda: done() == number + 1 and not nzbget.call('listgroups'), 'Not finished')
     assert nzbget.call('history') == []
+
+
+def test_bad_files_without_history(start_nzbget):
+    """The same for a file that is not an NZB file and for a duplicate."""
+    nzbget = start_nzbget('bad', 'KeepHistory=0')
+    for number in range(20):
+        for name, content in ((f'bad{number}', b'<nzb>'), ('same', SAME)):
+            nzbget.call('append', f'{name}.nzb', base64.b64encode(content).decode(), '', 0, False, True, 'same', 0, 'SCORE', [])
+    assert nzbget.names() == ['same'] and nzbget.call('history') == []
