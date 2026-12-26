@@ -698,15 +698,21 @@
 			<div id="Connections_Servers"></div>
 			<div id="Connections_Legend"></div>
 			<div id="Connections_Head" style="display:none">
-				<div class="conn-heading">
-					<span data-i18n="conn_help"></span>
-					<div class="btn-group switch-group" id="Connections_Seconds">
-						<button type="button" class="btn btn-default switch-btn" data-seconds="5" data-i18n="conn_seconds" data-i18n-arg-1="5"></button>
-						<button type="button" class="btn btn-default switch-btn" data-seconds="10" data-i18n="conn_seconds" data-i18n-arg-1="10"></button>
-						<button type="button" class="btn btn-default switch-btn" data-seconds="20" data-i18n="conn_seconds" data-i18n-arg-1="20"></button>
+				<div class="conn-row conn-row--head">
+					<span class="conn-number">#</span><span class="conn-state" data-i18n="conn_col_state"></span><span class="conn-speed" data-i18n="volume_speed"></span>
+					<span class="conn-file" data-i18n="conn_col_file"></span><span class="conn-part" data-i18n="conn_col_part"></span>
+					<div data-i18n-title="conn_help">
+						<div class="conn-heading">
+							<span id="Connections_Last"></span>
+							<div class="btn-group switch-group" id="Connections_Seconds">
+								<button type="button" class="btn btn-default switch-btn" data-seconds="5" data-i18n="conn_seconds" data-i18n-arg-1="5"></button>
+								<button type="button" class="btn btn-default switch-btn" data-seconds="10" data-i18n="conn_seconds" data-i18n-arg-1="10"></button>
+								<button type="button" class="btn btn-default switch-btn" data-seconds="20" data-i18n="conn_seconds" data-i18n-arg-1="20"></button>
+							</div>
+						</div>
+						<div id="Connections_Axis"></div>
 					</div>
 				</div>
-				<div class="conn-row conn-row--head"><span class="conn-name"></span><span id="Connections_Axis"></span><span class="conn-now"></span><span class="conn-speed"></span><span class="conn-file"></span></div>
 			</div>
 			<div id="Connections_Rows"></div>
 			<p id="Connections_None" style="display:none" data-i18n="conn_none"></p>

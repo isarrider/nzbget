@@ -5598,5 +5598,25 @@
   "search_connections_title": {
     "message": "Search in connections $1",
     "description": "Tooltip for the search box. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
+  },
+  "conn_waits": {
+    "message": "Waiting",
+    "description": "State of a connection in the table: it waits for the server. As short as possible"
+  },
+  "conn_col_state": {
+    "message": "State",
+    "description": "Column of the table with the connections: what the connection does"
+  },
+  "conn_col_file": {
+    "message": "File",
+    "description": "Column of the table with the connections"
+  },
+  "conn_col_part": {
+    "message": "Part",
+    "description": "Column of the table with the connections: number of the part of the file"
+  },
+  "conn_last": {
+    "message": "Last $1 seconds",
+    "description": "Column with the time lines: $1 is a number"
   }
 }

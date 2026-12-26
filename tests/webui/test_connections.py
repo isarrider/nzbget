@@ -77,7 +77,8 @@ def test_page(nzbget, open_window, screenshot):
     page.locator('#ConnectionsTabLink').click()
     page.locator('#Connections_Rows .conn-row').nth(3).wait_for()
     assert page.locator('#Connections_Servers .conn-tile').count() == 4
-    page.locator('.conn-now', has_text='of 300').first.wait_for()
+    page.locator('.conn-part', has_text='/ 300').first.wait_for()
+    page.wait_for_function("() => $('.conn-bar > i').get().some(bar => bar.offsetWidth > 5)")
     page.locator('.conn-file', has_text='movie.mkv').first.wait_for()
     page.locator('.conn-speed', has_text='/s').first.wait_for()
     parts = "() => new Set($('#Connections_Rows canvas').first().data('bars').map(bar => bar.event.part)).size"
@@ -111,8 +112,13 @@ def test_states(start_nzbget, open_window, screenshot):
     page.locator('#ConnectionsTabLink').click()
     page.locator('.conn-row[data-key="1-1"]').wait_for()
     assert page.locator('#Connections_Rows .conn-row').evaluate_all("rows => rows.map(row => row.dataset.key)") == ['1-1', '1-2', '1-3', '2-1']
-    assert page.locator('.conn-row[data-key="1-1"] .conn-now').inner_text() == 'Part 26 of 340 · 45 %'
-    assert page.locator('.conn-row[data-key="1-2"] .conn-now').inner_text() == 'Part 30 of 340 · Waiting for the server'
+    cells = "row => ['number', 'state', 'part'].map(name => $('.conn-' + name, row).text())"
+    assert page.locator('.conn-row[data-key="1-1"]').evaluate(cells) == ['Main 1', 'Loading', '26 / 340']
+    assert page.locator('.conn-row[data-key="1-2"]').evaluate(cells) == ['Main 2', 'Waiting', '30 / 340']
+    assert page.locator('.conn-row[data-key="1-1"] .conn-bar > i').evaluate('bar => bar.style.width') == '45%'
+    assert not page.locator('.conn-row[data-key="1-3"] .conn-part').is_visible()
+    # the square is filled as far as the part is loaded
+    assert page.locator('#Connections_Servers [data-key="1-1"] > i').evaluate('fill => fill.style.height') == '45%'
     assert page.locator('.conn-row[data-key="1-1"] .conn-file').inner_text() == '<b>movie</b>.part01.rar'
     assert page.locator('#Connections_Servers .conn-server').all_inner_texts()[1].startswith('Backup')
     assert page.locator('#Connections_Servers .conn-tile').count() == 8 + 3
@@ -122,12 +128,18 @@ def test_states(start_nzbget, open_window, screenshot):
     shown(page)
     screenshot(page, 'connections')
 
+    # the columns are in line
+    left = page.locator('#ConnectionsTab .conn-part').evaluate_all('parts => parts.map(part => Math.round(part.getBoundingClientRect().left))')
+    assert len(set(left)) == 1, left
+
     # the part under the mouse
     canvas = page.locator('.conn-row[data-key="1-1"] canvas')
     box = canvas.bounding_box()
     left = canvas.evaluate("canvas => $(canvas).data('bars').find(bar => bar.event.part === 25 && bar.event.state === 'l').left")
     page.mouse.move(box['x'] + left + 20, box['y'] + 8)
     page.locator('.parts-tip:visible', has_text='Part 25 of 340').filter(has_text='<b>movie</b>.part01.rar').filter(has_text='Loading, 5.0 s').wait_for()
+
+    assert page.locator('#Connections_Servers .conn-marked').get_attribute('data-key') == '1-1'
 
     # the search
     page.keyboard.press('Shift+F')
@@ -137,7 +149,8 @@ def test_states(start_nzbget, open_window, screenshot):
     assert page.locator('#Connections_Rows .conn-row:visible').count() == 4
 
     # a shorter time line, that is also kept
-    page.locator('#Connections_Seconds button', has_text='5 s').first.click()
+    page.locator('#Connections_Seconds button').first.click()
+    assert page.locator('#Connections_Last').inner_text() == 'Last 5 seconds'
     assert page.locator('#Connections_Axis span').first.inner_text() == '5 s'
     assert page.evaluate("localStorage.getItem('ConnectionSeconds')") == '5'
 
