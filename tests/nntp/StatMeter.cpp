@@ -50,6 +50,23 @@ BOOST_AUTO_TEST_CASE(FarFutureTest)
 	}
 }
 
+// The clock can be wrong at the start of the computer, or it was wrong at the first download.
+BOOST_AUTO_TEST_CASE(ClockBeforeFirstDayTest)
+{
+	const time_t day = 86400;
+	ServerVolume volume;
+	volume.AddStats({ 100, {10, 20} });
+	const int first = volume.GetFirstDay();
+
+	volume.CalcSlots((first - 3) * day);
+	BOOST_CHECK_EQUAL(volume.GetFirstDay(), first - 3);
+	BOOST_CHECK_EQUAL(volume.GetDaySlot(), 0);
+	BOOST_REQUIRE_EQUAL(volume.BytesPerDays()->size(), 4);
+	BOOST_CHECK_EQUAL(volume.BytesPerDays()->at(0), 0);
+	BOOST_CHECK_EQUAL(volume.BytesPerDays()->at(3), 100);
+	BOOST_CHECK_EQUAL(volume.GetArticlesPerDays().at(3).success, 20);
+}
+
 BOOST_AUTO_TEST_CASE(ServerVolumeTest)
 {
 	ServerVolume volume;
