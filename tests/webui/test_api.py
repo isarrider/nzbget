@@ -164,3 +164,21 @@ def test_split_paused_files(nzbget):
     nzbget.call('editqueue', 'GroupResume', '', [group['NZBID'] for group in nzbget.call('listgroups')])
     nzbget.wait_for(lambda: not nzbget.call('listgroups'), 'They are not downloaded')
     assert {item['Name'] for item in nzbget.call('history')} == {'One', 'Two', 'Three', 'Split'}
+
+
+def test_same_id_twice(nzbget):
+    """The second one was an object that did not exist any more, so the program crashed."""
+    groups = three_paused(nzbget)
+    first = file_ids(nzbget, groups['One'])[0]
+    assert nzbget.call('editqueue', 'FileSplit', 'Split', [first, first])
+    nzbget.call('editqueue', 'GroupMerge', '', [groups['One'], groups['Two'], groups['Two']])
+    assert {group['NZBName']: group['FileCount'] for group in nzbget.call('listgroups')} == {'One': 3, 'Three': 2, 'Split': 1}
+    nzbget.call('editqueue', 'GroupFinalDelete', '', [groups['Three'], groups['Three']])
+    assert {group['NZBName'] for group in nzbget.call('listgroups')} == {'One', 'Split'}
+
+
+def test_split_files_of_two_downloads(nzbget):
+    groups = three_paused(nzbget)
+    files = [file_ids(nzbget, groups[name])[0] for name in ('One', 'Two')]
+    assert not nzbget.call('editqueue', 'FileSplit', 'Split', files)  # crashed
+    assert {group['NZBName']: group['FileCount'] for group in nzbget.call('listgroups')} == {'One': 2, 'Two': 2, 'Three': 2}

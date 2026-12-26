@@ -2138,7 +2138,7 @@ bool QueueCoordinator::MergeQueueEntries(DownloadQueue* downloadQueue, NzbInfo* 
 }
 
 /*
- * Creates new nzb-item out of existing files from other nzb-items.
+ * Creates new nzb-item out of existing files of another nzb-item.
  * If any of file-items is being downloaded the command fail.
  * For each file-item an event "eaFileDeleted" is fired.
  */
@@ -2161,6 +2161,11 @@ bool QueueCoordinator::SplitQueueEntries(DownloadQueue* downloadQueue, RawFileLi
 		if (!srcNzbInfo)
 		{
 			srcNzbInfo = fileInfo->GetNzbInfo();
+		}
+		else if (fileInfo->GetNzbInfo() != srcNzbInfo)
+		{
+			error("Could not split %s. The files belong to different downloads", srcNzbInfo->GetName());
+			return false;
 		}
 	}
 

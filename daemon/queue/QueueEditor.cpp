@@ -518,6 +518,8 @@ void QueueEditor::PrepareList(ItemList* itemList, IdList* idList,
 		offset = MAX_ID;
 	}
 
+	// The API can send the same ID twice. Then the second one would be an object that is already deleted or merged.
+	std::set<int> seenIds;
 	itemList->reserve(idList->size());
 	if ((offset != 0) &&
 		(action == DownloadQueue::eaFileMoveOffset || action == DownloadQueue::eaFileMoveTop || action == DownloadQueue::eaFileMoveBottom))
@@ -655,7 +657,7 @@ void QueueEditor::PrepareList(ItemList* itemList, IdList* idList,
 		//add IDs to list in order they were transmitted in command
 		for (int id : *idList)
 		{
-			if (minId <= id && id <= maxId)
+			if (minId <= id && id <= maxId && seenIds.insert(id).second)
 			{
 				FileInfo* fileInfo = FindFileInfo(id);
 				if (fileInfo)
@@ -686,7 +688,7 @@ void QueueEditor::PrepareList(ItemList* itemList, IdList* idList,
 		//add IDs to list in order they were transmitted in command
 		for (int id : *idList)
 		{
-			if (minId <= id && id <= maxId)
+			if (minId <= id && id <= maxId && seenIds.insert(id).second)
 			{
 				for (NzbInfo* nzbInfo : m_downloadQueue->GetQueue())
 				{
