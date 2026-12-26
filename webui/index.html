@@ -49,6 +49,7 @@
 	<script language="javascript" type="text/javascript" src="repairview.js"></script>
 	<script language="javascript" type="text/javascript" src="downloads.js"></script>
 	<script language="javascript" type="text/javascript" src="fileparts.js"></script>
+	<script language="javascript" type="text/javascript" src="connections.js"></script>
 	<script language="javascript" type="text/javascript" src="fileslist.js"></script>
 	<script language="javascript" type="text/javascript" src="edit.js"></script>
 	<script language="javascript" type="text/javascript" src="status.js"></script>
@@ -70,7 +71,7 @@
 
 	<!-- Loading all javascript files from libraries and NZBGet in one request -->
 	<!-- %if-not-debug% -->
-	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+widgets.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+fileslist.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+controlpanel.js+updates.js+system-health.js"></script>
+	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+widgets.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+connections.js+fileslist.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+controlpanel.js+updates.js+system-health.js"></script>
 	<!-- %end% -->
 
 	<style>.hide{display:none;}</style>
@@ -403,6 +404,9 @@
 					<input id="HistoryTable_filter" class="search-query" type="text" data-i18n-placeholder="search_history" data-i18n-title="search_history_title" data-i18n-title-arg-1="[Shift+F]">
 					<i id="HistoryTable_clearfilter" class="icon-clear search-clear" data-i18n-title="search_clear_title" data-i18n-title-arg-1="[Shift+C]"></i>
 
+					<input id="ConnectionsTable_filter" class="search-query" type="text" data-i18n-placeholder="search_connections" data-i18n-title="search_connections_title" data-i18n-title-arg-1="[Shift+F]">
+					<i id="ConnectionsTable_clearfilter" class="icon-clear search-clear" data-i18n-title="search_clear_title" data-i18n-title-arg-1="[Shift+C]"></i>
+
 					<input id="MessagesTable_filter" class="search-query" type="text" data-i18n-placeholder="search_messages" data-i18n-title="search_messages_title" data-i18n-title-arg-1="[Shift+F]">
 					<i id="MessagesTable_clearfilter" class="icon-clear search-clear" data-i18n-title="search_clear_title" data-i18n-title-arg-1="[Shift+C]"></i>
 
@@ -419,6 +423,7 @@
 				<ul class="nav">
 					<li class="active"><a data-toggle="tab" href="#DownloadsTab" id="DownloadsTabLink"><span class="phone-hide" data-i18n-title="tab_downloads_title" data-i18n-title-arg-1="[Shift+D]" data-i18n="tab_downloads"></span> <i class="material-icon phone-only inline"><svg aria-hidden="true"><use href="img/icons/download.svg#icon"></use></svg></i><br class="phone-only"><span class="badge" id="DownloadsTabBadge" style="display: none;"></span><span class="badge badge-empty" id="DownloadsTabBadgeEmpty">&nbsp;</span></a></li>
 					<li><a data-toggle="tab" href="#HistoryTab" id="HistoryTabLink"><span class="phone-hide" data-i18n-title="tab_history_title" data-i18n-title-arg-1="[Shift+H]" data-i18n="tab_history"></span> <i class="material-icon phone-only inline"><svg aria-hidden="true"><use href="img/icons/calendar_today.svg#icon"></use></svg></i><br class="phone-only"><span class="badge" id="HistoryTabBadge" style="display: none;"></span><span class="badge badge-empty" id="HistoryTabBadgeEmpty">&nbsp;</span></a></li>
+					<li><a data-toggle="tab" href="#ConnectionsTab" id="ConnectionsTabLink"><span class="phone-hide" data-i18n-title="tab_connections_title" data-i18n-title-arg-1="[Shift+N]" data-i18n="tab_connections"></span> <i class="material-icon phone-only inline"><svg aria-hidden="true"><use href="img/icons/hub.svg#icon"></use></svg></i><br class="phone-only"><span class="phone-only"><span class="badge badge-empty">&nbsp;</span></span></a></li>
 					<li><a data-toggle="tab" href="#StatisticsTab" id="StatisticsTabLink"><span class="phone-hide" data-i18n-title="tab_statistics_title" data-i18n-title-arg-1="[Shift+I]" data-i18n="tab_statistics"></span> <i class="material-icon phone-only inline"><svg aria-hidden="true"><use href="img/icons/analytics.svg#icon"></use></svg></i><br class="phone-only"><span class="badge" id="StatisticsTabBadge" style="display: none;"></span><span class="phone-only"><span class="badge badge-empty" id="StatisticsTabBadgeEmpty">&nbsp;</span></span></a></li>
 					<li><a data-toggle="tab" href="#MessagesTab" id="MessagesTabLink"><span class="phone-hide" data-i18n-title="tab_messages_title" data-i18n-title-arg-1="[Shift+M]" data-i18n="tab_messages"></span> <i class="material-icon phone-only inline"><svg aria-hidden="true"><use href="img/icons/mail.svg#icon"></use></svg></i><br class="phone-only"><span class="badge" id="MessagesTabBadge" style="display: none;"></span><span class="badge badge-empty" id="MessagesTabBadgeEmpty">&nbsp;</span></a></li>
 
@@ -546,7 +551,8 @@
 						</div>
 						<div id="VolumePanel_Graph"></div>
 						<div class="volume-panel__texts"><span id="VolumePanel_First"></span><span id="VolumePanel_Info"></span><span id="VolumePanel_Last"></span></div>
-						<a href="#" id="VolumePanel_More" data-i18n="volume_more"></a>
+						<div id="VolumePanel_Connections"></div>
+						<div class="volume-panel__links"><a href="#" id="VolumePanel_MoreConnections" data-i18n="conn_more"></a><a href="#" id="VolumePanel_More" data-i18n="volume_more"></a></div>
 					</div>
 				</div>
 
@@ -684,6 +690,26 @@
 
 				<div class="toolbox-bottom__info" id="HistoryTable_info"></div>
 			</div>
+		</div>
+
+<!-- *** CONNECTIONS (connections.js) **************************************** -->
+
+		<div id="ConnectionsTab" class="tab-pane fade">
+			<div id="Connections_Servers"></div>
+			<div id="Connections_Legend"></div>
+			<div id="Connections_Head" style="display:none">
+				<div class="conn-heading">
+					<span data-i18n="conn_help"></span>
+					<div class="btn-group switch-group" id="Connections_Seconds">
+						<button type="button" class="btn btn-default switch-btn" data-seconds="5" data-i18n="conn_seconds" data-i18n-arg-1="5"></button>
+						<button type="button" class="btn btn-default switch-btn" data-seconds="10" data-i18n="conn_seconds" data-i18n-arg-1="10"></button>
+						<button type="button" class="btn btn-default switch-btn" data-seconds="20" data-i18n="conn_seconds" data-i18n-arg-1="20"></button>
+					</div>
+				</div>
+				<div class="conn-row conn-row--head"><span class="conn-name"></span><span id="Connections_Axis"></span><span class="conn-now"></span><span class="conn-speed"></span><span class="conn-file"></span></div>
+			</div>
+			<div id="Connections_Rows"></div>
+			<p id="Connections_None" style="display:none" data-i18n="conn_none"></p>
 		</div>
 
 <!-- *** MESSAGES ************************************************************ -->

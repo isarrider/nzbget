@@ -80,6 +80,7 @@ var FileParts = (new function($)
 	this.tipHtml = tipHtml;
 	this.countsOf = countsOf;
 	this.legendHtml = legendHtml;
+	this.prepare = prepare; // and by the time lines of the connections (connections.js)
 
 	this.setSquares = function(size)
 	{

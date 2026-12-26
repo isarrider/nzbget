@@ -3,6 +3,7 @@
 The message-id says what is sent: "<kind>-<file>-<part>-<parts>@test". The kinds are:
   ok      the article
   slow    the article, but it takes a second, so that a download can be watched
+  drip    the article in small pieces, so that it takes a second to load; the server also thinks before it
   missing "430 no such article"
   late    the article, but only after "released" of the server was set
 Nothing is read from the disk, the content of an article is made from its number. Other content is in CONTENTS.
@@ -80,7 +81,15 @@ class Connection(socketserver.StreamRequestHandler):
             time.sleep(1)
         if kind == 'late':
             self.server.released.wait(60)
+        if kind == 'drip':
+            time.sleep(0.3)
         self.answer(b'222 0 <' + message_id.encode() + b'>')
+        if kind == 'drip':
+            data = article(name, int(part), int(parts))
+            for start in range(0, len(data), 10000):
+                self.wfile.write(data[start:start + 10000])
+                time.sleep(0.1)
+            return
         self.wfile.write(real_article(name, CONTENTS[name]) if name in CONTENTS else article(name, int(part), int(parts)))
 
 

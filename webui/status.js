@@ -1008,8 +1008,12 @@ var FilterMenu = (new function($)
 			return;
 		}
 		var id = parseInt($(this).attr('data-id'));
-		$Table_filter.val(items[id].filter);
-		$('#' + tabName +'Table').fasttable('applyFilter', $Table_filter.val());
+		$Table_filter.val(items[id].filter).trigger('input'); // for a page without table
+		var $Table = $('#' + tabName + 'Table');
+		if ($Table.data('fasttable'))
+		{
+			$Table.fasttable('applyFilter', $Table_filter.val());
+		}
 	}
 
 	function deleteFilter()
