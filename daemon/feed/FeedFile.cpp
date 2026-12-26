@@ -270,7 +270,11 @@ void FeedFile::Parse_EndElement(const char* name)
 	// Trim the collected content once after all chunks (text + CDATA) are merged
 	Util::Trim(m_tagContent);
 
-	if (!strcmp("title", name) && m_feedItemInfo)
+	if (!strcmp("item", name))
+	{
+		m_feedItemInfo = nullptr; // what comes now is not a part of it, for example the title of an image of the feed
+	}
+	else if (!strcmp("title", name) && m_feedItemInfo)
 	{
 		m_feedItemInfo->SetTitle(m_tagContent.c_str());
 		ResetTagContent();
