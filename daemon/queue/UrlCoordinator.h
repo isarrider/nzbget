@@ -62,6 +62,7 @@ private:
 	std::atomic<bool> m_hasMoreJobs{true};
 	std::mutex m_waitMutex;
 	std::condition_variable m_waitCond;
+	bool m_wokenUp = false; // guarded by m_waitMutex
 	DownloadQueueObserver m_downloadQueueObserver;
 
 	NzbInfo* GetNextUrl(DownloadQueue* downloadQueue);
@@ -69,6 +70,8 @@ private:
 	void UrlCompleted(UrlDownloader* urlDownloader);
 	void ResetHangingDownloads();
 	void WaitJobs();
+	void WakeUp();
+	void Wait(std::chrono::milliseconds time);
 	void DownloadQueueUpdate(Subject* caller, void* aspect);
 };
 

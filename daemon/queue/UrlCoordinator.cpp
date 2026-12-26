@@ -32,6 +32,8 @@
 #include "DiskState.h"
 #include "QueueScript.h"
 
+using namespace std::chrono_literals;
+
 void UrlDownloader::ProcessHeader(const char* line)
 {
 	WebDownloader::ProcessHeader(line);
@@ -66,11 +68,14 @@ void UrlDownloader::ProcessHeader(const char* line)
 UrlCoordinator::UrlCoordinator()
 {
 	m_downloadQueueObserver.m_owner = this;
+	g_WorkState->Attach(this);
 }
 
 UrlCoordinator::~UrlCoordinator()
 {
 	debug("Destroying UrlCoordinator");
+
+	g_WorkState->Detach(this);
 
 	for (UrlDownloader* urlDownloader : m_activeDownloads)
 	{
@@ -96,6 +101,7 @@ void UrlCoordinator::Run()
 	while (!IsStopped())
 	{
 		bool downloadStarted = false;
+		bool active = false;
 
 		{
 			NzbInfo* nzbInfo = nullptr;
@@ -109,7 +115,8 @@ void UrlCoordinator::Run()
 					downloadStarted = true;
 				}
 			}
-			m_hasMoreJobs = !m_activeDownloads.empty() || nzbInfo;
+			active = !m_activeDownloads.empty();
+			m_hasMoreJobs = active || nzbInfo;
 		}
 
 		if (lastReset != Util::CurrentTime())
@@ -119,15 +126,10 @@ void UrlCoordinator::Run()
 			lastReset = Util::CurrentTime();
 		}
 
-		if (!m_hasMoreJobs && !IsStopped())
+		if (!downloadStarted)
 		{
-			std::unique_lock<std::mutex> lk(m_waitMutex);
-			m_waitCond.wait(lk, [&] { return m_hasMoreJobs || IsStopped(); });
-		}
-		else
-		{
-			int sleepInterval = downloadStarted ? 0 : 100;
-			Util::Sleep(sleepInterval);
+			// Everything that can start a download wakes this thread up. Only for a hanging download it must look at the clock.
+			Wait(active ? 1s : 1h);
 		}
 	}
 
@@ -150,7 +152,7 @@ void UrlCoordinator::WaitJobs()
 				break;
 			}
 		}
-		Util::Sleep(100);
+		Wait(1s);
 		ResetHangingDownloads();
 	}
 
@@ -172,8 +174,24 @@ void UrlCoordinator::Stop()
 	debug("UrlDownloads are notified");
 
 	// Resume Run() to exit it
-	std::lock_guard<std::mutex> guard(m_waitMutex);
+	WakeUp();
+}
+
+void UrlCoordinator::WakeUp()
+{
+	{
+		std::lock_guard<std::mutex> guard(m_waitMutex);
+		m_wokenUp = true;
+	}
 	m_waitCond.notify_all();
+}
+
+/// Returns after this time or as soon as "WakeUp" was called, even if that was before the wait.
+void UrlCoordinator::Wait(std::chrono::milliseconds time)
+{
+	std::unique_lock<std::mutex> lock(m_waitMutex);
+	m_waitCond.wait_for(lock, time, [this] { return m_wokenUp; });
+	m_wokenUp = false;
 }
 
 void UrlCoordinator::DownloadQueueUpdate(Subject*, void* aspect)
@@ -183,10 +201,8 @@ void UrlCoordinator::DownloadQueueUpdate(Subject*, void* aspect)
 	DownloadQueue::Aspect* queueAspect = (DownloadQueue::Aspect*)aspect;
 	if (queueAspect->action == DownloadQueue::eaUrlAdded || queueAspect->action == DownloadQueue::eaUrlReturned)
 	{
-		// Resume Run()
-		std::lock_guard<std::mutex> guard(m_waitMutex);
 		m_hasMoreJobs = true;
-		m_waitCond.notify_all();
+		WakeUp();
 	}
 }
 
@@ -266,6 +282,13 @@ void UrlCoordinator::StartUrlDownload(NzbInfo* nzbInfo)
 
 void UrlCoordinator::Update(Subject* caller, void*)
 {
+	if (caller == g_WorkState)
+	{
+		// maybe the download is not paused any more
+		WakeUp();
+		return;
+	}
+
 	debug("Notification from UrlDownloader received");
 
 	UrlDownloader* urlDownloader = (UrlDownloader*)caller;
@@ -329,16 +352,23 @@ void UrlCoordinator::UrlCompleted(UrlDownloader* urlDownloader)
 			nzbInfo->SetUrlStatus(NzbInfo::lsNone);
 		}
 
-		if (!retry)
+		if (retry)
+		{
+			// Together with the status and not after the lock: the URL can be started again right away.
+			nzbInfo->SetActiveDownloads(0);
+		}
+		else
 		{
 			DownloadQueue::Aspect aspect = {DownloadQueue::eaUrlCompleted, downloadQueue, nzbInfo, nullptr};
 			downloadQueue->Notify(&aspect);
 		}
+
+		// There is room for the next one. With the queue locked: at the shutdown this object can be gone as soon as it is unlocked.
+		WakeUp();
 	}
 
 	if (retry)
 	{
-		nzbInfo->SetActiveDownloads(0);
 		return;
 	}
 
