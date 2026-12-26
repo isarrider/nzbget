@@ -1,0 +1,117 @@
+/*
+ *  This file is part of nzbget. See <https://nzbget.com>.
+ *
+ *  Copyright (C) 2026 Alex <6953309+isarrider@users.noreply.github.com>
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "nzbget.h"
+
+#include "ConnectionLog.h"
+
+#include <algorithm>
+#include <new>
+
+namespace network::nntp
+{
+
+ConnectionLog::Record::Record(int serverId, int number, std::atomic<int>& sequence)
+	: m_serverId(serverId), m_number(number), m_sequence(sequence)
+{
+}
+
+void ConnectionLog::Record::Set(ConnectionState state, int64_t fileId, int part, int64_t size) noexcept
+{
+	const auto now = std::chrono::steady_clock::now();
+	std::lock_guard<std::mutex> lock(m_mutex);
+	if (!m_events.empty() && m_events.back().state == state && m_events.back().fileId == fileId &&
+		m_events.back().part == part)
+	{
+		return;
+	}
+	while (m_events.size() > 1 && now - m_events[1].time > HISTORY)
+	{
+		m_events.pop_front();
+	}
+	try
+	{
+		m_events.push_back(ConnectionEvent{now, fileId, part, m_sequence.fetch_add(1) + 1, state});
+	}
+	catch (const std::bad_alloc&)
+	{
+		return;
+	}
+	if (state != ConnectionState::Loading) // the bytes of an article are counted from the request on
+	{
+		m_loaded.store(0, std::memory_order_relaxed);
+	}
+	m_size = size;
+}
+
+ConnectionInfo ConnectionLog::Record::Snapshot(int since, int last) const
+{
+	ConnectionInfo info;
+	info.serverId = m_serverId;
+	info.number = m_number;
+	info.loaded = m_loaded.load(std::memory_order_relaxed);
+	info.received = m_received.load(std::memory_order_relaxed);
+	std::lock_guard<std::mutex> lock(m_mutex);
+	info.size = m_size;
+	if (!m_events.empty())
+	{
+		info.current = m_events.back();
+	}
+	std::ranges::copy_if(m_events, std::back_inserter(info.events),
+		[&](const ConnectionEvent& event) { return event.sequence > since && event.sequence <= last; });
+	return info;
+}
+
+ConnectionLog::Place ConnectionLog::Take(int serverId)
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	auto& records = m_records[serverId];
+	auto free = std::ranges::find_if(records, [](const auto& record) { return !record->m_inUse; });
+	if (free == records.end())
+	{
+		records.push_back(std::make_shared<Record>(serverId, static_cast<int>(records.size()) + 1, m_sequence));
+		free = std::prev(records.end());
+	}
+	(*free)->m_inUse = true;
+	return Place(*this, *free);
+}
+
+void ConnectionLog::Release(Record& record) noexcept
+{
+	record.Set(ConnectionState::Closed);
+	std::lock_guard<std::mutex> lock(m_mutex);
+	record.m_inUse = false;
+}
+
+std::vector<ConnectionInfo> ConnectionLog::Snapshot(int since, int& last) const
+{
+	last = m_sequence.load();
+	std::vector<ConnectionInfo> infos;
+	std::lock_guard<std::mutex> lock(m_mutex);
+	for (const auto& [serverId, records] : m_records)
+	{
+		for (const auto& record : records)
+		{
+			infos.push_back(record->Snapshot(since, last));
+		}
+	}
+	return infos;
+}
+
+} // namespace network::nntp

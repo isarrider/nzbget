@@ -94,7 +94,7 @@ std::optional<NextArticle> ArticleAttempt::PullArticle(LeaseState& lease)
 	member.sink->OnSettled([settle = member.settle](bool written) { settle->Settle(written); });
 	return NextArticle{ArticleRequest{job.messageId, 0, ArticleExpectation{job.encodedBytes, job.written.get(),
 																		  job.maxFileSize}},
-					   member.sink.get()};
+					   member.sink.get(), job.fileId, job.part};
 }
 
 // The server decided the oldest article. Its sink is closed before the article is published or requeued, so a
@@ -133,6 +133,10 @@ Awaitable<bool> ArticleAttempt::OpenSession(LeaseState& lease, bool& reused)
 	reused = connection.IsOpen();
 	if (!reused)
 	{
+		if (connection.Log())
+		{
+			connection.Log()->Set(ConnectionState::Connecting);
+		}
 		auto connector = m_deps.connectors->Make(server, slot.executor);
 		if (connector.has_error())
 		{
@@ -240,7 +244,8 @@ Awaitable<FetchResult> ArticleAttempt::Fetch(LeaseState& lease, bool reusedSessi
 					 .crcCheck = m_deps.crcCheck,
 					 .rawMode = m_deps.rawArticle,
 					 .useArticle = m_host.BodyUnsupported(serverId),
-					 .reusedSession = reusedSession});
+					 .reusedSession = reusedSession,
+					 .log = connection.Log()});
 
 	LogPipelineDepth(server.name, connection.Pipeline(), depthBefore);
 	// A refusal or rejection that cannot be recorded is recorded by the next one.

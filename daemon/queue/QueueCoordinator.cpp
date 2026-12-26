@@ -891,6 +891,7 @@ bool QueueCoordinator::StartArticleDownload(FileInfo* fileInfo, ArticleInfo* art
 
 	network::nntp::ArticleJob job;
 	job.fileId = fileInfo->GetId();
+	job.part = articleInfo->GetPartNumber();
 	job.messageId = articleInfo->GetMessageId();
 	job.groups.assign(fileInfo->GetGroups()->begin(), fileInfo->GetGroups()->end());
 	job.fileTime = fileInfo->GetTime();

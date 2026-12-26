@@ -30,6 +30,7 @@
 
 #include "Network.h"
 #include "ArticleExpectation.h"
+#include "ConnectionLog.h"
 #include "DecodeTypes.h"
 #include "PipelineWindow.h"
 #include "RateLimiter.h"
@@ -56,6 +57,9 @@ struct NextArticle
 {
 	ArticleRequest request;
 	ArticleSink* sink{nullptr};
+	// For the log of the connection.
+	int64_t fileId{0};
+	int part{0};
 };
 
 /// Final state of one article. Pending means the server did not decide it: the session failed while it was in flight,
@@ -120,6 +124,8 @@ struct FetchOptions
 	bool useArticle{false};
 	/// The session was open before this fetch. Its first command lost before any reply byte is idle-lost, not a failure.
 	bool reusedSession{false};
+	/// Gets the state of the connection and the received bytes; can be null.
+	ConnectionLog::Record* log{nullptr};
 };
 
 /// Outcome of one session on one connection. A session error stops the session; article

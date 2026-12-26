@@ -612,7 +612,9 @@ NntpComponent::Slot NntpComponent::TakeSlot(int serverId)
 		return std::move(*idle);
 	}
 	// A new connection takes its server's mode.
-	return Slot{std::make_unique<ConnectionSlot>(LimitsForServer(serverId)), m_executors.Next()};
+	auto connection = std::make_unique<ConnectionSlot>(LimitsForServer(serverId));
+	connection->SetLogPlace(m_connectionLog.Take(serverId));
+	return Slot{std::move(connection), m_executors.Next()};
 }
 
 PipelineLimits NntpComponent::LimitsForServer(int serverId)
