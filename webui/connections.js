@@ -34,14 +34,15 @@ var Connections = (new function($)
 	var REFRESH_MS = 1000;
 	var KEEP_MS = 20000;          // the program does not remember more
 	var SPEED_ANSWERS = 4;        // the speed is the average of the last seconds
-	var ROW_HEIGHT = 22;
+	var ROW_HEIGHT = 20;
+	var CORNER = 3;
 	var MIN_WIDTH = 3;            // of a missing part, which takes no time
 	var AXIS_STEPS = { 5: 5, 10: 5, 20: 4 };
 
-	// In the order of the legend. "short": over at once, so these are counted for the whole time line.
+	// In the order of the legend. "short": over at once, so these are counted for the whole time line. "word": in the table
 	var STATES = [
 		{ key: 'l', color: '#3f9d4b', text: 'conn_loading' },
-		{ key: 'w', color: '#f0920f', text: 'conn_waiting' },
+		{ key: 'w', color: '#f0920f', text: 'conn_waiting', word: 'conn_waits' },
 		{ key: 'o', color: '#4aa8ff', text: 'conn_connecting', optional: true },
 		{ key: 'm', color: '#d9403a', text: 'conn_missing', optional: true, short: true },
 		{ key: 'f', color: '#8c4a9e', text: 'conn_failed', optional: true, short: true },
@@ -63,6 +64,7 @@ var Connections = (new function($)
 	var places = {};              // by server and number: { server, number, state, file, part, size, loaded, events, received }
 	var files = {};               // by ID
 	var seconds = 20;             // of the time lines
+	var marked = '';              // the connection under the mouse, as square and as row
 
 	this.init = function()
 	{
@@ -83,10 +85,8 @@ var Connections = (new function($)
 			$('#VolumeBlock').removeClass('open');
 			$('#ConnectionsTabLink').click();
 		});
-		$('#Connections_Servers').on('mouseover mouseout', '.conn-tile', function(e)
-		{
-			rowOf($(this).attr('data-key')).toggleClass('conn-row--marked', e.type === 'mouseover');
-		});
+		$Tab.on('mouseover', '.conn-tile, .conn-row[data-key]', function() { mark($(this).attr('data-key')); });
+		$('#Connections_Servers, #Connections_Rows').on('mouseleave', function() { mark(''); });
 		$('#Connections_Servers').on('click', '.conn-tile', function()
 		{
 			var row = rowOf($(this).attr('data-key'))[0];
@@ -273,6 +273,24 @@ var Connections = (new function($)
 		return file ? file.Filename : '';
 	}
 
+	function wordOf(place)
+	{
+		var state = STATE[place.state];
+		return I18n.translate(state.word || state.text);
+	}
+
+	function percentOf(place)
+	{
+		return place.state === 'l' && place.size > 0 ? Math.min(Math.floor(place.loaded / place.size * 100), 100) : 0;
+	}
+
+	function mark(key)
+	{
+		marked = key;
+		$('.conn-tile, .conn-row', $Tab).removeClass('conn-marked').filter(function() { return key && $(this).attr('data-key') === key; })
+			.addClass('conn-marked');
+	}
+
 	function draw()
 	{
 		var list = servers();
@@ -291,7 +309,8 @@ var Connections = (new function($)
 					$('<small></small>').text(I18n.translate('conn_busy', loading, server.tiles.length) + ' · ' + Util.formatSpeed(speed)), tiles(server));
 			}));
 			drawAxis();
-			drawRows(list);
+			drawRows(list, list.length > 1);
+			mark(marked);
 		}
 	}
 
@@ -320,13 +339,17 @@ var Connections = (new function($)
 		}).join('') + '</div>';
 	}
 
+	// A loading part fills its square from below. A missing or damaged part is over at once, so it is shown until the next
+	// answer.
 	function tiles(server)
 	{
 		return $('<div class="conn-tiles"></div>').append(server.tiles.map(function(place)
 		{
-			var details = [server.name + ' #' + place.number, I18n.translate(STATE[place.state].text), partText(place), fileText(place)];
-			return $('<i class="conn-tile"></i>').addClass('conn-color-' + place.state).css('background', colorOf(place.state))
-				.attr({ 'data-key': keyOf(place), title: details.filter(Boolean).join('\n') });
+			var problem = place.events.filter(function(event) { return STATE[event.state].short && event.time > time - REFRESH_MS; }).pop();
+			var state = problem ? problem.state : place.state;
+			var details = [server.name + ' #' + place.number, I18n.translate(STATE[state].text), partText(problem || place), fileText(problem || place)];
+			return $('<i class="conn-tile"><i></i></i>').attr({ 'data-key': keyOf(place), 'data-state': state, title: details.filter(Boolean).join('\n') })
+				.children().css({ background: colorOf(state), height: (state === 'l' ? percentOf(place) : 100) + '%' }).end();
 		}));
 	}
 
@@ -335,6 +358,7 @@ var Connections = (new function($)
 		var $axis = $('#Connections_Axis').empty();
 		var steps = AXIS_STEPS[seconds];
 		$Rows.css('--conn-steps', steps);
+		$('#Connections_Last').text(I18n.translate('conn_last', seconds));
 		for (var i = steps; i >= 0; i--)
 		{
 			$axis.append($('<span></span>').text(i === 0 ? I18n.translate('volume_now') :
@@ -343,11 +367,14 @@ var Connections = (new function($)
 	}
 
 	// The rows stay when they are drawn again, so that the tip and the scroll position are kept.
-	function drawRows(list)
+	function drawRows(list, withServer)
 	{
 		var previous = null;
 		var used = {};
 		var lines = [];
+		// Each row is a grid of its own, so all of them get the same width for the first column.
+		var longest = Math.max.apply(null, list.map(function(server) { return withServer ? server.name.length + 1 : 0; }).concat(0));
+		$Tab.css('--conn-number', Math.min(longest + 4, 18) + 'ch');
 		list.forEach(function(server)
 		{
 			server.tiles.forEach(function(place)
@@ -361,19 +388,22 @@ var Connections = (new function($)
 				var $row = rowOf(key);
 				if (!$row.length)
 				{
-					$row = $('<div class="conn-row"><span class="conn-name"></span><canvas></canvas><span class="conn-now"></span>' +
-						'<span class="conn-speed"></span><span class="conn-file"></span></div>').attr('data-key', key);
+					$row = $('<div class="conn-row"><span class="conn-number"></span><span class="conn-state"><i></i><span></span></span>' +
+						'<span class="conn-speed"></span><span class="conn-file"></span><span class="conn-part"><span></span><span class="conn-bar"><i></i></span></span>' +
+						'<canvas></canvas></div>').attr('data-key', key);
 					previous ? $row.insertAfter(previous) : $row.prependTo($Rows);
 				}
 				previous = $row;
 				used[key] = true;
 
-				var percent = place.state === 'l' && place.size > 0 ? ' · ' + Math.min(Math.floor(place.loaded / place.size * 100), 100) + ' %' : '';
-				$('.conn-name', $row).text(server.name + ' ').append($('<b></b>').text('#' + place.number));
-				$('.conn-now', $row).text(place.part ? partText(place) + (percent || ' · ' + I18n.translate(STATE[place.state].text)) :
-					I18n.translate(STATE[place.state].text));
+				$('.conn-number', $row).text((withServer ? server.name + ' ' : '') + place.number);
+				$('.conn-state > i', $row).css('background', colorOf(place.state));
+				$('.conn-state > span', $row).text(wordOf(place));
 				$('.conn-speed', $row).text(speedOf(place) > 0 ? Util.formatSpeed(speedOf(place)) : '');
-				$('.conn-file', $row).text(fileText(place)).attr('title', fileText(place));
+				$('.conn-file', $row).text(fileText(place));
+				$('.conn-part', $row).css('visibility', place.part ? '' : 'hidden').attr('title', place.part ? partText(place) + ', ' + percentOf(place) + ' %' : '');
+				$('.conn-part > span:first-child', $row).text(place.part + (files[place.file] && files[place.file].Parts ? ' / ' + files[place.file].Parts : ''));
+				$('.conn-bar > i', $row).css({ width: percentOf(place) + '%', background: colorOf('l') });
 				lines.push([$('canvas', $row)[0], place]);
 			});
 		});
@@ -431,8 +461,11 @@ var Connections = (new function($)
 				}
 				context.fillStyle = colorOf(bar.event.state);
 				// a gap between two parts, if there is space for it
-				var gap = bar.right - bar.left > 3 ? 1 : 0;
-				context.fillRect(bar.left, 0, Math.max(bar.right - bar.left - gap, 0.5), ROW_HEIGHT);
+				var width = Math.max(bar.right - bar.left - (bar.right - bar.left > 4 ? 2 : 0), 0.5);
+				context.beginPath();
+				context.roundRect ? context.roundRect(bar.left, 0, width, ROW_HEIGHT, Math.min(CORNER, width / 2)) :
+					context.rect(bar.left, 0, width, ROW_HEIGHT); // older browsers
+				context.fill();
 				if (bar.event.state === 'l' && bar.right - bar.left > context.measureText(bar.event.part).width + 6)
 				{
 					context.fillStyle = '#fff';
