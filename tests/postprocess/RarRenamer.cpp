@@ -328,4 +328,33 @@ BOOST_AUTO_TEST_CASE(RenameRar3EncryptedTest)
 	BOOST_CHECK_EQUAL(rarRenamer.GetRenamedCount(), 3);
 }
 
+// The archives of one folder must not be taken for the ones of the next folder.
+BOOST_AUTO_TEST_CASE(RarRenameSeveralFoldersTest)
+{
+	const fs::path workingDir = CURR_DIR / "RarRenameSeveralFoldersTest";
+	RarRenamerMock rarRenamer(workingDir);
+
+	const std::vector<std::string> folders = {"a", "b", "c"};
+	for (const std::string& folder : folders)
+	{
+		fs::create_directory(workingDir / folder);
+		BOOST_CHECK(fs::copy_file(workingDir / "testfile5.part01.rar", workingDir / folder / "12348"));
+		BOOST_CHECK(fs::copy_file(workingDir / "testfile5.part02.rar", workingDir / folder / "12342"));
+		BOOST_CHECK(fs::copy_file(workingDir / "testfile5.part03.rar", workingDir / folder / "12346"));
+	}
+
+	rarRenamer.Execute();
+
+	BOOST_CHECK_EQUAL(rarRenamer.GetRenamedCount(), 9);
+	for (const std::string& folder : folders)
+	{
+		int volumes = 0;
+		for (const auto& entry : fs::directory_iterator(workingDir / folder))
+		{
+			volumes += entry.path().extension() == ".rar";
+		}
+		BOOST_CHECK_EQUAL(volumes, 3);
+	}
+}
+
 BOOST_AUTO_TEST_SUITE_END()
