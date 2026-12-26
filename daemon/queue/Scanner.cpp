@@ -464,6 +464,7 @@ void Scanner::ProcessIncomingFile(
 
 	if (m_scanScript && strcasecmp(extension, ".nzb_processed"))
 	{
+		const std::string categoryBefore = nzbCategory;
 		ScanScriptController::ExecuteScripts(fullFilename,
 			url ? &url->m_properties : nullptr,
 			directory,
@@ -477,6 +478,10 @@ void Scanner::ProcessIncomingFile(
 			&dupeScore,
 			&dupeMode
 		);
+		if (nzbCategory != categoryBefore)
+		{
+			autoCategory = false; // the choice of the script is worth more than the category in the file
+		}
 		exists = FileSystem::FileExists(fullFilename);
 		if (exists && strcasecmp(extension, ".nzb"))
 		{
@@ -567,17 +572,11 @@ void Scanner::InitPPParameters(const char* category, NzbParameterList* parameter
 
 	if (reset)
 	{
-		g_ExtensionManager->ForEach([&parameters](auto script)
-			{
-				parameters->SetParameter(BString<1024>("%s:", script->GetName()), nullptr);
-			}
-		);
+		// The ones of the category before. What the user or a script has set stays.
+		parameters->RemoveDefaults();
 	}
 
-	if (!parameters->Find("*Unpack:"))
-	{
-		parameters->SetParameter("*Unpack:", unpack ? "yes" : "no");
-	}
+	parameters->SetDefault("*Unpack:", unpack ? "yes" : "no");
 
 	if (!Util::EmptyStr(extensions))
 	{
@@ -591,10 +590,9 @@ void Scanner::InitPPParameters(const char* category, NzbParameterList* parameter
 					if (strcmp(scriptName, script->GetName()) != 0) continue;
 
 					BString<1024> paramName("%s:", scriptName);
-					if ((script->GetPostScript() || script->GetQueueScript()) &&
-						!parameters->Find(paramName))
+					if (script->GetPostScript() || script->GetQueueScript())
 					{
-						parameters->SetParameter(paramName, "yes");
+						parameters->SetDefault(paramName, "yes");
 					}
 				}
 			});
