@@ -136,8 +136,9 @@ First the merged ones, which are no difference any more. Then the changes for is
 |---|---|---|---|---|---|---|---|
 | 🏠 | [Appearance](#appearance) | Look | The look "Modern" and the flat icons are a matter of taste and would have to be maintained twice | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – |
 | 🏠 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | Feature | Removes the option `CertStore`, and downloads a file at every start | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | [⚠️](#breaking-changes-compared-to-upstream) |
-| 🏠 | [Update check for this fork](#update-check-for-this-fork) | Feature | Asks for the news of this fork | +781&nbsp;−657 | 0 | [#121](https://github.com/isarrider/nzbget/pull/121), [#127](https://github.com/isarrider/nzbget/pull/127), [#135](https://github.com/isarrider/nzbget/pull/135) | – |
+| 🏠 | [Update check for this fork](#update-check-for-this-fork) | Feature | Asks for the news of this fork | +799&nbsp;−661 | 0 | [#121](https://github.com/isarrider/nzbget/pull/121), [#127](https://github.com/isarrider/nzbget/pull/127), [#135](https://github.com/isarrider/nzbget/pull/135), [#169](https://github.com/isarrider/nzbget/pull/169) | – |
 | 🏠 | [Only English and German](#only-english-and-german) | Clean-up | Upstream is for people with other languages too | +35&nbsp;−22 | −824&nbsp;KB | [#118](https://github.com/isarrider/nzbget/pull/118), [#122](https://github.com/isarrider/nzbget/pull/122) | [⚠️](#breaking-changes-compared-to-upstream) |
+| 🏠 | [Everything in German](#everything-in-german) | Bug: missing texts | Upstream creates its translations by itself. The corrections in English could go there | +483&nbsp;−152 | 0 | [#171](https://github.com/isarrider/nzbget/pull/171) | – |
 
 ### Types of bugs
 
@@ -697,6 +698,12 @@ Root certificates for checking encrypted connections:
 - **Upstream:** 21 languages
 - **This fork:** English and German. The files of the other languages stay in the source tree, because upstream changes them often and each change would be a conflict. The list `__LOCALES__` in `webui/locales.source.json` decides what is built in
 - **Lines, code only:** +18 −20
+
+### Everything in German
+
+- **Upstream:** The same thing has several names, e.g. articles are *Segmente*, *Datensegmente*, *Datenpakete* and *Artikel*. Some spelling mistakes in English. In the help of the feed filter "search string" is missing
+- **This fork:** All texts read again in both languages and corrected. The texts of this fork are in German too, about 300 of them were only in English. Tests check that no text is missing and that the German ones fit into the menu. The log and the system check are only in English, as in upstream
+- **Lines, code only:** nearly all of them are texts
 
 ## Memory use of the new download engine
 
