@@ -84,7 +84,7 @@
     "description": "Dialog \"Certificates\". $1 is a placeholder for a number"
   },
   "cert_changed_desc": {
-    "message": "See the servers marked orange below. When you close this window, this is the new normal state",
+    "message": "See the servers marked orange below. When you close this window, the new state counts as normal",
     "description": "Dialog \"Certificates\""
   },
   "cert_source": {
@@ -100,7 +100,7 @@
     "description": "When the root certificates were downloaded"
   },
   "cert_list_date": {
-    "message": "List of",
+    "message": "List dated",
     "description": "Date when Mozilla published the list of root certificates"
   },
   "cert_count": {
@@ -116,7 +116,7 @@
     "description": "Follows the number of root certificates"
   },
   "cert_kept": {
-    "message": "Kept",
+    "message": "Stored",
     "description": "Where the root certificates are kept, followed by: in memory only"
   },
   "cert_in_memory": {
@@ -152,7 +152,7 @@
     "description": "Dialog \"Certificates\", state of a connection: encryption is off"
   },
   "cert_plain_desc": {
-    "message": "Password and downloads can be read on the way, turn on the option \"Encryption\" of this server",
+    "message": "Your password and downloads can be read on the way. Turn on the option \"Encryption\" of this server",
     "description": "Dialog \"Certificates\", below a server without encryption"
   },
   "cert_change_issuer": {
@@ -320,7 +320,7 @@
     "description": "Button for bars with a color that depends on the speed or the volume"
   },
   "strip_color_speed_title": {
-    "message": "By the height of the bars: red if slow, then orange and yellow, green at full speed",
+    "message": "Depends on the height of the bars: red if slow, then orange and yellow, green at full speed",
     "description": "Tooltip of the button for bars with a color that depends on the speed or the volume"
   },
   "volumes_speed": {
@@ -1168,7 +1168,7 @@
     "description": "Below a quota: estimated day on which it is used up. $1 is a date"
   },
   "stat_change_title": {
-    "message": "Compared with the same days of the last month",
+    "message": "Compared with the same days of last month",
     "description": "Tooltip for the change in percent behind the data of this month"
   },
   "stat_average_day": {
@@ -1384,7 +1384,7 @@
     "description": "Short form of Year for phones"
   },
   "btn_range_year_title": {
-    "message": "Show this year by months",
+    "message": "Show this year by month",
     "description": "Tooltip for year range"
   },
   "btn_range_all": {
@@ -1516,7 +1516,7 @@
     "description": "General button to cancel actions"
   },
   "btn_ok": {
-    "message": "ok",
+    "message": "OK",
     "description": "General button to confirm actions (typically capitalized as 'OK' in UI depending on language conventions)."
   },
   "btn_back_title": {
@@ -1688,7 +1688,7 @@
     "description": "Header in Info section"
   },
   "config_info_backup_restore_settings_desc": {
-    "message": "To backup or restore configuration use section $1system$2 on settings page.",
+    "message": "To back up or restore configuration use section $1system$2 on settings page.",
     "description": "Description in Info section. $1 is a dynamic value/HTML tag; $2 is a dynamic value/HTML tag"
   },
   "config_info_community_resources": {
@@ -2548,7 +2548,7 @@
     "description": "Feed filter introduction text."
   },
   "help_feed_filter_rule_def": {
-    "message": "Definition of a rule: $1[A:|A(options):|R:|Q:|O(options):|#] <search string>$2",
+    "message": "Definition of a rule: $1[A:|A(options):|R:|Q:|O(options):|#] &lt;search string&gt;$2",
     "description": "Rule syntax definition. $1, $2 are <strong> tags for bold formatting."
   },
   "help_feed_filter_cmd_a": {
@@ -2568,7 +2568,7 @@
     "description": "Command O description in filter help."
   },
   "help_feed_filter_cmd_hash": {
-    "message": "# - lines starting with # are considered comments and are ignored. You can use comments to explain complex rules or to temporary disable rules for debugging.",
+    "message": "# - lines starting with # are considered comments and are ignored. You can use comments to explain complex rules or to temporarily disable rules for debugging.",
     "description": "Comment (#) command description in filter help."
   },
   "help_feed_filter_options_title": {
@@ -2604,7 +2604,7 @@
     "description": "Info about newznab attributes."
   },
   "help_feed_filter_fields_note": {
-    "message": "Only fields title, filename and age are always present. The availability of other fields depend on rss feed provider.",
+    "message": "Only fields title, filename and age are always present. The availability of other fields depends on rss feed provider.",
     "description": "Note about available fields in RSS feeds."
   },
   "help_feed_filter_examples_title": {
@@ -3032,7 +3032,7 @@
     "description": "Text in the restored dialog instructing the user to save the loaded settings. $1 is a dynamic value/HTML tag; $2 is a dynamic value/HTML tag"
   },
   "leave_config_dialog_title": {
-    "message": "Not saved changes",
+    "message": "Unsaved changes",
     "description": "Title for the dialog warning about leaving a page with unsaved configuration changes."
   },
   "leave_config_dialog_desc": {
@@ -3092,7 +3092,7 @@
     "description": "Dialog title. Title or heading"
   },
   "shutdown_dialog_text1": {
-    "message": "Shutdown NZBGet?",
+    "message": "Shut down NZBGet?",
     "description": "Confirmation text"
   },
   "shutdown_dialog_text2": {
@@ -3244,11 +3244,11 @@
     "description": "Notification text. Notification popup text"
   },
   "notif_config_unchanged": {
-    "message": "Nothing to save No changes have been made",
+    "message": "Nothing to save. No changes have been made.",
     "description": "Notification text. Notification popup text"
   },
   "notif_config_failed": {
-    "message": "Could not save configuration in $1 Please check file permissions",
+    "message": "Could not save configuration in $1. Please check file permissions.",
     "description": "Notification text. Notification popup text. $1 is a dynamic value/HTML tag"
   },
   "notif_config_select_section": {
@@ -3708,7 +3708,7 @@
     "description": "Alert message. System message or dialog text"
   },
   "msg_no_filereader_api_detailed": {
-    "message": "Unfortunately your browser doesn't support neither \"readAsBinaryString\" nor \"readAsDataURL\" functions of FileReader API. Please use alternative ways to add files to queue: add via URL or put the files directly into incoming nzb-directory.",
+    "message": "Unfortunately your browser supports neither \"readAsBinaryString\" nor \"readAsDataURL\" functions of FileReader API. Please use alternative ways to add files to queue: add via URL or put the files directly into incoming nzb-directory.",
     "description": "Alert message. System message or dialog text"
   },
   "msg_file_add_error_short": {
@@ -3720,7 +3720,7 @@
     "description": "Status label indicating that a download is intentionally delayed. Used in UI labels."
   },
   "desc_propagation_delayed": {
-    "message": "Very recent post, temporary delayed (see option PropagationDelay)",
+    "message": "Very recent post, temporarily delayed (see option PropagationDelay)",
     "description": "Tooltip describing why a download is delayed (waiting for propagation)."
   },
   "label_encrypted": {
@@ -3780,7 +3780,7 @@
     "description": "Alert message during restore. $1 is a dynamic value/HTML tag"
   },
   "msg_no_filesystem_access_backup": {
-    "message": "Unfortunately your browser doesn't support access to local file system. To backup settings you can manually save file \"nzbget.conf\" ($1).",
+    "message": "Unfortunately your browser doesn't support access to local file system. To back up settings you can manually save file \"nzbget.conf\" ($1).",
     "description": "Alert message during backup. $1 is a dynamic value/HTML tag"
   },
   "config_loading_title": {
@@ -4100,11 +4100,11 @@
     "description": "Description for the option Server1.Host If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
   "config_desc_server_encryption": {
-    "message": "Encrypted server connection (TLS/SSL).\n\nNOTE: By changing this option you should also change the option <ServerX.Port>\naccordingly because unsecure and encrypted connections use different ports.",
+    "message": "Encrypted server connection (TLS/SSL).\n\nNOTE: By changing this option you should also change the option <ServerX.Port>\naccordingly because insecure and encrypted connections use different ports.",
     "description": "Description for the option Server1.Encryption DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges."
   },
   "config_desc_server_port": {
-    "message": "News Server port, usually 563 for secure connections, 119 for unsecure connections, rare - 80 or 443.",
+    "message": "News Server port, usually 563 for secure connections, 119 for insecure connections, rare - 80 or 443.",
     "description": "Description for the option Server1.Port If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
   "config_desc_server_username": {
@@ -4208,7 +4208,7 @@
     "description": "Description for the option AuthorizedIP DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges."
   },
   "config_desc_certcheck": {
-    "message": "TLS certificate verification.\n\nWhen connecting to a news server (for downloading) or a web server\n(for fetching of rss feeds and nzb-files) the authenticity of the server\nshould be validated using server security certificate. If the check\nfails that means the connection cannot be trusted and must be closed\nwith an error message explaining the security issue.\n\nSometimes servers are improperly configured and the certificate verification\nfails even if there is no hacker attack in place. In that case you should\ninform the server owner about the issue. If you still need to connect to\nservers with invalid certificates you can disable the certificate verification\nbut you should know that your connection is insecure and you might be\nconnecting to attacker's server without your awareness.\n\nThe root certificates needed for that are downloaded at every start on\nWindows and only kept in memory. On other systems the ones of the system\nare used.\n\nNOTE: For more details visit https://nzbget.com/documentation/certificate-verification/.",
+    "message": "TLS certificate verification.\n\nWhen connecting to a news server (for downloading) or a web server\n(for fetching of rss feeds and nzb-files) the authenticity of the server\nshould be validated using server security certificate. If the check\nfails that means the connection cannot be trusted and must be closed\nwith an error message explaining the security issue.\n\nSometimes servers are improperly configured and the certificate verification\nfails even if there is no hacker attack in place. In that case you should\ninform the server owner about the issue. If you still need to connect to\nservers with invalid certificates you can disable the certificate verification\nbut you should know that your connection is insecure and you might be\nconnecting to attacker's server without your awareness.\n\nThe root certificates needed for that are downloaded at every start on\nWindows and only kept in memory. Other systems use their own.\n\nNOTE: For more details visit https://nzbget.com/documentation/certificate-verification/.",
     "description": "Description for the option CertCheck DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges. If 'News server' sounds like 'Newspaper' in your language, use 'Usenet server'."
   },
   "config_desc_updatecheck": {
@@ -4252,7 +4252,7 @@
     "description": "Description for the option Feed1.URL"
   },
   "config_desc_feed_filter": {
-    "message": "Filter rules for items.\n\nUse filter to ignore unwanted items in the feed. In its simplest version\nthe filter is a space separated list of words which must be present in\nthe item title.\n\nExample: linux debian dvd.\n\nMORE INFO:\nNOTE: This is a short documentation, for more information visit\nhttps://nzbget.com/documentation/rss/.\n\nFeed filter consists of rules - one rule per line. Each rule defines\na search string and a command, which must be performed if the search\nstring matches. There are five kinds of rule-commands: Accept,\nReject, Require, Options, Comment.\n\nNOTE: Since options in the configuration file can not span multiple\nlines, the lines (rules) must be separated with %-character (percent).\n\nDefinition of a rule:\n [A:|A(options):|R:|Q:|O(options):|#] search-string\n\n A - declares Accept-rule. Rules are accept-rules by default, the\n     \"A:\" can be omitted. If the feed item matches to the rule the\n     item is considered good and no further rules are checked.\n R - declares Reject-rule. If the feed item matches to the rule the\n     item is considered bad and no further rules are checked.\n Q - declares Require-rule. If the feed item DOES NOT match to the rule\n     the item is considered bad and no further rules are checked.\n O - declares Options-rule. If the feed item matches to the rule the\n     options declared in the rule are set for the item. The item is\n     neither accepted nor rejected via this rule but can be accepted\n     later by one of Accept-rules. In this case the item will have its\n     options already set (unless the Accept-rule overrides them).\n # - lines starting with # are considered comments and are ignored. You\n     can use comments to explain complex rules or to temporary disable\n     rules for debugging.\n\nOptions allow to set properties on nzb-file. It's a comma-separated\nlist of property names with their values.\n\nDefinition of an option:\n name:value\n\nOptions can be defined using long option names or short names:\n category (cat, c)    - set category name, value is a string;\n pause (p)            - add nzb in paused or unpaused state, possible\n                        values are: yes (y), no (n);\n priority (pr, r)     - set priority, value is a signed integer number;\n priority+ (pr+, r+)  - increase priority, value is a signed integer number;\n dupescore (ds, s)    - set duplicate score, value is a signed integer number;\n dupescore+ (ds+, s+) - increase duplicate score, value is a signed integer number;\n dupekey (dk, k)      - set duplicate key, value is a string;\n dupekey+ (dk+, k+)   - add to duplicate key, value is a string;\n dupemode (dm, m)     - set duplicate check mode, possible values\n                        are: score (s), all (a), force (f);\n rageid\t\t\t\t- generate duplicate key using this rageid\n                        (integer number) and season/episode numbers;\n series\t\t\t\t- generate duplicate key using series identifier\n                        (any unique string) and season/episode numbers.\n\nExamples of option definitions:\n Accept(category:my series, pause:yes, priority:100): my show 1080p;\n Options(c:my series, p:y, r:100): 1080p;\n Options(s:1000): 1080p;\n Options(k+:1080p): 1080p;\n Options(dupemode:force): BluRay.\n\nRule-options override values set in feed-options.\n\nThe search-string is similar to used in search engines. It consists of\nsearch terms separated with spaces. Every term is checked for a feed\nitem and if they all succeed the rule is considered matching.\n\nDefinition of a term:\n [+|-][field:][command]param\n\n +       - declares a positive term. Terms are positive by default,\n           the \"+\" can be omitted;\n -       - declares a negative term. If the term succeeds the feed\n           item is ignored;\n field   - field to which apply the term. If not specified\n           the default field \"title\" is used;\n command - a special character defining how to interpret the\n           parameter (followed after the command):\n           @  - search for string \"param\". This is default command,\n                the \"@\" can be omitted;\n           $  - \"param\" defines a regular expression (using POSIX Extended\n                Regular Expressions syntax);\n           =  - equal;\n           <  - less than;\n           <= - equal or less than;\n           >  - greater than;\n           >= - equal or greater than;\n param   - parameter for command.\n\nCommands @ and $ are for use with text fields (title, filename, category,\nlink, description, dupekey). Commands =, <, <=, > and >= are for use\nwith numeric fields (size, age, imdbid, rageid, season, episode, priority,\ndupescore).\n\nOnly fields title, filename and age are always present. The availability of\nother fields depend on rss feed provider.\n\nAny newznab attribute (encoded as \"newznab:attr\" in the RSS feed) can\nbe used as search field with prefix \"attr-\", for example \"attr-genre\".\n\nText search (Command @) supports wildcard characters * (matches\nany number of any characters), ? (matches any one character)\nand # (matches one digit).\nText search is by default performed against words (word-search mode): the\nfield content is separated into words and then each word is checked\nagainst pattern. If the search pattern starts and ends with * (star)\nthe search is performed against the whole field content\n(substring-search mode). If the search pattern contains word separator\ncharacters (except * and ?) the search is performed on the whole\nfield (the word-search would be obviously never successful in this\ncase). Word separators are: !\\\"#$%&'()*+,-./:;<=>?@[\\\\]^_`{|}~.\n\nField \"size\" can have suffixes \"K\" or \"KB\" for kilobytes, \"M\" or \"MB\"\nfor megabytes and \"G\" or \"GB\" for gigabytes. Field \"age\" can have\nsuffixes \"m\" for minutes, \"h\" for hours and \"d\" for days. If suffix\nis not specified default is days.\n\nExamples (the trailing ; or . is not part of filter):\n1) A: s01* -category:anime;\n2) my show WEB-DL;\n3) *my?show* WEB-DL size:<1.8GB age:>2h;\n4) R: size:>9GB;\n5) Q: HDTV.\n\nNOTE: This is a short documentation, for more information visit\nhttps://nzbget.com/documentation/rss/.",
+    "message": "Filter rules for items.\n\nUse filter to ignore unwanted items in the feed. In its simplest version\nthe filter is a space separated list of words which must be present in\nthe item title.\n\nExample: linux debian dvd.\n\nMORE INFO:\nNOTE: This is a short documentation, for more information visit\nhttps://nzbget.com/documentation/rss/.\n\nFeed filter consists of rules - one rule per line. Each rule defines\na search string and a command, which must be performed if the search\nstring matches. There are five kinds of rule-commands: Accept,\nReject, Require, Options, Comment.\n\nNOTE: Since options in the configuration file can not span multiple\nlines, the lines (rules) must be separated with %-character (percent).\n\nDefinition of a rule:\n [A:|A(options):|R:|Q:|O(options):|#] search-string\n\n A - declares Accept-rule. Rules are accept-rules by default, the\n     \"A:\" can be omitted. If the feed item matches to the rule the\n     item is considered good and no further rules are checked.\n R - declares Reject-rule. If the feed item matches to the rule the\n     item is considered bad and no further rules are checked.\n Q - declares Require-rule. If the feed item DOES NOT match to the rule\n     the item is considered bad and no further rules are checked.\n O - declares Options-rule. If the feed item matches to the rule the\n     options declared in the rule are set for the item. The item is\n     neither accepted nor rejected via this rule but can be accepted\n     later by one of Accept-rules. In this case the item will have its\n     options already set (unless the Accept-rule overrides them).\n # - lines starting with # are considered comments and are ignored. You\n     can use comments to explain complex rules or to temporarily disable\n     rules for debugging.\n\nOptions allow to set properties on nzb-file. It's a comma-separated\nlist of property names with their values.\n\nDefinition of an option:\n name:value\n\nOptions can be defined using long option names or short names:\n category (cat, c)    - set category name, value is a string;\n pause (p)            - add nzb in paused or unpaused state, possible\n                        values are: yes (y), no (n);\n priority (pr, r)     - set priority, value is a signed integer number;\n priority+ (pr+, r+)  - increase priority, value is a signed integer number;\n dupescore (ds, s)    - set duplicate score, value is a signed integer number;\n dupescore+ (ds+, s+) - increase duplicate score, value is a signed integer number;\n dupekey (dk, k)      - set duplicate key, value is a string;\n dupekey+ (dk+, k+)   - add to duplicate key, value is a string;\n dupemode (dm, m)     - set duplicate check mode, possible values\n                        are: score (s), all (a), force (f);\n rageid\t\t\t\t- generate duplicate key using this rageid\n                        (integer number) and season/episode numbers;\n series\t\t\t\t- generate duplicate key using series identifier\n                        (any unique string) and season/episode numbers.\n\nExamples of option definitions:\n Accept(category:my series, pause:yes, priority:100): my show 1080p;\n Options(c:my series, p:y, r:100): 1080p;\n Options(s:1000): 1080p;\n Options(k+:1080p): 1080p;\n Options(dupemode:force): BluRay.\n\nRule-options override values set in feed-options.\n\nThe search-string is similar to used in search engines. It consists of\nsearch terms separated with spaces. Every term is checked for a feed\nitem and if they all succeed the rule is considered matching.\n\nDefinition of a term:\n [+|-][field:][command]param\n\n +       - declares a positive term. Terms are positive by default,\n           the \"+\" can be omitted;\n -       - declares a negative term. If the term succeeds the feed\n           item is ignored;\n field   - field to which apply the term. If not specified\n           the default field \"title\" is used;\n command - a special character defining how to interpret the\n           parameter (followed after the command):\n           @  - search for string \"param\". This is default command,\n                the \"@\" can be omitted;\n           $  - \"param\" defines a regular expression (using POSIX Extended\n                Regular Expressions syntax);\n           =  - equal;\n           <  - less than;\n           <= - equal or less than;\n           >  - greater than;\n           >= - equal or greater than;\n param   - parameter for command.\n\nCommands @ and $ are for use with text fields (title, filename, category,\nlink, description, dupekey). Commands =, <, <=, > and >= are for use\nwith numeric fields (size, age, imdbid, rageid, season, episode, priority,\ndupescore).\n\nOnly fields title, filename and age are always present. The availability of\nother fields depends on rss feed provider.\n\nAny newznab attribute (encoded as \"newznab:attr\" in the RSS feed) can\nbe used as search field with prefix \"attr-\", for example \"attr-genre\".\n\nText search (Command @) supports wildcard characters * (matches\nany number of any characters), ? (matches any one character)\nand # (matches one digit).\nText search is by default performed against words (word-search mode): the\nfield content is separated into words and then each word is checked\nagainst pattern. If the search pattern starts and ends with * (star)\nthe search is performed against the whole field content\n(substring-search mode). If the search pattern contains word separator\ncharacters (except * and ?) the search is performed on the whole\nfield (the word-search would be obviously never successful in this\ncase). Word separators are: !\\\"#$%&'()*+,-./:;<=>?@[\\\\]^_`{|}~.\n\nField \"size\" can have suffixes \"K\" or \"KB\" for kilobytes, \"M\" or \"MB\"\nfor megabytes and \"G\" or \"GB\" for gigabytes. Field \"age\" can have\nsuffixes \"m\" for minutes, \"h\" for hours and \"d\" for days. If suffix\nis not specified default is days.\n\nExamples (the trailing ; or . is not part of filter):\n1) A: s01* -category:anime;\n2) my show WEB-DL;\n3) *my?show* WEB-DL size:<1.8GB age:>2h;\n4) R: size:>9GB;\n5) Q: HDTV.\n\nNOTE: This is a short documentation, for more information visit\nhttps://nzbget.com/documentation/rss/.",
     "description": "Description for the option Feed1.Filter DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate technical values enclosed in quotes. DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges. DO NOT translate configuration option values (A, O, Q, R, command, field, param, rageid, series) as they are fixed configuration values."
   },
   "config_desc_feed_interval": {
@@ -4640,11 +4640,11 @@
     "description": "Description for the option UnpackPassFile DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges."
   },
   "config_desc_networkthreads": {
-    "message": "Number of threads for network I/O.\n\n0 - automatic: the CPU cores left after the disk threads,\n    capped at the number of active server connections (at least 2).\nN - use N threads. Automatic disk threads then take the remaining cores.",
+    "message": "Number of threads for network I/O.\n\n 0 - automatic: the CPU cores left after the disk threads,\n     capped at the number of active server connections (at least 2).\n N - use N threads. Automatic disk threads then take the remaining cores.",
     "description": "Description for the option NetworkThreads"
   },
   "config_desc_diskthreads": {
-    "message": "Number of threads for disk I/O.\n\n0 - automatic: a quarter of the CPU cores (at least 2 on 4+ cores),\n    capped at the number of active server connections.\n1 - for a slow disk: a single hard disk (HDD), USB drive or network\n    share (NAS). Several parallel writes make the disk seek back and forth.\nN - use N threads.",
+    "message": "Number of threads for disk I/O.\n\n 0 - automatic: a quarter of the CPU cores (at least 2 on 4+ cores),\n     capped at the number of active server connections.\n 1 - for a slow disk: a single hard disk (HDD), USB drive or network\n     share (NAS). Several parallel writes make the disk seek back and forth.\n N - use N threads.",
     "description": "Description for the option DiskThreads"
   },
   "config_desc_parthreads": {
@@ -4652,7 +4652,7 @@
     "description": "Description for the option ParThreads"
   },
   "config_desc_extensions": {
-    "message": "List of active extension scripts for new downloads.\n\nExtension scripts associated with nzb-files are executed before, during\nor after download as defined by script developer.\n\nEach download (nzb-file) has its own list of extension scripts; the list\ncan be viewed and changed in web-interface in download details dialog or\nvia API. Option <Extensions> sets defaults for new downloads; changes\nto option <Extensions> do not affect downloads which are already in queue.\n\nWhen nzb-file is added to queue it can have a category assigned to it. In this\ncase option <CategoryX.Extensions> (if not empty) have precedence and\ndefines the scripts for that nzb-file; consequently global option <Extensions>\nhas no effect for that nzb-file.\n\nCertain extensions work globally for the whole program instead of\nper-nzb basis. Such extensions are activated once and cannot be overriden\nper category or per nzb.\n\nThe scripts in the list must be separated with commas or semicolons. All\nscripts must be stored in directory set by option <ScriptDir> and\npaths relative to <ScriptDir> must be entered here.\n\nExample: Cleanup.sh, Move.sh, EMail.py.\n\nNOTE: The script execution order is controlled by option <ScriptOrder>, not\nby their order in option <Extensions>.\n\nNOTE: For developer documentation visit https://nzbget.com/documentation/extension-scripts/.",
+    "message": "List of active extension scripts for new downloads.\n\nExtension scripts associated with nzb-files are executed before, during\nor after download as defined by script developer.\n\nEach download (nzb-file) has its own list of extension scripts; the list\ncan be viewed and changed in web-interface in download details dialog or\nvia API. Option <Extensions> sets defaults for new downloads; changes\nto option <Extensions> do not affect downloads which are already in queue.\n\nWhen nzb-file is added to queue it can have a category assigned to it. In this\ncase option <CategoryX.Extensions> (if not empty) have precedence and\ndefines the scripts for that nzb-file; consequently global option <Extensions>\nhas no effect for that nzb-file.\n\nCertain extensions work globally for the whole program instead of\nper-nzb basis. Such extensions are activated once and cannot be overridden\nper category or per nzb.\n\nThe scripts in the list must be separated with commas or semicolons. All\nscripts must be stored in directory set by option <ScriptDir> and\npaths relative to <ScriptDir> must be entered here.\n\nExample: Cleanup.sh, Move.sh, EMail.py.\n\nNOTE: The script execution order is controlled by option <ScriptOrder>, not\nby their order in option <Extensions>.\n\nNOTE: For developer documentation visit https://nzbget.com/documentation/extension-scripts/.",
     "description": "Description for the option Extensions DO NOT translate option names enclosed in angle brackets (e.g., <OptionName>). DO NOT translate the exact uppercase keywords (NOTE:, WARNING:, INFO:, INFO FOR DEVELOPERS:, MORE INFO:) as they are used to render UI badges."
   },
   "config_desc_scriptorder": {
@@ -4668,7 +4668,7 @@
     "description": "Description for the option ShellOverride"
   },
   "config_desc_eventinterval": {
-    "message": "Minimum interval between queue events.\n\nExtension scripts can opt-in for progress notifcations during\ndownload. For downloads containing many small files the events can\nbe fired way too often increasing load on the system due to script\nexecution.\n\nThis option allows to reduce the number of calls of scripts by\nskipping \"file-downloaded\"-events if the previous call for the same\ndownload (nzb-file) were performed a short time ago (as defined by\nthe option).\n\nValue \"-1\" disables \"file-downloaded\"-events. Scripts are still\nnotified on other events (such as \"nzb-added\" or \"nzb-downloaded\").",
+    "message": "Minimum interval between queue events.\n\nExtension scripts can opt-in for progress notifications during\ndownload. For downloads containing many small files the events can\nbe fired way too often increasing load on the system due to script\nexecution.\n\nThis option allows to reduce the number of calls of scripts by\nskipping \"file-downloaded\"-events if the previous call for the same\ndownload (nzb-file) were performed a short time ago (as defined by\nthe option).\n\nValue \"-1\" disables \"file-downloaded\"-events. Scripts are still\nnotified on other events (such as \"nzb-added\" or \"nzb-downloaded\").",
     "description": "Description for the option EventInterval DO NOT translate technical values enclosed in quotes."
   },
   "stat_quota": {
@@ -4896,7 +4896,7 @@
     "description": "Description for the option RowSelect"
   },
   "webui_config_desc_windowtitle": {
-    "message": "Window-title for browser.\n\nThe following variables can be used within placeholders to insert current data:\n   COUNT - number of items in queue;\n   SPEED - current download speed.\n   TIME - remaining time;\n   PAUSE - \"download paused\"-indicator.\n\nTo form a placeholder surround variable with percent-characters, for example: %COUNT%.\n\nTo improve formating there is a special syntax. If variable value is empty or null then nothing is inserted:\n%(VARNAME)% - show variable value inside parenthesis;\n%[VARNAME]% - show variable value inside square brackets;\n%VARNAME-% - append hyphen to variable value;\n%(VARNAME-)% - show variable value with hyphen inside parenthesis;\n%[VARNAME-]% - show variable value with hyphen inside square brackets.\n\nExamples:\n \"%(COUNT-)% NZBGet\" - show number of downloads in parenthesis followed by a hyphen; don't show \"(0) - \" if queue is empty;\n \"%PAUSE% %(COUNT-)% NZBGet\" - as above but also show pause-indicator if paused;\n \"%TIME-% %SPEED-% %[COUNT]% NZBGet\" - show remaining time, speed and number of downloads if not null (default setting).",
+    "message": "Window-title for browser.\n\nThe following variables can be used within placeholders to insert current data:\n   COUNT - number of items in queue;\n   SPEED - current download speed.\n   TIME - remaining time;\n   PAUSE - \"download paused\"-indicator.\n\nTo form a placeholder surround variable with percent-characters, for example: %COUNT%.\n\nTo improve formatting there is a special syntax. If variable value is empty or null then nothing is inserted:\n%(VARNAME)% - show variable value inside parenthesis;\n%[VARNAME]% - show variable value inside square brackets;\n%VARNAME-% - append hyphen to variable value;\n%(VARNAME-)% - show variable value with hyphen inside parenthesis;\n%[VARNAME-]% - show variable value with hyphen inside square brackets.\n\nExamples:\n \"%(COUNT-)% NZBGet\" - show number of downloads in parenthesis followed by a hyphen; don't show \"(0) - \" if queue is empty;\n \"%PAUSE% %(COUNT-)% NZBGet\" - as above but also show pause-indicator if paused;\n \"%TIME-% %SPEED-% %[COUNT]% NZBGet\" - show remaining time, speed and number of downloads if not null (default setting).",
     "description": "Description for the option WindowTitle"
   },
   "webui_config_desc_refreshretries": {
@@ -5004,7 +5004,7 @@
     "description": "Files of a download in the list of downloads"
   },
   "files_loading": {
-    "message": "Loading …",
+    "message": "Loading...",
     "description": "Files of a download in the list of downloads"
   },
   "files_ready": {
@@ -5060,7 +5060,7 @@
     "description": "Files of a download in the list of downloads, after the number of repair files: the names do not tell the number of blocks"
   },
   "files_pars_enough": {
-    "message": "enough for about $1 % damage",
+    "message": "enough for about $1% damage",
     "description": "Files of a download in the list of downloads, after the number of repair files. $1 is a number"
   },
   "files_pars_if_needed": {
@@ -5160,7 +5160,7 @@
     "description": "Files of a download in the list of downloads"
   },
   "files_map_loading": {
-    "message": "By itself",
+    "message": "Automatic",
     "description": "Files of a download in the list of downloads"
   },
   "files_squares": {
@@ -5252,7 +5252,7 @@
     "description": "State of a block in the par-check"
   },
   "blocks_unknown": {
-    "message": "Place not known yet",
+    "message": "Location not known yet",
     "description": "State of a block in the par-check"
   },
   "blocks_part": {
@@ -5288,15 +5288,15 @@
     "description": "$1 is a number"
   },
   "repair_tip_one": {
-    "message": "Faster with ParBuffer=$1, then once is enough",
+    "message": "Faster with ParBuffer=$1, then one pass is enough",
     "description": "DO NOT translate ParBuffer. $1 is a number"
   },
   "repair_tip": {
-    "message": "Faster with ParBuffer=$1, then $2 times are enough",
+    "message": "Faster with ParBuffer=$1, then $2 passes are enough",
     "description": "DO NOT translate ParBuffer. $1 and $2 are numbers"
   },
   "repair_cpu": {
-    "message": "CPU $1 % ($2 of $3 cores)",
+    "message": "CPU $1% ($2 of $3 cores)",
     "description": "$1, $2 and $3 are numbers"
   },
   "repair_memory": {

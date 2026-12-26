@@ -843,7 +843,7 @@ bool ParChecker::AddSplittedFragments()
 					(!Util::EmptyStr(original) && strcasecmp(original, current) &&
 					MaybeSplittedFragement(filename, original)))
 				{
-					detail("Found splitted fragment %s", filename);
+					detail("Found split fragment %s", filename);
 					extrafiles.push_back(m_destDir + PATH_SEPARATOR + filename);
 					break;
 				}
@@ -857,7 +857,7 @@ bool ParChecker::AddSplittedFragments()
 	{
 		m_extraFiles += extrafiles.size();
 		m_verifyingExtraFiles = true;
-		PrintMessage(Message::mkInfo, "Found %i splitted fragments for %s", (int)extrafiles.size(), m_infoName.c_str());
+		PrintMessage(Message::mkInfo, "Found %i split fragments for %s", (int)extrafiles.size(), m_infoName.c_str());
 		fragmentsAdded = GetRepairer()->VerifyExtraFiles(extrafiles, m_destDir, false);
 		GetRepairer()->UpdateVerificationResults();
 		m_verifyingExtraFiles = false;

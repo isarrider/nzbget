@@ -141,7 +141,7 @@ void InstallService(int argc, char *argv[])
 	}
 	CloseServiceHandle(hService);
 	CloseServiceHandle(scm);
-	printf("Service \"%s\" sucessfully installed\n", STR_SERVICE_NAME);
+	printf("Service \"%s\" successfully installed\n", STR_SERVICE_NAME);
 }
 
 void UnInstallService()
@@ -169,7 +169,7 @@ void UnInstallService()
 	}
 	CloseServiceHandle(hService);
 	CloseServiceHandle(scm);
-	printf("Service \"%s\" sucessfully uninstalled\n", STR_SERVICE_NAME);
+	printf("Service \"%s\" successfully uninstalled\n", STR_SERVICE_NAME);
 }
 
 void InstallUninstallServiceCheck(int argc, char *argv[])
