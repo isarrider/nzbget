@@ -37,7 +37,7 @@ using CertPtr = std::unique_ptr<X509, decltype(&X509_free)>;
 
 // One field of a name, e.g. the organization, as UTF-8. The text comes from the server: control characters are
 // removed, so that it cannot add lines to the log.
-std::string GetField(X509_NAME* name, int nid)
+std::string GetField(const X509_NAME* name, int nid)
 {
 	const int index = name ? X509_NAME_get_index_by_NID(name, nid, -1) : -1;
 	if (index < 0)
@@ -60,7 +60,7 @@ std::string GetField(X509_NAME* name, int nid)
 // understand it ("Let's Encrypt R12"). Others repeat it already ("DigiCert TLS RSA SHA256 2020 CA1").
 std::string GetIssuer(const X509* certificate)
 {
-	X509_NAME* name = X509_get_issuer_name(certificate);
+	const X509_NAME* name = X509_get_issuer_name(certificate);
 	std::string organization = GetField(name, NID_organizationName);
 	std::string common = GetField(name, NID_commonName);
 	if (organization.empty() || common.empty())
