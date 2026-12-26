@@ -351,6 +351,7 @@ public:
 private:
 	CString m_name;
 	CString m_value;
+	bool m_default = false; // set by the settings of the program or of the category, not by the user or a script
 
 	void SetValue(const char* value) { m_value = value; }
 
@@ -363,6 +364,8 @@ class NzbParameterList : public NzbParameterListBase
 {
 public:
 	void SetParameter(const char* name, const char* value);
+	void SetDefault(const char* name, const char* value); // only if there is no such parameter yet
+	void RemoveDefaults(); // all that nobody has changed since "SetDefault"
 	NzbParameter* Find(const char* name);
 	void CopyFrom(NzbParameterList* sourceParameters);
 };

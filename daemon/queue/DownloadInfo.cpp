@@ -52,11 +52,25 @@ void NzbParameterList::SetParameter(const char* name, const char* value)
 	else if (pos != end())
 	{
 		pos->SetValue(value);
+		pos->m_default = false;
 	}
 	else if (!emptyVal)
 	{
 		emplace_back(name, value);
 	}
+}
+
+void NzbParameterList::SetDefault(const char* name, const char* value)
+{
+	if (!Find(name))
+	{
+		emplace_back(name, value).m_default = true;
+	}
+}
+
+void NzbParameterList::RemoveDefaults()
+{
+	std::erase_if(*this, [](const NzbParameter& parameter) { return parameter.m_default; });
 }
 
 NzbParameter* NzbParameterList::Find(const char* name)
