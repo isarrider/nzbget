@@ -2548,7 +2548,7 @@
     "description": "Feed filter introduction text."
   },
   "help_feed_filter_rule_def": {
-    "message": "Definition of a rule: $1[A:|A(options):|R:|Q:|O(options):|#] <search string>$2",
+    "message": "Definition of a rule: $1[A:|A(options):|R:|Q:|O(options):|#] &lt;search string&gt;$2",
     "description": "Rule syntax definition. $1, $2 are <strong> tags for bold formatting."
   },
   "help_feed_filter_cmd_a": {
