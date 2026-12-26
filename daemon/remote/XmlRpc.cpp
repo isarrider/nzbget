@@ -4032,10 +4032,11 @@ void ServerVolumesXmlCommand::Execute()
 	"\"SecSlot\" : %i,\n"
 	"\"MinSlot\" : %i,\n"
 	"\"HourSlot\" : %i,\n"
-	"\"DaySlot\" : %i,\n";
+	"\"DaySlot\" : %i";
 
+	// Each array starts with the comma after what is before it, because all of them can be switched off.
 	const char* const JSON_ARRAY_START =
-	"\"%s\" : [\n";
+	",\n\"%s\" : [\n";
 
 	const char* const JSON_BYTES_ARRAY_ITEM =
 	"{\n"
@@ -4051,10 +4052,10 @@ void ServerVolumesXmlCommand::Execute()
 	"}";
 
 	const char* const JSON_ARRAY_END =
-	"]\n";
+	"]";
 
 	const char* const JSON_VOLUME_ITEM_END =
-	"}\n";
+	"\n}\n";
 
 	AppendResponse(IsJson() ? "[\n" : "<array><data>\n");
 
@@ -4129,13 +4130,11 @@ void ServerVolumesXmlCommand::Execute()
 				}
 
 				AppendResponse(IsJson() ? JSON_ARRAY_END : XML_ARRAY_END);
-				AppendCondResponse(",\n", IsJson() && i < 3);
 			}
 		}
 
 		if (articlesPerDays)
 		{
-			AppendCondResponse(",\n", IsJson());
 			AppendFmtResponse(IsJson() ? JSON_ARRAY_START : XML_ARRAY_START, "ArticlesPerDays");
 
 			const auto& articles = serverVolume.GetArticlesPerDays();
