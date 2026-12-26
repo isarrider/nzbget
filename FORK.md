@@ -14,8 +14,7 @@ What works differently after changing from upstream to this fork. Everything els
 | ⚠️ | The option `CertStore` does not exist any more. Windows: root certificates are downloaded and only kept in memory. Other systems: those of the system | Anyone with own root certificates, e.g. of a company. Extensions that use `NZBOP_CERTSTORE` | Add the certificate to the system. On Windows that is not possible: set `CertVerification` of this server to `None` |
 | ⚠️ | Only English and German | Anyone who uses another language: the web-interface is in German if the browser is, otherwise in English | Add the language to the list `__LOCALES__` in `webui/locales.source.json` and build it |
 | ⚠️ | Files of the web-interface on the disk are ignored (`WebDir`, `ConfigTemplate`), and there is no update from within the web-interface | Anyone who changed the web-interface | Build with `EMBED_WEBUI=OFF`. For an update replace the program |
-| ⚠️ | API: requests from a browser page of another website need a `Content-Type` | Own web pages that use the API | Send `Content-Type: application/json` |
-| ⚠️ | jQuery 4 and only a part of Bootstrap 2 | Scripts in the browser that change the web-interface | Adapt them |
+| ⚠️ | jQuery 4, and from Bootstrap 2 only a part of the style sheet | Scripts in the browser that change the web-interface | Adapt them |
 | ⚠️ | Windows: only `nzbget.exe`, no setup and not signed | Anyone who uses the setup of upstream | Replace `nzbget.exe` by hand |
 
 **Not breaking, but good to know:**
@@ -58,8 +57,10 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ✅ | Sharp icons in the web-interface with a screen scaling of 125 % and 150 % | Bug: display | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) | +3&nbsp;−14 | – | [#30](https://github.com/isarrider/nzbget/pull/30) | – |
 | ✅ | No crash while starting if a quota is set | Bug: crash, wrong order at the start | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) | +7&nbsp;−5 | – | [#53](https://github.com/isarrider/nzbget/pull/53) | – |
 | ✅ | No crash at the start with obsolete options | Bug: crash, wrong text template | [#1164](https://github.com/nzbgetcom/nzbget/pull/1164) | +14&nbsp;−3 | – | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
+| ✅ | Two downloads that are added at the same moment never get the same number | Bug: race condition | [#1163](https://github.com/nzbgetcom/nzbget/pull/1163) | +74&nbsp;−10 | – | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
+| ✅ | Other websites cannot send commands, browser extensions can | Security: CSRF | [#1176](https://github.com/nzbgetcom/nzbget/pull/1176) by dnzbk instead of our [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | +494&nbsp;−78 | – | [#11](https://github.com/isarrider/nzbget/pull/11), [#172](https://github.com/isarrider/nzbget/pull/172) | – |
 | ⏳ | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | Bug: missing check | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158), [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
-| ⏳ | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Bug: endless calculation | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11), [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
+| ⏳ | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Bug: endless calculation | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11), [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +270&nbsp;−59 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103), [#175](https://github.com/isarrider/nzbget/pull/175) | – |
 | ⏳ | [Buttons stay visible](#buttons-stay-visible) | Feature | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159), [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
 | ⏳ | [Split files on a full disk](#split-files-on-a-full-disk) | Bug: **data loss**, error ignored | [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) | +51&nbsp;−15 | 0 | [#146](https://github.com/isarrider/nzbget/pull/146) | – |
 | ⏳ | [Repair looks into all files](#repair-looks-into-all-files) | Bug: result is thrown away | [#1168](https://github.com/nzbgetcom/nzbget/pull/1168) | +21&nbsp;−2 | +4&nbsp;KB | [#138](https://github.com/isarrider/nzbget/pull/138) | – |
@@ -74,7 +75,6 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ⏳ | [Copying to a full disk](#copying-to-a-full-disk) | Bug: **data loss**, error ignored | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) | +61&nbsp;−5 | 0 | [#147](https://github.com/isarrider/nzbget/pull/147) | – |
 | ⏳ | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | Bug: **data loss**, error ignored | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | – |
 | ⏳ | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | Bug: endless loop | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
-| ⏳ | [Other websites cannot send commands](#other-websites-cannot-send-commands) | Security: CSRF | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | +79&nbsp;−6 | 0 | [#11](https://github.com/isarrider/nzbget/pull/11) | [⚠️](#breaking-changes-compared-to-upstream) |
 | ⏳ | [Dark theme without white parts](#dark-theme-without-white-parts) | Bug: display | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | ⏳ | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | Feature | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
 | ⏳ | [Smaller browser icons](#smaller-browser-icons) | Clean-up | [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | +4&nbsp;−14 | −68&nbsp;KB | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
@@ -105,12 +105,13 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Direct unpack does not block the program](#direct-unpack-does-not-block-the-program) | Bug: deadlock, race condition | The same bugs there. One file | +197&nbsp;−46 | ↑ | [#157](https://github.com/isarrider/nzbget/pull/157) | – |
 | 🟢 | [Par-check does not wait for a deleted file](#par-check-does-not-wait-for-a-deleted-file) | Bug: race condition, waits forever | The same bug there. One file | +90&nbsp;−24 | ↑ | [#160](https://github.com/isarrider/nzbget/pull/160) | – |
 | 🟢 | [Several feed previews at once](#several-feed-previews-at-once) | Bug: race condition | The same bug there. Two files | +19&nbsp;−14 | ↑ | [#163](https://github.com/isarrider/nzbget/pull/163) | – |
+| 🟢 | [Volumes without some of the lists](#volumes-without-some-of-the-lists) | Bug: invalid JSON | Nothing, can be offered as it is | +15&nbsp;−6 | 0 | [#173](https://github.com/isarrider/nzbget/pull/173) | – |
 | 🟢 | [Redirects without a space](#redirects-without-a-space) | Bug: missing case | A few lines | +37&nbsp;−7 | ↑ | [#162](https://github.com/isarrider/nzbget/pull/162) | – |
 | 🟢 | [Post-processing without pauses](#post-processing-without-pauses) | Performance | Stands alone. Needs `WakeSignal`, a new small file | +226&nbsp;−33 | ↑ | [#158](https://github.com/isarrider/nzbget/pull/158) | – |
 | 🟢 | [Fewer wake-ups while waiting](#fewer-wake-ups-while-waiting) | Performance | Two pull requests that stand alone | +73&nbsp;−30 | ↑ | [#159](https://github.com/isarrider/nzbget/pull/159), [#161](https://github.com/isarrider/nzbget/pull/161) | – |
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | Bug: uninitialized memory | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Bug: crash, wrong text template | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
-| 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers are offered: ⏳ [#1163](https://github.com/nzbgetcom/nzbget/pull/1163). Left: two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
+| 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers of the downloads are merged there, the rest is two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
 | 🟢 | [Right day after midnight and after 2033](#right-day-after-midnight-and-after-2033) | Bug: wrong time zone, overflow | A few lines in five files. The same bugs there | +72&nbsp;−38 | 0 | [#117](https://github.com/isarrider/nzbget/pull/117) | – |
 | 🟢 | [Adding a download during a reload](#adding-a-download-during-a-reload) | Bug: race condition, waits until a timeout | Four files. The same bug there, and adding is faster | +98&nbsp;−16 | +4&nbsp;KB | [#116](https://github.com/isarrider/nzbget/pull/116) | – |
@@ -123,6 +124,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Performance | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
 | 🟡 | [Parts of each file](#parts-of-each-file) | Feature | Stands alone and few conflicts, but about 700 lines and a new API method | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
 | 🟡 | [Lists without pages](#lists-without-pages) | Feature | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
+| 🟡 | [Own code for windows and menus](#own-code-for-windows-and-menus) | Clean-up | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) first | +333&nbsp;−678 | −4&nbsp;KB | [#174](https://github.com/isarrider/nzbget/pull/174) | [⚠️](#breaking-changes-compared-to-upstream) |
 | 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Feature | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
 | 🔴 | [Steps and result of the repair](#steps-and-result-of-the-repair) | Feature | Changes the par-check and the list, and needs a new API method | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – |
 | 🔴 | [Comparison with the par2 file while loading](#comparison-with-the-par2-file-while-loading) | Feature | Needs "Steps and result of the repair" first. Without the display it could stand alone | +1,251&nbsp;−79 | +40&nbsp;KB | [#130](https://github.com/isarrider/nzbget/pull/130) | – |
@@ -176,7 +178,6 @@ More details: [built-in web-interface](docs/LINUX.md#built-in-web-interface), [f
 
 Each branch has only this one change on top of the upstream version, except [#1151](https://github.com/nzbgetcom/nzbget/pull/1151):
 
-- **[#1135](https://github.com/nzbgetcom/nzbget/pull/1135):** `fix/rpc-csrf-content-type`
 - **[#1137](https://github.com/nzbgetcom/nzbget/pull/1137):** `feature/built-in-webui`. This fork ignores the files on disk, so expect conflicts, e.g. in `daemon/remote/WebServer.cpp`, after upstream has merged it: keep the version of this fork.
 - **[#1138](https://github.com/nzbgetcom/nzbget/pull/1138):** `bugfix/endless-article-retry`
 - **[#1141](https://github.com/nzbgetcom/nzbget/pull/1141):** `bugfix/keep-state-files-on-full-disk`
@@ -196,7 +197,6 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1158](https://github.com/nzbgetcom/nzbget/pull/1158):** `bugfix/unlisted-segments-health`. The same code as in this fork
 - **[#1159](https://github.com/nzbgetcom/nzbget/pull/1159):** `feature/list-buttons-stay-visible`. Other code than in this fork, because the page selection is above the list there. After upstream has merged it: keep the version of this fork
 - **[#1160](https://github.com/nzbgetcom/nzbget/pull/1160):** `feature/show-daily-quota`. Only the volume of today and the daily quota, in the top bar and the statistics dialog, because upstream has no strip. After upstream has merged it: keep the version of this fork
-- **[#1163](https://github.com/nzbgetcom/nzbget/pull/1163):** `bugfix/unique-download-ids`. The same code as in this fork, plus a unit test
 - **[#1165](https://github.com/nzbgetcom/nzbget/pull/1165):** `bugfix/rar-header-decryption`
 - **[#1166](https://github.com/nzbgetcom/nzbget/pull/1166):** `bugfix/post-delete-crash`
 - **[#1167](https://github.com/nzbgetcom/nzbget/pull/1167):** `bugfix/missing-main-par`
@@ -237,6 +237,7 @@ The check of a damaged file before the repair, if the original has a block that 
 
 - **Upstream:** Can take hours and blocks the queue. Deleting the download does nothing meanwhile. Reported in [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098)
 - **This fork:** A few seconds, with exactly the same result, and it can be stopped at any time. The bug is in par2cmdline-turbo, so the build applies the patch `cmake/patches/par2-turbo-empty-blocks.patch`. It can go once upstream has a version with it
+- **Changed later:** the first version could overflow the stack if somebody makes a file with thousands of different blocks that have the same checksum. mnightingale found that in [Parchive/par2cmdline#435](https://github.com/Parchive/par2cmdline/pull/435) and wrote a simpler version, which is used now
 - **Also:** `PostStageProgress` in the API was a random number for downloads that are not in post-processing
 - **Lines, code only:** +177 −1
 
@@ -339,14 +340,6 @@ Articles whose connection always fails:
 - **This fork:** If the server drops the connection for an article 3 times after the login, or does not answer, the next server is asked. Without another server the article fails. If a server cannot be reached or refuses the login, nothing is counted: the articles wait until it works again
 - **Lines, code only:** +66 −7
 
-### Other websites cannot send commands
-
-RPC requests by POST from a website in the browser, without `Content-Type`:
-
-- **Upstream:** Accepted, so another website could send commands to NZBGet
-- **This fork:** Refused with status 400. Programs and scripts are not affected, because only browsers send the header `Origin`
-- **Lines, code only:** +51 −3
-
 ### Dark theme without white parts
 
 Progress bars, active tab, page buttons, dividing lines, and the check marks on phones:
@@ -424,7 +417,7 @@ Graphs for speed and data volumes:
 Libraries of the web-interface:
 
 - **Upstream:** jQuery 1.7.2 from 2012, which gets no security fixes anymore, and the complete Bootstrap 2.0.3
-- **This fork:** jQuery 4.1.0, and only the parts of Bootstrap that are used: 5 of 12 script parts and 40 instead of 99 KB of styles. Style rules that never applied and those for browsers from around 2012 are gone
+- **This fork:** jQuery 4.1.0, and only the parts of Bootstrap that are used: 40 instead of 99 KB of styles. Its scripts are replaced, see [Own code for windows and menus](#own-code-for-windows-and-menus). Style rules that never applied and those for browsers from around 2012 are gone
 - **Lines, code only:** the same, nearly all of them are from the two libraries
 
 ### Speed in the Windows tray
@@ -516,6 +509,12 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **This fork:** Each preview has its own list
 - **Lines, code only:** +19 −14
 
+### Volumes without some of the lists
+
+- **Upstream:** Programs can leave out some of the lists in the answer of `servervolumes`. For half of the combinations it is no valid JSON then
+- **This fork:** All 32 combinations are valid
+- **Lines, code only:** +5 −6
+
 ### Redirects without a space
 
 - **Upstream:** A redirect like `Location:https://...`, without a space after the colon, is not followed, and the URL fails
@@ -542,7 +541,7 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 
 ### Numbers used by two threads
 
-- **Upstream:** Two downloads that are added at the same moment can get the same number. The list of open connections is read while another thread changes it. State and times of the post-processing are not protected
+- **Upstream:** The list of open connections is read while another thread changes it. State and times of the post-processing are not protected
 - **This fork:** All of them are protected. The weekly checks that found it only exist here
 - **Lines, code only:** +36 −23
 
@@ -627,6 +626,12 @@ Downloads, history and messages:
 - **Upstream:** Pages with 5 to 100 records, 1,000 for messages. Drawing 10,000 messages at once would take about 2 seconds, with each new message
 - **This fork:** With the setting "Lists" in the appearance menu all records are on one page, and their number is next to the buttons. Only the rows on the screen and some above and below really exist, so it takes about 0.02 seconds, no matter how many there are. Because of that the search of the browser finds only those rows, the search box of NZBGet finds all. How many messages there are depends on the option `LogBuffer`. Pages are still the default
 - **Lines, code only:** +426 −56
+
+### Own code for windows and menus
+
+- **Upstream:** The scripts of Bootstrap 2.0.3 from 2012, which are not maintained since 2013
+- **This fork:** `webui/widgets.js` with the same names (`modal()`, `tab()`, `data-toggle`), so nothing else had to change. Escape closes only the window on top, and pages are changed at once. The style sheet of Bootstrap is still used
+- **Lines, code only:** +246 −678
 
 ### Page "Status and Statistics"
 
