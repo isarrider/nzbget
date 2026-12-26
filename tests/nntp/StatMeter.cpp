@@ -124,6 +124,9 @@ BOOST_AUTO_TEST_CASE(ServerVolumeTest)
 	BOOST_CHECK_EQUAL(articlesPerDay2.failed, 0);
 	BOOST_CHECK_EQUAL(articlesPerDay2.success, 0);
 	BOOST_CHECK_EQUAL(volume.GetTotalBytes(), 0);
+	BOOST_CHECK_EQUAL(volume.GetDaySlot(), 0);
+	BOOST_CHECK_EQUAL(bytesPerDays2->size(), 1); // no days in the future
+	BOOST_CHECK_EQUAL(volume.GetArticlesPerDays().size(), 1);
 }
 
 BOOST_AUTO_TEST_CASE(PerServerQuotaEnforcementTest)

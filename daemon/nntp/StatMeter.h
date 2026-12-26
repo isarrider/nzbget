@@ -78,7 +78,6 @@ public:
 
 private:
 	void ResetVolume(VolumeArray& volume);
-	void ResetArticles();
 
 	VolumeArray m_bytesPerSeconds = VolumeArray(60);
 	VolumeArray m_bytesPerMinutes = VolumeArray(60);
@@ -127,6 +126,7 @@ public:
 	void CheckQuota();
 	void EnterLeaveStandBy(bool enter);
 	GuardedServerVolumes GuardServerVolumes();
+	void SaveSoon() { m_statChanged = true; } // after a change from outside, for example a reset
 	void Save();
 	bool Load(bool* perfectServerMatch);
 
