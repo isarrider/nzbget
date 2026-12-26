@@ -61,8 +61,9 @@ private:
 	std::string m_request;
 	std::string m_cookieHeader;
 	std::string m_contentType;
-	std::string m_origin;
 	std::string m_forwardedProto;
+	std::string m_origin;
+	std::string m_requestHeaders;
 	CString m_url;
 	CString m_oldETag;
 	CString m_forwardedFor;
@@ -70,8 +71,9 @@ private:
 	EHttpMethod m_httpMethod;
 	EUserAccess m_userAccess;
 	int m_contentLen;
-	bool m_rpcRequest;
+	bool m_rpcRequest = false;
 	bool m_authorized;
+	bool m_corsAllowed = false;
 	bool m_gzip;
 	bool m_authInfoFromUi = false;
 	bool m_uiClient = false;
@@ -96,8 +98,10 @@ private:
 	// Loads a file of the web-interface: the built-in copy, or from WebDir if the program has none.
 	bool LoadWebFile(const char* relPath, std::string& content);
 	void SendRedirectResponse(const char* url);
+	std::string BuildCorsHeaders(bool preflight);
 	const char* DetectContentType(const char* filename);
 	bool IsAuthorizedIp(const char* remoteAddr);
+	bool HasAmbientAuth();
 	bool IsSecureConnection();
 	void ParseHeaders();
 	bool ParseUrl();
