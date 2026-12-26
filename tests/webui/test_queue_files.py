@@ -1,0 +1,81 @@
+"""Without a browser: starting with damaged or outdated files in QueueDir, for example after a power failure."""
+
+import os
+import shutil
+import subprocess
+
+import pytest
+
+
+def kill(nzbget):
+    nzbget.process.kill()
+    nzbget.process.wait()
+
+
+def start(nzbget):
+    nzbget.process = subprocess.Popen(nzbget.process.args, stdout=nzbget.log, stderr=subprocess.STDOUT)
+    nzbget.wait_for(lambda: nzbget.call('version'), 'It does not start')
+
+
+def queue_dir(nzbget):
+    return next(option['Value'] for option in nzbget.call('config') if option['Name'] == 'QueueDir')
+
+
+def history(nzbget):
+    return sorted(entry['Name'] for entry in nzbget.call('history'))
+
+
+def load(nzbget, name):
+    count = len(nzbget.call('history'))
+    nzbget.add(name, [('a.bin', 2, 'ok')])
+    nzbget.wait_for(lambda: len(nzbget.call('history')) > count, 'Not finished')
+
+
+@pytest.mark.parametrize('damage', ['outdated', 'empty'])
+def test_progress(start_nzbget, tmp_path, damage):
+    """The power fails when a download has just moved from the queue to the history. The whole history was lost."""
+    nzbget = start_nzbget('progress-' + damage)
+    folder = queue_dir(nzbget)
+    load(nzbget, 'Before')
+    nzbget.add('Last', [('b.bin', 2000, 'slow')])
+    nzbget.wait_for(lambda: os.path.exists(folder + '/progress'), 'No progress')
+    shutil.copy(folder + '/progress', tmp_path)
+    nzbget.call('editqueue', 'GroupDelete', '', [nzbget.call('listgroups')[0]['NZBID']])
+    nzbget.wait_for(lambda: len(nzbget.call('history')) == 2 and not nzbget.call('listgroups'), 'Not deleted')
+    kill(nzbget)
+
+    if damage == 'outdated':
+        shutil.copy(tmp_path / 'progress', folder)
+    else:
+        open(folder + '/progress', 'w').close()
+    start(nzbget)
+    assert history(nzbget) == ['Before', 'Last']
+    load(nzbget, 'After')  # saves the history again
+    kill(nzbget)
+    start(nzbget)
+    assert history(nzbget) == ['After', 'Before', 'Last']
+
+
+@pytest.mark.parametrize('name', ['queue', 'history'])
+def test_damaged_file(start_nzbget, name):
+    """What can be read is loaded, the other file is not touched, and the damaged one is kept."""
+    nzbget = start_nzbget('damaged-' + name)
+    folder = queue_dir(nzbget)
+    for number in range(3):
+        load(nzbget, f'Finished{number}')
+    for number in range(3):
+        nzbget.add(f'Waiting{number}', [('c.bin', 5, 'ok')], paused=True)
+    kill(nzbget)
+
+    with open(f'{folder}/{name}') as file:
+        content = file.read()
+    with open(f'{folder}/{name}', 'w') as file:
+        file.write(content[:len(content) // 2])
+    start(nzbget)
+    assert len(history(nzbget)) == (1 if name == 'history' else 3)
+    assert len(nzbget.names()) == (1 if name == 'queue' else 3)
+    load(nzbget, 'After')
+    kept = [entry for entry in os.listdir(folder) if entry.startswith(f'{name}.unreadable-')]
+    assert len(kept) == 1
+    with open(f'{folder}/{kept[0]}') as file:
+        assert file.read() == content[:len(content) // 2]

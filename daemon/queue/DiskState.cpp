@@ -298,7 +298,8 @@ bool DiskState::SaveDownloadQueue(DownloadQueue* downloadQueue, bool saveHistory
 {
 	debug("Saving queue and history to disk");
 
-	bool ok = true;
+	bool queueSaved = true;
+	bool historySaved = true;
 
 	{
 		StateFile stateFile("queue", DISKSTATE_QUEUE_VERSION, true);
@@ -314,12 +315,20 @@ bool DiskState::SaveDownloadQueue(DownloadQueue* downloadQueue, bool saveHistory
 			SaveQueue(downloadQueue->GetQueue(), *outfile);
 
 			// now rename to dest file name
-			ok = stateFile.FinishWrite();
+			queueSaved = stateFile.FinishWrite();
 		}
 		else
 		{
 			stateFile.Discard();
 		}
+	}
+
+	// progress-file isn't needed after saving of full queue data. Directly after the queue, because writing the history can
+	// take a while: a power failure in this time would leave the progress of a download that is not in the queue any more.
+	if (queueSaved)
+	{
+		StateFile progressStateFile("progress", DISKSTATE_QUEUE_VERSION, true);
+		progressStateFile.Discard();
 	}
 
 	if (saveHistory)
@@ -337,7 +346,7 @@ bool DiskState::SaveDownloadQueue(DownloadQueue* downloadQueue, bool saveHistory
 			SaveHistory(downloadQueue->GetHistory(), *outfile);
 
 			// now rename to dest file name
-			ok &= stateFile.FinishWrite();
+			historySaved = stateFile.FinishWrite();
 		}
 		else
 		{
@@ -345,106 +354,53 @@ bool DiskState::SaveDownloadQueue(DownloadQueue* downloadQueue, bool saveHistory
 		}
 	}
 
-	// progress-file isn't needed after saving of full queue data
-	if (ok)
-	{
-		StateFile progressStateFile("progress", DISKSTATE_QUEUE_VERSION, true);
-		progressStateFile.Discard();
-	}
-
-	return ok;
+	return queueSaved && historySaved;
 }
 
+// Each file is loaded on its own: a damaged one must not keep the others from being loaded, because the next save would then
+// replace these too. A queue or a history that cannot be read completely is kept under another name.
 bool DiskState::LoadDownloadQueue(DownloadQueue* downloadQueue, Servers* servers)
 {
 	debug("Loading queue from disk");
 
-	bool ok = false;
 	int formatVersion = 0;
+	bool historyLoaded = true;
 
+	const bool queueLoaded = LoadQueueFile("queue", [&](StateDiskFile& infile, int fileVersion)
 	{
-		StateFile stateFile("queue", DISKSTATE_QUEUE_VERSION, true);
-		if (stateFile.FileExists())
+		formatVersion = fileVersion;
+		if (formatVersion < 47)
 		{
-			StateDiskFile* infile = stateFile.BeginRead();
-			if (!infile)
-			{
-				return false;
-			}
-
-			formatVersion = stateFile.GetFileVersion();
-
-			if (formatVersion <= 0)
-			{
-				error("Failed to read queue: diskstate file is corrupted");
-				goto error;
-			}
-			else if (formatVersion < 47)
-			{
-				error("Failed to read queue and history data. Only queue and history from NZBGet v13 or newer can be converted by this NZBGet version. "
-					"Old queue and history data still can be converted using NZBGet v16 as an intermediate version.");
-				goto error;
-			}
-
-			if (!LoadQueue(downloadQueue->GetQueue(), servers, *infile, formatVersion)) goto error;
-
-			if (formatVersion < 57)
-			{
-				if (!LoadHistory(downloadQueue->GetHistory(), servers, *infile, formatVersion)) goto error;
-			}
+			error("Failed to read queue and history data. Only queue and history from NZBGet v13 or newer can be converted by this NZBGet version. "
+				"Old queue and history data still can be converted using NZBGet v16 as an intermediate version.");
+			return false;
 		}
-	}
+		return LoadQueue(downloadQueue->GetQueue(), servers, infile, formatVersion) &&
+			(formatVersion >= 57 || LoadHistory(downloadQueue->GetHistory(), servers, infile, formatVersion));
+	});
 
-	{
-		StateFile stateFile("progress", DISKSTATE_QUEUE_VERSION, true);
-		if (stateFile.FileExists())
-		{
-			StateDiskFile* infile = stateFile.BeginRead();
-			if (!infile)
-			{
-				return false;
-			}
-
-			if (stateFile.GetFileVersion() <= 0)
-			{
-				error("Failed to read queue: diskstate file is corrupted");
-				goto error;
-			}
-
-			if (!LoadProgress(downloadQueue->GetQueue(), servers, *infile, stateFile.GetFileVersion())) goto error;
-		}
-	}
+	// Without the progress only the last seconds before a crash are missing, so there is no need to keep a damaged one.
+	const bool progressLoaded = LoadProgressFile(downloadQueue->GetQueue(), servers);
 
 	if (formatVersion == 0 || formatVersion >= 57)
 	{
-		StateFile stateFile("history", DISKSTATE_QUEUE_VERSION, true);
-		if (stateFile.FileExists())
+		historyLoaded = LoadQueueFile("history", [&](StateDiskFile& infile, int fileVersion)
 		{
-			StateDiskFile* infile = stateFile.BeginRead();
-			if (!infile)
-			{
-				return false;
-			}
-
-			if (stateFile.GetFileVersion() <= 0)
-			{
-				error("Failed to read queue: diskstate file is corrupted");
-				goto error;
-			}
-
-			if (!LoadHistory(downloadQueue->GetHistory(), servers, *infile, stateFile.GetFileVersion())) goto error;
-		}
+			return LoadHistory(downloadQueue->GetHistory(), servers, infile, fileVersion);
+		});
 	}
+
+	bool ok = queueLoaded && progressLoaded && historyLoaded;
 
 	LoadAllFileInfos(downloadQueue);
 
-	CleanupQueueDir(downloadQueue);
+	if (ok)
+	{
+		// otherwise it would delete the files of the downloads that could not be loaded
+		CleanupQueueDir(downloadQueue);
+	}
 
-	if (!LoadAllFileStates(downloadQueue, servers)) goto error;
-
-	ok = true;
-
-error:
+	ok = LoadAllFileStates(downloadQueue, servers) && ok;
 
 	if (!ok)
 	{
@@ -457,6 +413,51 @@ error:
 	CalcFileStats(downloadQueue, formatVersion);
 
 	return ok;
+}
+
+// True if everything was read or if there is no such file.
+bool DiskState::LoadQueueFile(const char* filename, const std::function<bool(StateDiskFile&, int)>& load)
+{
+	{
+		StateFile stateFile(filename, DISKSTATE_QUEUE_VERSION, true);
+		if (!stateFile.FileExists())
+		{
+			return true;
+		}
+
+		if (StateDiskFile* infile = stateFile.BeginRead())
+		{
+			if (stateFile.GetFileVersion() <= 0)
+			{
+				error("Failed to read %s: diskstate file is corrupted", filename);
+			}
+			else if (load(*infile, stateFile.GetFileVersion()))
+			{
+				return true;
+			}
+		}
+	} // closes the file, it can only be renamed then
+
+	KeepUnreadable(filename);
+	return false;
+}
+
+bool DiskState::LoadProgressFile(NzbList* queue, Servers* servers)
+{
+	StateFile stateFile("progress", DISKSTATE_QUEUE_VERSION, true);
+	if (!stateFile.FileExists())
+	{
+		return true;
+	}
+
+	StateDiskFile* infile = stateFile.BeginRead();
+	if (!infile || stateFile.GetFileVersion() <= 0)
+	{
+		warn("The progress of the last seconds could not be read, the queue is loaded without it");
+		return true; // nothing was changed yet
+	}
+
+	return LoadProgress(queue, servers, *infile, stateFile.GetFileVersion());
 }
 
 std::function<bool()> DiskState::PrepareProgress(DownloadQueue* downloadQueue)
@@ -548,10 +549,12 @@ bool DiskState::LoadProgress(NzbList* queue, Servers* servers, StateDiskFile& in
 		if (infile.ScanLine("%i", &id) != 1) goto error;
 
 		NzbInfo* nzbInfo = queue->Find(id);
+		NzbInfo finished;
 		if (!nzbInfo)
 		{
-			error("NZB with id %i could not be found", id);
-			goto error;
+			// The queue is newer than the progress: the download has left it just before a crash.
+			debug("Ignoring the progress of NZB with id %i", id);
+			nzbInfo = &finished;
 		}
 
 		if (!LoadNzbInfo(nzbInfo, servers, infile, formatVersion)) goto error;
@@ -2093,7 +2096,7 @@ bool DiskState::SaveStats(Servers* servers, ServerVolumes* serverVolumes)
 
 	if (m_unreadableStats)
 	{
-		if (!KeepUnreadableStats(STATS_FILE))
+		if (!KeepUnreadable(STATS_FILE))
 		{
 			return false; // tried again with the next save
 		}
@@ -2161,7 +2164,7 @@ bool DiskState::LoadStats(Servers* servers, ServerVolumes* serverVolumes, bool* 
 
 	if (result == StatsFile::Unreadable)
 	{
-		m_unreadableStats = !KeepUnreadableStats(STATS_FILE);
+		m_unreadableStats = !KeepUnreadable(STATS_FILE);
 	}
 
 	const StatsFile backup = ReadStats(STATS_BACKUP_FILE, servers, serverVolumes, perfectMatch);
@@ -2173,7 +2176,7 @@ bool DiskState::LoadStats(Servers* servers, ServerVolumes* serverVolumes, bool* 
 	}
 	if (backup == StatsFile::Unreadable)
 	{
-		KeepUnreadableStats(STATS_BACKUP_FILE);
+		KeepUnreadable(STATS_BACKUP_FILE);
 	}
 
 	if (result == StatsFile::Missing && backup == StatsFile::Missing)
@@ -2239,7 +2242,7 @@ DiskState::StatsFile DiskState::ReadStats(const char* filename, Servers* servers
 
 // Renames an unreadable file, so that it is not overwritten. It may still be repaired, or be read by the newer version
 // that has written it.
-bool DiskState::KeepUnreadableStats(const char* filename)
+bool DiskState::KeepUnreadable(const char* filename)
 {
 	const BString<1024> path("%s%c%s", g_Options->GetQueueDir(), PATH_SEPARATOR, filename);
 	if (!FileSystem::FileExists(path))
@@ -2256,11 +2259,11 @@ bool DiskState::KeepUnreadableStats(const char* filename)
 
 	if (!FileSystem::MoveFile(path, newPath))
 	{
-		error("Could not rename the unreadable file %s to %s: %s. Statistics are not saved until this works",
+		error("Could not rename the unreadable file %s to %s: %s",
 			*path, *newPath, *FileSystem::GetLastErrorMessage());
 		return false;
 	}
-	warn("The unreadable file with statistics is kept as %s", *newPath);
+	warn("The unreadable file is kept as %s", *newPath);
 	return true;
 }
 
