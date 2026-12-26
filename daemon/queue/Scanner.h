@@ -190,6 +190,7 @@ private:
 	int m_nzbDirInterval = 0;
 	int m_pass = 0;
 	bool m_scanScript = false;
+	bool m_nzbDirMissing = false;
 	
 	/**
 	 * @brief Detects the category from the NZB file and sets it in the NzbInfo object.

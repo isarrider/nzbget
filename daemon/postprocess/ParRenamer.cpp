@@ -478,8 +478,16 @@ void ParRenamer::RenameFile(const char* srcFilename, const char* destFileName)
 
 std::string ParRenamer::MakeRelativeName(const char* fullFilename)
 {
-	fs::path canonicalDest = fs::weakly_canonical(fs::u8path(m_destDir.Str()));
-	fs::path canonicalFile = fs::weakly_canonical(fs::u8path(fullFilename));
+	// Some drives of Windows do not support this, such as RAM disks
+	const auto canonical = [](const char* path)
+	{
+		fs::error_code ec;
+		const fs::path original = fs::u8path(path);
+		const fs::path result = fs::weakly_canonical(original, ec);
+		return ec ? original.lexically_normal() : result;
+	};
+	fs::path canonicalDest = canonical(m_destDir.Str());
+	fs::path canonicalFile = canonical(fullFilename);
 	fs::path rel = canonicalFile.lexically_relative(canonicalDest);
 
 	if (rel.empty() || *rel.begin() == "..")
