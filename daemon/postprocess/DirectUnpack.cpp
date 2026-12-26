@@ -77,41 +77,33 @@ void DirectUnpack::Run()
 		CString archive;
 		{
 			Guard guard(m_volumeMutex);
-			if (!m_archives.empty())
-			{
-				archive = std::move(m_archives.front());
-				m_archives.pop_front();
-			}
-		}
-
-		if (archive)
-		{
-			if (!m_processed)
-			{
-				PrintMessage(Message::mkInfo, "Directly unpacking %s", *m_name);
-				Cleanup();
-				CreateUnpackDir();
-				m_processed = true;
-			}
-
-			ExecuteUnrar(archive);
-
-			if (!m_unpackOk)
+			m_volumeCond.Wait(m_volumeMutex, [this] { return !m_archives.empty() || m_nzbCompleted || IsStopped(); });
+			if (m_archives.empty() || IsStopped())
 			{
 				break;
 			}
+			archive = std::move(m_archives.front());
+			m_archives.pop_front();
 		}
-		else
+
+		if (!m_processed)
 		{
-			if (m_nzbCompleted)
-			{
-				break;
-			}
-			Util::Sleep(100);
+			PrintMessage(Message::mkInfo, "Directly unpacking %s", *m_name);
+			Cleanup();
+			CreateUnpackDir();
+			m_processed = true;
+		}
+
+		ExecuteUnrar(archive);
+
+		if (!m_unpackOk)
+		{
+			break;
 		}
 	}
 
-	if (!m_unpackOk)
+	// also if the first archives were good, but then it was stopped: the files are not used
+	if (!m_unpackOk || IsStopped())
 	{
 		Cleanup();
 	}
@@ -123,6 +115,7 @@ void DirectUnpack::Run()
 		if (!nzbInfo || nzbInfo->GetUnpackThread() != this)
 		{
 			debug("Could not find NzbInfo for %s", *m_infoName);
+			DeleteEmptyDestDir(downloadQueue);
 			return;
 		}
 
@@ -200,6 +193,13 @@ void DirectUnpack::ExecuteUnrar(const char* archiveName)
 
 	SetNeedWrite(true);
 	m_unpacking = true;
+	if (IsStopped())
+	{
+		// "Stop" was called before there was something to terminate
+		m_unpacking = false;
+		m_unpackOk = false;
+		return;
+	}
 	int exitCode = Execute();
 	m_unpacking = false;
 	SetLogPrefix(nullptr);
@@ -273,9 +273,21 @@ void DirectUnpack::FindArchiveFiles()
 			BString<1024> fullFilename("%s%c%s", *m_destDir, PATH_SEPARATOR, filename);
 			if (!FileSystem::DirectoryExists(fullFilename))
 			{
-				m_archives.emplace_back(filename);
+				AddArchive(filename);
 			}
 		}
+	}
+}
+
+/// "m_volumeMutex" must be locked. A file can come twice: it is found in the directory and also reported as downloaded.
+void DirectUnpack::AddArchive(const char* filename)
+{
+	if (std::none_of(m_knownArchives.begin(), m_knownArchives.end(),
+		[filename](const CString& known) { return !strcasecmp(known, filename); }))
+	{
+		m_knownArchives.emplace_back(filename);
+		m_archives.emplace_back(filename);
+		m_volumeCond.NotifyAll();
 	}
 }
 
@@ -432,7 +444,11 @@ void DirectUnpack::Stop(DownloadQueue* downloadQueue, NzbInfo* nzbInfo)
 			nzbInfo->GetPostInfo()->SetWorking(false);
 		}
 	}
-	Thread::Stop();
+	{
+		Guard guard(m_volumeMutex);
+		Thread::Stop();
+		m_volumeCond.NotifyAll();
+	}
 	if (m_unpacking)
 	{
 		Terminate();
@@ -456,23 +472,27 @@ void DirectUnpack::WaitNextVolume(const char* filename)
 	}
 
 	BString<1024> fullFilename("%s%c%s", *m_destDir, PATH_SEPARATOR, filename);
-	if (FileSystem::FileExists(fullFilename))
 	{
-		Write("\n"); // emulating click on Enter-key for "continue"
-	}
-	else
-	{
+		// The file gets its name first, and then FileDownloaded is called, which waits for this lock. So either it is there now,
+		// or FileDownloaded finds the name in "m_waitingFile".
 		Guard guard(m_volumeMutex);
-		m_waitingFile = filename;
-		if (m_nzbCompleted)
+		if (FileSystem::FileExists(fullFilename))
 		{
-			// nzb completed but unrar waits for another volume
-			PrintMessage(Message::mkWarning, "Could not find volume %s", filename);
-			GuardedDownloadQueue downloadQueue = DownloadQueue::Guard();
-			NzbInfo* nzbInfo = downloadQueue->GetQueue()->Find(m_nzbId);
-			Stop(downloadQueue, nzbInfo);
+			Write("\n"); // emulating click on Enter-key for "continue"
+			return;
+		}
+		m_waitingFile = filename;
+		if (!m_nzbCompleted)
+		{
+			return;
 		}
 	}
+
+	// nzb completed but unrar waits for another volume
+	PrintMessage(Message::mkWarning, "Could not find volume %s", filename);
+	GuardedDownloadQueue downloadQueue = DownloadQueue::Guard();
+	NzbInfo* nzbInfo = downloadQueue->GetQueue()->Find(m_nzbId);
+	Stop(downloadQueue, nzbInfo);
 }
 
 void DirectUnpack::FileDownloaded(DownloadQueue* downloadQueue, FileInfo* fileInfo)
@@ -494,7 +514,7 @@ void DirectUnpack::FileDownloaded(DownloadQueue* downloadQueue, FileInfo* fileIn
 
 	if (IsMainArchive(fileInfo->GetFilename()))
 	{
-		m_archives.emplace_back(fileInfo->GetFilename());
+		AddArchive(fileInfo->GetFilename());
 	}
 }
 
@@ -532,12 +552,18 @@ void DirectUnpack::NzbDownloaded(DownloadQueue* downloadQueue, NzbInfo* nzbInfo)
 {
 	debug("NzbDownloaded for %s", nzbInfo->GetName());
 
-	Guard guard(m_volumeMutex);
-	m_nzbCompleted = true;
-	if (m_waitingFile)
+	CString missingFile;
+	{
+		Guard guard(m_volumeMutex);
+		m_nzbCompleted = true;
+		missingFile = *m_waitingFile;
+		m_volumeCond.NotifyAll();
+	}
+
+	if (missingFile)
 	{
 		// nzb completed but unrar waits for another volume
-		nzbInfo->AddMessage(Message::mkWarning, BString<1024>("Unrar: Could not find volume %s", *m_waitingFile));
+		nzbInfo->AddMessage(Message::mkWarning, BString<1024>("Unrar: Could not find volume %s", *missingFile));
 		Stop(downloadQueue, nzbInfo);
 		return;
 	}
@@ -577,6 +603,19 @@ void DirectUnpack::Cleanup()
 	{
 		FileSystem::DeleteDirectory(m_finalDir);
 	}
+}
+
+/// The download was deleted while its files were unpacked. The directory was not empty at that moment, so it is still there.
+void DirectUnpack::DeleteEmptyDestDir(DownloadQueue* downloadQueue)
+{
+	for (NzbInfo* nzbInfo : downloadQueue->GetQueue())
+	{
+		if (!strcmp(nzbInfo->GetDestDir(), m_destDir))
+		{
+			return;
+		}
+	}
+	FileSystem::DeleteDirectory(m_destDir);
 }
 
 void DirectUnpack::SetProgressLabel(NzbInfo* nzbInfo, const char* progressLabel)
