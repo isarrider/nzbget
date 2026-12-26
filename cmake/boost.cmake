@@ -61,6 +61,12 @@ if(NOT BOOST_FROM_SYSTEM)
 	target_link_libraries(Boost::json INTERFACE Boost::headers)
 
 	target_compile_definitions(libnzbget PUBLIC NZBGET_BOOST_JSON_SOURCE)
+
+	# Since 1.93 Boost.JSON writes and reads decimal numbers with Boost.Charconv, which has no variant only of headers.
+	target_sources(libnzbget PRIVATE
+		${boost_SOURCE_DIR}/libs/charconv/src/from_chars.cpp
+		${boost_SOURCE_DIR}/libs/charconv/src/to_chars.cpp)
+	target_compile_definitions(libnzbget PUBLIC BOOST_CHARCONV_STATIC_LINK)
 endif()
 
 # Disable Boost auto-linking; dependencies are linked explicitly via CMake targets.
