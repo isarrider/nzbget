@@ -6,8 +6,8 @@ endif()
 include(FetchContent)
 include(ExternalProject)
 
-set(OPENSSL_VERSION "3.5.10")
-set(OPENSSL_SHA256 "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03")
+set(OPENSSL_VERSION "4.1.1")
+set(OPENSSL_SHA256 "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62")
 set(OPENSSL_URL "https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz")
 
 if(NOT BUILD_DEPS_FROM_SOURCE)

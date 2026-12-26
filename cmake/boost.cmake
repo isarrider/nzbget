@@ -1,7 +1,7 @@
 include(FetchContent)
 
-set(BOOST_VERSION "1.92.0")
-set(BOOST_SHA256 "e2a814b3a158ab482c7a3d330f8bf5a7a8423d258a4e2fb396996e00fcee2111")
+set(BOOST_VERSION "1.93.0")
+set(BOOST_SHA256 "cf649f7bb8113fcafbe5741727e70b39101c231247d20155a180de6c8f4ddb1d")
 set(BOOST_URL "https://github.com/boostorg/boost/releases/download/boost-${BOOST_VERSION}/boost-${BOOST_VERSION}-b2-nodocs.tar.gz")
 
 option(BUILD_BOOST_FROM_SOURCE "Build the pinned Boost with FetchContent even when a system copy exists" OFF)
