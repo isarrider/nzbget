@@ -94,7 +94,7 @@ public:
 	void SetFetch(bool fetch) { m_fetch = fetch; }
 	bool GetForce() { return m_force; }
 	void SetForce(bool force) { m_force = force; }
-	bool GetBacklog() { return m_backlog; }
+	bool GetBacklog() const { return m_backlog; }
 	CategorySource GetCategorySource() const { return m_categorySource; }
 
 private:

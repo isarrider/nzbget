@@ -525,14 +525,20 @@ std::vector<std::unique_ptr<NzbInfo>> FeedCoordinator::ProcessFeed(FeedInfo* fee
 	return addedNzbs;
 }
 
+// Not by the position: a feed that is not complete in the settings is not in the list.
+const FeedInfo* FeedCoordinator::FindFeed(int id) const
+{
+	const auto it = std::find_if(m_feeds.begin(), m_feeds.end(), [id](const auto& feed) { return feed->GetId() == id; });
+	return it != m_feeds.end() ? it->get() : nullptr;
+}
+
 std::shared_ptr<FeedItemList> FeedCoordinator::ViewFeed(int id)
 {
-	if (id < 1 || id > static_cast<int>(m_feeds.size()))
+	const FeedInfo* feedInfo = FindFeed(id);
+	if (!feedInfo)
 	{
 		return nullptr;
 	}
-
-	std::unique_ptr<FeedInfo>& feedInfo = m_feeds[static_cast<size_t>(id - 1)];
 
 	return PreviewFeed(feedInfo->GetId(), feedInfo->GetName(), feedInfo->GetUrl(), feedInfo->GetFilter(),
 		feedInfo->GetBacklog(), feedInfo->GetPauseNzb(), feedInfo->GetCategory(), feedInfo->GetCategorySource(),
@@ -546,11 +552,8 @@ std::shared_ptr<FeedItemList> FeedCoordinator::PreviewFeed(int id,
 {
 	debug("Preview feed %s", name);
 
-	unsigned int certVerifLevel = Options::ECertVerifLevel::cvStrict;
-	if (id >= 1 && id <= static_cast<int>(m_feeds.size()))
-	{
-		certVerifLevel = m_feeds[static_cast<size_t>(id - 1)]->GetCertVerificationLevel();
-	}
+	const FeedInfo* savedFeed = FindFeed(id);
+	const unsigned int certVerifLevel = savedFeed ? savedFeed->GetCertVerificationLevel() : Options::ECertVerifLevel::cvStrict;
 
 	std::unique_ptr<FeedInfo> feedInfo = std::make_unique<FeedInfo>(id, name, url, backlog, interval,
 		filter, pauseNzb, category, categorySource, priority, feedScript, certVerifLevel);
