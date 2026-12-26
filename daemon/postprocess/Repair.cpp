@@ -587,7 +587,8 @@ void RepairController::UpdateParCheckProgress()
 					(g_Options->GetParTimeLimit() <= 5 && current - postInfo->GetStageTime() > 1 * 60)))
 			{
 				// first five (or one) minutes elapsed, now can check the estimated time
-				int estimatedRepairTime = (int)((current - postInfo->GetStartTime()) * 1000 /
+				// Only the time of this stage: the limit is not for the verification, which can be much longer than the repair.
+				int estimatedRepairTime = (int)((current - postInfo->GetStageTime()) * 1000 /
 					(postInfo->GetStageProgress() > 0 ? postInfo->GetStageProgress() : 1));
 				if (estimatedRepairTime > g_Options->GetParTimeLimit() * 60)
 				{
