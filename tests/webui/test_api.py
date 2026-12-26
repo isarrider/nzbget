@@ -182,3 +182,14 @@ def test_split_files_of_two_downloads(nzbget):
     files = [file_ids(nzbget, groups[name])[0] for name in ('One', 'Two')]
     assert not nzbget.call('editqueue', 'FileSplit', 'Split', files)  # crashed
     assert {group['NZBName']: group['FileCount'] for group in nzbget.call('listgroups')} == {'One': 2, 'Two': 2, 'Three': 2}
+
+
+def test_result_of_merge_and_move(nzbget):
+    groups = three_paused(nzbget)
+    order = lambda: [group['NZBName'] for group in nzbget.call('listgroups')]
+    assert not nzbget.call('editqueue', 'GroupMoveBefore', '99999', [groups['One']])  # it moved to the bottom
+    assert order() == ['One', 'Two', 'Three']
+    assert nzbget.call('editqueue', 'GroupMoveAfter', str(groups['Two']), [groups['One']])
+    assert order() == ['Two', 'One', 'Three']
+    assert nzbget.call('editqueue', 'GroupMerge', '', [groups['One'], groups['Two']])  # the answer was "false"
+    assert order() == ['One', 'Three']
