@@ -24,6 +24,7 @@ FILES = {
     '/mixed.zip': archive('first', 'second', 'third', bad=('first',)),
     '/broken.zip': archive('broken', bad=('broken',)),
     '/same1.nzb': SAME, '/same2.nzb': SAME,
+    '/speed.nzb': make_nzb([('speed.bin', 5, 'ok')]).encode(),
 }
 
 
@@ -78,3 +79,13 @@ def test_duplicate_from_feed(start_nzbget, news, address):
     nzbget.wait_for(lambda: any('Skipping duplicate' in entry['Text'] for entry in nzbget.call('log', 0, 1000)), 'No duplicate')
     queue, history = entries(nzbget)
     assert len(queue) == 1 and not history
+
+
+def test_speed_test_without_history(start_nzbget, address):
+    """The download was used after it was deleted, because it is not kept in the history."""
+    nzbget = start_nzbget('speed', 'KeepHistory=0')
+    for number in range(3):
+        assert nzbget.call('testserverspeed', address + '/speed.nzb', 1)
+        done = lambda: sum('Successfully downloaded speed/speed.bin [5/5]' in message['Text'] for message in nzbget.call('log', 0, 1000))
+        nzbget.wait_for(lambda: done() == number + 1 and not nzbget.call('listgroups'), 'Not finished')
+    assert nzbget.call('history') == []

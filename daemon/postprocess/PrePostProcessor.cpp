@@ -389,9 +389,9 @@ void PrePostProcessor::NzbDownloaded(DownloadQueue* downloadQueue, NzbInfo* nzbI
 
 	if (nzbInfo->GetSkipScriptProcessing() && (nzbInfo->GetSkipDiskWrite() || g_Options->GetSkipWrite()))
 	{
-		NzbCompleted(downloadQueue, nzbInfo, true);
 		nzbInfo->SetCleanupDisk(true);
 		DeleteCleanup(nzbInfo);
+		NzbCompleted(downloadQueue, nzbInfo, true); // the last step, because it deletes nzbInfo if there is no history
 		return;
 	}
 
