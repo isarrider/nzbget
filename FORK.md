@@ -130,6 +130,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Bug: crash, wrong text template | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers of the downloads are merged there, the rest is two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | The unit test is ✅ merged ([#1174](https://github.com/nzbgetcom/nzbget/pull/1174)). Left: a crash of the test news server, a few lines | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
+| 🟢 | [Shortcuts of other pages](#shortcuts-of-other-pages) | Bug: missing case | The same bug there. Two files | +20&nbsp;−7 | 0 | [#202](https://github.com/isarrider/nzbget/pull/202) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
 | 🟢 | [Right day after midnight and after 2033](#right-day-after-midnight-and-after-2033) | Bug: wrong time zone, overflow | A few lines in five files. The same bugs there | +72&nbsp;−38 | 0 | [#117](https://github.com/isarrider/nzbget/pull/117) | – |
 | 🟢 | [Adding a download during a reload](#adding-a-download-during-a-reload) | Bug: race condition, waits until a timeout | Four files. The same bug there, and adding is faster | +98&nbsp;−16 | +4&nbsp;KB | [#116](https://github.com/isarrider/nzbget/pull/116) | – |
@@ -141,7 +142,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟡 | [Actions as buttons](#actions-as-buttons) | Look | Easy to move over, but it changes how "Actions" works, so upstream has to want it | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – |
 | 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Performance | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
 | 🟡 | [Parts of each file](#parts-of-each-file) | Feature | Stands alone and few conflicts, but about 700 lines and a new API method | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
-| 🟡 | [What each connection does](#what-each-connection-does) | Feature | The page stands alone, about 1,100 lines and a new API method. The panel needs the strip | +1,571&nbsp;−21 | +36&nbsp;KB | [#199](https://github.com/isarrider/nzbget/pull/199) | – |
+| 🟡 | [What each connection does](#what-each-connection-does) | Feature | The page stands alone, about 1,300 lines and a new API method. The panel needs the strip | +1,800&nbsp;−107 | +40&nbsp;KB | [#199](https://github.com/isarrider/nzbget/pull/199), [#203](https://github.com/isarrider/nzbget/pull/203) | – |
 | 🟡 | [Lists without pages](#lists-without-pages) | Feature | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
 | 🟡 | [Own code for windows and menus](#own-code-for-windows-and-menus) | Clean-up | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) first | +333&nbsp;−678 | −4&nbsp;KB | [#174](https://github.com/isarrider/nzbget/pull/174) | [⚠️](#breaking-changes-compared-to-upstream) |
 | 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Feature | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
@@ -665,6 +666,12 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** The built-in test news server can crash when it ends (`-q`)
 - **This fork:** Fixed. Nothing changes for downloads
 
+### Shortcuts of other pages
+
+- **Upstream:** The keys of a page are also given to the pages after it. "W" or "E" on "Downloads" or "History" sets the page "Messages" to show only warnings or errors, and the other messages seem to be gone
+- **This fork:** Only the visible page gets the keys
+- **Lines, code only:** +5 −7
+
 ### Right day after midnight and after 2033
 
 Statistics for each day, and everything that uses them:
@@ -742,9 +749,9 @@ Page "Files" of a download:
 ### What each connection does
 
 - **Upstream:** Not shown
-- **This fork:** The page "Connections" has a square for each connection: loads, waits for the server, has nothing to do or is not connected. Below is a row for each connection with its last 20 seconds. Each block is a part of a file with its number, so slow parts, waiting times and missing parts can be seen. The mouse shows the file and how long the part took. The squares are also in the panel that opens with a click on the strip. Each connection notes twice per part what it does, and the browser only asks while the page or the panel is open
+- **This fork:** The page "Connections" has a large square for each connection, which fills up with the part that is loading: green loads, orange waits for the server, red means that the server does not have the part. Below is a table with a row for each connection: state, speed, file, part and the last 20 seconds. Each block is a part of a file with its number, so slow parts, waiting times and missing parts can be seen. The mouse shows the file and how long the part took. The squares are also in the panel that opens with a click on the strip. Each connection notes twice per part what it does, and the browser only asks while the page or the panel is open
 - **API:** New method [`connections`](docs/api/CONNECTIONS.md)
-- **Lines, code only:** +1,124 −20
+- **Lines, code only:** +1,311 −102
 
 ### Lists without pages
 
