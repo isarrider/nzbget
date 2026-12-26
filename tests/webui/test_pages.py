@@ -100,3 +100,18 @@ def test_languages(nzbget, open_window):
         page.wait_for_function("$('#DownloadsTabLink').text().trim().length > 2")
     page.evaluate("$('#LanguageSelect').val('de').trigger('change')")
     page.wait_for_function("$('#HistoryTabLink').text().indexOf('Verlauf') >= 0 || $('#HistoryTabLink').text().indexOf('Historie') >= 0")
+
+
+def test_shortcuts_only_for_the_visible_page(nzbget, open_window):
+    """"W" and "E" show only warnings or errors on the page "Messages", but not if they are pressed on another page."""
+    page = open_window(nzbget)
+    chosen = "() => $('#MessagesTab_Toolbar .btn-group.phone-hide .btn-active .badge').attr('id')"
+    page.keyboard.press('w')
+    page.keyboard.press('Shift+H')
+    page.locator('#HistoryTab.active').wait_for()
+    page.keyboard.press('e')
+    page.keyboard.press('Shift+M')
+    page.locator('#MessagesTab.active').wait_for()
+    assert page.evaluate(chosen) == 'Messages_Badge_ALL'
+    page.keyboard.press('w')
+    page.wait_for_function("() => (" + chosen + ")() === 'Messages_Badge_WARNING'")

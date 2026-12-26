@@ -602,12 +602,12 @@ var Frontend = (new function($)
 		{
 			switch (activeTab)
 			{
-				case 'Downloads': if (Downloads.processShortcut(key)) return false;
-				case 'History': if (History.processShortcut(key)) return false;
-				case 'Messages': if (Messages.processShortcut(key)) return false;
-				case 'Config': if (Config.processShortcut(key)) return false;
+				case 'Downloads': if (Downloads.processShortcut(key)) return false; break;
+				case 'History': if (History.processShortcut(key)) return false; break;
+				case 'Messages': if (Messages.processShortcut(key)) return false; break;
+				case 'Config': if (Config.processShortcut(key)) return false; break;
 				case 'Statistics': if (Config.processShortcut(key)) return false; break;
-				case 'Connections': if (Connections.processShortcut(key)) return false;
+				case 'Connections': if (Connections.processShortcut(key)) return false; break;
 			}
 			switch (key)
 			{
