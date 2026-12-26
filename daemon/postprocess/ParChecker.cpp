@@ -1552,58 +1552,47 @@ bool ParChecker::VerifyPartialDataFile(Par2::DiskFile&, Par2::Par2RepairerSource
 }
 
 /*
- * Compute CRC of bytes range of file using CRCs of segments and reading some data directly
+ * Compute CRC of bytes range of file (including the byte "end") using CRCs of segments and reading some data directly
  * from file if necessary
  */
 bool ParChecker::SmartCalcFileRangeCrc(DiskFile& file, int64 start, int64 end, SegmentList& segments,
 	uint32& downloadCrcOut)
 {
 	uint32 downloadCrc = 0;
-	bool started = false;
+	int64 next = start; // the first byte that is not in the CRC yet
 	for (Segment& segment : segments)
 	{
-		if (!started && segment.GetOffset() > start)
+		const int64 segmentEnd = segment.GetOffset() + segment.GetSize() - 1;
+		if (!segment.GetSuccess() || segmentEnd < next)
 		{
-			// read start of range from file
-			if (!DumbCalcFileRangeCrc(file, start, segment.GetOffset() - 1, downloadCrc))
+			continue;
+		}
+		if (segment.GetOffset() > next)
+		{
+			return false; // a gap
+		}
+
+		uint32 partCrc = segment.GetCrc();
+		const int64 partEnd = std::min(segmentEnd, end);
+		if (segment.GetOffset() < next || segmentEnd > end)
+		{
+			// Only a part of this segment is in the range. That can be its end, its beginning or something in the middle.
+			if (!DumbCalcFileRangeCrc(file, next, partEnd, partCrc))
 			{
 				return false;
 			}
-			if (segment.GetOffset() + segment.GetSize() >= end)
-			{
-				break;
-			}
-			started = true;
 		}
 
-		if (segment.GetOffset() >= start && segment.GetOffset() + segment.GetSize() <= end)
+		downloadCrc = next == start ? partCrc : Crc32::Combine(downloadCrc, partCrc, static_cast<uint32>(partEnd - next + 1));
+		next = partEnd + 1;
+		if (next > end)
 		{
-			downloadCrc = !started ? segment.GetCrc() : Crc32::Combine(downloadCrc, segment.GetCrc(), (uint32)segment.GetSize());
-			started = true;
-		}
-
-		if (segment.GetOffset() + segment.GetSize() == end)
-		{
-			break;
-		}
-
-		if (segment.GetOffset() + segment.GetSize() > end)
-		{
-			// read end of range from file
-			uint32 partialCrc = 0;
-			if (!DumbCalcFileRangeCrc(file, segment.GetOffset(), end, partialCrc))
-			{
-				return false;
-			}
-
-			downloadCrc = Crc32::Combine(downloadCrc, (uint32)partialCrc, (uint32)(end - segment.GetOffset() + 1));
-
-			break;
+			downloadCrcOut = downloadCrc;
+			return true;
 		}
 	}
 
-	downloadCrcOut = downloadCrc;
-	return true;
+	return false;
 }
 
 /*
@@ -1620,7 +1609,7 @@ bool ParChecker::DumbCalcFileRangeCrc(DiskFile& file, int64 start, int64 end, ui
 	Crc32 downloadCrc;
 
 	int cnt = buffer.Size();
-	while (cnt == buffer.Size() && start < end)
+	while (cnt == buffer.Size() && start <= end)
 	{
 		int needBytes = end - start + 1 > buffer.Size() ? buffer.Size() : (int)(end - start + 1);
 		cnt = (int)file.Read(buffer, needBytes);

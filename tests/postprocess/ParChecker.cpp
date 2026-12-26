@@ -36,6 +36,9 @@ class ParCheckerMock : public ParChecker
 public:
 	explicit ParCheckerMock(const fs::path& workingDir, const fs::path& dataDir = TEST_DATA_DIR);
 	void Execute();
+	/// "testfile.dat" is made of articles with this size. Those with an "x" in "articles" have failed, there are zeros in the file.
+	void SetArticles(int size, const std::string& articles);
+	const std::vector<std::string>& GetMessages() const { return m_messages; }
 	void CorruptFile(const char* filename, int offset);
 	uint64 GetObservedBlockSize() const { return m_observedBlockSize; }
 	/// Called when more repair files are needed. Returns true if some are on the way.
@@ -46,6 +49,16 @@ public:
 	}
 
 protected:
+	void PrintMessage(Message::EKind, const char* format, ...) override
+	{
+		char text[1024];
+		va_list args;
+		va_start(args, format);
+		vsnprintf(text, sizeof(text), format, args);
+		va_end(args);
+		std::lock_guard guard(m_messagesMutex); // the files are checked by several threads
+		m_messages.emplace_back(text);
+	}
 	bool RequestMorePars(int blockNeeded, int* blockFound) override
 	{
 		m_observedBlockSize = GetBlockSize();
@@ -56,6 +69,9 @@ protected:
 private:
 	uint32 CalcFileCrc(const char* filename);
 	const fs::path& m_workingDir;
+	SegmentList m_segments;
+	std::mutex m_messagesMutex;
+	std::vector<std::string> m_messages;
 	uint64 m_observedBlockSize = 0;
 	std::function<bool()> m_onRequest;
 };
@@ -87,8 +103,41 @@ void ParCheckerMock::CorruptFile(const char* filename, int offset)
 	fclose(file);
 }
 
+void ParCheckerMock::SetArticles(int size, const std::string& articles)
+{
+	std::fstream file(m_workingDir / "testfile.dat", std::ios::in | std::ios::out | std::ios::binary);
+	int64 offset = 0;
+	for (const char article : articles)
+	{
+		std::vector<char> data(size);
+		file.seekg(offset);
+		file.read(data.data(), size);
+		data.resize(static_cast<size_t>(file.gcount()));
+		file.clear();
+		if (article == 'x')
+		{
+			m_segments.emplace_back(false, 0, 0, 0);
+			std::fill(data.begin(), data.end(), '\0');
+			file.seekp(offset);
+			file.write(data.data(), data.size());
+		}
+		else
+		{
+			Crc32 crc;
+			crc.Append(reinterpret_cast<uchar*>(data.data()), static_cast<int>(data.size()));
+			m_segments.emplace_back(true, offset, static_cast<int>(data.size()), crc.Finish());
+		}
+		offset += data.size();
+	}
+}
+
 ParCheckerMock::EFileStatus ParCheckerMock::FindFileCrc(const char* filename, uint32* crc, SegmentList* segments)
 {
+	if (!m_segments.empty() && !strcmp(filename, "testfile.dat"))
+	{
+		*segments = m_segments;
+		return ParChecker::fsPartial;
+	}
 	const fs::path crcFileName = m_workingDir / "crc.txt";
 	std::ifstream sm(crcFileName.string().c_str());
 	std::string smfilename, smcrc;
@@ -310,6 +359,44 @@ BOOST_AUTO_TEST_CASE(QuickVerificationRepairSuccessfulTest)
 
 	BOOST_CHECK_EQUAL(parChecker.GetStatus(), ParChecker::psRepaired);
 	BOOST_CHECK_EQUAL(parChecker.GetParFull(), false);
+}
+
+// The good blocks are known from the articles. If the calculation is wrong, the whole file is read again, which can take minutes.
+BOOST_AUTO_TEST_CASE(QuickVerificationOfDamagedFileTest)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("ParRepair=no");
+	Options options(&cmdOpts, nullptr);
+
+	const int fileSize = static_cast<int>(fs::file_size(TEST_DATA_DIR / "testfile.dat"));
+	for (const int size : {12000, 11111, 5232, 5231, 5233, 3000, 701})
+	{
+		for (const std::string pattern : {".x..x.x...x", "x.", "..x", "...x....", "x.x..x....."})
+		{
+			std::string articles;
+			for (int i = 0; i * size < fileSize; i++)
+			{
+				articles += pattern[i % pattern.size()];
+			}
+
+			const fs::path workingDir = CURR_DIR / "QuickVerificationOfDamagedFileTest";
+			ParCheckerMock parChecker(workingDir);
+			parChecker.SetParQuick(true);
+			parChecker.SetArticles(size, articles);
+			parChecker.Execute();
+
+			const auto contains = [&](const char* text)
+			{
+				return std::any_of(parChecker.GetMessages().begin(), parChecker.GetMessages().end(),
+					[text](const std::string& message) { return message.find(text) != std::string::npos; });
+			};
+			BOOST_TEST_CONTEXT(size << " bytes, " << articles)
+			{
+				BOOST_CHECK(contains("Quickly verified damaged file testfile.dat"));
+				BOOST_CHECK(!contains("Quick verification failed"));
+			}
+		}
+	}
 }
 
 BOOST_AUTO_TEST_CASE(QuickFullVerificationRepairSuccessfulTest)
