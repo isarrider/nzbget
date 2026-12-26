@@ -40,6 +40,8 @@ public:
 	uint64 GetObservedBlockSize() const { return m_observedBlockSize; }
 	/// Called when more repair files are needed. Returns true if some are on the way.
 	void SetOnRequest(std::function<bool()> onRequest) { m_onRequest = std::move(onRequest); }
+	/// The folder of a duplicate in the history.
+	void SetDupeDir(const fs::path& dupeDir) { m_dupeDir = dupeDir; }
 	~ParCheckerMock() override
 	{
 		fs::remove_all(m_workingDir);
@@ -52,12 +54,20 @@ protected:
 		return m_onRequest && m_onRequest();
 	}
 	EFileStatus FindFileCrc(const char* filename, uint32* crc, SegmentList* segments) override;
+	void RequestDupeSources(DupeSourceList* dupeSourceList) override
+	{
+		if (!m_dupeDir.empty())
+		{
+			dupeSourceList->emplace_back(1, m_dupeDir.string().c_str());
+		}
+	}
 
 private:
 	uint32 CalcFileCrc(const char* filename);
 	const fs::path& m_workingDir;
 	uint64 m_observedBlockSize = 0;
 	std::function<bool()> m_onRequest;
+	fs::path m_dupeDir;
 };
 
 ParCheckerMock::ParCheckerMock(const fs::path& workingDir, const fs::path& dataDir) : m_workingDir(workingDir)
@@ -279,6 +289,67 @@ BOOST_AUTO_TEST_CASE(DataInFileWithOtherNameTest)
 
 	BOOST_CHECK_EQUAL(parChecker.GetStatus(), ParChecker::psRepaired);
 	BOOST_CHECK(fs::exists(workingDir / "testfile.dat"));
+}
+
+// The missing data is in the files of a duplicate. These belong to another download, so they have to stay as they are.
+BOOST_AUTO_TEST_CASE(FilesOfDuplicateStayTest)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("ParRepair=yes");
+	cmdOpts.push_back("ParQuick=no");
+	cmdOpts.push_back("ParScan=dupe");
+	Options options(&cmdOpts, nullptr);
+
+	const fs::path dupeDir = CURR_DIR / "FilesOfDuplicateStayTestDupe";
+	const fs::path dupeFile = dupeDir / "other.dat";
+	for (const bool complete : {true, false})
+	{
+		const fs::path workingDir = CURR_DIR / "FilesOfDuplicateStayTest";
+		ParCheckerMock parChecker(workingDir);
+		fs::remove_all(dupeDir);
+		fs::create_directory(dupeDir);
+		fs::copy_file(TEST_DATA_DIR / "testfile.dat", dupeFile);
+		if (!complete)
+		{
+			fs::resize_file(dupeFile, 100000);
+		}
+		const auto size = fs::file_size(dupeFile);
+		for (int offset = 10000; offset < 90000; offset += 5000)
+		{
+			parChecker.CorruptFile("testfile.dat", offset); // more than the par2 files can repair
+		}
+		parChecker.SetDupeDir(dupeDir);
+		parChecker.Execute();
+
+		BOOST_CHECK_EQUAL(parChecker.GetStatus(), ParChecker::psRepaired);
+		BOOST_CHECK_EQUAL(fs::file_size(workingDir / "testfile.dat"), fs::file_size(TEST_DATA_DIR / "testfile.dat"));
+		BOOST_TEST_CONTEXT("complete: " << complete)
+		{
+			BOOST_CHECK(fs::exists(dupeFile) && fs::file_size(dupeFile) == size);
+		}
+	}
+	fs::remove_all(dupeDir);
+}
+
+// "ParScan=dupe" also has to look into the other files of the download itself.
+BOOST_AUTO_TEST_CASE(DupeScanInOwnFolderTest)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("ParRepair=yes");
+	cmdOpts.push_back("ParQuick=no");
+	cmdOpts.push_back("ParScan=dupe");
+	Options options(&cmdOpts, nullptr);
+
+	const fs::path workingDir = CURR_DIR / "DupeScanInOwnFolderTest";
+	ParCheckerMock parChecker(workingDir);
+	fs::copy_file(workingDir / "testfile.dat", workingDir / "abc.01");
+	for (int offset = 10000; offset < 90000; offset += 5000)
+	{
+		parChecker.CorruptFile("testfile.dat", offset);
+	}
+	parChecker.Execute();
+
+	BOOST_CHECK_EQUAL(parChecker.GetStatus(), ParChecker::psRepaired);
 }
 
 BOOST_AUTO_TEST_CASE(QuickVerificationRepairNotNeededTest)

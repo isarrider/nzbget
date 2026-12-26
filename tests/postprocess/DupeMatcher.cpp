@@ -107,4 +107,30 @@ BOOST_AUTO_TEST_CASE(DupeMatcherTest)
 	BOOST_CHECK(rardupe2matcher.MatchDupeContent(nondupe.string().c_str()) == false);
 }
 
+#ifndef WIN32
+// The list of the files in an archive can take some seconds on a busy disk. The time limit is one minute.
+BOOST_AUTO_TEST_CASE(DupeMatcherSlowUnrarTest)
+{
+	const fs::path workingDir = fs::current_path() / "DupeMatcherSlow";
+	fs::remove_all(workingDir);
+	BOOST_REQUIRE(fs::create_directories(workingDir / "files"));
+	std::ofstream(workingDir / "files" / "archive.rar") << "x";
+
+	const fs::path unrar = workingDir / "unrar.sh";
+	std::ofstream(unrar) << "#!/bin/sh\nsleep 2\necho '        Name: movie.mkv'\necho '        Size: 1000'\necho ' Compression: RAR 5.0(v50) -m0'\n";
+	fs::permissions(unrar, fs::perms::owner_all);
+
+	const std::string unrarCmd = "UnrarCmd=" + unrar.string();
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("WriteLog=none");
+	cmdOpts.push_back("NzbLog=no");
+	cmdOpts.push_back(unrarCmd.c_str());
+	Options options(&cmdOpts, nullptr);
+
+	DupeMatcher matcher((workingDir / "files").string().c_str(), 1000);
+	BOOST_CHECK(matcher.Prepare());
+	fs::remove_all(workingDir);
+}
+#endif
+
 BOOST_AUTO_TEST_SUITE_END()

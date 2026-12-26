@@ -242,6 +242,7 @@ private:
 	bool AddSplittedFragments();
 	bool AddMissingFiles();
 	bool AddDupeFiles();
+	void VerifyDupeFile(const std::string& filename);
 	bool AddExtraFiles(bool onlyMissing, bool externalDir, const char* directory);
 	bool IsProcessedFile(const char* filename);
 	void SaveSourceList();

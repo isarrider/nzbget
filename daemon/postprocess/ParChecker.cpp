@@ -907,9 +907,7 @@ bool ParChecker::AddMissingFiles()
 
 bool ParChecker::AddDupeFiles()
 {
-	BString<1024> directory = m_parFilename.c_str();
-
-	bool added = AddExtraFiles(false, false, directory);
+	bool added = AddExtraFiles(false, false, m_destDir.c_str());
 
 	if (GetRepairer()->missingblockcount > 0)
 	{
@@ -1024,7 +1022,14 @@ bool ParChecker::AddExtraFiles(bool onlyMissing, bool externalDir, const char* d
 			uint32_t wasFilesMissing = GetRepairer()->missingfilecount;
 			uint32_t wasBlocksMissing = GetRepairer()->missingblockcount;
 
-			GetRepairer()->VerifyExtraFiles({ extraFile }, m_destDir, false);
+			if (externalDir)
+			{
+				VerifyDupeFile(extraFile);
+			}
+			else
+			{
+				GetRepairer()->VerifyExtraFiles({ extraFile }, m_destDir, false);
+			}
 			GetRepairer()->UpdateVerificationResults();
 
 			bool fileAdded = wasFilesMissing > GetRepairer()->missingfilecount;
@@ -1059,6 +1064,27 @@ bool ParChecker::AddExtraFiles(bool onlyMissing, bool externalDir, const char* d
 	}
 
 	return filesAdded;
+}
+
+// The file belongs to another download. If it is the same as one of our files, the repairer would move it to us. Without the mark
+// "complete" it only copies the blocks.
+void ParChecker::VerifyDupeFile(const std::string& filename)
+{
+	std::vector<Par2::DiskFile*> completeBefore;
+	for (Par2::Par2RepairerSourceFile* sourcefile : GetRepairer()->sourcefiles)
+	{
+		completeBefore.push_back(sourcefile ? sourcefile->GetCompleteFile() : nullptr);
+	}
+
+	GetRepairer()->VerifyExtraFiles({ filename }, m_destDir, false);
+
+	for (size_t i = 0; i < completeBefore.size(); ++i)
+	{
+		if (Par2::Par2RepairerSourceFile* sourcefile = GetRepairer()->sourcefiles[i])
+		{
+			sourcefile->SetCompleteFile(completeBefore[i]);
+		}
+	}
 }
 
 bool ParChecker::IsProcessedFile(const char* filename)
@@ -1291,6 +1317,15 @@ void ParChecker::DeleteLeftovers()
 	// After repairing check if all DiskFile-objects saved by "SaveSourceList()" have
 	// corresponding target-files. If not - the source file was replaced. In this case
 	// the DiskFile-object points to the renamed bak-file, which we can delete.
+	// The files of duplicates were only read. They belong to other downloads and stay.
+
+	const auto isOurs = [this](const std::string& fileName)
+	{
+		fs::error_code ec;
+		const fs::path dir = fs::weakly_canonical(fs::u8path(m_destDir), ec);
+		const fs::path relative = ec ? fs::path() : fs::weakly_canonical(fs::u8path(fileName), ec).lexically_relative(dir);
+		return !ec && !relative.empty() && *relative.begin() != "..";
+	};
 
 	for (Par2::DiskFile* sourceFile : m_sourceFiles)
 	{
@@ -1312,6 +1347,10 @@ void ParChecker::DeleteLeftovers()
 		if (!found)
 		{
 			std::string fileName = sourceFile->FileName().c_str();
+			if (!isOurs(fileName))
+			{
+				continue;
+			}
 			PrintMessage(Message::mkInfo, "Deleting file %s", FileSystem::BaseFileName(fileName.c_str()));
 			FileSystem::DeleteFile(fileName.c_str());
 		}

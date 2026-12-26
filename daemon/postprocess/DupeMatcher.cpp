@@ -78,7 +78,7 @@ bool RarLister::FindLargestFile(DupeMatcher* owner, const char* directory,
 	// wait up to iTimeoutSec for unrar output
 	while (unrar.IsRunning() &&
 		curTime + timeoutSec > Util::CurrentTime() &&
-		curTime >= Util::CurrentTime())					// in a case clock was changed
+		curTime <= Util::CurrentTime())					// in a case clock was changed
 	{
 		Util::Sleep(200);
 	}
@@ -158,7 +158,7 @@ bool DupeMatcher::SizeDiffOK(int64 size1, int64 size2, int maxDiffPercent)
 
 bool DupeMatcher::Prepare()
 {
-	char filename[1024];
+	char filename[1024] = ""; // stays empty if there are no files
 	FindLargestFile(m_destDir, filename, sizeof(filename), &m_maxSize, &m_compressed);
 	bool sizeOK = SizeDiffOK(m_maxSize, m_expectedSize, 20);
 	PrintMessage(Message::mkDetail, "Found main file %s with size %" PRIi64 " bytes%s",
@@ -170,11 +170,11 @@ bool DupeMatcher::MatchDupeContent(const char* dupeDir)
 {
 	int64 dupeMaxSize = 0;
 	bool dupeCompressed = false;
-	char filename[1024];
+	char filename[1024] = ""; // stays empty if there are no files
 	FindLargestFile(dupeDir, filename, sizeof(filename), &dupeMaxSize, &dupeCompressed);
 	bool ok = dupeMaxSize == m_maxSize && dupeCompressed == m_compressed;
 	PrintMessage(Message::mkDetail, "Found main file %s with size %" PRIi64 " bytes%s",
-		filename, m_maxSize, ok ? "" : ", size mismatch");
+		filename, dupeMaxSize, ok ? "" : ", size mismatch");
 	return ok;
 }
 
