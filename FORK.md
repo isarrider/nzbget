@@ -5,52 +5,6 @@ This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork
 - **Based on:** upstream `develop` at [`572bf49a`](https://github.com/nzbgetcom/nzbget/commit/572bf49a) (25 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
 - **All differences:** [compare the fork with upstream](https://github.com/nzbgetcom/nzbget/compare/develop...isarrider:nzbget:develop)
 
-## Status in upstream
-
-Changes of this fork that were offered to [nzbgetcom/nzbget](https://github.com/nzbgetcom/nzbget): ✅ merged, 🟡 open, waiting for a review.
-
-| | Change | Upstream |
-|---|---|---|
-| ✅ | Windows: no separate folder for the category "Movies" in a new configuration | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) |
-| ✅ | File names are found in very long subjects without a crash | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) |
-| ✅ | Lower priorities use the idle connections of a download that waits for its last articles | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) |
-| ✅ | Sharp icons in the web-interface with a screen scaling of 125 % and 150 % | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) |
-| ✅ | No crash while starting if a quota is set | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) |
-| ✅ | No crash at the start with obsolete options | [#1164](https://github.com/nzbgetcom/nzbget/pull/1164) |
-| 🟡 | [Other websites cannot send commands](#other-websites-cannot-send-commands) | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) |
-| 🟡 | [Web-interface built into the program](#web-interface-built-into-the-program) | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) |
-| 🟡 | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) |
-| 🟡 | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) |
-| 🟡 | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) |
-| 🟡 | [New options of each version](#new-options-of-each-version) | [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) |
-| 🟡 | [ScriptDir and InterDir can be empty](#scriptdir-and-interdir-can-be-empty) | [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) |
-| 🟡 | [Dark theme without white parts](#dark-theme-without-white-parts) | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) |
-| 🟡 | [Smaller browser icons](#smaller-browser-icons) | [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) |
-| 🟡 | [Subfolders of NzbDir can be ignored](#subfolders-of-nzbdir-can-be-ignored) | [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) |
-| 🟡 | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) |
-| 🟡 | [Charts without old libraries](#charts-without-old-libraries) | [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) |
-| 🟡 | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) |
-| 🟡 | [Unused functions and texts](#unused-functions-and-texts) | [#1154](https://github.com/nzbgetcom/nzbget/pull/1154) |
-| 🟡 | [One library for regular expressions](#one-library-for-regular-expressions) | [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) |
-| 🟡 | [Speed in the Windows tray](#speed-in-the-windows-tray) | [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) |
-| 🟡 | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) |
-| 🟡 | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) |
-| 🟡 | [Buttons stay visible](#buttons-stay-visible) | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) |
-| 🟡 | [Volume of today and what is left of the daily quota](#strip-with-live-graph) | [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) |
-| 🟡 | [Two downloads never get the same number](#numbers-used-by-two-threads) | [#1163](https://github.com/nzbgetcom/nzbget/pull/1163) |
-| 🟡 | [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | [#1165](https://github.com/nzbgetcom/nzbget/pull/1165) |
-| 🟡 | [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | [#1166](https://github.com/nzbgetcom/nzbget/pull/1166) |
-| 🟡 | [Repair without the main par2 file](#repair-without-the-main-par2-file) | [#1167](https://github.com/nzbgetcom/nzbget/pull/1167) |
-| 🟡 | [Repair looks into all files](#repair-looks-into-all-files) | [#1168](https://github.com/nzbgetcom/nzbget/pull/1168) |
-| 🟡 | [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | [#1169](https://github.com/nzbgetcom/nzbget/pull/1169) |
-| 🟡 | [Split files on a full disk](#split-files-on-a-full-disk) | [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) |
-| 🟡 | [Copying to a full disk](#copying-to-a-full-disk) | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) |
-| 🟡 | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | [#1172](https://github.com/nzbgetcom/nzbget/pull/1172) |
-| 🟡 | [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | [#1173](https://github.com/nzbgetcom/nzbget/pull/1173) |
-| 🟡 | [Tests do not fail at random](#tests-do-not-fail-at-random) | [#1174](https://github.com/nzbgetcom/nzbget/pull/1174) |
-| 🟡 | [Settings on a full disk](#settings-on-a-full-disk) | [#1175](https://github.com/nzbgetcom/nzbget/pull/1175) |
-| 🟡 | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11) |
-
 ## Breaking changes compared to upstream
 
 What works differently after changing from upstream to this fork. Everything else is new or optional.
@@ -79,88 +33,128 @@ The queue, the history and the statistics have the same format.
 
 ## Differences in `develop`
 
-Merged changes are not listed here any more, because they are no difference. In the column "Upstream" 🟡 marks an open pull request there. In the last column ⚠️ is a [breaking change](#breaking-changes-compared-to-upstream), and ↩️ is only a problem if you go back to upstream.
+All tables have the same columns:
+
+- **First column:** ✅ merged in upstream, ⏳ open pull request there, 🟢🟡🔴 how easy it can still be offered, 🏠 only for this fork
+- **Type:** for a bug what happens or what the reason is, see [Types of bugs](#types-of-bugs)
+- **Upstream:** the pull request there, or what is needed for one, or why there is none
+- **Breaking:** ⚠️ is a [breaking change](#breaking-changes-compared-to-upstream), ↩️ is only a problem if you go back to upstream
 
 Sorted by what can still go upstream:
 
-1. **[Offered to upstream](#offered-to-upstream):** there is an open pull request
+1. **[Offered to upstream](#offered-to-upstream):** merged there, or there is an open pull request
 2. **[Not offered yet](#not-offered-yet):** the easiest ones first
 3. **[Only for this fork](#only-for-this-fork):** does not fit upstream
 
 ### Offered to upstream
 
-First the changes for issues that upstream has asked for, then other fixes, then the rest from small to large.
+First the merged ones, which are no difference any more. Then the changes for issues that upstream has asked for, other fixes, and the rest from small to large.
 
-| Change | Upstream | Kind | Lines | Size | Fork | Breaking |
-|---|---|---|---|---|---|---|
-| [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | 🟡 [#1158](https://github.com/nzbgetcom/nzbget/pull/1158) | Fix, [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
-| [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | 🟡 [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11) | Fix, [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
-| [Buttons stay visible](#buttons-stay-visible) | 🟡 [#1159](https://github.com/nzbgetcom/nzbget/pull/1159) | Feature, [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
-| [Split files on a full disk](#split-files-on-a-full-disk) | 🟡 [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) | Fix | +51&nbsp;−15 | 0 | [#146](https://github.com/isarrider/nzbget/pull/146) | – |
-| [Repair looks into all files](#repair-looks-into-all-files) | 🟡 [#1168](https://github.com/nzbgetcom/nzbget/pull/1168) | Fix | +21&nbsp;−2 | +4&nbsp;KB | [#138](https://github.com/isarrider/nzbget/pull/138) | – |
-| [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | 🟡 [#1169](https://github.com/nzbgetcom/nzbget/pull/1169) | Fix | +111 | 0 | [#136](https://github.com/isarrider/nzbget/pull/136) | – |
-| [Repair without the main par2 file](#repair-without-the-main-par2-file) | 🟡 [#1167](https://github.com/nzbgetcom/nzbget/pull/1167) | Fix | +75&nbsp;−3 | 0 | [#140](https://github.com/isarrider/nzbget/pull/140) | – |
-| [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | 🟡 [#1166](https://github.com/nzbgetcom/nzbget/pull/1166) | Fix | +29&nbsp;−15 | 0 | [#131](https://github.com/isarrider/nzbget/pull/131) | – |
-| [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | 🟡 [#1165](https://github.com/nzbgetcom/nzbget/pull/1165) | Fix | +76&nbsp;−67 | 0 | [#139](https://github.com/isarrider/nzbget/pull/139) | – |
-| [Settings on a full disk](#settings-on-a-full-disk) | 🟡 [#1175](https://github.com/nzbgetcom/nzbget/pull/1175) | Fix | +159&nbsp;−19 | +8&nbsp;KB | [#148](https://github.com/isarrider/nzbget/pull/148) | – |
-| [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | 🟡 [#1173](https://github.com/nzbgetcom/nzbget/pull/1173) | Fix | +89&nbsp;−18 | 0 | [#150](https://github.com/isarrider/nzbget/pull/150) | – |
-| [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | 🟡 [#1172](https://github.com/nzbgetcom/nzbget/pull/1172) | Fix | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
-| [Tests do not fail at random](#tests-do-not-fail-at-random) | 🟡 [#1174](https://github.com/nzbgetcom/nzbget/pull/1174) | Tests | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
-| [Copying to a full disk](#copying-to-a-full-disk) | 🟡 [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) | Fix | +61&nbsp;−5 | 0 | [#147](https://github.com/isarrider/nzbget/pull/147) | – |
-| [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | 🟡 [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | Fix | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | – |
-| [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | 🟡 [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | Fix | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
-| [Other websites cannot send commands](#other-websites-cannot-send-commands) | 🟡 [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | Fix | +79&nbsp;−6 | 0 | [#11](https://github.com/isarrider/nzbget/pull/11) | [⚠️](#breaking-changes-compared-to-upstream) |
-| [Dark theme without white parts](#dark-theme-without-white-parts) | 🟡 [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | Fix | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
-| [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | 🟡 [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | Small | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
-| [Smaller browser icons](#smaller-browser-icons) | 🟡 [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | Small | +4&nbsp;−14 | −68&nbsp;KB | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
-| [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | 🟡 [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | Small | +20&nbsp;−5 | 0 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
-| [Subfolders of NzbDir can be ignored](#subfolders-of-nzbdir-can-be-ignored) | 🟡 [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | Small | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | [↩️](#breaking-changes-compared-to-upstream) |
-| [ScriptDir and InterDir can be empty](#scriptdir-and-interdir-can-be-empty) | 🟡 [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | Small | +64&nbsp;−16 | −8&nbsp;KB | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
-| [New options of each version](#new-options-of-each-version) | 🟡 [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | Medium | +311&nbsp;−7 | +4&nbsp;KB | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | – |
-| [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | 🟡 [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) | Medium | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
-| [Charts without old libraries](#charts-without-old-libraries) | 🟡 [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) | Medium | +293&nbsp;−10,170 | −128&nbsp;KB | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
-| [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | 🟡 [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) | Large | +7,984&nbsp;−10,361 | −16&nbsp;KB | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | [⚠️](#breaking-changes-compared-to-upstream) |
-| [Speed in the Windows tray](#speed-in-the-windows-tray) | 🟡 [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) | Large | +1,079&nbsp;−110 | +8&nbsp;KB | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | [↩️](#breaking-changes-compared-to-upstream) |
-| [Web-interface built into the program](#web-interface-built-into-the-program) | 🟡 [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | Large | +1,057&nbsp;−179 | +1,620&nbsp;KB | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | [⚠️](#breaking-changes-compared-to-upstream) |
-| [One library for regular expressions](#one-library-for-regular-expressions) | 🟡 [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) | Clean-up | +113&nbsp;−11,278 | +105&nbsp;KB | [#91](https://github.com/isarrider/nzbget/pull/91) | – |
-| [Unused functions and texts](#unused-functions-and-texts) | 🟡 [#1154](https://github.com/nzbgetcom/nzbget/pull/1154) | Clean-up | +4&nbsp;−250 | −4&nbsp;KB | [#90](https://github.com/isarrider/nzbget/pull/90) | – |
+| | Change | Type | Upstream | Lines | Size | Fork | Breaking |
+|---|---|---|---|---|---|---|---|
+| ✅ | Windows: no separate folder for the category "Movies" in a new configuration | Bug: wrong default | [#1133](https://github.com/nzbgetcom/nzbget/pull/1133) | +1&nbsp;−1 | – | – | – |
+| ✅ | File names are found in very long subjects without a crash | Bug: crash, stack overflow | [#1134](https://github.com/nzbgetcom/nzbget/pull/1134) | +216&nbsp;−22 | – | [#10](https://github.com/isarrider/nzbget/pull/10) | – |
+| ✅ | Lower priorities use the idle connections of a download that waits for its last articles | Performance | [#1136](https://github.com/nzbgetcom/nzbget/pull/1136) | +38&nbsp;−5 | – | [#16](https://github.com/isarrider/nzbget/pull/16) | – |
+| ✅ | Sharp icons in the web-interface with a screen scaling of 125 % and 150 % | Bug: display | [#1139](https://github.com/nzbgetcom/nzbget/pull/1139) | +3&nbsp;−14 | – | [#30](https://github.com/isarrider/nzbget/pull/30) | – |
+| ✅ | No crash while starting if a quota is set | Bug: crash, wrong order at the start | [#1142](https://github.com/nzbgetcom/nzbget/pull/1142) | +7&nbsp;−5 | – | [#53](https://github.com/isarrider/nzbget/pull/53) | – |
+| ✅ | No crash at the start with obsolete options | Bug: crash, wrong text template | [#1164](https://github.com/nzbgetcom/nzbget/pull/1164) | +14&nbsp;−3 | – | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
+| ⏳ | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | Bug: missing check | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158), [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
+| ⏳ | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Bug: endless calculation | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11), [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +222&nbsp;−4 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
+| ⏳ | [Buttons stay visible](#buttons-stay-visible) | Feature | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159), [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
+| ⏳ | [Split files on a full disk](#split-files-on-a-full-disk) | Bug: **data loss**, error ignored | [#1170](https://github.com/nzbgetcom/nzbget/pull/1170) | +51&nbsp;−15 | 0 | [#146](https://github.com/isarrider/nzbget/pull/146) | – |
+| ⏳ | [Repair looks into all files](#repair-looks-into-all-files) | Bug: result is thrown away | [#1168](https://github.com/nzbgetcom/nzbget/pull/1168) | +21&nbsp;−2 | +4&nbsp;KB | [#138](https://github.com/isarrider/nzbget/pull/138) | – |
+| ⏳ | [Downloads do not pause because of a leftover file](#downloads-do-not-pause-because-of-a-leftover-file) | Bug: race condition | [#1169](https://github.com/nzbgetcom/nzbget/pull/1169) | +111 | 0 | [#136](https://github.com/isarrider/nzbget/pull/136) | – |
+| ⏳ | [Repair without the main par2 file](#repair-without-the-main-par2-file) | Bug: missing case | [#1167](https://github.com/nzbgetcom/nzbget/pull/1167) | +75&nbsp;−3 | 0 | [#140](https://github.com/isarrider/nzbget/pull/140) | – |
+| ⏳ | [No crash when deleting during post-processing](#no-crash-when-deleting-during-post-processing) | Bug: crash, use after free | [#1166](https://github.com/nzbgetcom/nzbget/pull/1166) | +29&nbsp;−15 | 0 | [#131](https://github.com/isarrider/nzbget/pull/131) | – |
+| ⏳ | [RAR archives with encrypted file names](#rar-archives-with-encrypted-file-names) | Bug: wrong use of a library | [#1165](https://github.com/nzbgetcom/nzbget/pull/1165) | +76&nbsp;−67 | 0 | [#139](https://github.com/isarrider/nzbget/pull/139) | – |
+| ⏳ | [Settings on a full disk](#settings-on-a-full-disk) | Bug: **data loss**, error ignored | [#1175](https://github.com/nzbgetcom/nzbget/pull/1175) | +159&nbsp;−19 | +8&nbsp;KB | [#148](https://github.com/isarrider/nzbget/pull/148) | – |
+| ⏳ | [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | Bug: missing case | [#1173](https://github.com/nzbgetcom/nzbget/pull/1173) | +89&nbsp;−18 | 0 | [#150](https://github.com/isarrider/nzbget/pull/150) | – |
+| ⏳ | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | Bug: error ignored | [#1172](https://github.com/nzbgetcom/nzbget/pull/1172) | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
+| ⏳ | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | [#1174](https://github.com/nzbgetcom/nzbget/pull/1174) | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
+| ⏳ | [Copying to a full disk](#copying-to-a-full-disk) | Bug: **data loss**, error ignored | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) | +61&nbsp;−5 | 0 | [#147](https://github.com/isarrider/nzbget/pull/147) | – |
+| ⏳ | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | Bug: **data loss**, error ignored | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | – |
+| ⏳ | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | Bug: endless loop | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
+| ⏳ | [Other websites cannot send commands](#other-websites-cannot-send-commands) | Security: CSRF | [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | +79&nbsp;−6 | 0 | [#11](https://github.com/isarrider/nzbget/pull/11) | [⚠️](#breaking-changes-compared-to-upstream) |
+| ⏳ | [Dark theme without white parts](#dark-theme-without-white-parts) | Bug: display | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
+| ⏳ | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | Feature | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
+| ⏳ | [Smaller browser icons](#smaller-browser-icons) | Clean-up | [#1148](https://github.com/nzbgetcom/nzbget/pull/1148) | +4&nbsp;−14 | −68&nbsp;KB | [#40](https://github.com/isarrider/nzbget/pull/40) | – |
+| ⏳ | [NZB file deleted after the download](#nzb-file-deleted-after-the-download) | Feature | [#1144](https://github.com/nzbgetcom/nzbget/pull/1144) | +20&nbsp;−5 | 0 | [#26](https://github.com/isarrider/nzbget/pull/26) | – |
+| ⏳ | [Subfolders of NzbDir can be ignored](#subfolders-of-nzbdir-can-be-ignored) | Feature | [#1149](https://github.com/nzbgetcom/nzbget/pull/1149) | +23&nbsp;−2 | 0 | [#27](https://github.com/isarrider/nzbget/pull/27) | [↩️](#breaking-changes-compared-to-upstream) |
+| ⏳ | [ScriptDir and InterDir can be empty](#scriptdir-and-interdir-can-be-empty) | Feature | [#1146](https://github.com/nzbgetcom/nzbget/pull/1146) | +64&nbsp;−16 | −8&nbsp;KB | [#21](https://github.com/isarrider/nzbget/pull/21), [#22](https://github.com/isarrider/nzbget/pull/22) | – |
+| ⏳ | [New options of each version](#new-options-of-each-version) | Feature | [#1145](https://github.com/nzbgetcom/nzbget/pull/1145) | +311&nbsp;−7 | +4&nbsp;KB | [#56](https://github.com/isarrider/nzbget/pull/56), [#73](https://github.com/isarrider/nzbget/pull/73) | – |
+| ⏳ | [Icons as SVG, classic or flat](#icons-as-svg-classic-or-flat) | Look | [#1157](https://github.com/nzbgetcom/nzbget/pull/1157) | +443&nbsp;−516 | −64&nbsp;KB | [#33](https://github.com/isarrider/nzbget/pull/33), [#58](https://github.com/isarrider/nzbget/pull/58), [#60](https://github.com/isarrider/nzbget/pull/60) | – |
+| ⏳ | [Charts without old libraries](#charts-without-old-libraries) | Clean-up | [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) | +293&nbsp;−10,170 | −128&nbsp;KB | [#39](https://github.com/isarrider/nzbget/pull/39) | – |
+| ⏳ | [Current jQuery, smaller Bootstrap](#current-jquery-smaller-bootstrap) | Clean-up | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) | +7,984&nbsp;−10,361 | −16&nbsp;KB | [#45](https://github.com/isarrider/nzbget/pull/45), [#48](https://github.com/isarrider/nzbget/pull/48) | [⚠️](#breaking-changes-compared-to-upstream) |
+| ⏳ | [Speed in the Windows tray](#speed-in-the-windows-tray) | Feature | [#1156](https://github.com/nzbgetcom/nzbget/pull/1156) | +1,079&nbsp;−110 | +8&nbsp;KB | [#57](https://github.com/isarrider/nzbget/pull/57), [#65](https://github.com/isarrider/nzbget/pull/65) | [↩️](#breaking-changes-compared-to-upstream) |
+| ⏳ | [Web-interface built into the program](#web-interface-built-into-the-program) | Feature | [#1137](https://github.com/nzbgetcom/nzbget/pull/1137) | +1,057&nbsp;−179 | +1,620&nbsp;KB | [#5](https://github.com/isarrider/nzbget/pull/5), [#6](https://github.com/isarrider/nzbget/pull/6), [#18](https://github.com/isarrider/nzbget/pull/18) | [⚠️](#breaking-changes-compared-to-upstream) |
+| ⏳ | [One library for regular expressions](#one-library-for-regular-expressions) | Clean-up | [#1155](https://github.com/nzbgetcom/nzbget/pull/1155) | +113&nbsp;−11,278 | +105&nbsp;KB | [#91](https://github.com/isarrider/nzbget/pull/91) | – |
+| ⏳ | [Unused functions and texts](#unused-functions-and-texts) | Clean-up | [#1154](https://github.com/nzbgetcom/nzbget/pull/1154) | +4&nbsp;−250 | −4&nbsp;KB | [#90](https://github.com/isarrider/nzbget/pull/90) | – |
 
 ### Not offered yet
 
 🟢 small and independent, 🟡 more work or something has to come first, 🔴 large or builds on other changes.
 
-| | Change | What is needed for upstream | Lines | Size | Fork | Breaking |
-|---|---|---|---|---|---|---|
-| 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
-| 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
-| 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | The numbers are offered: 🟡 [#1163](https://github.com/nzbgetcom/nzbget/pull/1163). Left: two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
-| 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
-| 🟢 | [Right day after midnight and after 2033](#right-day-after-midnight-and-after-2033) | A few lines in five files. The same bugs there | +72&nbsp;−38 | 0 | [#117](https://github.com/isarrider/nzbget/pull/117) | – |
-| 🟢 | [Adding a download during a reload](#adding-a-download-during-a-reload) | Four files. The same bug there, and adding is faster | +98&nbsp;−16 | +4&nbsp;KB | [#116](https://github.com/isarrider/nzbget/pull/116) | – |
-| 🟢 | [Small findings of the review](#small-findings-of-the-review) | Each finding is its own commit. All but one are bugs there too | +30&nbsp;−12 | 0 | [#115](https://github.com/isarrider/nzbget/pull/115) | – |
-| 🟢 | [Build number](#build-number) | Two places. The link to the commit has to point to upstream | +110&nbsp;−5 | 0 | [#106](https://github.com/isarrider/nzbget/pull/106) | – |
-| 🟡 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | The branch is ready, but needs [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) first | +362&nbsp;−22 | +4&nbsp;KB | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
-| 🟡 | [Colors of the themes in one file](#colors-of-the-themes-in-one-file) | Replaces two files of upstream. Better after [#1147](https://github.com/nzbgetcom/nzbget/pull/1147), and without "Modern" and "Black" | +1,206&nbsp;−1,405 | 0 | [#134](https://github.com/isarrider/nzbget/pull/134) | – |
-| 🟡 | [Theme "Black" for OLED, "Auto" like the system](#appearance) | Without the rest of "Appearance". Better after [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +81&nbsp;−4 | 0 | [#41](https://github.com/isarrider/nzbget/pull/41), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
-| 🟡 | [Actions as buttons](#actions-as-buttons) | Easy to move over, but it changes how "Actions" works, so upstream has to want it | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – |
-| 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
-| 🟡 | [Parts of each file](#parts-of-each-file) | Stands alone and few conflicts, but about 700 lines and a new API method | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
-| 🟡 | [Lists without pages](#lists-without-pages) | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
-| 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
-| 🔴 | [Steps and result of the repair](#steps-and-result-of-the-repair) | Changes the par-check and the list, and needs a new API method | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – |
-| 🔴 | [Comparison with the par2 file while loading](#comparison-with-the-par2-file-while-loading) | Needs "Steps and result of the repair" first. Without the display it could stand alone | +1,251&nbsp;−79 | +40&nbsp;KB | [#130](https://github.com/isarrider/nzbget/pull/130) | – |
-| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Needs "Parts of each file" and "Steps and result of the repair" first | +1,910&nbsp;−309 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114), [#141](https://github.com/isarrider/nzbget/pull/141) | – |
-| 🔴 | [Strip with live graph](#strip-with-live-graph) | Needs "Status and Statistics" first. Its quota is offered: 🟡 [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | +1,047&nbsp;−149 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – |
-| 🔴 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | Needs the strip first, and replaces the menu in the top bar | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – |
+| | Change | Type | Upstream | Lines | Size | Fork | Breaking |
+|---|---|---|---|---|---|---|---|
+| 🟢 | [Folder of another download is not deleted](#folder-of-another-download-is-not-deleted) | Bug: **data loss**, wrong folder | The same data loss there. Four files | +152&nbsp;−36 | +20&nbsp;KB for the first 12 | [#166](https://github.com/isarrider/nzbget/pull/166) | – |
+| 🟢 | [Direct unpack does not delete the download folder](#direct-unpack-does-not-delete-the-download-folder) | Bug: **data loss**, wrong folder | The same data loss there. One line | +54&nbsp;−2 | ↑ | [#156](https://github.com/isarrider/nzbget/pull/156) | – |
+| 🟢 | [Files behind a link are not deleted](#files-behind-a-link-are-not-deleted) | Bug: **data loss**, follows links | The same data loss there. A few lines in four files | +86&nbsp;−5 | ↑ | [#167](https://github.com/isarrider/nzbget/pull/167) | – |
+| 🟢 | [Archives from an archive are not deleted](#archives-from-an-archive-are-not-deleted) | Bug: **data loss**, missing case | The same data loss there. One file | +49&nbsp;−3 | ↑ | [#168](https://github.com/isarrider/nzbget/pull/168) | – |
+| 🟢 | [NZB folder that disappears](#nzb-folder-that-disappears) | Bug: crash, unhandled exception | The same crash there. Two small commits | +67&nbsp;−7 | ↑ | [#164](https://github.com/isarrider/nzbget/pull/164) | – |
+| 🟢 | [Archive with several NZB files from a URL](#archive-with-several-nzb-files-from-a-url) | Bug: crash, use after free | The same crash there. Two small commits | +130&nbsp;−21 | ↑ | [#165](https://github.com/isarrider/nzbget/pull/165) | – |
+| 🟢 | [Direct unpack does not block the program](#direct-unpack-does-not-block-the-program) | Bug: deadlock, race condition | The same bugs there. One file | +197&nbsp;−46 | ↑ | [#157](https://github.com/isarrider/nzbget/pull/157) | – |
+| 🟢 | [Par-check does not wait for a deleted file](#par-check-does-not-wait-for-a-deleted-file) | Bug: race condition, waits forever | The same bug there. One file | +90&nbsp;−24 | ↑ | [#160](https://github.com/isarrider/nzbget/pull/160) | – |
+| 🟢 | [Several feed previews at once](#several-feed-previews-at-once) | Bug: race condition | The same bug there. Two files | +19&nbsp;−14 | ↑ | [#163](https://github.com/isarrider/nzbget/pull/163) | – |
+| 🟢 | [Redirects without a space](#redirects-without-a-space) | Bug: missing case | A few lines | +37&nbsp;−7 | ↑ | [#162](https://github.com/isarrider/nzbget/pull/162) | – |
+| 🟢 | [Post-processing without pauses](#post-processing-without-pauses) | Performance | Stands alone. Needs `WakeSignal`, a new small file | +226&nbsp;−33 | ↑ | [#158](https://github.com/isarrider/nzbget/pull/158) | – |
+| 🟢 | [Fewer wake-ups while waiting](#fewer-wake-ups-while-waiting) | Performance | Two pull requests that stand alone | +73&nbsp;−30 | ↑ | [#159](https://github.com/isarrider/nzbget/pull/159), [#161](https://github.com/isarrider/nzbget/pull/161) | – |
+| 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | Bug: uninitialized memory | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
+| 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Bug: crash, wrong text template | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
+| 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers are offered: ⏳ [#1163](https://github.com/nzbgetcom/nzbget/pull/1163). Left: two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
+| 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
+| 🟢 | [Right day after midnight and after 2033](#right-day-after-midnight-and-after-2033) | Bug: wrong time zone, overflow | A few lines in five files. The same bugs there | +72&nbsp;−38 | 0 | [#117](https://github.com/isarrider/nzbget/pull/117) | – |
+| 🟢 | [Adding a download during a reload](#adding-a-download-during-a-reload) | Bug: race condition, waits until a timeout | Four files. The same bug there, and adding is faster | +98&nbsp;−16 | +4&nbsp;KB | [#116](https://github.com/isarrider/nzbget/pull/116) | – |
+| 🟢 | [Small findings of the review](#small-findings-of-the-review) | Bug: several small ones | Each finding is its own commit. All but one are bugs there too | +30&nbsp;−12 | 0 | [#115](https://github.com/isarrider/nzbget/pull/115) | – |
+| 🟢 | [Build number](#build-number) | Feature | Two places. The link to the commit has to point to upstream | +110&nbsp;−5 | 0 | [#106](https://github.com/isarrider/nzbget/pull/106) | – |
+| 🟡 | [Daily backup of the statistics](#daily-backup-of-the-statistics) | Feature | The branch is ready, but needs [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) first | +362&nbsp;−22 | +4&nbsp;KB | [#54](https://github.com/isarrider/nzbget/pull/54) | – |
+| 🟡 | [Colors of the themes in one file](#colors-of-the-themes-in-one-file) | Clean-up | Replaces two files of upstream. Better after [#1147](https://github.com/nzbgetcom/nzbget/pull/1147), and without "Modern" and "Black" | +1,206&nbsp;−1,405 | 0 | [#134](https://github.com/isarrider/nzbget/pull/134) | – |
+| 🟡 | [Theme "Black" for OLED, "Auto" like the system](#appearance) | Look | Without the rest of "Appearance". Better after [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +81&nbsp;−4 | 0 | [#41](https://github.com/isarrider/nzbget/pull/41), [#49](https://github.com/isarrider/nzbget/pull/49) | – |
+| 🟡 | [Actions as buttons](#actions-as-buttons) | Look | Easy to move over, but it changes how "Actions" works, so upstream has to want it | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – |
+| 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Performance | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
+| 🟡 | [Parts of each file](#parts-of-each-file) | Feature | Stands alone and few conflicts, but about 700 lines and a new API method | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
+| 🟡 | [Lists without pages](#lists-without-pages) | Feature | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
+| 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Feature | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
+| 🔴 | [Steps and result of the repair](#steps-and-result-of-the-repair) | Feature | Changes the par-check and the list, and needs a new API method | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – |
+| 🔴 | [Comparison with the par2 file while loading](#comparison-with-the-par2-file-while-loading) | Feature | Needs "Steps and result of the repair" first. Without the display it could stand alone | +1,251&nbsp;−79 | +40&nbsp;KB | [#130](https://github.com/isarrider/nzbget/pull/130) | – |
+| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Feature | Needs "Parts of each file" and "Steps and result of the repair" first | +1,910&nbsp;−309 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114), [#141](https://github.com/isarrider/nzbget/pull/141) | – |
+| 🔴 | [Strip with live graph](#strip-with-live-graph) | Feature | Needs "Status and Statistics" first. Its quota is offered: ⏳ [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | +1,047&nbsp;−149 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – |
+| 🔴 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | Feature | Needs the strip first, and replaces the menu in the top bar | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – |
 
 ### Only for this fork
 
-| Change | Why not upstream | Lines | Size | Fork | Breaking |
-|---|---|---|---|---|---|
-| [Appearance](#appearance) | The look "Modern" and the flat icons are a matter of taste and would have to be maintained twice | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – |
-| [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | Removes the option `CertStore`, and downloads a file at every start | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | [⚠️](#breaking-changes-compared-to-upstream) |
-| [Update check for this fork](#update-check-for-this-fork) | Asks for the news of this fork | +781&nbsp;−657 | 0 | [#121](https://github.com/isarrider/nzbget/pull/121), [#127](https://github.com/isarrider/nzbget/pull/127), [#135](https://github.com/isarrider/nzbget/pull/135) | – |
-| [Only English and German](#only-english-and-german) | Upstream is for people with other languages too | +35&nbsp;−22 | −824&nbsp;KB | [#118](https://github.com/isarrider/nzbget/pull/118), [#122](https://github.com/isarrider/nzbget/pull/122) | [⚠️](#breaking-changes-compared-to-upstream) |
+| | Change | Type | Upstream | Lines | Size | Fork | Breaking |
+|---|---|---|---|---|---|---|---|
+| 🏠 | [Appearance](#appearance) | Look | The look "Modern" and the flat icons are a matter of taste and would have to be maintained twice | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – |
+| 🏠 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | Feature | Removes the option `CertStore`, and downloads a file at every start | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | [⚠️](#breaking-changes-compared-to-upstream) |
+| 🏠 | [Update check for this fork](#update-check-for-this-fork) | Feature | Asks for the news of this fork | +799&nbsp;−661 | 0 | [#121](https://github.com/isarrider/nzbget/pull/121), [#127](https://github.com/isarrider/nzbget/pull/127), [#135](https://github.com/isarrider/nzbget/pull/135), [#169](https://github.com/isarrider/nzbget/pull/169) | – |
+| 🏠 | [Only English and German](#only-english-and-german) | Clean-up | Upstream is for people with other languages too | +35&nbsp;−22 | −824&nbsp;KB | [#118](https://github.com/isarrider/nzbget/pull/118), [#122](https://github.com/isarrider/nzbget/pull/122) | [⚠️](#breaking-changes-compared-to-upstream) |
+| 🏠 | [Everything in German](#everything-in-german) | Bug: missing texts | Upstream creates its translations by itself. The corrections in English could go there | +483&nbsp;−152 | 0 | [#171](https://github.com/isarrider/nzbget/pull/171) | – |
+
+### Types of bugs
+
+| Type | What it means |
+|---|---|
+| **Data loss** | Files or settings of the user are deleted or damaged |
+| Crash | The whole program ends |
+| Deadlock | Threads wait for each other. The program does not end, but nothing goes on |
+| Race condition | Only happens if two things come at the same moment |
+| Use after free | Memory is used after it was given back. Often a crash, sometimes wrong values |
+| Uninitialized memory | A value is used before it was set, so it is random |
+| Error ignored | Something failed, e.g. writing to a full disk, and the program goes on as if it had worked |
+| Missing case | Something that is allowed was not thought of |
+| CSRF | Another website sends commands through the browser of the user |
+
+Memory leaks (memory that is never given back) were searched for once, on 26 December 2026: none after 11,020 answers of the API and 75 downloads. The [weekly checks](docs/WEEKLY_CHECKS.md) do not look for them.
 
 ### About the numbers
 
@@ -237,11 +231,97 @@ NZB files that list only the first parts of each file:
 - **This fork:** The number of parts in the subject is compared with the listed ones, and the missing parts count. So the health is right from the start, and `HealthCheck` can stop the download before anything is loaded. If the number in the subject is wrong, which happens in obfuscated posts, it is ignored
 - **Lines, code only:** +95
 
+### Damaged files are checked in seconds
+
+The check of a damaged file before the repair, if the original has a block that is all zeros:
+
+- **Upstream:** Can take hours and blocks the queue. Deleting the download does nothing meanwhile. Reported in [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098)
+- **This fork:** A few seconds, with exactly the same result, and it can be stopped at any time. The bug is in par2cmdline-turbo, so the build applies the patch `cmake/patches/par2-turbo-empty-blocks.patch`. It can go once upstream has a version with it
+- **Also:** `PostStageProgress` in the API was a random number for downloads that are not in post-processing
+- **Lines, code only:** +177 −1
+
 ### Buttons stay visible
 
 - **Upstream:** The buttons above a list and the header of the table scroll away. To move a download from the end of a long list you have to scroll back up first. Requested in [issue #765](https://github.com/nzbgetcom/nzbget/issues/765)
 - **This fork:** They stay at the upper edge, for downloads, history and messages. Not on phones, there is too little space
 - **Lines, code only:** +48 −5
+
+### Split files on a full disk
+
+Downloads that are split into `movie.mkv.001`, `movie.mkv.002` and so on, which NZBGet joins:
+
+- **Upstream:** If the disk gets full, the joined file is cut off, the download is successful, and the complete parts are deleted. Two split files in one download are never joined
+- **This fork:** `WARNING/SPACE`, and all parts stay. Each split file is joined on its own
+- **Lines, code only:** +29 −15
+
+### Repair looks into all files
+
+If blocks are missing, the repair looks for them in files with other names, e.g. with random names (`ParScan=extended`, the default):
+
+- **Upstream:** Says `Performing extra par-scan`, but does not read a single file, because the list of files gets lost. Since version 26.0. Downloads with random names fail with "not enough par-blocks" if the first article of a file is missing, although nearly everything is there. The same with `ParScan=dupe`
+- **This fork:** The files are read, and only the blocks that are really missing are repaired
+- **Lines, code only:** +2 −2
+
+### Downloads do not pause because of a leftover file
+
+Downloads with random names, where a part of the repair files was loaded before NZBGet knew what they are:
+
+- **Upstream:** Leaves an unfinished file like `105.out.tmp` in the finished folder. Sometimes the article cache still has a piece of it when the folder is already moved. That looks like a full disk, and all downloads are paused until somebody resumes them
+- **This fork:** What is loaded of paused files is removed before unpacking and moving
+- **Lines, code only:** +42
+
+### Repair without the main par2 file
+
+The small par2 file that describes all others is missing on the server:
+
+- **Upstream:** `Nothing to par-check`: a damaged download is not repaired, although all files with repair blocks are there
+- **This fork:** Loads the smallest of them instead, it has the same description
+- **Lines, code only:** +64
+
+### No crash when deleting during post-processing
+
+- **Upstream:** Crashes if a download is deleted exactly between two steps of the post-processing
+- **This fork:** It is only marked, and removed in the next round
+- **Lines, code only:** +9 −11
+
+### RAR archives with encrypted file names
+
+Archives with encrypted file names in files with random names:
+
+- **Upstream:** Not unpacked even with the right password (`renamed archive files`), because the headers are not decrypted with OpenSSL 3. The tests for it are commented out
+- **This fork:** Works with RAR 3 and RAR 5
+- **Lines, code only:** +5 −3
+
+### Settings on a full disk
+
+- **Upstream:** `nzbget.conf` is overwritten without a check. If the disk is full, the options at the end are lost, and the answer is still "saved"
+- **This fork:** Writes a complete copy first (`nzbget.conf.new`, deleted afterwards). If that does not work, the old settings stay, and the page says so
+- **Lines, code only:** +84 −19
+
+### Unpacking again with existing folders
+
+"Post-process again" for archives that stay after unpacking (`UnpackCleanupDisk=no`):
+
+- **Upstream:** Always fails if the archive has a folder, and leaves a second copy in `_unpack`
+- **This fork:** Puts the folders together. Files that are not from the archive stay. The permissions of the target of a link are not changed
+- **Lines, code only:** +51 −18
+
+### NZB file by URL on a full disk
+
+- **Upstream:** An empty or cut-off file counts as loaded, then comes `Error parsing nzb-file`
+- **This fork:** Says that there is no space left
+- **Lines, code only:** +23 −4
+
+### Tests do not fail at random
+
+- **Upstream:** The unit test `UnreachableDesiredServerFailsItsArticles` fails sometimes on a busy computer, and the built-in test news server can crash when it ends (`-q`)
+- **This fork:** Both are fixed. Nothing changes for downloads
+
+### Copying to a full disk
+
+- **Upstream:** Copying counts as successful even if nothing was written. Moving a finished download to a full disk leaves half a file with the right name
+- **This fork:** Both are noticed, the half file is removed, and the original stays
+- **Lines, code only:** +28 −5
 
 ### A full disk does not destroy saved data
 
@@ -374,91 +454,85 @@ For RSS filters, the selection of downloads by name, archives and obfuscated nam
 - **This fork:** Removed
 - **Lines, code only:** +4 −202
 
-### Repair looks into all files
+### Folder of another download is not deleted
 
-If blocks are missing, the repair looks for them in files with other names, e.g. with random names (`ParScan=extended`, the default):
+Without `InterDir` all downloads with the same name use the same folder. A skipped duplicate has the folder of the good download:
 
-- **Upstream:** Says `Performing extra par-scan`, but does not read a single file, because the list of files gets lost. Since version 26.0. Downloads with random names fail with "not enough par-blocks" if the first article of a file is missing, although nearly everything is there. The same with `ParScan=dupe`
-- **This fork:** The files are read, and only the blocks that are really missing are repaired
-- **Lines, code only:** +2 −2
+- **Upstream:** Deleting the duplicate from the history, or "Download again" for it, deletes the folder of the good download with everything in it
+- **This fork:** The folder stays if it also belongs to a download in the queue or to a successful one, or if the entry has never written files. It is still deleted if a failed download has written files there and the good one is not in the history any more
+- **Lines, code only:** +86 −36
 
-### Downloads do not pause because of a leftover file
+### Direct unpack does not delete the download folder
 
-Downloads with random names, where a part of the repair files was loaded before NZBGet knew what they are:
+With `DirectUnpack=yes` and `UseTempUnpackDir=no`:
 
-- **Upstream:** Leaves an unfinished file like `105.out.tmp` in the finished folder. Sometimes the article cache still has a piece of it when the folder is already moved. That looks like a full disk, and all downloads are paused until somebody resumes them
-- **This fork:** What is loaded of paused files is removed before unpacking and moving
-- **Lines, code only:** +42
+- **Upstream:** One damaged volume, or stopping the download, deletes the whole folder of the download, also files that were in it before
+- **This fork:** Everything stays
+- **Lines, code only:** +3 −2
 
-### Repair without the main par2 file
+### Files behind a link are not deleted
 
-The small par2 file that describes all others is missing on the server:
+If a folder that is deleted has a link to another folder in it (on Windows also a junction):
 
-- **Upstream:** `Nothing to par-check`: a damaged download is not repaired, although all files with repair blocks are there
-- **This fork:** Loads the smallest of them instead, it has the same description
-- **Lines, code only:** +64
+- **Upstream:** Everything in the other folder is deleted
+- **This fork:** Only the link is deleted
+- **Lines, code only:** +40 −4
 
-### No crash when deleting during post-processing
+### Archives from an archive are not deleted
 
-- **Upstream:** Crashes if a download is deleted exactly between two steps of the post-processing
-- **This fork:** It is only marked, and removed in the next round
-- **Lines, code only:** +9 −11
+With `UseTempUnpackDir=no` and an archive that contains archives, such as subtitles:
 
-### RAR archives with encrypted file names
+- **Upstream:** They are deleted after unpacking together with the archives of the download
+- **This fork:** They stay
+- **Lines, code only:** +16 −3
 
-Archives with encrypted file names in files with random names:
+### NZB folder that disappears
 
-- **Upstream:** Not unpacked even with the right password (`renamed archive files`), because the headers are not decrypted with OpenSSL 3. The tests for it are commented out
-- **This fork:** Works with RAR 3 and RAR 5
-- **Lines, code only:** +5 −3
+- **Upstream:** The program ends if the folder `NzbDir` is gone for a moment, for example on a network drive. A file that is copied slowly is taken before it is complete, because `NzbDirFileAge` does not notice changes
+- **This fork:** One warning, and it goes on when the folder is back. Files are taken when they have not changed for `NzbDirFileAge`
+- **Lines, code only:** +33 −7
 
-### Split files on a full disk
+### Archive with several NZB files from a URL
 
-Downloads that are split into `movie.mkv.001`, `movie.mkv.002` and so on, which NZBGet joins:
+- **Upstream:** The program crashes. If all NZB files in the archive are broken, the URL stays in the queue forever
+- **This fork:** All are added with the category and priority of the URL. If none is good, the URL is in the history as failed
+- **Lines, code only:** +49 −21
 
-- **Upstream:** If the disk gets full, the joined file is cut off, the download is successful, and the complete parts are deleted. Two split files in one download are never joined
-- **This fork:** `WARNING/SPACE`, and all parts stay. Each split file is joined on its own
-- **Lines, code only:** +29 −15
+### Direct unpack does not block the program
 
-### Copying to a full disk
+- **Upstream:** If the last volume is missing and another file is completed at the same moment, the program can block forever. Unpacked files of a deleted download with several archives stay in `_unpack`
+- **This fork:** Both do not happen any more, and volumes that come at the wrong moment are not missed
+- **Lines, code only:** +89 −46
 
-- **Upstream:** Copying counts as successful even if nothing was written. Moving a finished download to a full disk leaves half a file with the right name
-- **This fork:** Both are noticed, the half file is removed, and the original stays
-- **Lines, code only:** +28 −5
+### Par-check does not wait for a deleted file
 
-### Settings on a full disk
+- **Upstream:** If the last repair file is deleted right after the par-check has asked for it, the par-check waits forever
+- **This fork:** It looks again
+- **Lines, code only:** +16 −23
 
-- **Upstream:** `nzbget.conf` is overwritten without a check. If the disk is full, the options at the end are lost, and the answer is still "saved"
-- **This fork:** Writes a complete copy first (`nzbget.conf.new`, deleted afterwards). If that does not work, the old settings stay, and the page says so
-- **Lines, code only:** +84 −19
+### Several feed previews at once
 
-### Unpacking again with existing folders
+- **Upstream:** While typing in the filter dialog, a preview can show the results of another filter
+- **This fork:** Each preview has its own list
+- **Lines, code only:** +19 −14
 
-"Post-process again" for archives that stay after unpacking (`UnpackCleanupDisk=no`):
+### Redirects without a space
 
-- **Upstream:** Always fails if the archive has a folder, and leaves a second copy in `_unpack`
-- **This fork:** Puts the folders together. Files that are not from the archive stay. The permissions of the target of a link are not changed
-- **Lines, code only:** +51 −18
+- **Upstream:** A redirect like `Location:https://...`, without a space after the colon, is not followed, and the URL fails
+- **This fork:** The space is optional, as in the standard
+- **Lines, code only:** +25 −7
 
-### NZB file by URL on a full disk
+### Post-processing without pauses
 
-- **Upstream:** An empty or cut-off file counts as loaded, then comes `Error parsing nzb-file`
-- **This fork:** Says that there is no space left
-- **Lines, code only:** +23 −4
+- **Upstream:** Each of the up to eight steps waits until the program looks again, up to 0.2 s. A small download needs 1.6 s until it is in the history
+- **This fork:** The end of a step starts the next one: 0.01 s
+- **Lines, code only:** +134 −29
 
-### Tests do not fail at random
+### Fewer wake-ups while waiting
 
-- **Upstream:** The unit test `UnreachableDesiredServerFailsItsArticles` fails sometimes on a busy computer, and the built-in test news server can crash when it ends (`-q`)
-- **This fork:** Both are fixed. Nothing changes for downloads
-
-### Damaged files are checked in seconds
-
-The check of a damaged file before the repair, if the original has a block that is all zeros:
-
-- **Upstream:** Can take hours and blocks the queue. Deleting the download does nothing meanwhile. Reported in [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098)
-- **This fork:** A few seconds, with exactly the same result, and it can be stopped at any time. The bug is in par2cmdline-turbo, so the build applies the patch `cmake/patches/par2-turbo-empty-blocks.patch`. It can go once upstream has a version with it
-- **Also:** `PostStageProgress` in the API was a random number for downloads that are not in post-processing
-- **Lines, code only:** +177 −1
+- **Upstream:** URLs that wait because the download is paused are searched ten times a second. The tray icon on Windows looks for messages 50 times a second
+- **This fork:** The URLs wait until something changes, and the tray icon wakes up five times a second
+- **Lines, code only:** +73 −30
 
 ### No crash with old options and percent signs
 
@@ -514,6 +588,14 @@ The file with the data volumes (`stats` in `QueueDir`):
 - **Upstream:** `light-theme.css` and `dark-theme.css` are two copies of the same rules, most of them with the same value
 - **This fork:** `colors.css` has the colors of all themes as a table with names, `theme.css` the rules, once. Nothing looks different: compared for 950,220 elements in all themes. If upstream changes one of its two files, the sync has a conflict, and the change belongs into the new files
 - **Lines, code only:** +1,183 −1,405
+
+### Appearance
+
+Settings for the web-interface, in the menu at the top right. They are saved in the browser:
+
+- **Upstream:** Theme light or dark
+- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
+- **Lines, code only:** +794 −102
 
 ### Actions as buttons
 
@@ -596,14 +678,6 @@ Next to the big button in the top bar:
 - **This fork:** The arrow opens a panel instead of the menu: the state in a few words, such as "Paused, continues at 18:00", pause or continue, pause for some time or longer, download, unpacking and NZB folder one by one (green means running), and a slider for the speed limit. The steps of the slider depend on how fast the connection is
 - **Lines, code only:** +705 −90
 
-### Appearance
-
-Settings for the web-interface, in the menu at the top right. They are saved in the browser:
-
-- **Upstream:** Theme light or dark
-- **This fork:** Theme (light, dark, black for OLED screens, or the same as the system: light or black), look (classic or modern), and icons (classic or flat). Without a selection only the theme follows the system, everything else looks like upstream
-- **Lines, code only:** +794 −102
-
 ### Root certificates downloaded, with a seal
 
 Root certificates for checking encrypted connections:
@@ -624,6 +698,12 @@ Root certificates for checking encrypted connections:
 - **Upstream:** 21 languages
 - **This fork:** English and German. The files of the other languages stay in the source tree, because upstream changes them often and each change would be a conflict. The list `__LOCALES__` in `webui/locales.source.json` decides what is built in
 - **Lines, code only:** +18 −20
+
+### Everything in German
+
+- **Upstream:** The same thing has several names, e.g. articles are *Segmente*, *Datensegmente*, *Datenpakete* and *Artikel*. Some spelling mistakes in English. In the help of the feed filter "search string" is missing
+- **This fork:** All texts read again in both languages and corrected. The texts of this fork are in German too, about 300 of them were only in English. Tests check that no text is missing and that the German ones fit into the menu. The log and the system check are only in English, as in upstream
+- **Lines, code only:** nearly all of them are texts
 
 ## Memory use of the new download engine
 
@@ -662,8 +742,10 @@ What was left from the check of the threads is fixed in [#123](https://github.co
 
 ## Keeping this file up to date
 
-- **After a change in `develop`:** add it to "Not offered yet", between changes that are as easy to move to upstream, with a rating and what is needed, and to the details in the same order.
+- **After a change in `develop`:** add it to "Not offered yet", between changes that are as easy to move to upstream, with a rating, its type and what is needed, and to the details in the same order.
 - **After a breaking change:** add it to "Breaking changes compared to upstream" and mark it in the table.
-- **After a pull request to upstream:** move the change to "Offered to upstream", and add it to "Status in upstream" and the list of branches.
+- **After a pull request to upstream:** move the change to "Offered to upstream" with ⏳, and add it to the list of branches.
+- **After upstream has merged it:** set ✅, move it to the top of the table, and delete its details.
+- **Tables of changes:** always the same columns. A new type of bug has to be explained in "Types of bugs".
 - **After a sync with upstream:** update the commit in "Based on", and remove changes that upstream has taken over.
 - **Links:** in the tables the whole name of a change is the link, without code format. Changes that upstream has merged have no link, because their description is gone. Numbers of pull requests are always links
