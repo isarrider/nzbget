@@ -48,7 +48,8 @@ private:
 	bool m_speedIconVisible = false;
 	Options::ETrayIcons m_trayIcons = Options::tiBoth;
 	SpeedIcon::Settings m_speedSettings;
-	HICON m_speedIcon = nullptr; // drawn anew each second, the previous one is destroyed
+	HICON m_speedIcon = nullptr; // drawn anew if it looks different, the previous one is destroyed
+	SpeedIcon::Pixels m_speedPixels; // of m_speedIcon
 	std::vector<int64_t> m_speeds;
 	int64_t m_topSpeed = 0;
 	std::chrono::steady_clock::time_point m_lastSpeed{};
