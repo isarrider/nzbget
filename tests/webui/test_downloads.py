@@ -81,7 +81,7 @@ def test_repair_files_if_needed(nzbget, open_window, screenshot):
     page = open_window(nzbget, FilesOpen='all', FilesWaiting='all', Theme='black')
     panel = page.locator('.files-panel')
     line = panel.locator('.files-line--link', has_text='repair files')
-    line.filter(has_text=re.compile(r'3 repair files · [\d.]+ MB · 112 blocks of about 0\.10 MB · enough for about 18 % damage · only loaded if needed')).wait_for()
+    line.filter(has_text=re.compile(r'3 repair files · [\d.]+ MB · 112 blocks of about 0\.10 MB · enough for about 18% damage · only loaded if needed')).wait_for()
     assert panel.locator('.files-name', has_text='.par2').count() == 0
     screenshot(page, 'pars')
     # As if one of them was needed.
