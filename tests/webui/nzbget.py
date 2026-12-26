@@ -60,6 +60,8 @@ class NZBGet:
             text, found = re.subn(rf'(?m)^{name}=.*$', lambda _: setting, text, count=1)
             if not found:  # e.g. the second news server is only there as a comment
                 text, found = re.subn(rf'(?m)^#{name}=.*$', lambda _: setting, text, count=1)
+            if not found and re.match(r'(?:Server|Task|Feed|Category)\d+\.', setting):  # there can be any number of them
+                text, found = f'{text.rstrip()}\n{setting}\n', True
             assert found, f'There is no option for "{setting}"'
         with open(self.config, 'w', encoding='utf-8') as file:
             file.write(text)
