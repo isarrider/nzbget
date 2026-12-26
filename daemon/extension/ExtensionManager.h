@@ -77,6 +77,10 @@ namespace ExtensionManager
 		std::optional<std::string>
 		DeleteExtension(const Extension::Script& ext);
 
+		/// What has to be deleted for this extension: its directory, or the file if there are more in the same directory.
+		std::optional<fs::path>
+		GetExtensionPath(const Extension::Script& extension) const;
+
 		Extensions m_extensions;
 		mutable std::shared_mutex m_mutex;
 	};
