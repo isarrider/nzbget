@@ -109,6 +109,7 @@ void Thread::thread_handler()
 
 	// As soon as the thread is not running any more, its owner can delete this object. So nothing of it may be used after that.
 	const bool autoDestroy = m_autoDestroy;
+	const std::shared_ptr<WakeSignal> endSignal = std::move(m_endSignal);
 
 	--m_threadCount;
 
@@ -118,6 +119,11 @@ void Thread::thread_handler()
 	{
 		debug("Autodestroying Thread-object");
 		delete this;
+	}
+
+	if (endSignal)
+	{
+		endSignal->Set();
 	}
 }
 

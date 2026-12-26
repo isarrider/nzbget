@@ -31,6 +31,7 @@ class PrePostProcessor : public Thread, public Observer
 {
 public:
 	PrePostProcessor();
+	~PrePostProcessor() override;
 	void Run() override;
 	void Stop() override;
 	bool HasMoreJobs() { return m_queuedJobs > 0; }
@@ -40,16 +41,16 @@ public:
 	void NzbDownloaded(DownloadQueue* downloadQueue, NzbInfo* nzbInfo);
 
 protected:
-	void Update(Subject*, void* aspect) override { DownloadQueueUpdate(aspect); }
+	void Update(Subject* caller, void* aspect) override;
 
 private:
 	std::atomic<int> m_queuedJobs{0};
 	RawNzbList m_activeJobs;
-	std::mutex m_waitMutex;
-	std::condition_variable m_waitCond;
+	/// Set when there is something to do: a step has finished, a download is complete, a pause has changed.
+	const std::shared_ptr<WakeSignal> m_wakeUp = std::make_shared<WakeSignal>();
 
 	void ReportNzbDownloaded(DownloadQueue* downloadQueue, NzbInfo* nzbInfo);
-	void CheckPostQueue();
+	bool CheckPostQueue();
 	void CheckRequestPar(DownloadQueue* downloadQueue);
 	void CleanupJobs(DownloadQueue* downloadQueue);
 	bool CanRunMoreJobs(bool* allowPar);

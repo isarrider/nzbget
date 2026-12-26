@@ -40,13 +40,41 @@
 #include "DirectUnpack.h"
 #include "PostUnpackRenamer.h"
 #include "PostDownloadRenamer.h"
-#include <mutex>
+
+using namespace std::chrono_literals;
+
+namespace
+{
+
+// Everything important wakes up the post-processor. These are for the rest, such as the end of a queue script.
+constexpr auto CHECK_INTERVAL = 200ms;
+constexpr auto CHECK_INTERVAL_PAUSED = 1s;
+
+}
 
 PrePostProcessor::PrePostProcessor()
 {
 	debug("Creating PrePostProcessor");
 
 	DownloadQueue::Guard()->Attach(this);
+	g_WorkState->Attach(this);
+}
+
+PrePostProcessor::~PrePostProcessor()
+{
+	g_WorkState->Detach(this);
+}
+
+void PrePostProcessor::Update(Subject* caller, void* aspect)
+{
+	if (caller == g_WorkState)
+	{
+		m_wakeUp->Set();
+	}
+	else
+	{
+		DownloadQueueUpdate(aspect);
+	}
 }
 
 void PrePostProcessor::Run()
@@ -80,25 +108,14 @@ void PrePostProcessor::Run()
 
 	while (!IsStopped())
 	{
-		if (g_WorkState->GetTempPausePostprocess())
+		if (g_WorkState->GetTempPausePostprocess() || !m_queuedJobs)
 		{
-			// Postprocess is paused: just wait and loop
-			Util::Sleep(200);
+			m_wakeUp->Wait();
 			continue;
 		}
 
-		if (m_queuedJobs)
-		{
-			// check post-queue every 200 msec
-			CheckPostQueue();
-			Util::Sleep(200);
-		}
-		else
-		{
-			// Wait until we get the stop signal or more jobs in the queue
-			std::unique_lock<std::mutex> lk(m_waitMutex);
-			m_waitCond.wait(lk, [&]{ return m_queuedJobs || IsStopped(); });
-		}
+		const bool active = CheckPostQueue();
+		m_wakeUp->WaitFor(active || !g_WorkState->GetPausePostProcess() ? CHECK_INTERVAL : CHECK_INTERVAL_PAUSED);
 	}
 
 	WaitJobs();
@@ -122,7 +139,7 @@ void PrePostProcessor::WaitJobs()
 			}
 		}
 		CheckPostQueue();
-		Util::Sleep(200);
+		m_wakeUp->WaitFor(CHECK_INTERVAL);
 	}
 
 	// kill remaining post-processing jobs; not safe but we can't wait any longer
@@ -197,8 +214,7 @@ void PrePostProcessor::Stop()
 	}
 
 	// Resume Run() to exit it
-	std::lock_guard<std::mutex> guard(m_waitMutex);
-	m_waitCond.notify_all();
+	m_wakeUp->Set();
 }
 
 /**
@@ -402,6 +418,8 @@ void PrePostProcessor::NzbDownloaded(DownloadQueue* downloadQueue, NzbInfo* nzbI
 		{
 			nzbInfo->GetPostInfo()->SetWorking(true);
 			m_activeJobs.push_back(nzbInfo);
+			// The queue is locked, so the thread can not end before it has the signal.
+			nzbInfo->GetUnpackThread()->SetEndSignal(m_wakeUp);
 			((DirectUnpack*)nzbInfo->GetUnpackThread())->NzbDownloaded(downloadQueue, nzbInfo);
 		}
 
@@ -409,9 +427,8 @@ void PrePostProcessor::NzbDownloaded(DownloadQueue* downloadQueue, NzbInfo* nzbI
 		downloadQueue->SaveChanged();
 
 		// We have more jobs in the queue, notify Run()
-		std::lock_guard<std::mutex> guard(m_waitMutex);
 		m_queuedJobs++;
-		m_waitCond.notify_all();
+		m_wakeUp->Set();
 	}
 	else
 	{
@@ -690,7 +707,8 @@ NzbInfo* PrePostProcessor::PickNextJob(DownloadQueue* downloadQueue, bool allowP
 	return nzbInfo;
 }
 
-void PrePostProcessor::CheckPostQueue()
+/// Returns true if something is processed at the moment.
+bool PrePostProcessor::CheckPostQueue()
 {
 	GuardedDownloadQueue downloadQueue = DownloadQueue::Guard();
 
@@ -727,12 +745,16 @@ void PrePostProcessor::CheckPostQueue()
 		UpdatePauseState();
 	}
 
-	Util::SetStandByMode(m_activeJobs.empty());
+	const bool active = !m_activeJobs.empty();
+	Util::SetStandByMode(!active);
+	return active;
 }
 
 void PrePostProcessor::StartJob(DownloadQueue* downloadQueue, PostInfo* postInfo, bool allowPar)
 {
 	NzbInfo* nzbInfo = postInfo->GetNzbInfo();
+
+	postInfo->SetEndSignal(m_wakeUp);
 
 	if (!postInfo->GetStartTime())
 	{
@@ -962,7 +984,6 @@ void PrePostProcessor::JobCompleted(DownloadQueue* downloadQueue, PostInfo* post
 		NzbCompleted(downloadQueue, nzbInfo, false);
 	}
 
-	std::lock_guard<std::mutex> guard(m_waitMutex);
 	m_queuedJobs--;
 }
 
@@ -1080,6 +1101,7 @@ bool PrePostProcessor::PostQueueDelete(DownloadQueue* downloadQueue, IdList* idL
 	if (ok)
 	{
 		downloadQueue->Save();
+		m_wakeUp->Set();
 	}
 
 	return ok;

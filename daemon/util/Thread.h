@@ -24,6 +24,8 @@
 #define THREAD_H
 
 #include <atomic>
+#include <memory>
+#include "WakeSignal.h"
 
 class Mutex
 {
@@ -118,6 +120,8 @@ public:
 	bool IsStopped() { return m_stopped; };
 	bool IsRunning() const { return m_running; }
 	void SetAutoDestroy(bool autoDestroy) { m_autoDestroy = autoDestroy; }
+	/// Is set as soon as "IsRunning" is false. Shared, because the owner of the signal can be gone before the thread.
+	void SetEndSignal(std::shared_ptr<WakeSignal> endSignal) { m_endSignal = std::move(endSignal); }
 	static int GetThreadCount();
 
 protected:
@@ -130,6 +134,7 @@ private:
 	std::atomic<bool> m_running{false};
 	std::atomic<bool> m_stopped{false};
 	std::atomic<bool> m_autoDestroy{false};
+	std::shared_ptr<WakeSignal> m_endSignal;
 
 	void thread_handler();
 };

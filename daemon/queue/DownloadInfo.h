@@ -918,7 +918,16 @@ public:
 	bool GetNeedParCheck() { return m_needParCheck; }
 	void SetNeedParCheck(bool needParCheck) { m_needParCheck = needParCheck; }
 	Thread* GetPostThread() { return m_postThread; }
-	void SetPostThread(Thread* postThread) { m_postThread = postThread; }
+	/// Must be called before the thread is started, because it gets the end signal here.
+	void SetPostThread(Thread* postThread)
+	{
+		m_postThread = postThread;
+		if (postThread)
+		{
+			postThread->SetEndSignal(m_endSignal);
+		}
+	}
+	void SetEndSignal(std::shared_ptr<WakeSignal> endSignal) { m_endSignal = std::move(endSignal); }
 	ParredFiles* GetParredFiles() { return &m_parredFiles; }
 	ExtractedArchives* GetExtractedArchives() { return &m_extractedArchives; }
 
@@ -942,6 +951,7 @@ private:
 	time_t m_startTime = 0;
 	time_t m_stageTime = 0;
 	Thread* m_postThread = nullptr;
+	std::shared_ptr<WakeSignal> m_endSignal;
 	ParredFiles m_parredFiles;
 	ExtractedArchives m_extractedArchives;
 };
