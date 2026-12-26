@@ -518,6 +518,8 @@ void QueueEditor::PrepareList(ItemList* itemList, IdList* idList,
 		offset = MAX_ID;
 	}
 
+	// The API can send the same ID twice. Then the second one would be an object that is already deleted or merged.
+	std::set<int> seenIds;
 	itemList->reserve(idList->size());
 	if ((offset != 0) &&
 		(action == DownloadQueue::eaFileMoveOffset || action == DownloadQueue::eaFileMoveTop || action == DownloadQueue::eaFileMoveBottom))
@@ -655,7 +657,7 @@ void QueueEditor::PrepareList(ItemList* itemList, IdList* idList,
 		//add IDs to list in order they were transmitted in command
 		for (int id : *idList)
 		{
-			if (minId <= id && id <= maxId)
+			if (minId <= id && id <= maxId && seenIds.insert(id).second)
 			{
 				FileInfo* fileInfo = FindFileInfo(id);
 				if (fileInfo)
@@ -686,7 +688,7 @@ void QueueEditor::PrepareList(ItemList* itemList, IdList* idList,
 		//add IDs to list in order they were transmitted in command
 		for (int id : *idList)
 		{
-			if (minId <= id && id <= maxId)
+			if (minId <= id && id <= maxId && seenIds.insert(id).second)
 			{
 				for (NzbInfo* nzbInfo : m_downloadQueue->GetQueue())
 				{
@@ -1063,10 +1065,7 @@ bool QueueEditor::MergeGroups(ItemList* itemList)
 		if (item.m_nzbInfo != destItem.m_nzbInfo)
 		{
 			debug("merge %s to %s", item.m_nzbInfo->GetFilename(), destItem.m_nzbInfo->GetFilename());
-			if (g_QueueCoordinator->MergeQueueEntries(m_downloadQueue, destItem.m_nzbInfo, item.m_nzbInfo))
-			{
-				ok = false;
-			}
+			ok &= g_QueueCoordinator->MergeQueueEntries(m_downloadQueue, destItem.m_nzbInfo, item.m_nzbInfo);
 		}
 	}
 
@@ -1161,6 +1160,12 @@ bool QueueEditor::MoveGroupsTo(ItemList* itemList, IdList* idList, bool before, 
 
 	int targetId = atoi(args);
 	int offset = 0;
+
+	// It can be finished in the meantime. Without it all of them would go to the bottom.
+	if (!m_downloadQueue->GetQueue()->Find(targetId))
+	{
+		return false;
+	}
 
 	// check if target is in list of moved items
 	if (ItemListContainsItem(itemList, targetId))

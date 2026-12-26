@@ -143,3 +143,53 @@ def test_process_again_with_existing_folders(start_nzbget, tmp_path):
     assert found == {*names, 'm.7z', 'Sample/subtitles.srt'}  # and no "_unpack"
     with open(os.path.join(entry['DestDir'], 'Sample', 's.mkv'), 'rb') as file:
         assert len(file.read()) == 1000  # from the archive again
+
+
+def three_paused(nzbget, files=2):
+    """Three downloads "One", "Two" and "Three". Returns the number of each one."""
+    for name in ('One', 'Two', 'Three'):
+        nzbget.add(name, [(f'{letter}.mkv', 3, 'ok') for letter in 'abcd'[:files]], paused=True)
+    nzbget.wait_for(lambda: len(nzbget.call('listgroups')) == 3, 'They are not in the list')
+    return {group['NZBName']: group['NZBID'] for group in nzbget.call('listgroups')}
+
+
+def file_ids(nzbget, nzb_id):
+    return [file['ID'] for file in nzbget.call('listfiles', 0, 0, nzb_id)]
+
+
+def test_split_paused_files(nzbget):
+    """The new download counted its paused files wrong. With one of two files it was never started again."""
+    groups = three_paused(nzbget)
+    assert nzbget.call('editqueue', 'FileSplit', 'Split', file_ids(nzbget, groups['One'])[:1])
+    nzbget.call('editqueue', 'GroupResume', '', [group['NZBID'] for group in nzbget.call('listgroups')])
+    nzbget.wait_for(lambda: not nzbget.call('listgroups'), 'They are not downloaded')
+    assert {item['Name'] for item in nzbget.call('history')} == {'One', 'Two', 'Three', 'Split'}
+
+
+def test_same_id_twice(nzbget):
+    """The second one was an object that did not exist any more, so the program crashed."""
+    groups = three_paused(nzbget)
+    first = file_ids(nzbget, groups['One'])[0]
+    assert nzbget.call('editqueue', 'FileSplit', 'Split', [first, first])
+    nzbget.call('editqueue', 'GroupMerge', '', [groups['One'], groups['Two'], groups['Two']])
+    assert {group['NZBName']: group['FileCount'] for group in nzbget.call('listgroups')} == {'One': 3, 'Three': 2, 'Split': 1}
+    nzbget.call('editqueue', 'GroupFinalDelete', '', [groups['Three'], groups['Three']])
+    assert {group['NZBName'] for group in nzbget.call('listgroups')} == {'One', 'Split'}
+
+
+def test_split_files_of_two_downloads(nzbget):
+    groups = three_paused(nzbget)
+    files = [file_ids(nzbget, groups[name])[0] for name in ('One', 'Two')]
+    assert not nzbget.call('editqueue', 'FileSplit', 'Split', files)  # crashed
+    assert {group['NZBName']: group['FileCount'] for group in nzbget.call('listgroups')} == {'One': 2, 'Two': 2, 'Three': 2}
+
+
+def test_result_of_merge_and_move(nzbget):
+    groups = three_paused(nzbget)
+    order = lambda: [group['NZBName'] for group in nzbget.call('listgroups')]
+    assert not nzbget.call('editqueue', 'GroupMoveBefore', '99999', [groups['One']])  # it moved to the bottom
+    assert order() == ['One', 'Two', 'Three']
+    assert nzbget.call('editqueue', 'GroupMoveAfter', str(groups['Two']), [groups['One']])
+    assert order() == ['Two', 'One', 'Three']
+    assert nzbget.call('editqueue', 'GroupMerge', '', [groups['One'], groups['Two']])  # the answer was "false"
+    assert order() == ['One', 'Three']
