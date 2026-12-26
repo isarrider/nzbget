@@ -105,6 +105,10 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Direct unpack does not block the program](#direct-unpack-does-not-block-the-program) | Bug: deadlock, race condition | The same bugs there. One file | +197&nbsp;−46 | ↑ | [#157](https://github.com/isarrider/nzbget/pull/157) | – |
 | 🟢 | [Par-check does not wait for a deleted file](#par-check-does-not-wait-for-a-deleted-file) | Bug: race condition, waits forever | The same bug there. One file | +90&nbsp;−24 | ↑ | [#160](https://github.com/isarrider/nzbget/pull/160) | – |
 | 🟢 | [Several feed previews at once](#several-feed-previews-at-once) | Bug: race condition | The same bug there. Two files | +19&nbsp;−14 | ↑ | [#163](https://github.com/isarrider/nzbget/pull/163) | – |
+| 🟢 | [History survives a power failure](#history-survives-a-power-failure) | Bug: **data loss**, error stops the rest | The same data loss there. One file | +180&nbsp;−91 | +12&nbsp;KB for these 4 | [#193](https://github.com/isarrider/nzbget/pull/193) | – |
+| 🟢 | [Repair with duplicates leaves their files alone](#repair-with-duplicates-leaves-their-files-alone) | Bug: **data loss**, wrong folder | The same bugs there. Three small commits, only with `ParScan=dupe` | +145&nbsp;−8 | ↑ | [#190](https://github.com/isarrider/nzbget/pull/190) | – |
+| 🟢 | [RAR archives in several folders](#rar-archives-in-several-folders) | Bug: files of the folder before | The same bug there. Two lines | +33&nbsp;−0 | ↑ | [#192](https://github.com/isarrider/nzbget/pull/192) | – |
+| 🟢 | [Quick check of damaged files](#quick-check-of-damaged-files) | Bug: wrong bytes, slow | The same bug there. One function | +108&nbsp;−32 | ↑ | [#191](https://github.com/isarrider/nzbget/pull/191) | – |
 | 🟢 | [Moving to the final folder keeps new files](#moving-to-the-final-folder-keeps-new-files) | Bug: **data loss**, race condition | The same data loss there. One file | +88&nbsp;−8 | +4&nbsp;KB for these 11 | [#177](https://github.com/isarrider/nzbget/pull/177) | – |
 | 🟢 | [A failed update keeps the extension](#a-failed-update-keeps-the-extension) | Bug: **data loss**, wrong order | The same bug there. One file | +112&nbsp;−27 | ↑ | [#180](https://github.com/isarrider/nzbget/pull/180) | – |
 | 🟢 | [Clock before the first day of the statistics](#clock-before-the-first-day-of-the-statistics) | Bug: crash, unhandled exception | The same crash there. One file | +30&nbsp;−2 | ↑ | [#184](https://github.com/isarrider/nzbget/pull/184) | – |
@@ -140,7 +144,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Feature | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
 | 🔴 | [Steps and result of the repair](#steps-and-result-of-the-repair) | Feature | Changes the par-check and the list, and needs a new API method | +934&nbsp;−14 | +12&nbsp;KB | [#70](https://github.com/isarrider/nzbget/pull/70), [#78](https://github.com/isarrider/nzbget/pull/78) | – |
 | 🔴 | [Comparison with the par2 file while loading](#comparison-with-the-par2-file-while-loading) | Feature | Needs "Steps and result of the repair" first. Without the display it could stand alone | +1,251&nbsp;−79 | +40&nbsp;KB | [#130](https://github.com/isarrider/nzbget/pull/130) | – |
-| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Feature | Needs "Parts of each file" and "Steps and result of the repair" first | +1,910&nbsp;−309 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114), [#141](https://github.com/isarrider/nzbget/pull/141) | – |
+| 🔴 | [Files in the list of downloads](#files-in-the-list-of-downloads) | Feature | Needs "Parts of each file" and "Steps and result of the repair" first | +1,936&nbsp;−320 | +20&nbsp;KB | [#75](https://github.com/isarrider/nzbget/pull/75), [#79](https://github.com/isarrider/nzbget/pull/79), [#107](https://github.com/isarrider/nzbget/pull/107), [#112](https://github.com/isarrider/nzbget/pull/112), [#114](https://github.com/isarrider/nzbget/pull/114), [#141](https://github.com/isarrider/nzbget/pull/141), [#189](https://github.com/isarrider/nzbget/pull/189) | – |
 | 🔴 | [Strip with live graph](#strip-with-live-graph) | Feature | Needs "Status and Statistics" first. Its quota is offered: ⏳ [#1160](https://github.com/nzbgetcom/nzbget/pull/1160) | +1,047&nbsp;−149 | +4&nbsp;KB | [#59](https://github.com/isarrider/nzbget/pull/59), [#67](https://github.com/isarrider/nzbget/pull/67), [#72](https://github.com/isarrider/nzbget/pull/72), [#96](https://github.com/isarrider/nzbget/pull/96), [#104](https://github.com/isarrider/nzbget/pull/104) | – |
 | 🔴 | [Panel to pause and limit the speed](#panel-to-pause-and-limit-the-speed) | Feature | Needs the strip first, and replaces the menu in the top bar | +1,039&nbsp;−415 | +8&nbsp;KB | [#92](https://github.com/isarrider/nzbget/pull/92), [#93](https://github.com/isarrider/nzbget/pull/93) | – |
 
@@ -515,6 +519,30 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **This fork:** Each preview has its own list
 - **Lines, code only:** +19 −14
 
+### History survives a power failure
+
+- **Upstream:** If the power fails just when a download moves from the queue to the history, the history is not loaded at the next start, and then replaced with an empty one. A damaged `queue` or `history` file is replaced too
+- **This fork:** Each file is loaded on its own. A damaged one is kept as `<name>.unreadable-<time>`
+- **Lines, code only:** +98 −91
+
+### Repair with duplicates leaves their files alone
+
+- **Upstream:** With `ParScan=dupe` the files of a duplicate are deleted or moved after they have helped with a repair. The other files of the download itself are not looked at, and `unrar` has less than a second instead of a minute to list the files of a duplicate
+- **This fork:** The files of duplicates are only read, and the other two work
+- **Lines, code only:** +48 −8
+
+### RAR archives in several folders
+
+- **Upstream:** If a download has several folders with RAR archives with random names, the archives of the first folder can be moved into the next one
+- **This fork:** Each folder on its own
+- **Lines, code only:** +4
+
+### Quick check of damaged files
+
+- **Upstream:** The quick check of a damaged file often gives up, and then the whole file is read again
+- **This fork:** It gives up only if the file is really different
+- **Lines, code only:** +21 −32
+
 ### Moving to the final folder keeps new files
 
 - **Upstream:** After moving a finished download from `InterDir` to `DestDir` the old folder is deleted with everything in it. A file that a script or another program has written there in the meantime is gone
@@ -741,8 +769,9 @@ List of downloads:
 
 - **Upstream:** Only the downloads. The files are in the dialog behind the name
 - **This fork:** An arrow left of the name opens a panel below the download. While downloading it shows the files being loaded with their parts, the next ones, and buttons to load a file first, pause or delete it. During post-processing it shows the steps, the result of the par-check, and which blocks of the damaged files are good, need repair or are repaired, also while the check is still running. In the menu at the top right you can choose what opens by itself and what is shown. The dialog is still there. "On disk", "In memory", "Downloading" and "Waiting" show the number of parts, their size and the percentage. The repair files (par2) are in one line, e.g. "8 repair files · 2.87 GB · 255 blocks of about 11.5 MB · enough for about 12 % damage", and only those that are needed are listed. If the names do not tell the number of blocks, it comes from the size of a block in the first par2 file
+- **Squares:** Each part of a file is a square: after a click, automatically for the first two files that are loading, or for all files (menu "Appearance", "Map")
 - **API:** New method [`completedfiles`](docs/api/COMPLETEDFILES.md)
-- **Lines, code only:** +1,454 −266
+- **Lines, code only:** +1,466 −277
 
 ### Strip with live graph
 
