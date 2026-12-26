@@ -36,11 +36,11 @@
 	<!-- Libraries -->
 	<!-- %if-debug%
 	<script language="javascript" type="text/javascript" src="lib/jquery.min.js"></script>
-	<script language="javascript" type="text/javascript" src="lib/bootstrap.js"></script>
 	%end% -->
 
 	<!-- NZBGet -->
 	<!-- %if-debug%
+	<script language="javascript" type="text/javascript" src="widgets.js"></script>
 	<script language="javascript" type="text/javascript" src="i18n.js"></script>
 	<script language="javascript" type="text/javascript" src="datetime.js"></script>
 	<script language="javascript" type="text/javascript" src="fasttable.js"></script>
@@ -70,7 +70,7 @@
 
 	<!-- Loading all javascript files from libraries and NZBGet in one request -->
 	<!-- %if-not-debug% -->
-	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+lib/bootstrap.min.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+fileslist.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+controlpanel.js+updates.js+system-health.js"></script>
+	<script language="javascript" type="text/javascript" src="combined.js?lib/jquery.min.js+widgets.js+i18n.js+datetime.js+fasttable.js+index.js+util.js+repairview.js+downloads.js+fileparts.js+fileslist.js+edit.js+status.js+messages.js+history.js+upload.js+config.js+newoptions.js+feed.js+system-info.js+linechart.js+statistics.js+volumestrip.js+certificates.js+controlpanel.js+updates.js+system-health.js"></script>
 	<!-- %end% -->
 
 	<style>.hide{display:none;}</style>

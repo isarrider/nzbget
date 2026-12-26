@@ -9,6 +9,7 @@ GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox 
 | File | What it does |
 |---|---|
 | `test_pages.py` | All pages in all themes, looks and on phones, all sections of the settings, dialogs, menus and languages |
+| `test_windows.py` | Windows, menus, tabs and parts that fold in: opening, closing, Escape, clicks beside them |
 | `test_downloads.py` | Add a file, pause, panel with speed limit, files of a download, rename, delete, move, search |
 | `test_unpack.py` | Without a browser: which archives are deleted after unpacking |
 | `test_lists.py` | Lists with pages, and with all records on one page |
