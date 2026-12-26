@@ -745,6 +745,8 @@ void RenameContentAnalyzer::Reset()
 	m_md5Context.Reset();
 #endif
 	m_dataSize = 0;
+	m_parFile = false; // the attempt before may have received something else
+	m_parSetId = "";
 }
 
 void RenameContentAnalyzer::Append(const void* buffer, int len)
