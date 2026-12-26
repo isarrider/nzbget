@@ -468,22 +468,22 @@ WebDownloader::EStatus WebDownloader::CheckResponse(const char* response)
 
 void WebDownloader::ProcessHeader(const char* line)
 {
-	if (!strncasecmp(line, "Content-Length: ", 16))
+	if (const char* length = WebUtil::HeaderValue(line, "Content-Length"))
 	{
-		m_contentLen = WebUtil::ParseContentLength(line + 16, std::numeric_limits<int64>::max() - 1);
+		m_contentLen = WebUtil::ParseContentLength(length, std::numeric_limits<int64>::max() - 1);
 		m_confirmedLength = true;
 	}
-	else if (!strncasecmp(line, "Content-Encoding: gzip", 22))
+	else if (const char* encoding = WebUtil::HeaderValue(line, "Content-Encoding"))
 	{
-		m_gzip = true;
+		m_gzip |= !strncasecmp(encoding, "gzip", 4);
 	}
-	else if (!strncasecmp(line, "Content-Disposition: ", 21))
+	else if (WebUtil::HeaderValue(line, "Content-Disposition"))
 	{
 		ParseFilename(line);
 	}
-	else if (m_redirecting && !strncasecmp(line, "Location: ", 10))
+	else if (const char* location = WebUtil::HeaderValue(line, "Location"); location && m_redirecting)
 	{
-		ParseRedirect(line + 10);
+		ParseRedirect(location);
 		m_redirected = true;
 	}
 }

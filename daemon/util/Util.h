@@ -276,6 +276,12 @@ public:
 	static uint32 DecodeBase64(char* inputBuffer, int inputBufferLength, char* outputBuffer);
 
 	/*
+	* Returns the value of a HTTP-header, or nullptr if the line is not the header with this name.
+	* The space after the colon is optional.
+	*/
+	static const char* HeaderValue(const char* line, const char* name);
+
+	/*
 	* Encodes string to be used as content of xml-tag.
 	*/
 	static CString XmlEncode(const char* raw);
