@@ -105,8 +105,9 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Direct unpack does not block the program](#direct-unpack-does-not-block-the-program) | Bug: deadlock, race condition | The same bugs there. One file | +197&nbsp;−46 | ↑ | [#157](https://github.com/isarrider/nzbget/pull/157) | – |
 | 🟢 | [Par-check does not wait for a deleted file](#par-check-does-not-wait-for-a-deleted-file) | Bug: race condition, waits forever | The same bug there. One file | +90&nbsp;−24 | ↑ | [#160](https://github.com/isarrider/nzbget/pull/160) | – |
 | 🟢 | [Several feed previews at once](#several-feed-previews-at-once) | Bug: race condition | The same bug there. Two files | +19&nbsp;−14 | ↑ | [#163](https://github.com/isarrider/nzbget/pull/163) | – |
-| 🟢 | [History survives a power failure](#history-survives-a-power-failure) | Bug: **data loss**, error stops the rest | The same data loss there. One file | +180&nbsp;−91 | +12&nbsp;KB for these 4 | [#193](https://github.com/isarrider/nzbget/pull/193) | – |
+| 🟢 | [History survives a power failure](#history-survives-a-power-failure) | Bug: **data loss**, error stops the rest | The same data loss there. One file | +180&nbsp;−91 | +12&nbsp;KB for these 5 | [#193](https://github.com/isarrider/nzbget/pull/193) | – |
 | 🟢 | [Repair with duplicates leaves their files alone](#repair-with-duplicates-leaves-their-files-alone) | Bug: **data loss**, wrong folder | The same bugs there. Three small commits, only with `ParScan=dupe` | +145&nbsp;−8 | ↑ | [#190](https://github.com/isarrider/nzbget/pull/190) | – |
+| 🟢 | [Duplicate mode survives a restart](#duplicate-mode-survives-a-restart) | Bug: wrong field | The same bug there. One line | +19&nbsp;−1 | ↑ | [#195](https://github.com/isarrider/nzbget/pull/195) | – |
 | 🟢 | [RAR archives in several folders](#rar-archives-in-several-folders) | Bug: files of the folder before | The same bug there. Two lines | +33&nbsp;−0 | ↑ | [#192](https://github.com/isarrider/nzbget/pull/192) | – |
 | 🟢 | [Quick check of damaged files](#quick-check-of-damaged-files) | Bug: wrong bytes, slow | The same bug there. One function | +108&nbsp;−32 | ↑ | [#191](https://github.com/isarrider/nzbget/pull/191) | – |
 | 🟢 | [Moving to the final folder keeps new files](#moving-to-the-final-folder-keeps-new-files) | Bug: **data loss**, race condition | The same data loss there. One file | +88&nbsp;−8 | +4&nbsp;KB for these 11 | [#177](https://github.com/isarrider/nzbget/pull/177) | – |
@@ -530,6 +531,12 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** With `ParScan=dupe` the files of a duplicate are deleted or moved after they have helped with a repair. The other files of the download itself are not looked at, and `unrar` has less than a second instead of a minute to list the files of a duplicate
 - **This fork:** The files of duplicates are only read, and the other two work
 - **Lines, code only:** +48 −8
+
+### Duplicate mode survives a restart
+
+- **Upstream:** After each restart the duplicate mode of all downloads is "Score", also if it was "All" or "Force". The reason why a download is loaded again is lost too
+- **This fork:** Both stay as they were
+- **Lines, code only:** +1 −1
 
 ### RAR archives in several folders
 
