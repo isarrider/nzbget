@@ -4197,6 +4197,7 @@ void ResetServerVolumeXmlCommand::Execute()
 
 	if (ok)
 	{
+		g_StatMeter->SaveSoon();
 		g_StatMeter->CheckQuota();
 	}
 

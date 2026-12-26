@@ -157,9 +157,12 @@ void ServerVolume::Reset()
 	ResetVolume(m_bytesPerSeconds);
 	ResetVolume(m_bytesPerMinutes);
 	ResetVolume(m_bytesPerHours);
-	ResetVolume(m_bytesPerDays);
 
-	ResetArticles();
+	// Today is the first day again. If the old days stayed, even with zeros, they would be days in the future.
+	m_bytesPerDays.clear();
+	m_articlesPerDays.clear();
+	CalcSlots(m_countersResetTime + g_WorkState->GetLocalTimeOffset());
+
 	ResetCustom();
 }
 
@@ -174,15 +177,6 @@ void ServerVolume::ResetVolume(VolumeArray& volume)
 	for (int64& size : volume)
 	{
 		size = 0;
-	}
-}
-
-void ServerVolume::ResetArticles()
-{
-	for (Articles& articles : m_articlesPerDays)
-	{
-		articles.failed = 0;
-		articles.success = 0;
 	}
 }
 
