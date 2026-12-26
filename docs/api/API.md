@@ -69,6 +69,7 @@ Specifically, the restricted user:
 - [listgroups](LISTGROUPS.md)
 - [listfiles](LISTFILES.md)
 - [fileparts](FILEPARTS.md)
+- [connections](CONNECTIONS.md)
 - [completedfiles](COMPLETEDFILES.md)
 - [repairinfo](REPAIRINFO.md)
 - [certificates](CERTIFICATES.md)

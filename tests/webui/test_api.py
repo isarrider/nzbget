@@ -21,7 +21,7 @@ METHODS = [
     ('history',), ('listfiles', 0, 0, 'ID'), ('listfiles',), ('postqueue', 10), ('log', 0, 100), ('loadlog', 'ID', 0, 100),
     ('loadlog', 'OLD', 0, 100), ('logscript', 0, 100), ('logupdate', 0, 100), ('config',), ('loadconfig',),
     ('configtemplates', False), ('configtemplates', True), ('loadextensions', True), ('servervolumes',), ('certificates',),
-    ('fileparts', 'ID'), ('completedfiles', 'ID'), ('completedfiles', 'OLD'), ('repairinfo', 'ID'), ('urlqueue',),
+    ('fileparts', 'ID'), ('completedfiles', 'ID'), ('completedfiles', 'OLD'), ('repairinfo', 'ID'), ('connections', 0), ('urlqueue',),
     ('viewfeed', 1, False),
     # answers with an error
     ('unknownmethod',), ('listfiles', 'x'), ('loadlog', 99999, 0, 5), ('deleteextension', NAME),

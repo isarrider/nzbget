@@ -137,6 +137,9 @@ public:
 	/// are retried by the dispatcher, or reported Canceled if their server was removed.
 	void SetServers(std::vector<ServerConfig> servers);
 
+	/// What each connection does and has done in the last seconds. Can be called from any thread.
+	const ConnectionLog& GetConnectionLog() const noexcept { return m_connectionLog; }
+
 	CompletionQueue& Completions() noexcept { return *m_completions; }
 
 	/// Drains the completion queue and transfers ownership of the results to the caller.
@@ -262,6 +265,7 @@ private:
 	void CloseSession(Slot slot);
 	static void RunProgressListener(ProgressState& state) noexcept;
 
+	ConnectionLog m_connectionLog; // first, because the connections in the other members refer to it
 	async::ExecutorPool& m_executors;
 	std::unique_ptr<ConnectorFactory> m_connectors;
 	ServerOutageLog m_outages;					 // any thread: connection attempts run on the network executors

@@ -1,0 +1,181 @@
+"""What each connection does: the API method, the page "Connections" and the panel of the strip."""
+
+import json
+import time
+
+from conftest import DESKTOP, PHONE
+
+# One answer for all states, so that the pictures and numbers are always the same
+FILES = [{'ID': 7, 'NZBID': 1, 'NZBName': 'Show', 'Filename': '<b>movie</b>.part01.rar', 'Parts': 340}]
+
+
+def connection(number, state, part, events, server=1, received=0, loaded=0):
+    return {'ServerID': server, 'Number': number, 'State': state, 'FileID': 7 if part else 0, 'Part': part, 'Size': 1000 if part else 0,
+            'Loaded': loaded, 'ReceivedLo': received, 'ReceivedHi': 0, 'Events': events}
+
+
+def fixed_answer(page, connections, last=1000):
+    """The page gets this instead of the answer of the program; only the first answer has the events."""
+    def answer(route):
+        request = json.loads(route.request.post_data or '{}')
+        if request.get('method') != 'connections':
+            route.fallback()
+            return
+        new = request['params'][0] < last
+        route.fulfill(json={'version': '1.1', 'result': {
+            'Last': last, 'Files': FILES, 'Connections': connections if new else [{**entry, 'Events': ''} for entry in connections]}})
+    page.route('**/jsonrpc**', answer)
+
+
+def shown(page):
+    """The page fades in; the picture is taken after that."""
+    page.wait_for_function("() => getComputedStyle(document.querySelector('.tab-pane.active')).opacity === '1'")
+
+
+def test_api(nzbget):
+    nzbget.add('Loading', [('movie.mkv', 60, 'drip')])
+    everything = {}
+
+    def loading():
+        answer = nzbget.call('connections', 0)
+        everything.update(answer)
+        return any(entry['State'] == 'l' and entry['Loaded'] > 0 for entry in answer['Connections'])
+
+    nzbget.wait_for(loading, 'No connection is loading')
+    entry = next(entry for entry in everything['Connections'] if entry['State'] == 'l' and entry['Loaded'] > 0)
+    assert entry['ServerID'] == 1 and 1 <= entry['Number'] <= 4
+    assert 1 <= entry['Part'] <= 60 and entry['Loaded'] <= entry['Size'] == 103000
+    events = [event.split(',') for event in entry['Events'].split(';')]
+    assert events[-1][1:] == ['l', str(entry['FileID']), str(entry['Part'])]
+    assert events[-2][1:] == ['w', str(entry['FileID']), str(entry['Part'])]
+    ages = [int(event[0]) for event in events]
+    assert ages == sorted(ages, reverse=True)
+    file = next(file for file in everything['Files'] if file['ID'] == entry['FileID'])
+    assert (file['Filename'], file['NZBName'], file['Parts']) == ('movie.mkv', 'Loading', 60)
+
+    # only what is new
+    later = nzbget.call('connections', everything['Last'])
+    assert later['Last'] >= everything['Last']
+    assert sum(len(entry['Events'].split(';')) for entry in later['Connections'] if entry['Events']) <= later['Last'] - everything['Last']
+
+
+def test_api_missing_and_closed(start_nzbget):
+    nzbget = start_nzbget('missing')
+    nzbget.add('Missing', [('movie.mkv', 6, ['ok', 'missing', 'ok', 'missing', 'ok', 'ok'])])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'The download did not finish')
+    answer = nzbget.call('connections', 0)
+    events = [event.split(',') for entry in answer['Connections'] for event in entry['Events'].split(';')]
+    assert {event[3] for event in events if event[1] == 'm'} == {'2', '4'}
+    assert {event[3] for event in events if event[1] == 'l'} == {'1', '3', '5', '6'}
+    assert {entry['State'] for entry in answer['Connections']} <= {'i', 'c'}
+
+
+def test_page(nzbget, open_window, screenshot):
+    """With a real download: the parts move through the rows."""
+    nzbget.add('Loading', [('movie.mkv', 300, 'drip')])
+    page = open_window(nzbget, Volumes='speed')
+    page.locator('#ConnectionsTabLink').click()
+    page.locator('#Connections_Rows .conn-row').nth(3).wait_for()
+    assert page.locator('#Connections_Servers .conn-tile').count() == 4
+    page.locator('.conn-now', has_text='of 300').first.wait_for()
+    page.locator('.conn-file', has_text='movie.mkv').first.wait_for()
+    page.locator('.conn-speed', has_text='/s').first.wait_for()
+    parts = "() => new Set($('#Connections_Rows canvas').first().data('bars').map(bar => bar.event.part)).size"
+    before = page.evaluate(parts)
+    time.sleep(3)
+    assert page.evaluate(parts) > before
+    shown(page)
+    screenshot(page, 'connections-real')
+
+    # Nothing is asked any more when another page is open.
+    page.locator('#DownloadsTabLink').click()
+    time.sleep(1.5)
+    asked = []
+    page.on('request', lambda request: asked.append(request.post_data or '') if 'connections' in (request.post_data or '') else None)
+    time.sleep(2.5)
+    assert asked == []
+
+
+def test_states(start_nzbget, open_window, screenshot):
+    nzbget = start_nzbget('states', 'Server1.Name=Main', 'Server1.Connections=8', 'Server2.Host=localhost', 'Server2.Name=Backup',
+                          'Server2.Level=1', 'Server2.Connections=3', 'Server2.Active=yes', 'Server2.Port=119')
+    page = open_window(nzbget, Volumes='speed')
+    fixed_answer(page, [
+        connection(1, 'l', 26, '18500,l,7,21;16000,w,7,22;15000,l,7,22;12000,w,7,23;11600,l,7,23;9000,w,7,24;8800,m,7,24;8800,w,7,25;'
+                               '8000,l,7,25;3000,w,7,26;2500,l,7,26', loaded=450),
+        connection(2, 'w', 30, '15000,o,0,0;14000,w,7,28;13000,l,7,28;9000,f,7,28;9000,w,7,29;8000,l,7,29;1000,w,7,30'),
+        connection(3, 'i', 0, '12000,l,7,31;4000,i,0,0'),
+        connection(4, 'c', 0, '50000,c,0,0'),
+        connection(1, 'l', 24, '6000,w,7,24;5000,l,7,24', server=2, loaded=999),
+    ])
+    page.locator('#ConnectionsTabLink').click()
+    page.locator('.conn-row[data-key="1-1"]').wait_for()
+    assert page.locator('#Connections_Rows .conn-row').evaluate_all("rows => rows.map(row => row.dataset.key)") == ['1-1', '1-2', '1-3', '2-1']
+    assert page.locator('.conn-row[data-key="1-1"] .conn-now').inner_text() == 'Part 26 of 340 · 45 %'
+    assert page.locator('.conn-row[data-key="1-2"] .conn-now').inner_text() == 'Part 30 of 340 · Waiting for the server'
+    assert page.locator('.conn-row[data-key="1-1"] .conn-file').inner_text() == '<b>movie</b>.part01.rar'
+    assert page.locator('#Connections_Servers .conn-server').all_inner_texts()[1].startswith('Backup')
+    assert page.locator('#Connections_Servers .conn-tile').count() == 8 + 3
+    legend = page.locator('#Connections_Legend').inner_text().replace('\n', ' ')
+    for text in ('Loading 2', 'Waiting for the server 1', 'Part missing on the server 1', 'Part damaged 1', 'Nothing to do 1', 'Not connected 7'):
+        assert text in legend
+    shown(page)
+    screenshot(page, 'connections')
+
+    # the part under the mouse
+    canvas = page.locator('.conn-row[data-key="1-1"] canvas')
+    box = canvas.bounding_box()
+    left = canvas.evaluate("canvas => $(canvas).data('bars').find(bar => bar.event.part === 25 && bar.event.state === 'l').left")
+    page.mouse.move(box['x'] + left + 20, box['y'] + 8)
+    page.locator('.parts-tip:visible', has_text='Part 25 of 340').filter(has_text='<b>movie</b>.part01.rar').filter(has_text='Loading, 5.0 s').wait_for()
+
+    # the search
+    page.keyboard.press('Shift+F')
+    page.keyboard.type('backup')
+    assert page.locator('#Connections_Rows .conn-row:visible').count() == 1
+    page.locator('#ConnectionsTable_clearfilter').click()
+    assert page.locator('#Connections_Rows .conn-row:visible').count() == 4
+
+    # a shorter time line, that is also kept
+    page.locator('#Connections_Seconds button', has_text='5 s').first.click()
+    assert page.locator('#Connections_Axis span').first.inner_text() == '5 s'
+    assert page.evaluate("localStorage.getItem('ConnectionSeconds')") == '5'
+
+
+def test_panel(start_nzbget, open_window, screenshot):
+    """A click on the strip opens a large panel in the middle, with a square for each connection."""
+    nzbget = start_nzbget('panel', 'Server1.Connections=50')
+    page = open_window(nzbget, Volumes='speed')
+    fixed_answer(page, [connection(n, 'w' if n % 6 == 0 else 'l', n, f'2000,w,7,{n};1500,{"w" if n % 6 == 0 else "l"},7,{n}') for n in range(1, 49)])
+    page.locator('#VolumeStrip').click()
+    page.locator('#VolumePanel .conn-tile').nth(49).wait_for()
+    box = page.locator('#VolumePanel').bounding_box()
+    assert box['width'] >= 700
+    assert abs(box['x'] + box['width'] / 2 - DESKTOP[0] / 2) < 10 and abs(box['y'] + box['height'] / 2 - DESKTOP[1] / 2) < 10
+    screenshot(page, 'panel')
+    # still there while it is used
+    page.locator('#VolumePanel_Ranges button').first.click()
+    assert page.locator('#VolumePanel').is_visible()
+    page.locator('#VolumePanel_MoreConnections').click()
+    page.locator('#Connections_Rows .conn-row').nth(47).wait_for()
+    assert not page.locator('#VolumePanel').is_visible()
+    shown(page)
+    screenshot(page, 'connections-50')
+
+
+def test_nothing_to_show(start_nzbget, open_window):
+    nzbget = start_nzbget('idle')
+    page = open_window(nzbget)
+    page.locator('#ConnectionsTabLink').click()
+    page.locator('#Connections_None').wait_for()
+    assert not page.locator('#Connections_Head').is_visible()
+
+
+def test_phone(nzbget, open_window, screenshot):
+    page = open_window(nzbget, size=PHONE)
+    fixed_answer(page, [connection(n, 'l', n, f'8000,l,7,{n + 50};4000,w,7,{n};3000,l,7,{n}', loaded=300) for n in range(1, 5)])
+    page.locator('#ConnectionsTabLink').click()
+    page.locator('#Connections_Rows .conn-row').nth(3).wait_for()
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    shown(page)
+    screenshot(page, 'connections-phone')

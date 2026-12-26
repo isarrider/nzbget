@@ -41,7 +41,7 @@ var VolumeStrip = (new function($)
 	var COLORS = [[240, 68, 56], [255, 154, 31], [245, 200, 30], [61, 196, 90]];
 	var LIVE_SECONDS = 120;   // in the panel
 	var STRIP_HEIGHT = 18;
-	var PANEL_HEIGHT = 96;
+	var PANEL_HEIGHT = 170;
 	var MONTHS_FROM = 62;     // "All" shows months if there are more days than this
 	var MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -98,7 +98,11 @@ var VolumeStrip = (new function($)
 		$('#VolumeBlock > button').on('click', function()
 		{
 			hovered = -1;
-			setTimeout(drawPanel, 0); // after the panel was opened, before that it has no width
+			setTimeout(function() // after the panel was opened, before that it has no width
+			{
+				drawPanel();
+				Connections.check();
+			}, 0);
 		});
 		$PanelGraph.on('mousemove', function(e) { hover($(e.target).attr('data-index')); });
 		$PanelGraph.on('mouseleave', function() { hover(undefined); });

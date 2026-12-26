@@ -19,6 +19,7 @@ target_sources(libnzbget PRIVATE
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ArticleExpectation.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ArticleFetcher.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ArticleSettle.cpp
+	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ConnectionLog.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ConnectionSlot.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/Handshake.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/IdlePool.cpp
@@ -192,6 +193,7 @@ target_sources(libnzbget PRIVATE
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ArticleExpectation.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ArticleFetcher.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ArticleSettle.cpp
+	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ConnectionLog.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/ConnectionSlot.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/Handshake.cpp
 	${CMAKE_SOURCE_DIR}/daemon/network/nntp/IdlePool.cpp

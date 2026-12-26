@@ -25,6 +25,7 @@
 #include <string_view>
 
 #include "ArticleDecoder.h"
+#include "ConnectionLog.h"
 #include "NntpClient.h"
 #include "PipelineWindow.h"
 #include "SessionOpener.h"
@@ -75,11 +76,16 @@ public:
 	ArticleDecoder& Decoder() noexcept { return m_decoder; }
 	PipelineWindow& Pipeline() noexcept { return m_pipeline; }
 
+	/// Where the connection writes down what it does. Null if nobody has asked for it.
+	void SetLogPlace(ConnectionLog::Place place) noexcept { m_logPlace = std::move(place); }
+	ConnectionLog::Record* Log() const noexcept { return m_logPlace.Get(); }
+
 private:
 	std::unique_ptr<NntpClient> m_client;
 	std::string m_group;
 	ArticleDecoder m_decoder;
 	PipelineWindow m_pipeline;
+	ConnectionLog::Place m_logPlace;
 };
 
 } // namespace network::nntp

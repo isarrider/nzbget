@@ -412,6 +412,10 @@ void NntpComponent::Complete(int serverId, Slot slot, Reservation reservation)
 		m_dispatcher.ReleaseConnection(reservation, serverId, keptIdle);
 		if (keptIdle)
 		{
+			if (slot.connection->Log())
+			{
+				slot.connection->Log()->Set(ConnectionState::Idle);
+			}
 			m_idle.Park(serverId, std::move(slot), std::chrono::steady_clock::now());
 			enteredIdle = true;
 		}

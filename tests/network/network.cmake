@@ -26,6 +26,7 @@ list(APPEND TESTS_SRC
 	${CMAKE_CURRENT_SOURCE_DIR}/network/nntp/ServerTable.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/network/nntp/DecoderOverlap.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/network/nntp/Handshake.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/network/nntp/ConnectionLog.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/network/nntp/IdlePool.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/network/nntp/LeaseRegistry.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/network/nntp/LeaseState.cpp

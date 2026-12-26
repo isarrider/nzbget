@@ -237,6 +237,12 @@ public:
 	void Execute() override;
 };
 
+class ConnectionsXmlCommand final : public RestrictedSafeXmlCommand
+{
+public:
+	void Execute() override;
+};
+
 class RepairInfoXmlCommand final : public RestrictedSafeXmlCommand
 {
 public:
@@ -926,6 +932,10 @@ std::unique_ptr<XmlCommand> XmlRpcProcessor::CreateCommand(const char* methodNam
 	else if (!strcasecmp(methodName, "fileparts"))
 	{
 		command = std::make_unique<FilePartsXmlCommand>();
+	}
+	else if (!strcasecmp(methodName, "connections"))
+	{
+		command = std::make_unique<ConnectionsXmlCommand>();
 	}
 	else if (!strcasecmp(methodName, "repairinfo"))
 	{
@@ -2069,6 +2079,129 @@ void ListFilesXmlCommand::Execute()
 	}
 
 	AppendResponse(IsJson() ? "\n]" : "</data></array>\n");
+}
+
+// struct connections(int Since)
+void ConnectionsXmlCommand::Execute()
+{
+	int since = 0;
+	if (!NextParamAsInt(&since) || since < 0)
+	{
+		BuildErrorResponse(2, "Invalid parameter");
+		return;
+	}
+
+	int last = 0;
+	const std::vector<network::nntp::ConnectionInfo> connections =
+		g_App.load()->GetComponent<network::nntp::NntpComponent>().GetConnectionLog().Snapshot(since, last);
+	const auto now = std::chrono::steady_clock::now();
+
+	const char* const XML_START =
+		"<struct>\n"
+		"<member><name>Last</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Connections</name><value><array><data>\n";
+	const char* const JSON_START =
+		"{\n"
+		"\"Last\" : %i,\n"
+		"\"Connections\" : [\n";
+	const char* const XML_CONNECTION =
+		"<value><struct>\n"
+		"<member><name>ServerID</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Number</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>State</name><value><string>%c</string></value></member>\n"
+		"<member><name>FileID</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Part</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Size</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>Loaded</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>ReceivedLo</name><value><i4>%u</i4></value></member>\n"
+		"<member><name>ReceivedHi</name><value><i4>%u</i4></value></member>\n"
+		"<member><name>Events</name><value><string>%s</string></value></member>\n"
+		"</struct></value>\n";
+	const char* const JSON_CONNECTION =
+		"{\n"
+		"\"ServerID\" : %i,\n"
+		"\"Number\" : %i,\n"
+		"\"State\" : \"%c\",\n"
+		"\"FileID\" : %i,\n"
+		"\"Part\" : %i,\n"
+		"\"Size\" : %i,\n"
+		"\"Loaded\" : %i,\n"
+		"\"ReceivedLo\" : %u,\n"
+		"\"ReceivedHi\" : %u,\n"
+		"\"Events\" : \"%s\"\n"
+		"}";
+	static constexpr char xmlFile[] =
+		"<value><struct>\n"
+		"<member><name>ID</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>NZBID</name><value><i4>%i</i4></value></member>\n"
+		"<member><name>NZBName</name><value><string>%s</string></value></member>\n"
+		"<member><name>Filename</name><value><string>%s</string></value></member>\n"
+		"<member><name>Parts</name><value><i4>%i</i4></value></member>\n"
+		"</struct></value>\n";
+	static constexpr char jsonFile[] =
+		"{\n"
+		"\"ID\" : %i,\n"
+		"\"NZBID\" : %i,\n"
+		"\"NZBName\" : \"%s\",\n"
+		"\"Filename\" : \"%s\",\n"
+		"\"Parts\" : %i\n"
+		"}";
+
+	AppendFmtResponse(IsJson() ? JSON_START : XML_START, last);
+	std::unordered_set<int64_t> fileIds;
+	int index = 0;
+	for (const network::nntp::ConnectionInfo& connection : connections)
+	{
+		// "age,state,file,part" with a semicolon between two events, the oldest first
+		std::string events;
+		for (const network::nntp::ConnectionEvent& event : connection.events)
+		{
+			const auto age = std::chrono::duration_cast<std::chrono::milliseconds>(now - event.time).count();
+			events += (events.empty() ? "" : ";") + std::to_string(std::clamp<int64_t>(age, 0, INT_MAX)) + "," +
+				static_cast<char>(event.state) + "," + std::to_string(event.fileId) + "," + std::to_string(event.part);
+			fileIds.insert(event.fileId);
+		}
+		fileIds.insert(connection.current.fileId);
+
+		uint32 receivedHi, receivedLo;
+		Util::SplitInt64(connection.received, &receivedHi, &receivedLo);
+		AppendCondResponse(",\n", IsJson() && index++ > 0);
+		AppendFmtResponse(IsJson() ? JSON_CONNECTION : XML_CONNECTION, connection.serverId, connection.number,
+			static_cast<char>(connection.current.state), static_cast<int>(connection.current.fileId), connection.current.part,
+			static_cast<int>(connection.size), static_cast<int>(connection.loaded), receivedLo, receivedHi, events.c_str());
+	}
+
+	AppendResponse(IsJson() ? "\n],\n\"Files\" : [\n" :
+		"</data></array></value></member>\n<member><name>Files</name><value><array><data>\n");
+	index = 0;
+	const auto appendFile = [&](NzbInfo* nzbInfo, int id, const char* filename, int parts)
+	{
+		AppendCondResponse(",\n", IsJson() && index++ > 0);
+		AppendFmtResponse(IsJson() ? jsonFile : xmlFile, id, nzbInfo->GetId(), *EncodeStr(nzbInfo->GetName()),
+			*EncodeStr(filename), parts);
+	};
+	{
+		GuardedDownloadQueue downloadQueue = DownloadQueue::Guard();
+		for (NzbInfo* nzbInfo : downloadQueue->GetQueue())
+		{
+			for (FileInfo* fileInfo : nzbInfo->GetFileList())
+			{
+				if (fileIds.contains(fileInfo->GetId()))
+				{
+					appendFile(nzbInfo, fileInfo->GetId(), fileInfo->GetFilename(), fileInfo->GetTotalArticles());
+				}
+			}
+			// finished in the last seconds; the number of its parts is not known any more
+			for (CompletedFile& file : nzbInfo->GetCompletedFiles())
+			{
+				if (fileIds.contains(file.GetId()))
+				{
+					appendFile(nzbInfo, file.GetId(), file.GetFilename(), 0);
+				}
+			}
+		}
+	}
+	AppendResponse(IsJson() ? "\n]\n}" : "</data></array></value></member>\n</struct>\n");
 }
 
 // struct[] fileparts(int NZBID)

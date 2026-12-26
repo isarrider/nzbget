@@ -370,6 +370,7 @@ var Frontend = (new function($)
 		SystemInfo.init();
 		Statistics.init();
 		VolumeStrip.init();
+		Connections.init();
 		ControlPanel.init();
 		Certificates.init();
 		SystemHealth.init();
@@ -492,6 +493,8 @@ var Frontend = (new function($)
 			link = 'DownloadsTabLink';
 		else if (location.indexOf('#history') > -1)
 			link = 'HistoryTabLink';
+		else if (location.indexOf('#connections') > -1)
+			link = 'ConnectionsTabLink';
 		else if (location.indexOf('#messages') > -1)
 			link = 'MessagesTabLink';
 		else if (location.indexOf('#settings') > -1)
@@ -547,6 +550,7 @@ var Frontend = (new function($)
 		{
 			case 'Config': Config.shown(); break;
 			case 'Statistics': StatusPage.redraw(); Statistics.redraw(); break;
+			case 'Connections': Connections.check(); break;
 		}
 	}
 
@@ -602,12 +606,14 @@ var Frontend = (new function($)
 				case 'History': if (History.processShortcut(key)) return false;
 				case 'Messages': if (Messages.processShortcut(key)) return false;
 				case 'Config': if (Config.processShortcut(key)) return false;
-				case 'Statistics': if (Config.processShortcut(key)) return false;
+				case 'Statistics': if (Config.processShortcut(key)) return false; break;
+				case 'Connections': if (Connections.processShortcut(key)) return false;
 			}
 			switch (key)
 			{
 				case 'Shift+D': $('#DownloadsTabLink').click(); return false;
 				case 'Shift+H': $('#HistoryTabLink').click(); return false;
+				case 'Shift+N': $('#ConnectionsTabLink').click(); return false;
 				case 'Shift+M': $('#MessagesTabLink').click(); return false;
 				case 'Shift+S': $('#ConfigTabLink').click(); return false;
 				case 'Shift+I': $('#StatisticsTabLink').click(); return false;

@@ -5526,5 +5526,77 @@
   "repair_live_files": {
     "message": "$1 of $2 files compared with the par2-file",
     "description": "While downloading: $1 and $2 are numbers"
+  },
+  "tab_connections": {
+    "message": "Connections",
+    "description": "Label for the tab with what each connection to the news servers does"
+  },
+  "tab_connections_title": {
+    "message": "Connections $1",
+    "description": "Tooltip for the Connections tab. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
+  },
+  "conn_loading": {
+    "message": "Loading",
+    "description": "State of a connection to a news server: a part is on its way"
+  },
+  "conn_waiting": {
+    "message": "Waiting for the server",
+    "description": "State of a connection: a part was requested, no answer yet"
+  },
+  "conn_connecting": {
+    "message": "Connecting",
+    "description": "State of a connection to a news server"
+  },
+  "conn_missing": {
+    "message": "Part missing on the server",
+    "description": "State of a connection: the server does not have the part"
+  },
+  "conn_failed": {
+    "message": "Part damaged",
+    "description": "State of a connection: the part was damaged or could not be saved"
+  },
+  "conn_idle": {
+    "message": "Nothing to do",
+    "description": "State of a connection that is open but not used"
+  },
+  "conn_closed": {
+    "message": "Not connected",
+    "description": "State of a connection to a news server"
+  },
+  "conn_busy": {
+    "message": "$1 of $2 in use",
+    "description": "Connections of a news server: $1 and $2 are numbers"
+  },
+  "conn_part": {
+    "message": "Part $1",
+    "description": "Part of a file: $1 is a number"
+  },
+  "conn_seconds": {
+    "message": "$1 s",
+    "description": "A time in seconds: $1 is a number"
+  },
+  "conn_server": {
+    "message": "Server $1",
+    "description": "A news server without a name: $1 is a number"
+  },
+  "conn_help": {
+    "message": "One row for each connection. Each block is a part of a file with its number; the longer, the slower.",
+    "description": "Explains the time lines on the page \"Connections\""
+  },
+  "conn_none": {
+    "message": "No connection is open.",
+    "description": "Page \"Connections\", if nothing is downloaded"
+  },
+  "conn_more": {
+    "message": "Show what each connection does",
+    "description": "Link to the page \"Connections\""
+  },
+  "search_connections": {
+    "message": "Search in connections",
+    "description": "Text in the search box on the page \"Connections\""
+  },
+  "search_connections_title": {
+    "message": "Search in connections $1",
+    "description": "Tooltip for the search box. $1 is a placeholder for the keyboard shortcut. $1 is a dynamic value/HTML tag"
   }
 }

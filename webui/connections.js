@@ -1,0 +1,461 @@
+/*!
+ * This file is part of nzbget. See <https://nzbget.com>.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
+ * In this module:
+ *   What each connection to the news servers does and which part of which file it downloads: as small squares, one for
+ *   each connection, in the panel of the strip (volumestrip.js) and on the page "Connections". The page also has a row
+ *   for each connection with a time line of the last seconds.
+ *
+ * The API method "connections" gives what has happened since the last answer. It is only asked while the panel or the page
+ * is visible.
+ */
+
+/*** CONNECTIONS ******************************************************/
+
+var Connections = (new function($)
+{
+	'use strict';
+
+	var REFRESH_MS = 1000;
+	var KEEP_MS = 20000;          // the program does not remember more
+	var SPEED_ANSWERS = 4;        // the speed is the average of the last seconds
+	var ROW_HEIGHT = 22;
+	var MIN_WIDTH = 3;            // of a missing part, which takes no time
+	var AXIS_STEPS = { 5: 5, 10: 5, 20: 4 };
+
+	// In the order of the legend. "short": over at once, so these are counted for the whole time line.
+	var STATES = [
+		{ key: 'l', color: '#3f9d4b', text: 'conn_loading' },
+		{ key: 'w', color: '#f0920f', text: 'conn_waiting' },
+		{ key: 'o', color: '#4aa8ff', text: 'conn_connecting', optional: true },
+		{ key: 'm', color: '#d9403a', text: 'conn_missing', optional: true, short: true },
+		{ key: 'f', color: '#8c4a9e', text: 'conn_failed', optional: true, short: true },
+		{ key: 'i', color: null, text: 'conn_idle', optional: true }, // CSS variable --parts-waiting
+		{ key: 'c', color: 'transparent', text: 'conn_closed', optional: true }
+	];
+	var STATE = {};
+	STATES.forEach(function(state) { STATE[state.key] = state; });
+
+	// Controls
+	var $Tab;
+	var $Rows;
+	var $Tip;
+
+	// State
+	var running = false;          // the page or the panel is visible
+	var last = 0;                 // of the last answer
+	var time = 0;                 // of the last answer, the right end of the time lines
+	var places = {};              // by server and number: { server, number, state, file, part, size, loaded, events, received }
+	var files = {};               // by ID
+	var seconds = 20;             // of the time lines
+
+	this.init = function()
+	{
+		$Tab = $('#ConnectionsTab');
+		$Rows = $('#Connections_Rows');
+		$Tip = $('<div class="parts-tip"></div>').appendTo('body').hide();
+
+		setSeconds(Util.getFromLocalStorage('ConnectionSeconds'));
+		$('#Connections_Seconds button').on('click', function()
+		{
+			setSeconds($(this).attr('data-seconds'));
+			Util.saveToLocalStorage('ConnectionSeconds', seconds);
+			draw();
+		});
+		$('#VolumePanel_Connections, #VolumePanel_MoreConnections').on('click', function(e)
+		{
+			e.preventDefault();
+			$('#VolumeBlock').removeClass('open');
+			$('#ConnectionsTabLink').click();
+		});
+		$('#Connections_Servers').on('mouseover mouseout', '.conn-tile', function(e)
+		{
+			rowOf($(this).attr('data-key')).toggleClass('conn-row--marked', e.type === 'mouseover');
+		});
+		$('#Connections_Servers').on('click', '.conn-tile', function()
+		{
+			var row = rowOf($(this).attr('data-key'))[0];
+			row && row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		});
+		$('#ConnectionsTable_filter').val('').on('input', filterRows);
+		$('#ConnectionsTable_clearfilter').on('click', function()
+		{
+			$('#ConnectionsTable_filter').val('');
+			filterRows();
+		});
+		$Rows.on('mousemove', 'canvas', showTip);
+		$Rows.on('mouseleave', 'canvas', function() { $Tip.hide(); });
+		$(window).on('resize', function() { if (running) draw(); });
+		$(document).on('visibilitychange', this.check);
+	};
+
+	// Called when the page or the panel was opened. Closing them needs no call.
+	this.check = function()
+	{
+		if (!running && isVisible())
+		{
+			running = true;
+			last = 0;
+			places = {};
+			files = {};
+			load();
+		}
+	};
+
+	this.processShortcut = function(key)
+	{
+		switch (key)
+		{
+			case 'Shift+F': $('#ConnectionsTable_filter').focus(); return true;
+			case 'Shift+C': $('#ConnectionsTable_clearfilter').click(); return true;
+		}
+	};
+
+	function isVisible()
+	{
+		return !document.hidden && ($Tab.hasClass('active') || isPanelOpen());
+	}
+
+	function isPanelOpen()
+	{
+		return $('#VolumeBlock').hasClass('open');
+	}
+
+	function setSeconds(value)
+	{
+		seconds = [5, 10, 20].indexOf(+value) > -1 ? +value : 20;
+		$('#Connections_Seconds button').each(function()
+		{
+			$(this).toggleClass('btn-active', +$(this).attr('data-seconds') === seconds);
+		});
+	}
+
+	/*** DATA ***********************************************************/
+
+	function load()
+	{
+		RPC.call('connections', [last], function(answer)
+		{
+			loaded(answer);
+			next();
+		}, next);
+	}
+
+	function next()
+	{
+		setTimeout(function()
+		{
+			running = isVisible();
+			running ? load() : $Tip.hide();
+		}, REFRESH_MS);
+	}
+
+	function loaded(answer)
+	{
+		time = Date.now();
+		if (answer.Last < last) // the program was started again: all that has happened comes with the next answer
+		{
+			places = {};
+			last = 0;
+			return;
+		}
+		last = answer.Last;
+		answer.Files.forEach(function(file)
+		{
+			// The number of parts is 0 when the file is finished.
+			file.Parts = file.Parts || (files[file.ID] || {}).Parts || 0;
+			files[file.ID] = file;
+		});
+		answer.Connections.forEach(function(connection)
+		{
+			var key = connection.ServerID + '-' + connection.Number;
+			var place = places[key] = places[key] || { server: connection.ServerID, number: connection.Number, events: [], received: [] };
+			place.state = connection.State;
+			place.file = connection.FileID;
+			place.part = connection.Part;
+			place.size = connection.Size;
+			place.loaded = connection.Loaded;
+			place.received.push([time, connection.ReceivedHi * 4294967296 + connection.ReceivedLo]);
+			place.received.splice(0, place.received.length - SPEED_ANSWERS);
+			connection.Events && connection.Events.split(';').forEach(function(text)
+			{
+				var event = text.split(',');
+				place.events.push({ time: time - event[0], state: event[1], file: +event[2], part: +event[3] });
+			});
+			// The first one can be older than the time line, because it reaches into it.
+			while (place.events.length > 1 && place.events[1].time < time - KEEP_MS)
+			{
+				place.events.shift();
+			}
+		});
+		draw();
+	}
+
+	function speedOf(place)
+	{
+		var first = place.received[0];
+		var newest = place.received[place.received.length - 1];
+		return newest[0] > first[0] ? (newest[1] - first[1]) / (newest[0] - first[0]) * 1000 : 0;
+	}
+
+	// The servers in use with all their connections; the ones that were never opened are closed.
+	function servers()
+	{
+		var list = [];
+		var status = Status.getStatus();
+		(status ? status.NewsServers : []).forEach(function(server)
+		{
+			var tiles = [];
+			var count = server.Active ? parseInt(Options.option('Server' + server.ID + '.Connections')) || 0 : 0;
+			for (var number = 1; number <= count || places[server.ID + '-' + number]; number++)
+			{
+				var place = places[server.ID + '-' + number];
+				if (number <= count || place.state !== 'c')
+				{
+					tiles.push(place || { server: server.ID, number: number, state: 'c', events: [], received: [[0, 0]] });
+				}
+			}
+			if (tiles.length > 0)
+			{
+				list.push({ id: server.ID, name: nameOf(server.ID), tiles: tiles });
+			}
+		});
+		return list;
+	}
+
+	function nameOf(id)
+	{
+		return Options.option('Server' + id + '.Name') || Options.option('Server' + id + '.Host') || I18n.translate('conn_server', id);
+	}
+
+	/*** DRAWING ********************************************************/
+
+	function colorOf(key)
+	{
+		return STATE[key].color || getComputedStyle(document.documentElement).getPropertyValue('--parts-waiting') || '#ccc';
+	}
+
+	function keyOf(place)
+	{
+		return place.server + '-' + place.number;
+	}
+
+	function rowOf(key)
+	{
+		return $Rows.children().filter(function() { return $(this).attr('data-key') === key; });
+	}
+
+	function partText(event)
+	{
+		var file = files[event.file];
+		return !event.part ? '' : file && file.Parts ? I18n.translate('parts_part', event.part, file.Parts) :
+			I18n.translate('conn_part', event.part);
+	}
+
+	function fileText(event)
+	{
+		var file = files[event.file];
+		return file ? file.Filename : '';
+	}
+
+	function draw()
+	{
+		var list = servers();
+		if (isPanelOpen())
+		{
+			$('#VolumePanel_Connections').html(legendHtml(list)).append(list.map(tiles));
+		}
+		if ($Tab.hasClass('active'))
+		{
+			$('#Connections_Legend').html(legendHtml(list));
+			$('#Connections_Servers').empty().append(list.map(function(server)
+			{
+				var loading = server.tiles.filter(function(place) { return place.state === 'l' || place.state === 'w'; }).length;
+				var speed = server.tiles.reduce(function(sum, place) { return sum + speedOf(place); }, 0);
+				return $('<div class="conn-server"></div>').append($('<b></b>').text(server.name),
+					$('<small></small>').text(I18n.translate('conn_busy', loading, server.tiles.length) + ' · ' + Util.formatSpeed(speed)), tiles(server));
+			}));
+			drawAxis();
+			drawRows(list);
+		}
+	}
+
+	// Each state with the number of connections. It explains the colors too. No names in it, so HTML is safe.
+	function legendHtml(list)
+	{
+		var counts = {};
+		list.forEach(function(server)
+		{
+			server.tiles.forEach(function(place)
+			{
+				counts[place.state] = (counts[place.state] || 0) + (STATE[place.state].short ? 0 : 1);
+				place.events.forEach(function(event)
+				{
+					if (STATE[event.state].short && event.time >= time - KEEP_MS)
+					{
+						counts[event.state] = (counts[event.state] || 0) + 1;
+					}
+				});
+			});
+		});
+		return '<div class="parts-legend">' + STATES.map(function(state)
+		{
+			return !counts[state.key] && state.optional ? '' : '<span><i class="conn-color-' + state.key + '" style="background:' +
+				colorOf(state.key) + '"></i>' + I18n.translate(state.text) + ' <b>' + (counts[state.key] || 0) + '</b></span>';
+		}).join('') + '</div>';
+	}
+
+	function tiles(server)
+	{
+		return $('<div class="conn-tiles"></div>').append(server.tiles.map(function(place)
+		{
+			var details = [server.name + ' #' + place.number, I18n.translate(STATE[place.state].text), partText(place), fileText(place)];
+			return $('<i class="conn-tile"></i>').addClass('conn-color-' + place.state).css('background', colorOf(place.state))
+				.attr({ 'data-key': keyOf(place), title: details.filter(Boolean).join('\n') });
+		}));
+	}
+
+	function drawAxis()
+	{
+		var $axis = $('#Connections_Axis').empty();
+		var steps = AXIS_STEPS[seconds];
+		$Rows.css('--conn-steps', steps);
+		for (var i = steps; i >= 0; i--)
+		{
+			$axis.append($('<span></span>').text(i === 0 ? I18n.translate('volume_now') :
+				I18n.translate('conn_seconds', seconds * i / steps)));
+		}
+	}
+
+	// The rows stay when they are drawn again, so that the tip and the scroll position are kept.
+	function drawRows(list)
+	{
+		var previous = null;
+		var used = {};
+		var lines = [];
+		list.forEach(function(server)
+		{
+			server.tiles.forEach(function(place)
+			{
+				// a connection that was closed some time ago has no row any more
+				if (place.events.length === 0 || (place.state === 'c' && place.events[place.events.length - 1].time < time - KEEP_MS))
+				{
+					return;
+				}
+				var key = keyOf(place);
+				var $row = rowOf(key);
+				if (!$row.length)
+				{
+					$row = $('<div class="conn-row"><span class="conn-name"></span><canvas></canvas><span class="conn-now"></span>' +
+						'<span class="conn-speed"></span><span class="conn-file"></span></div>').attr('data-key', key);
+					previous ? $row.insertAfter(previous) : $row.prependTo($Rows);
+				}
+				previous = $row;
+				used[key] = true;
+
+				var percent = place.state === 'l' && place.size > 0 ? ' · ' + Math.min(Math.floor(place.loaded / place.size * 100), 100) + ' %' : '';
+				$('.conn-name', $row).text(server.name + ' ').append($('<b></b>').text('#' + place.number));
+				$('.conn-now', $row).text(place.part ? partText(place) + (percent || ' · ' + I18n.translate(STATE[place.state].text)) :
+					I18n.translate(STATE[place.state].text));
+				$('.conn-speed', $row).text(speedOf(place) > 0 ? Util.formatSpeed(speedOf(place)) : '');
+				$('.conn-file', $row).text(fileText(place)).attr('title', fileText(place));
+				lines.push([$('canvas', $row)[0], place]);
+			});
+		});
+		$Rows.children().filter(function() { return !used[$(this).attr('data-key')]; }).remove();
+		filterRows();
+		$('#Connections_None').toggle(!previous);
+		$('#Connections_Head').toggle(!!previous);
+		lines.forEach(function(line) { drawTimeLine(line[0], line[1]); }); // before that they have no width
+	}
+
+	// Only rows with all words: name of the server or file, number of the connection or part
+	function filterRows()
+	{
+		var words = $('#ConnectionsTable_filter').val().toLowerCase().split(/\s+/);
+		$Rows.children().each(function()
+		{
+			var text = $(this).text().toLowerCase();
+			$(this).toggle(words.every(function(word) { return text.indexOf(word) > -1; }));
+		});
+	}
+
+	function drawTimeLine(canvas, place)
+	{
+		var width = $('#Connections_Axis').width();
+		var context = FileParts.prepare(canvas, width, ROW_HEIGHT);
+		var scale = width / (seconds * 1000);
+		var start = time - seconds * 1000;
+		var bars = [];
+		place.events.forEach(function(event, i)
+		{
+			var end = i + 1 < place.events.length ? place.events[i + 1].time : time;
+			var left = Math.max((event.time - start) * scale, 0);
+			var right = (end - start) * scale;
+			if (STATE[event.state].short)
+			{
+				right = Math.max(right, left + MIN_WIDTH);
+			}
+			if (right > 0 && event.state !== 'c')
+			{
+				bars.push({ left: left, right: right, event: event, time: end - event.time });
+			}
+		});
+
+		context.font = '11px ' + getComputedStyle(canvas).fontFamily;
+		context.textAlign = 'center';
+		context.textBaseline = 'middle';
+		// the short ones last, so that nothing covers them
+		[false, true].forEach(function(short)
+		{
+			bars.forEach(function(bar)
+			{
+				if (!!STATE[bar.event.state].short !== short)
+				{
+					return;
+				}
+				context.fillStyle = colorOf(bar.event.state);
+				// a gap between two parts, if there is space for it
+				var gap = bar.right - bar.left > 3 ? 1 : 0;
+				context.fillRect(bar.left, 0, Math.max(bar.right - bar.left - gap, 0.5), ROW_HEIGHT);
+				if (bar.event.state === 'l' && bar.right - bar.left > context.measureText(bar.event.part).width + 6)
+				{
+					context.fillStyle = '#fff';
+					context.fillText(bar.event.part, (bar.left + bar.right) / 2, ROW_HEIGHT / 2 + 1);
+				}
+			});
+		});
+		$(canvas).data('bars', bars);
+	}
+
+	function showTip(e)
+	{
+		var x = e.clientX - this.getBoundingClientRect().left;
+		var bar = ($(this).data('bars') || []).filter(function(bar) { return x >= bar.left && x < bar.right; }).pop();
+		if (!bar)
+		{
+			$Tip.hide();
+			return;
+		}
+		var lines = [partText(bar.event) || I18n.translate(STATE[bar.event.state].text), fileText(bar.event),
+			bar.event.part ? I18n.translate(STATE[bar.event.state].text) + (STATE[bar.event.state].short ? '' : ', ' +
+				I18n.translate('conn_seconds', Util.round1(bar.time / 1000))) : ''];
+		$Tip.empty().append(lines.filter(Boolean).map(function(line, i) { return $(i ? '<div></div>' : '<b></b>').text(line); })).show()
+			.css({ position: 'fixed', top: e.clientY + 18, left: Math.max(Math.min(e.clientX + 14, window.innerWidth - $Tip.outerWidth() - 8), 8) });
+	}
+}(jQuery));

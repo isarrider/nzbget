@@ -283,6 +283,10 @@ Awaitable<BodyResult> ReadArticleBody(NntpClient& client, ArticleDecoder& decode
 		body.bytes += step.produced;
 		client.Buffer().Consume(step.consumed);
 		client.Buffer().Stage(step.produced);
+		if (options.log)
+		{
+			options.log->AddBytes(step.consumed);
+		}
 		const bool bounded = decoder.Meta().format != ArticleFormat::Raw;
 		if (step.produced > 0 && !sinkFailed && bounded && body.bytes > DecodedBound(decoder.Meta(), request.expect))
 		{
@@ -374,6 +378,15 @@ Awaitable<BodyResult> ReadArticleBody(NntpClient& client, ArticleDecoder& decode
 	}
 }
 
+// Only for the view of the connections.
+void LogState(const FetchOptions& options, ConnectionState state, const NextArticle& article)
+{
+	if (options.log)
+	{
+		options.log->Set(state, article.fileId, article.part, article.request.expect.encodedBytes);
+	}
+}
+
 // Hands one decided article to its owner, which closes the sink before the session goes on.
 Awaitable<void> Settle(const FetchOptions& options, ArticleOutcome outcome, Error error, int64_t bytes,
 					   std::chrono::milliseconds rtt, ServerReply reply = {})
@@ -426,6 +439,7 @@ Awaitable<FetchResult> FetchArticlesImpl(NntpClient& client, ArticleDecoder& dec
 		{
 			return std::chrono::duration_cast<std::chrono::milliseconds>(at - sent.sentAt);
 		};
+		LogState(options, ConnectionState::Waiting, sent.article);
 		const auto status = co_await client.ReadBodyStatus(request.messageId, command);
 		const auto statusDone = std::chrono::steady_clock::now();
 		const bool firstCommand = awaitingFirstStatus;
@@ -443,6 +457,7 @@ Awaitable<FetchResult> FetchArticlesImpl(NntpClient& client, ArticleDecoder& dec
 			if (IsArticleMissing(error))
 			{
 				++result.notFound;
+				LogState(options, ConnectionState::Missing, sent.article);
 				co_await Settle(options, ArticleOutcome::NotFound, error, 0,
 								elapsedSinceSent(std::chrono::steady_clock::now()), client.LastReply());
 				continue;
@@ -451,6 +466,7 @@ Awaitable<FetchResult> FetchArticlesImpl(NntpClient& client, ArticleDecoder& dec
 			{
 				// The connection keeps its window: the next request on it is still pipelined.
 				++result.failed;
+				LogState(options, ConnectionState::Failed, sent.article);
 				co_await Settle(options, ArticleOutcome::Failed, error, 0,
 								elapsedSinceSent(std::chrono::steady_clock::now()), client.LastReply());
 				continue;
@@ -484,6 +500,7 @@ Awaitable<FetchResult> FetchArticlesImpl(NntpClient& client, ArticleDecoder& dec
 			co_return result;
 		}
 
+		LogState(options, ConnectionState::Loading, sent.article);
 		const FormatDecision format = co_await DetectBodyFormat(client, options.rawMode, skipHeaders);
 		if (format.error != Error::None)
 		{
@@ -507,6 +524,7 @@ Awaitable<FetchResult> FetchArticlesImpl(NntpClient& client, ArticleDecoder& dec
 			const auto bodyDone = std::chrono::steady_clock::now();
 			bodyTimeAhead(bodyDone);
 			++result.failed;
+			LogState(options, ConnectionState::Failed, sent.article);
 			co_await Settle(options, ArticleOutcome::Failed, Error::ProtocolViolation, 0,
 							elapsedSinceSent(bodyDone));
 			continue;
@@ -525,6 +543,7 @@ Awaitable<FetchResult> FetchArticlesImpl(NntpClient& client, ArticleDecoder& dec
 		if (body.failed)
 		{
 			++result.failed;
+			LogState(options, ConnectionState::Failed, sent.article);
 			co_await Settle(options, ArticleOutcome::Failed, body.error, body.bytes, roundMs);
 			continue;
 		}

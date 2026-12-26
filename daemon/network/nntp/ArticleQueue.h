@@ -65,6 +65,7 @@ struct ArticleJob
 	// Disk lane of the article, shared by its attempts: the first attempt binds it, a retry reuses it so its ops queue
 	// behind the dropped attempt's. Initialise to UNBOUND_LANE; a null binding leaves retries unordered.
 	std::shared_ptr<std::atomic<size_t>> diskLane;
+	int part{0}; // number in the file, only for the log of the connection
 };
 
 /// A job waiting for a connection, with its retry state.
