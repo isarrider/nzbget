@@ -65,6 +65,10 @@ void RarRenamer::BuildDirList(const char* destDir)
 
 void RarRenamer::CheckFiles(const char* destDir)
 {
+	// Only the archives of this folder. The ones of the folder before are already renamed.
+	m_sets.clear();
+	m_volumes.clear();
+
 	DirBrowser dir(destDir);
 	while (const char* filename = dir.Next())
 	{
