@@ -22,6 +22,7 @@
 #include "nzbget.h"
 #include "NString.h"
 #include "DiskState.h"
+#include "NzbFile.h"
 #include "Options.h"
 #include "Log.h"
 #include "Util.h"
@@ -392,7 +393,7 @@ bool DiskState::LoadDownloadQueue(DownloadQueue* downloadQueue, Servers* servers
 
 	const bool ok = queueLoaded && progressLoaded && historyLoaded;
 
-	LoadAllFileInfos(downloadQueue);
+	const std::vector<IncompleteNzb> incomplete = LoadAllFileInfos(downloadQueue);
 
 	if (ok)
 	{
@@ -409,6 +410,12 @@ bool DiskState::LoadDownloadQueue(DownloadQueue* downloadQueue, Servers* servers
 
 	NzbInfo::ResetGenId(true);
 	FileInfo::ResetGenId(true);
+
+	// after "ResetGenId", because it creates files with new numbers
+	for (const IncompleteNzb& nzb : incomplete)
+	{
+		RestoreFiles(nzb);
+	}
 
 	CalcFileStats(downloadQueue, formatVersion);
 
@@ -1994,11 +2001,13 @@ bool DiskState::SaveAllFileInfos(DownloadQueue* downloadQueue)
 	return ok;
 }
 
-bool DiskState::LoadAllFileInfos(DownloadQueue* downloadQueue)
+// Returns the downloads with files that could not be loaded.
+std::vector<DiskState::IncompleteNzb> DiskState::LoadAllFileInfos(DownloadQueue* downloadQueue)
 {
+	std::vector<IncompleteNzb> incomplete;
 	if (downloadQueue->GetQueue()->empty())
 	{
-		return true;
+		return incomplete;
 	}
 
 	StateFile stateFile("files", DISKSTATE_FILE_VERSION, false);
@@ -2051,13 +2060,59 @@ bool DiskState::LoadAllFileInfos(DownloadQueue* downloadQueue)
 			}
 		}
 
+		if (!brokenFileInfos.empty())
+		{
+			incomplete.push_back({nzbInfo, std::ranges::all_of(*nzbInfo->GetFileList(),
+				[](const std::unique_ptr<FileInfo>& fileInfo) { return fileInfo->GetPaused(); })});
+		}
+
 		for (FileInfo* fileInfo : brokenFileInfos)
 		{
 			nzbInfo->GetFileList()->Remove(fileInfo);
 		}
 	}
 
-	return true;
+	return incomplete;
+}
+
+// After a power failure the lists of articles of a download that was just added can be empty. Its NZB file is still there, so
+// it is read again. If some files are already downloaded, the lost ones count as failed: the download must not end as a success.
+void DiskState::RestoreFiles(const IncompleteNzb& incomplete)
+{
+	NzbInfo* nzbInfo = incomplete.nzbInfo;
+
+	if (nzbInfo->GetCompletedFiles()->empty() && FileSystem::FileExists(nzbInfo->GetQueuedFilename()))
+	{
+		NzbFile nzbFile(nzbInfo->GetQueuedFilename(), "");
+		if (nzbFile.Parse())
+		{
+			warn("The list of files of %s was damaged, it is read again from the nzb-file", nzbInfo->GetName());
+			for (FileInfo* fileInfo : nzbInfo->GetFileList())
+			{
+				DiscardFile(fileInfo->GetId(), true, true, true);
+			}
+			std::unique_ptr<NzbInfo> newNzbInfo = nzbFile.DetachNzbInfo();
+			for (FileInfo* fileInfo : newNzbInfo->GetFileList())
+			{
+				fileInfo->SetPaused(incomplete.paused);
+			}
+			nzbInfo->MoveFileList(newNzbInfo.get());
+			nzbInfo->SetChanged(true);
+			return;
+		}
+	}
+
+	int articles = nzbInfo->GetTotalArticles() - nzbInfo->GetSuccessArticles() - nzbInfo->GetFailedArticles();
+	int64 size = nzbInfo->GetSize() - nzbInfo->GetSuccessSize() - nzbInfo->GetFailedSize();
+	for (FileInfo* fileInfo : nzbInfo->GetFileList())
+	{
+		articles -= fileInfo->GetTotalArticles() - fileInfo->GetMissedArticles();
+		size -= fileInfo->GetSize() - fileInfo->GetMissedSize();
+	}
+	warn("Some files of %s could not be loaded, they count as failed", nzbInfo->GetName());
+	nzbInfo->SetFailedArticles(nzbInfo->GetFailedArticles() + std::max(articles, 0));
+	nzbInfo->SetFailedSize(nzbInfo->GetFailedSize() + std::max(size, int64{0}));
+	nzbInfo->SetChanged(true);
 }
 
 void DiskState::LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers)
