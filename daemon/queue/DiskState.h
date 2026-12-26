@@ -111,7 +111,7 @@ private:
 	bool LoadVolumeStat(Servers* servers, ServerVolumes* serverVolumes, StateDiskFile& infile, int formatVersion);
 	void CalcFileStats(DownloadQueue* downloadQueue, int formatVersion);
 	bool LoadAllFileInfos(DownloadQueue* downloadQueue);
-	bool LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers);
+	void LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers);
 	void SaveServerStats(ServerStatList* serverStatList, StateDiskFile& outfile);
 	bool LoadServerStats(ServerStatList* serverStatList, Servers* servers, StateDiskFile& infile);
 	void CleanupQueueDir(DownloadQueue* downloadQueue);

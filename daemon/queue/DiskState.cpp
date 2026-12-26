@@ -390,7 +390,7 @@ bool DiskState::LoadDownloadQueue(DownloadQueue* downloadQueue, Servers* servers
 		});
 	}
 
-	bool ok = queueLoaded && progressLoaded && historyLoaded;
+	const bool ok = queueLoaded && progressLoaded && historyLoaded;
 
 	LoadAllFileInfos(downloadQueue);
 
@@ -400,7 +400,7 @@ bool DiskState::LoadDownloadQueue(DownloadQueue* downloadQueue, Servers* servers
 		CleanupQueueDir(downloadQueue);
 	}
 
-	ok = LoadAllFileStates(downloadQueue, servers) && ok;
+	LoadAllFileStates(downloadQueue, servers);
 
 	if (!ok)
 	{
@@ -1319,76 +1319,109 @@ bool DiskState::LoadFileState(FileInfo* fileInfo, Servers* servers, bool complet
 	return LoadFileState(fileInfo, servers, *infile, stateFile.GetFileVersion(), completed);
 }
 
+// Everything is read before the first change: a file with a damaged state is loaded from the beginning, so it must look as if
+// there was no state at all. In particular, there must be no articles without a message-id in its list.
 bool DiskState::LoadFileState(FileInfo* fileInfo, Servers* servers, StateDiskFile& infile, int formatVersion, bool completed)
 {
-	bool hasArticles = !fileInfo->GetArticles()->empty();
+	struct ArticleState
+	{
+		int status = 0;
+		int64 segmentOffset = 0;
+		int segmentSize = 0;
+		uint32 crc = 0;
+	};
+
+	const auto failed = [&]
+	{
+		infile.Close();
+		error("Error reading diskstate for file %i", fileInfo->GetId());
+		return false;
+	};
 
 	int successArticles, failedArticles;
-	if (infile.ScanLine("%i,%i", &successArticles, &failedArticles) != 2) goto error;
-	fileInfo->SetSuccessArticles(successArticles);
-	fileInfo->SetFailedArticles(failedArticles);
+	if (infile.ScanLine("%i,%i", &successArticles, &failedArticles) != 2) return failed();
 
 	uint32 High1, Low1, High2, Low2, High3, Low3;
-	if (infile.ScanLine("%u,%u,%u,%u,%u,%u", &High1, &Low1, &High2, &Low2, &High3, &Low3) != 6) goto error;
+	if (infile.ScanLine("%u,%u,%u,%u,%u,%u", &High1, &Low1, &High2, &Low2, &High3, &Low3) != 6) return failed();
+
+	char filename[1024] = "";
+	char hash16k[1024] = "";
+	char parSetId[1024] = "";
+	int parFile = 0;
+
+	if (formatVersion >= 4 && !infile.ReadLine(filename, sizeof(filename))) return failed();
+	if (formatVersion >= 5)
+	{
+		if (!infile.ReadLine(hash16k, sizeof(hash16k))) return failed();
+		if (formatVersion >= 6 && !infile.ReadLine(parSetId, sizeof(parSetId))) return failed();
+		if (infile.ScanLine("%i", &parFile) != 1) return failed();
+	}
+
+	ServerStatList serverStats;
+	if (!LoadServerStats(&serverStats, servers, infile)) return failed();
+
+	ArticleList* articles = fileInfo->GetArticles();
+	const bool hasArticles = !articles->empty();
+
+	int size;
+	if (infile.ScanLine("%i", &size) != 1 || size < 0 ||
+		(hasArticles && static_cast<size_t>(size) != articles->size())) return failed();
+
+	std::vector<ArticleState> states;
+	for (int i = 0; i < size; i++)
+	{
+		ArticleState state;
+		if (formatVersion >= 2)
+		{
+			if (infile.ScanLine("%i,%" PRIi64 ",%i,%u", &state.status, &state.segmentOffset, &state.segmentSize,
+				&state.crc) != 4) return failed();
+		}
+		else if (infile.ScanLine("%i", &state.status) != 1)
+		{
+			return failed();
+		}
+		states.push_back(state);
+	}
+	infile.Close();
+
+	fileInfo->SetSuccessArticles(successArticles);
+	fileInfo->SetFailedArticles(failedArticles);
 	fileInfo->SetRemainingSize(Util::JoinInt64(High1, Low1));
 	fileInfo->SetSuccessSize(Util::JoinInt64(High2, Low2));
 	fileInfo->SetFailedSize(Util::JoinInt64(High3, Low3));
-
-	char buf[1024];
-
-	if (formatVersion >= 4)
+	if (!Util::EmptyStr(filename))
 	{
-		if (!infile.ReadLine(buf, sizeof(buf))) goto error;
-		if (!Util::EmptyStr(buf)) fileInfo->SetFilename(buf);
+		fileInfo->SetFilename(filename);
 	}
-
 	if (formatVersion >= 5)
 	{
-		if (!infile.ReadLine(buf, sizeof(buf))) goto error;
-		fileInfo->SetHash16k(*buf ? buf : nullptr);
+		fileInfo->SetHash16k(*hash16k ? hash16k : nullptr);
 		if (formatVersion >= 6)
 		{
-			if (!infile.ReadLine(buf, sizeof(buf))) goto error;
-			fileInfo->SetParSetId(*buf ? buf : nullptr);
+			fileInfo->SetParSetId(*parSetId ? parSetId : nullptr);
 		}
-		int parFile = 0;
-		if (infile.ScanLine("%i", &parFile) != 1) goto error;
 		fileInfo->SetParFile((bool)parFile);
 	}
+	fileInfo->GetServerStats()->ListOp(&serverStats, ServerStatList::soSet);
 
-	if (!LoadServerStats(fileInfo->GetServerStats(), servers, infile)) goto error;
-
-	int completedArticles;
-	completedArticles = 0; //clang requires initialization in a separate line (due to goto statements)
-
-	int size;
-	if (infile.ScanLine("%i", &size) != 1) goto error;
-	for (int i = 0; i < size; i++)
+	int completedArticles = 0;
+	for (size_t i = 0; i < states.size(); i++)
 	{
 		if (!hasArticles)
 		{
-			fileInfo->GetArticles()->push_back(std::make_unique<ArticleInfo>());
+			articles->push_back(std::make_unique<ArticleInfo>());
 		}
-		std::unique_ptr<ArticleInfo>& pa = fileInfo->GetArticles()->at(i);
-
-		int statusInt;
+		std::unique_ptr<ArticleInfo>& pa = articles->at(i);
+		const ArticleState& state = states[i];
 
 		if (formatVersion >= 2)
 		{
-			int64 segmentOffset;
-			uint32 crc;
-			int segmentSize;
-			if (infile.ScanLine("%i,%" PRIi64 ",%i,%u", &statusInt, &segmentOffset, &segmentSize, &crc) != 4) goto error;
-			pa->SetSegmentOffset(segmentOffset);
-			pa->SetSegmentSize(segmentSize);
-			pa->SetCrc(crc);
-		}
-		else
-		{
-			if (infile.ScanLine("%i", &statusInt) != 1) goto error;
+			pa->SetSegmentOffset(state.segmentOffset);
+			pa->SetSegmentSize(state.segmentSize);
+			pa->SetCrc(state.crc);
 		}
 
-		ArticleInfo::EStatus status = (ArticleInfo::EStatus)statusInt;
+		ArticleInfo::EStatus status = (ArticleInfo::EStatus)state.status;
 
 		if (status == ArticleInfo::aiRunning)
 		{
@@ -1418,13 +1451,7 @@ bool DiskState::LoadFileState(FileInfo* fileInfo, Servers* servers, StateDiskFil
 
 	fileInfo->SetCompletedArticles(completedArticles);
 
-	infile.Close();
 	return true;
-
-error:
-	infile.Close();
-	error("Error reading diskstate for file %i", fileInfo->GetId());
-	return false;
 }
 
 void DiskState::DiscardFiles(NzbInfo* nzbInfo, bool deleteLog)
@@ -2033,7 +2060,7 @@ bool DiskState::LoadAllFileInfos(DownloadQueue* downloadQueue)
 	return true;
 }
 
-bool DiskState::LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers)
+void DiskState::LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers)
 {
 	BString<1024> cacheFlagFilename("%s%c%s", g_Options->GetQueueDir(), PATH_SEPARATOR, "acache");
 	bool cacheWasActive = FileSystem::FileExists(cacheFlagFilename);
@@ -2053,7 +2080,14 @@ bool DiskState::LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers
 					{
 						if (fileInfo->GetId() == id)
 						{
-							if (!LoadFileState(fileInfo, servers, suffix == 'c')) goto error;
+							if (!LoadFileState(fileInfo, servers, suffix == 'c'))
+							{
+								// Only this file starts from the beginning, all others keep their progress.
+								warn("The saved state of %s%c%s is damaged, the file is downloaded again", nzbInfo->GetName(),
+									PATH_SEPARATOR, fileInfo->GetFilename());
+								FileSystem::DeleteFile(BString<1024>("%s%c%s", g_Options->GetQueueDir(), PATH_SEPARATOR, filename));
+								goto next;
+							}
 							fileInfo->GetArticles()->clear();
 							fileInfo->SetPartialState(suffix == 'c' ? FileInfo::psCompleted : FileInfo::psPartial);
 							goto next;
@@ -2069,11 +2103,6 @@ bool DiskState::LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers
 		}
 		next:;
 	}
-
-	return true;
-
-error:
-	return false;
 }
 
 namespace

@@ -97,3 +97,34 @@ def test_duplicate_mode(start_nzbget):
     start(nzbget)
     for entries in (nzbget.call('listgroups'), nzbget.call('history')):
         assert {entry['NZBName']: (entry['DupeMode'], entry['DupeScore']) for entry in entries} == {mode: (mode, 7) for mode in modes}
+
+
+@pytest.mark.parametrize('damage', ['empty', 'half'])
+def test_damaged_state_of_a_file(start_nzbget, damage):
+    """The other downloads lost their progress. With a half-written state the program crashed when the download went on."""
+    nzbget = start_nzbget('state-' + damage, 'ArticleCache=0')
+    folder = queue_dir(nzbget)
+
+    def groups():
+        return {group['NZBName']: group for group in nzbget.call('listgroups')}
+
+    for name in ('First', 'Second'):
+        nzbget.add(name, [('e.bin', 60, 'slow')])
+        nzbget.wait_for(lambda: groups()[name]['SuccessArticles'] > 5, 'No progress')
+        nzbget.call('editqueue', 'GroupPause', '', [groups()[name]['NZBID']])
+    nzbget.wait_for(lambda: not any(group['ActiveDownloads'] for group in groups().values()), 'Not paused')
+    second = groups()['Second']['SuccessArticles']
+    nzbget.wait_for(lambda: os.path.exists(f'{folder}/1s') and os.path.exists(f'{folder}/2s'), 'Not saved')
+    nzbget.process.terminate()
+    nzbget.process.wait()
+
+    with open(f'{folder}/1s') as file:
+        content = file.read()
+    with open(f'{folder}/1s', 'w') as file:
+        file.write(content[:len(content) // 2] if damage == 'half' else '')
+    start(nzbget)
+    assert groups()['First']['SuccessArticles'] == 0
+    assert groups()['Second']['SuccessArticles'] == second
+    nzbget.call('editqueue', 'GroupResume', '', [groups()['First']['NZBID']])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'Not finished', 60)
+    assert nzbget.call('history')[0]['SuccessArticles'] == 60
