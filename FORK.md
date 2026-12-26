@@ -59,6 +59,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ✅ | No crash at the start with obsolete options | Bug: crash, wrong text template | [#1164](https://github.com/nzbgetcom/nzbget/pull/1164) | +14&nbsp;−3 | – | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | ✅ | Two downloads that are added at the same moment never get the same number | Bug: race condition | [#1163](https://github.com/nzbgetcom/nzbget/pull/1163) | +74&nbsp;−10 | – | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
 | ✅ | Other websites cannot send commands, browser extensions can | Security: CSRF | [#1176](https://github.com/nzbgetcom/nzbget/pull/1176) by dnzbk instead of our [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | +494&nbsp;−78 | – | [#11](https://github.com/isarrider/nzbget/pull/11), [#172](https://github.com/isarrider/nzbget/pull/172) | – |
+| ✅ | A unit test does not fail at random on a busy computer | Tests: race condition | [#1174](https://github.com/nzbgetcom/nzbget/pull/1174) | +4&nbsp;−1 | – | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | ⏳ | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | Bug: missing check | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158), [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
 | ⏳ | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Bug: endless calculation | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11), [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +270&nbsp;−59 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103), [#175](https://github.com/isarrider/nzbget/pull/175) | – |
 | ⏳ | [Buttons stay visible](#buttons-stay-visible) | Feature | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159), [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
@@ -71,7 +72,6 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ⏳ | [Settings on a full disk](#settings-on-a-full-disk) | Bug: **data loss**, error ignored | [#1175](https://github.com/nzbgetcom/nzbget/pull/1175) | +159&nbsp;−19 | +8&nbsp;KB | [#148](https://github.com/isarrider/nzbget/pull/148) | – |
 | ⏳ | [Unpacking again with existing folders](#unpacking-again-with-existing-folders) | Bug: missing case | [#1173](https://github.com/nzbgetcom/nzbget/pull/1173) | +89&nbsp;−18 | 0 | [#150](https://github.com/isarrider/nzbget/pull/150) | – |
 | ⏳ | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | Bug: error ignored | [#1172](https://github.com/nzbgetcom/nzbget/pull/1172) | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
-| ⏳ | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | [#1174](https://github.com/nzbgetcom/nzbget/pull/1174) | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | ⏳ | [Copying to a full disk](#copying-to-a-full-disk) | Bug: **data loss**, error ignored | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) | +61&nbsp;−5 | 0 | [#147](https://github.com/isarrider/nzbget/pull/147) | – |
 | ⏳ | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | Bug: **data loss**, error ignored | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | – |
 | ⏳ | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | Bug: endless loop | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
@@ -105,6 +105,17 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Direct unpack does not block the program](#direct-unpack-does-not-block-the-program) | Bug: deadlock, race condition | The same bugs there. One file | +197&nbsp;−46 | ↑ | [#157](https://github.com/isarrider/nzbget/pull/157) | – |
 | 🟢 | [Par-check does not wait for a deleted file](#par-check-does-not-wait-for-a-deleted-file) | Bug: race condition, waits forever | The same bug there. One file | +90&nbsp;−24 | ↑ | [#160](https://github.com/isarrider/nzbget/pull/160) | – |
 | 🟢 | [Several feed previews at once](#several-feed-previews-at-once) | Bug: race condition | The same bug there. Two files | +19&nbsp;−14 | ↑ | [#163](https://github.com/isarrider/nzbget/pull/163) | – |
+| 🟢 | [Moving to the final folder keeps new files](#moving-to-the-final-folder-keeps-new-files) | Bug: **data loss**, race condition | The same data loss there. One file | +88&nbsp;−8 | +4&nbsp;KB for these 11 | [#177](https://github.com/isarrider/nzbget/pull/177) | – |
+| 🟢 | [A failed update keeps the extension](#a-failed-update-keeps-the-extension) | Bug: **data loss**, wrong order | The same bug there. One file | +112&nbsp;−27 | ↑ | [#180](https://github.com/isarrider/nzbget/pull/180) | – |
+| 🟢 | [Clock before the first day of the statistics](#clock-before-the-first-day-of-the-statistics) | Bug: crash, unhandled exception | The same crash there. One file | +30&nbsp;−2 | ↑ | [#184](https://github.com/isarrider/nzbget/pull/184) | – |
+| 🟢 | [No crash without a history](#no-crash-without-a-history) | Bug: crash, use after free | The same bugs there. Two small commits | +24&nbsp;−2 | ↑ | [#181](https://github.com/isarrider/nzbget/pull/181) | – |
+| 🟢 | [Incomplete news server in the settings](#incomplete-news-server-in-the-settings) | Bug: crash, gap in the numbers | The same bugs there. Two files | +41&nbsp;−18 | ↑ | [#186](https://github.com/isarrider/nzbget/pull/186) | – |
+| 🟢 | [Splitting and merging downloads](#splitting-and-merging-downloads) | Bug: crash, wrong counter | The same bugs there. Four small commits | +68&nbsp;−8 | ↑ | [#178](https://github.com/isarrider/nzbget/pull/178) | – |
+| 🟢 | [Names of servers and feeds in the scheduler](#names-of-servers-and-feeds-in-the-scheduler) | Bug: wrong server | The same bug there. A few lines | +29&nbsp;−4 | ↑ | [#179](https://github.com/isarrider/nzbget/pull/179) | – |
+| 🟢 | [Feed previews with their own file](#feed-previews-with-their-own-file) | Bug: race condition | The same bugs there. Two small commits | +55&nbsp;−3 | ↑ | [#182](https://github.com/isarrider/nzbget/pull/182) | – |
+| 🟢 | [Options of a category from the NZB file](#options-of-a-category-from-the-nzb-file) | Bug: missing case | The same bugs there. Two files | +73&nbsp;−12 | ↑ | [#183](https://github.com/isarrider/nzbget/pull/183) | – |
+| 🟢 | [Reset of the statistics is saved](#reset-of-the-statistics-is-saved) | Bug: change is not saved | The same bugs there. Two files | +10&nbsp;−12 | ↑ | [#185](https://github.com/isarrider/nzbget/pull/185) | – |
+| 🟢 | [Time limit of the repair](#time-limit-of-the-repair) | Bug: wrong time | The same bug there. One line | +2&nbsp;−1 | ↑ | [#187](https://github.com/isarrider/nzbget/pull/187) | – |
 | 🟢 | [Volumes without some of the lists](#volumes-without-some-of-the-lists) | Bug: invalid JSON | Nothing, can be offered as it is | +15&nbsp;−6 | 0 | [#173](https://github.com/isarrider/nzbget/pull/173) | – |
 | 🟢 | [Redirects without a space](#redirects-without-a-space) | Bug: missing case | A few lines | +37&nbsp;−7 | ↑ | [#162](https://github.com/isarrider/nzbget/pull/162) | – |
 | 🟢 | [Post-processing without pauses](#post-processing-without-pauses) | Performance | Stands alone. Needs `WakeSignal`, a new small file | +226&nbsp;−33 | ↑ | [#158](https://github.com/isarrider/nzbget/pull/158) | – |
@@ -112,6 +123,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | Bug: uninitialized memory | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Bug: crash, wrong text template | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers of the downloads are merged there, the rest is two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
+| 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | The unit test is ✅ merged ([#1174](https://github.com/nzbgetcom/nzbget/pull/1174)). Left: a crash of the test news server, a few lines | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
 | 🟢 | [Right day after midnight and after 2033](#right-day-after-midnight-and-after-2033) | Bug: wrong time zone, overflow | A few lines in five files. The same bugs there | +72&nbsp;−38 | 0 | [#117](https://github.com/isarrider/nzbget/pull/117) | – |
 | 🟢 | [Adding a download during a reload](#adding-a-download-during-a-reload) | Bug: race condition, waits until a timeout | Four files. The same bug there, and adding is faster | +98&nbsp;−16 | +4&nbsp;KB | [#116](https://github.com/isarrider/nzbget/pull/116) | – |
@@ -206,14 +218,13 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1171](https://github.com/nzbgetcom/nzbget/pull/1171):** `bugfix/copy-errors`
 - **[#1172](https://github.com/nzbgetcom/nzbget/pull/1172):** `bugfix/url-write-errors`
 - **[#1173](https://github.com/nzbgetcom/nzbget/pull/1173):** `bugfix/merge-unpacked-folders`
-- **[#1174](https://github.com/nzbgetcom/nzbget/pull/1174):** `bugfix/random-test-failure`. Only the unit test, the crash of the test news server is not offered yet
 - **[#1175](https://github.com/nzbgetcom/nzbget/pull/1175):** `bugfix/save-config-safely`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
 The same fix is also offered to the projects that this library comes from. NZBGet does not use them directly, so #11 is still needed:
 
 - **[animetosho/par2cmdline-turbo #63](https://github.com/animetosho/par2cmdline-turbo/pull/63):** `bugfix/empty-blocks`
-- **[Parchive/par2cmdline #435](https://github.com/Parchive/par2cmdline/pull/435):** `bugfix/empty-blocks-parchive`
+- **[Parchive/par2cmdline #435](https://github.com/Parchive/par2cmdline/pull/435):** `bugfix/empty-blocks-parchive`. ✅ Merged on 26 December 2026, in the simpler version that this fork uses too
 
 `feature/statistics-backup` (daily backup of the statistics) needs the code of [#1141](https://github.com/nzbgetcom/nzbget/pull/1141). It can be offered after upstream has merged that one.
 
@@ -312,11 +323,6 @@ Archives with encrypted file names in files with random names:
 - **Upstream:** An empty or cut-off file counts as loaded, then comes `Error parsing nzb-file`
 - **This fork:** Says that there is no space left
 - **Lines, code only:** +23 −4
-
-### Tests do not fail at random
-
-- **Upstream:** The unit test `UnreachableDesiredServerFailsItsArticles` fails sometimes on a busy computer, and the built-in test news server can crash when it ends (`-q`)
-- **This fork:** Both are fixed. Nothing changes for downloads
 
 ### Copying to a full disk
 
@@ -509,6 +515,72 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **This fork:** Each preview has its own list
 - **Lines, code only:** +19 −14
 
+### Moving to the final folder keeps new files
+
+- **Upstream:** After moving a finished download from `InterDir` to `DestDir` the old folder is deleted with everything in it. A file that a script or another program has written there in the meantime is gone
+- **This fork:** Only empty folders are deleted. New files are moved too, up to three times, and if some are still left there is a warning
+- **Lines, code only:** +41 −8
+
+### A failed update keeps the extension
+
+- **Upstream:** The old version of an extension is deleted before the new one is unpacked. If the download is broken, the extension is gone
+- **This fork:** The old version is put aside, and comes back if something fails
+- **Lines, code only:** +48 −27
+
+### Clock before the first day of the statistics
+
+- **Upstream:** If the clock of the computer is before the first day of the statistics, for example at the start of a small computer without a battery, the program stops as soon as the web-interface is opened. If the clock is set back during a download, the speed is negative
+- **This fork:** Both are right, and all days keep their date
+- **Lines, code only:** +13 −2
+
+### No crash without a history
+
+- **Upstream:** With `KeepHistory=0` a download is still used after it was deleted: after a speed test, and if a duplicate or an unreadable NZB file is added
+- **This fork:** It is deleted last
+- **Lines, code only:** +3 −2
+
+### Incomplete news server in the settings
+
+- **Upstream:** If a line like `Server1.Port` is missing in `nzbget.conf`, all statistics start at zero, and `Server2` crashes the program with its first article
+- **This fork:** The incomplete server is only switched off
+- **Lines, code only:** +21 −18
+
+### Splitting and merging downloads
+
+- **Upstream:** A download that was split off from paused files may never start. The API crashes the program if the same number is given twice when merging or splitting
+- **This fork:** Both work. The API also answers correctly whether merging has worked
+- **Lines, code only:** +18 −8
+
+### Names of servers and feeds in the scheduler
+
+- **Upstream:** A task for a server with the name `3 Eweka` switches server 3, whatever its real number is. Feeds have the same problem
+- **This fork:** The name counts
+- **Lines, code only:** +14 −4
+
+### Feed previews with their own file
+
+- **Upstream:** Several previews of a feed, or a preview while it is fetched, write into the same file, and some of them fail. The title of an image after the items replaces the title of the last item
+- **This fork:** Each preview has its own file, and the title stays
+- **Lines, code only:** +14 −3
+
+### Options of a category from the NZB file
+
+- **Upstream:** If the category comes from the NZB file, its `Unpack=no` has no effect, parameters from the API or a scan script are lost, and a category set by a scan script is replaced
+- **This fork:** The options of the category are used, and what the API or a script has set stays
+- **Lines, code only:** +27 −12
+
+### Reset of the statistics is saved
+
+- **Upstream:** A reset is only written to the disk after the next download, and the old days stay as empty days in the future
+- **This fork:** It is written within 30 seconds, and today is the only day
+- **Lines, code only:** +7 −12
+
+### Time limit of the repair
+
+- **Upstream:** `ParTimeLimit` also counts the verification before the repair. After a long verification a repair is cancelled that would have been fast enough
+- **This fork:** Only the repair counts, as the help of the option says
+- **Lines, code only:** +2 −1
+
 ### Volumes without some of the lists
 
 - **Upstream:** Programs can leave out some of the lists in the answer of `servervolumes`. For half of the combinations it is no valid JSON then
@@ -544,6 +616,11 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** The list of open connections is read while another thread changes it. State and times of the post-processing are not protected
 - **This fork:** All of them are protected. The weekly checks that found it only exist here
 - **Lines, code only:** +36 −23
+
+### Tests do not fail at random
+
+- **Upstream:** The built-in test news server can crash when it ends (`-q`)
+- **This fork:** Fixed. Nothing changes for downloads
 
 ### Right day after midnight and after 2033
 
