@@ -1,10 +1,13 @@
 """Without a browser: starting with damaged or outdated files in QueueDir, for example after a power failure."""
 
+import base64
 import os
 import shutil
 import subprocess
 
 import pytest
+
+from nzbget import make_nzb
 
 
 def kill(nzbget):
@@ -79,3 +82,18 @@ def test_damaged_file(start_nzbget, name):
     assert len(kept) == 1
     with open(f'{folder}/{kept[0]}') as file:
         assert file.read() == content[:len(content) // 2]
+
+
+def test_duplicate_mode(start_nzbget):
+    """"All" and "Force" became "Score" with each restart, in the queue and in the history."""
+    nzbget = start_nzbget('mode')
+    modes = ['SCORE', 'ALL', 'FORCE']
+    for paused in (False, True):
+        for mode in modes:
+            content = base64.b64encode(make_nzb([(f'{mode}{paused}.bin', 2, 'ok')]).encode()).decode()  # the same would be a duplicate
+            nzbget.call('append', f'{mode}.nzb', content, '', 0, False, paused, f'{mode}{paused}', 7, mode, [])
+        nzbget.wait_for(lambda: len(nzbget.call('history')) == 3, 'Not finished')
+    kill(nzbget)
+    start(nzbget)
+    for entries in (nzbget.call('listgroups'), nzbget.call('history')):
+        assert {entry['NZBName']: (entry['DupeMode'], entry['DupeScore']) for entry in entries} == {mode: (mode, 7) for mode in modes}
