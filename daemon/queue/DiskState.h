@@ -110,8 +110,14 @@ private:
 	bool SaveVolumeStat(ServerVolumes* serverVolumes, StateDiskFile& outfile);
 	bool LoadVolumeStat(Servers* servers, ServerVolumes* serverVolumes, StateDiskFile& infile, int formatVersion);
 	void CalcFileStats(DownloadQueue* downloadQueue, int formatVersion);
-	bool LoadAllFileInfos(DownloadQueue* downloadQueue);
-	bool LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers);
+	struct IncompleteNzb
+	{
+		NzbInfo* nzbInfo;
+		bool paused;
+	};
+	std::vector<IncompleteNzb> LoadAllFileInfos(DownloadQueue* downloadQueue);
+	void RestoreFiles(const IncompleteNzb& incomplete);
+	void LoadAllFileStates(DownloadQueue* downloadQueue, Servers* servers);
 	void SaveServerStats(ServerStatList* serverStatList, StateDiskFile& outfile);
 	bool LoadServerStats(ServerStatList* serverStatList, Servers* servers, StateDiskFile& infile);
 	void CleanupQueueDir(DownloadQueue* downloadQueue);

@@ -97,3 +97,69 @@ def test_duplicate_mode(start_nzbget):
     start(nzbget)
     for entries in (nzbget.call('listgroups'), nzbget.call('history')):
         assert {entry['NZBName']: (entry['DupeMode'], entry['DupeScore']) for entry in entries} == {mode: (mode, 7) for mode in modes}
+
+
+@pytest.mark.parametrize('damage', ['empty', 'half'])
+def test_damaged_state_of_a_file(start_nzbget, damage):
+    """The other downloads lost their progress. With a half-written state the program crashed when the download went on."""
+    nzbget = start_nzbget('state-' + damage, 'ArticleCache=0')
+    folder = queue_dir(nzbget)
+
+    def groups():
+        return {group['NZBName']: group for group in nzbget.call('listgroups')}
+
+    for name in ('First', 'Second'):
+        nzbget.add(name, [('e.bin', 60, 'slow')])
+        nzbget.wait_for(lambda: groups()[name]['SuccessArticles'] > 5, 'No progress')
+        nzbget.call('editqueue', 'GroupPause', '', [groups()[name]['NZBID']])
+    nzbget.wait_for(lambda: not any(group['ActiveDownloads'] for group in groups().values()), 'Not paused')
+    second = groups()['Second']['SuccessArticles']
+    nzbget.wait_for(lambda: os.path.exists(f'{folder}/1s') and os.path.exists(f'{folder}/2s'), 'Not saved')
+    nzbget.process.terminate()
+    nzbget.process.wait()
+
+    with open(f'{folder}/1s') as file:
+        content = file.read()
+    with open(f'{folder}/1s', 'w') as file:
+        file.write(content[:len(content) // 2] if damage == 'half' else '')
+    start(nzbget)
+    assert groups()['First']['SuccessArticles'] == 0
+    assert groups()['Second']['SuccessArticles'] == second
+    nzbget.call('editqueue', 'GroupResume', '', [groups()['First']['NZBID']])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'Not finished', 60)
+    assert nzbget.call('history')[0]['SuccessArticles'] == 60
+
+
+@pytest.mark.parametrize('lost', [['1', '2'], ['2']])
+def test_lost_list_of_articles(start_nzbget, lost):
+    """The power fails right after a download was added. It never started, or it was a "success" without the lost file."""
+    nzbget = start_nzbget(f'lost{len(lost)}')
+    folder = queue_dir(nzbget)
+    nzbget.add('Added', [('f.bin', 5, 'ok'), ('g.bin', 5, 'ok')], paused=True)
+    kill(nzbget)
+    for name in lost:
+        open(f'{folder}/{name}', 'w').close()
+    start(nzbget)
+    group, = nzbget.call('listgroups')
+    assert (group['RemainingFileCount'], group['Status']) == (2, 'PAUSED')
+    nzbget.call('editqueue', 'GroupResume', '', [group['NZBID']])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'Not finished')
+    entry, = nzbget.call('history')
+    assert (entry['Status'], entry['SuccessArticles'], entry['TotalArticles']) == ('SUCCESS/HEALTH', 10, 10)
+
+
+def test_lost_list_of_a_started_download(start_nzbget):
+    """One file is finished, so the lost one counts as failed."""
+    nzbget = start_nzbget('lost-later')
+    folder = queue_dir(nzbget)
+    nzbget.add('Started', [('h.bin', 5, 'ok'), ('i.bin', 5, 'ok')], paused=True)
+    files = nzbget.call('listfiles', 0, 0, nzbget.call('listgroups')[0]['NZBID'])
+    nzbget.call('editqueue', 'FileResume', '', [files[0]['ID']])
+    nzbget.wait_for(lambda: nzbget.call('listgroups')[0]['RemainingFileCount'] == 1, 'Not finished')
+    nzbget.add('Next', [('j.bin', 1, 'ok')], paused=True)  # saves the queue
+    kill(nzbget)
+    open(f'{folder}/{files[1]["ID"]}', 'w').close()
+    start(nzbget)
+    nzbget.wait_for(lambda: nzbget.call('history'), 'Not finished')
+    entry, = nzbget.call('history')
+    assert (entry['Status'], entry['SuccessArticles'], entry['FailedArticles']) == ('FAILURE/HEALTH', 5, 5)
