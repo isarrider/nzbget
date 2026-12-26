@@ -108,20 +108,52 @@ bool MoveController::MoveFiles()
 		return false;
 	}
 
-	if (!MoveFiles(m_interDir, m_destDir))
-		return false;
-
-	if (fs::exists(m_interDir, ec) && !ec)
+	// A file can be added while the others are moved, e.g. by a script, and network drives can leave out a file if others
+	// are removed while the directory is read. So it is tried again, and only empty directories are deleted.
+	constexpr int MAX_ROUNDS = 3;
+	for (int round = 0; round < MAX_ROUNDS; ++round)
 	{
-		fs::remove_all(m_interDir, ec);
-		if (ec)
+		if (!MoveFiles(m_interDir, m_destDir))
+			return false;
+
+		if (DeleteEmptyDirectories(m_interDir))
+			return true;
+	}
+
+	PrintMessage(Message::mkWarning, "Could not delete intermediate directory %s: there are still files in it",
+		fs::u8string(m_interDir).c_str());
+
+	return true;
+}
+
+// Returns true if the directory does not exist any more. Links in it are deleted, but not what they point to.
+bool MoveController::DeleteEmptyDirectories(const fs::path& dir)
+{
+	fs::error_code ec;
+	std::vector<fs::path> directories;
+	for (auto it = fs::directory_iterator(dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
+	{
+		fs::error_code entryEc;
+		if (it->is_directory(entryEc))
 		{
-			PrintMessage(Message::mkWarning, "Could not delete intermediate directory %s: %s",
-				fs::u8string(m_interDir).c_str(), ec.message().c_str());
+			directories.push_back(it->path());
 		}
 	}
 
-	return true;
+	for (const fs::path& directory : directories)
+	{
+		if (FileSystem::IsDirectoryLink(fs::u8string(directory).c_str()))
+		{
+			fs::remove(directory, ec);
+		}
+		else
+		{
+			DeleteEmptyDirectories(directory);
+		}
+	}
+
+	fs::remove(dir, ec); // does nothing if it is not empty
+	return !fs::exists(dir, ec);
 }
 
 bool MoveController::MoveFiles(const fs::path& src, const fs::path& dest)
