@@ -88,6 +88,31 @@ def test_map_for_all_files(nzbget, open_window, screenshot):
     page.wait_for_function("$('.files-panel .parts-map').length === 30")
 
 
+@pytest.mark.parametrize('size', [DESKTOP, PHONE], ids=['desktop', 'phone'])
+def test_complete_names_of_files(nzbget, open_window, screenshot, size):
+    """Names are never cut off: the bar takes the space that is left, or goes below the name."""
+    long = 'Some.Movie.2006.Directors.Final.Cut.2160p.UHD.BluRay.REMUX.DV.HDR.HEVC.DTS.HD.MA.5.1.GROUP'
+    names = [long + '.mkv', 'movie.nfo', '.'.join([long] * 2) + '.mkv', 'x' * 200 + '.mkv']
+    nzbget.add('Loading', [(name, 40, 'slow') for name in names], paused=size == PHONE)
+    page = open_window(nzbget, size, FilesOpen='all', FilesWaiting='all', FilesMap='click', Theme='black')
+    page.locator('.files-file').nth(3).wait_for()
+    page.locator('.files-row canvas').nth(3).wait_for()
+    boxes = page.evaluate("""() => $('.files-row').get().map(row => {
+        const name = $('.files-name', row), bar = $('.parts-bar', row)[0].getBoundingClientRect(), text = name[0].getBoundingClientRect()
+        return { text: name.text(), cut: name[0].scrollWidth > name[0].clientWidth + 1, left: bar.left, right: Math.round(bar.right), width: bar.width,
+            canvas: $('canvas', row).width(), below: bar.top >= text.bottom - 1 } })""")
+    boxes = {box['text']: box for box in boxes}
+    assert set(boxes) == set(names)
+    assert not any(box['cut'] for box in boxes.values())
+    assert all(box['width'] >= 60 and abs(box['canvas'] - box['width']) <= 1 for box in boxes.values())
+    assert boxes[names[2]]['below'] and boxes[names[3]]['below']
+    if size == DESKTOP:
+        assert len({box['right'] for box in boxes.values()}) == 1
+        assert boxes[names[0]]['left'] > boxes[names[1]]['left'] and not boxes[names[0]]['below'] and not boxes[names[1]]['below']
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    screenshot(page, 'names-' + ('desktop' if size == DESKTOP else 'phone'))
+
+
 def test_repair_files_if_needed(nzbget, open_window, screenshot):
     # The small repair file is loaded first, the others are paused.
     nzbget.add('Loading', [('movie.r00', 300, 'slow'), ('movie.r01', 300, 'slow'), ('movie.par2', 1, 'slow')] +
