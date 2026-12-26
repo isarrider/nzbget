@@ -127,6 +127,14 @@ private:
 
 	using FileList = std::deque<FileData>;
 
+	/// The URL that delivered the file. An archive can have several nzb-files, all of them share this.
+	struct UrlEntry
+	{
+		explicit UrlEntry(NzbInfo& urlInfo);
+		NzbInfo* m_queued;    // in the download queue; null as soon as the first nzb-file has taken its place
+		NzbInfo m_properties; // for all nzb-files, also after that
+	};
+
 	class QueueData
 	{
 	public:
@@ -142,7 +150,7 @@ private:
 			NzbParameterList* parameters,
 			bool addTop,
 			bool addPaused,
-			NzbInfo* urlInfo,
+			std::shared_ptr<UrlEntry> url,
 			EAddStatus* addStatus,
 			int* nzbId
 		);
@@ -157,7 +165,7 @@ private:
 		bool GetAddTop() { return m_addTop; }
 		bool GetAddPaused() { return m_addPaused; }
 		bool GetAutoCategory() const { return m_autoCategory; }
-		NzbInfo* GetUrlInfo() { return m_urlInfo; }
+		std::shared_ptr<UrlEntry> GetUrl() const { return m_url; }
 		void SetAddStatus(EAddStatus addStatus);
 		void SetNzbId(int nzbId);
 	private:
@@ -172,7 +180,7 @@ private:
 		bool m_addTop;
 		bool m_addPaused;
 		EDupeMode m_dupeMode;
-		NzbInfo* m_urlInfo;
+		std::shared_ptr<UrlEntry> m_url;
 		EAddStatus* m_addStatus;
 		int* m_nzbId;
 	};
@@ -218,7 +226,7 @@ private:
 		NzbParameterList* parameters, 
 		bool addTop, 
 		bool addPaused, 
-		NzbInfo* urlInfo, 
+		UrlEntry* url, 
 		int* nzbId
 	);
 	void ProcessIncomingFile(

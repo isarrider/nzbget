@@ -54,7 +54,7 @@ Scanner::QueueData::QueueData(
 	NzbParameterList* parameters,
 	bool addTop,
 	bool addPaused,
-	NzbInfo* urlInfo,
+	std::shared_ptr<UrlEntry> url,
 	EAddStatus* addStatus,
 	int* nzbId) 
 	: m_filename{ filename ? filename : "" }
@@ -67,7 +67,7 @@ Scanner::QueueData::QueueData(
 	, m_dupeMode{ dupeMode }
 	, m_addTop{ addTop }
 	, m_addPaused{ addPaused }
-	, m_urlInfo{ urlInfo }
+	, m_url{ std::move(url) }
 	, m_addStatus{ addStatus }
 	, m_nzbId{ nzbId }
 {
@@ -75,6 +75,17 @@ Scanner::QueueData::QueueData(
 	{
 		m_parameters.CopyFrom(parameters);
 	}
+}
+
+Scanner::UrlEntry::UrlEntry(NzbInfo& urlInfo) : m_queued{ &urlInfo }
+{
+	m_properties.SetUrl(urlInfo.GetUrl());
+	m_properties.SetUrlStatus(urlInfo.GetUrlStatus());
+	m_properties.SetFeedId(urlInfo.GetFeedId());
+	m_properties.SetDupeHint(urlInfo.GetDupeHint());
+	m_properties.SetDesiredServerId(urlInfo.GetDesiredServerId());
+	m_properties.SetSkipScriptProcessing(urlInfo.GetSkipScriptProcessing());
+	m_properties.SetSkipDiskWrite(urlInfo.GetSkipDiskWrite());
 }
 
 void Scanner::QueueData::SetAddStatus(EAddStatus addStatus)
@@ -425,7 +436,7 @@ void Scanner::ProcessIncomingFile(
 	EDupeMode dupeMode = dmScore;
 	EAddStatus addStatus = asSkipped;
 	QueueData* queueData = nullptr;
-	NzbInfo* nzbInfo = nullptr;
+	std::shared_ptr<UrlEntry> url;
 	int nzbId = 0;
 
 	for (QueueData& queueData1 : m_queueList)
@@ -442,7 +453,7 @@ void Scanner::ProcessIncomingFile(
 			addTop = queueData->GetAddTop();
 			addPaused = queueData->GetAddPaused();
 			parameters.CopyFrom(queueData->GetParameters());
-			nzbInfo = queueData->GetUrlInfo();
+			url = queueData->GetUrl();
 			autoCategory = queueData->GetAutoCategory();
 		}
 	}
@@ -454,7 +465,7 @@ void Scanner::ProcessIncomingFile(
 	if (m_scanScript && strcasecmp(extension, ".nzb_processed"))
 	{
 		ScanScriptController::ExecuteScripts(fullFilename,
-			nzbInfo, 
+			url ? &url->m_properties : nullptr,
 			directory,
 			nzbName,
 			nzbCategory,
@@ -497,7 +508,7 @@ void Scanner::ProcessIncomingFile(
 				&parameters,
 				addTop,
 				addPaused,
-				nzbInfo,
+				url.get(),
 				&nzbId
 			);
 			addStatus = added ? asSuccess : asFailed;
@@ -523,7 +534,7 @@ void Scanner::ProcessIncomingFile(
 			&parameters,
 			addTop,
 			addPaused,
-			nzbInfo,
+			url.get(),
 			&nzbId
 		);
 		addStatus = added ? asSuccess : asFailed;
@@ -636,7 +647,7 @@ bool Scanner::AddFileToQueue(
 	NzbParameterList* parameters,
 	bool addTop,
 	bool addPaused,
-	NzbInfo* urlInfo,
+	UrlEntry* url,
 	int* nzbId
 )
 {
@@ -679,8 +690,10 @@ bool Scanner::AddFileToQueue(
 	nzbInfo->SetDupeScore(dupeScore);
 	nzbInfo->SetDupeMode(dupeMode);
 	nzbInfo->SetPriority(priority);
-	if (urlInfo)
+	NzbInfo* queuedUrl = url ? url->m_queued : nullptr;
+	if (url)
 	{
+		const auto urlInfo = &url->m_properties;
 		nzbInfo->SetUrl(urlInfo->GetUrl());
 		nzbInfo->SetUrlStatus(urlInfo->GetUrlStatus());
 		nzbInfo->SetFeedId(urlInfo->GetFeedId());
@@ -706,19 +719,23 @@ bool Scanner::AddFileToQueue(
 
 	if (ok)
 	{
-		addedNzb = g_QueueCoordinator->AddNzbFileToQueue(std::move(nzbInfo), std::move(urlInfo), addTop);
+		addedNzb = g_QueueCoordinator->AddNzbFileToQueue(std::move(nzbInfo), queuedUrl, addTop);
+		if (url)
+		{
+			url->m_queued = nullptr; // it was replaced and does not exist any more
+		}
 	}
-	else if (urlInfo)
+	else if (queuedUrl)
 	{
 		for (Message& message : nzbInfo->GuardCachedMessages())
 		{
-			urlInfo->AddMessage(message.GetKind(), message.GetText(), false);
+			queuedUrl->AddMessage(message.GetKind(), message.GetText(), false);
 		}
 	}
 	else
 	{
 		nzbInfo->SetDeleteStatus(NzbInfo::dsScan);
-		addedNzb = g_QueueCoordinator->AddNzbFileToQueue(std::move(nzbInfo), std::move(urlInfo), addTop);
+		addedNzb = g_QueueCoordinator->AddNzbFileToQueue(std::move(nzbInfo), nullptr, addTop);
 	}
 
 	if (nzbId)
@@ -837,6 +854,7 @@ Scanner::EAddStatus Scanner::AddArchive(const char* filename, const char* catego
 		return EAddStatus::asSkipped;
 	}
 
+	const auto url = urlInfo ? std::make_shared<UrlEntry>(*urlInfo) : nullptr;
 	std::vector<std::string> added;
 	{
 		std::lock_guard<std::mutex> guard{m_scanMutex};
@@ -867,7 +885,7 @@ Scanner::EAddStatus Scanner::AddArchive(const char* filename, const char* catego
 			m_queueList.emplace_back(
 				nzbFilePathStr.c_str(), fileName.c_str(), useCategory,
 				autoCategory, priority, dupeKey, dupeScore, dupeMode,
-				parameters, addTop, addPaused, urlInfo, nullptr, nullptr);
+				parameters, addTop, addPaused, url, nullptr, nullptr);
 			added.push_back(nzbFilePathStr);
 		}
 	}
@@ -876,7 +894,8 @@ Scanner::EAddStatus Scanner::AddArchive(const char* filename, const char* catego
 	{
 		return EAddStatus::asStopped;
 	}
-	return EAddStatus::asSuccess;
+	// The URL is still in the queue if none of the files was good. Then it has failed.
+	return url && url->m_queued ? EAddStatus::asFailed : EAddStatus::asSuccess;
 }
 
 Scanner::EAddStatus Scanner::AddArchive(
@@ -1033,7 +1052,7 @@ Scanner::EAddStatus Scanner::AddExternalFile(
 			parameters,
 			addTop,
 			addPaused,
-			urlInfo,
+			urlInfo ? std::make_shared<UrlEntry>(*urlInfo) : nullptr,
 			&addStatus,
 			nzbId
 		);
