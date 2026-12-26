@@ -39,6 +39,8 @@ class DiskState
 public:
 	bool DownloadQueueExists();
 	bool SaveDownloadQueue(DownloadQueue* downloadQueue, bool saveHistory);
+	/// Loads as much as possible. A queue or a history that cannot be read completely is renamed to
+	/// "<name>.unreadable-<time>". Returns false if something is missing.
 	bool LoadDownloadQueue(DownloadQueue* downloadQueue, Servers* servers);
 	/// Writes the progress to its temp file and returns the commit that renames it into place. The commit does the
 	/// slow part (fsync, rename, directory flush) and touches no queue state, so it may run on another thread. Empty
@@ -81,13 +83,15 @@ private:
 
 	StatsFile ReadStats(const char* filename, Servers* servers, ServerVolumes* serverVolumes, bool* perfectMatch);
 	bool WriteStats(const char* filename, Servers* servers, ServerVolumes* serverVolumes);
-	bool KeepUnreadableStats(const char* filename);
+	bool KeepUnreadable(const char* filename);
 	void BackupStats(Servers* servers, ServerVolumes* serverVolumes);
 	bool SaveFileInfo(FileInfo* fileInfo, StateDiskFile& outfile, bool articles);
 	bool LoadFileInfo(FileInfo* fileInfo, StateDiskFile& outfile, int formatVersion, bool fileSummary, bool articles);
 	bool SaveFileState(FileInfo* fileInfo, StateDiskFile& outfile, bool completed);
 	bool LoadFileState(FileInfo* fileInfo, Servers* servers, StateDiskFile& infile, int formatVersion, bool completed);
 	void SaveQueue(NzbList* queue, StateDiskFile& outfile);
+	bool LoadQueueFile(const char* filename, const std::function<bool(StateDiskFile&, int)>& load);
+	bool LoadProgressFile(NzbList* queue, Servers* servers);
 	bool LoadQueue(NzbList* queue, Servers* servers, StateDiskFile& infile, int formatVersion);
 	void SaveProgress(NzbList* queue, StateDiskFile& outfile, int changedCount);
 	bool LoadProgress(NzbList* queue, Servers* servers, StateDiskFile& infile, int formatVersion);

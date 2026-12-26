@@ -13,6 +13,7 @@ GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox 
 | `test_downloads.py` | Add a file, pause, panel with speed limit, files of a download, rename, delete, move, search |
 | `test_unpack.py` | Without a browser: which archives are deleted after unpacking |
 | `test_move.py` | Without a browser: moving the finished files from `InterDir` to `DestDir` |
+| `test_queue_files.py` | Without a browser: starting with damaged or outdated files in `QueueDir`, for example after a power failure |
 | `test_lists.py` | Lists with pages, and with all records on one page |
 | `test_history.py` | Without a browser: which files are deleted together with an entry of the history |
 | `test_status.py` | Graph, statistics, certificates, appearance, saving settings, login |
