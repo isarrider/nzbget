@@ -486,12 +486,12 @@ bool UnpackController::JoinFile(const char* fragBaseName)
 		((difSizeMin != correctedCount || difSizeMin > max) &&
 		 m_postInfo->GetNzbInfo()->GetParStatus() != NzbInfo::psSuccess))
 	{
-		PrintMessage(Message::mkWarning, "Could not join splitted file %s: missing fragments detected", *destBaseName);
+		PrintMessage(Message::mkWarning, "Could not join split file %s: missing fragments detected", *destBaseName);
 		return false;
 	}
 
 	// Now can join
-	PrintMessage(Message::mkInfo, "Joining splitted file %s", *destBaseName);
+	PrintMessage(Message::mkInfo, "Joining split file %s", *destBaseName);
 	m_postInfo->SetStageProgress(0);
 
 	BString<1024> destFilename("%s%c%s", *m_unpackDir, PATH_SEPARATOR, *destBaseName);
@@ -510,7 +510,7 @@ bool UnpackController::JoinFile(const char* fragBaseName)
 
 	if (totalSize <= 0)
 	{
-		PrintMessage(Message::mkError, "Could not join splitted file %s: file segments are empty", *destBaseName);
+		PrintMessage(Message::mkError, "Could not join split file %s: file segments are empty", *destBaseName);
 		return false;
 	}
 	int64 written = 0;
