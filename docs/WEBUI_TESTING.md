@@ -18,6 +18,7 @@ GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox 
 | `test_status.py` | Graph, statistics, certificates, appearance, saving settings, login |
 | `test_api.py` | Without a browser: all reading methods of the API answer with valid JSON and XML, also with special names |
 | `test_nzb_dir.py` | Without a browser: NZB files in the folder `NzbDir` that are still being copied, and a folder that disappears |
+| `test_scheduler.py` | Without a browser: tasks of the scheduler |
 | `test_updates.py` | Question to GitHub if there is something new, with made-up answers |
 | `test_live_check.py` | Comparison with the par2-file while loading; `par2.py` makes the par2-files |
 | `test_texts.py` | Without a browser: all texts and images exist, brackets of the style sheets |

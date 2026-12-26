@@ -301,7 +301,7 @@ void Scheduler::PrintLog()
 {
 	if (m_downloadRateChanged)
 	{
-		info("Scheduler: setting download rate to %i KB/s", g_WorkState->GetSpeedLimit() / 1000);
+		info("Scheduler: setting download rate to %i KB/s", g_WorkState->GetSpeedLimit() / 1024);
 	}
 	if (m_pauseDownloadChanged)
 	{
@@ -330,12 +330,21 @@ void Scheduler::PrintLog()
 	}
 }
 
+namespace
+{
+/// The ID if the text is a number, otherwise 0. A name can start with a number too, e.g. "3d movies".
+int ParseId(const char* ref)
+{
+	return ref[strspn(ref, "0123456789")] == '\0' ? atoi(ref) : 0;
+}
+}
+
 void Scheduler::EditServer(bool active, const char* serverList)
 {
 	Tokenizer tok(serverList, ",;");
 	while (const char* serverRef = tok.Next())
 	{
-		int id = atoi(serverRef);
+		const int id = ParseId(serverRef);
 		for (NewsServer* server : g_ServerPool->GetServers())
 		{
 			if ((id > 0 && server->GetId() == id) ||
@@ -364,10 +373,10 @@ void Scheduler::FetchFeed(const char* feedList)
 	Tokenizer tok(feedList, ",;");
 	while (const char* feedRef = tok.Next())
 	{
-		int id = atoi(feedRef);
+		const int id = ParseId(feedRef);
 		for (FeedInfo* feed : g_FeedCoordinator->GetFeeds())
 		{
-			if (feed->GetId() == id ||
+			if ((id > 0 && feed->GetId() == id) ||
 				!strcasecmp(feed->GetName(), feedRef) ||
 				!strcasecmp("0", feedRef))
 			{
