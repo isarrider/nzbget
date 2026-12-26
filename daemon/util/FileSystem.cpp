@@ -980,7 +980,7 @@ bool FileSystem::DeleteDirectory(const char* dirFilename)
 			BString<1024> fullFilename("%s%c%s", dirFilename, PATH_SEPARATOR, filename);
 
 			// Recursivly remove empty folder, useful in case of abort with direct rename and hardlinking
-			if (DirectoryExists(fullFilename) && DeleteDirectory(fullFilename))
+			if (DirectoryExists(fullFilename) && !IsDirectoryLink(fullFilename) && DeleteDirectory(fullFilename))
 			{
 				continue;
 			}
@@ -1003,9 +1003,42 @@ bool FileSystem::DeleteDirectory(const char* dirFilename)
 	return true;
 }
 
+bool FileSystem::IsDirectoryLink(const char* filename)
+{
+#ifdef WIN32
+	WIN32_FIND_DATAW findData;
+	HANDLE handle = FindFirstFileW(UtfPathToWidePath(filename), &findData);
+	if (handle == INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+	FindClose(handle);
+	// Other kinds of reparse points are real directories, for example the ones of OneDrive.
+	return (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && (findData.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+		IsReparseTagNameSurrogate(findData.dwReserved0);
+#else
+	struct stat buffer;
+	return !lstat(filename, &buffer) && S_ISLNK(buffer.st_mode) && DirectoryExists(filename);
+#endif
+}
+
 bool FileSystem::DeleteDirectoryWithContent(const char* dirFilename, CString& errmsg)
 {
 	errmsg.Clear();
+
+	if (IsDirectoryLink(dirFilename))
+	{
+#ifdef WIN32
+		const bool deleted = RemoveDirectory(dirFilename);
+#else
+		const bool deleted = DeleteFile(dirFilename);
+#endif
+		if (!deleted)
+		{
+			errmsg.Format("could not delete link %s: %s", dirFilename, *GetLastErrorMessage());
+		}
+		return deleted;
+	}
 
 	bool del = false;
 	bool ok = true;

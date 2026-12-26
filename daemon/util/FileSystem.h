@@ -184,7 +184,10 @@ public:
 	/* Delete directory which is empty or contains only hidden files or directories */
 	static bool DeleteDirectory(const char* dirFilename);
 
+	/// Symbolic links in the directory are deleted themselves, and not the files they point to.
 	static bool DeleteDirectoryWithContent(const char* dirFilename, CString& errmsg);
+	/// True for a symbolic link to a directory, and on Windows also for a junction.
+	static bool IsDirectoryLink(const char* filename);
 	static bool ForceDirectories(const char* path, CString& errmsg);
 	static CString GetCurrentDirectory();
 	static int64 FileSize(const char* filename);

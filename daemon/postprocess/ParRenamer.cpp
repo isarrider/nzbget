@@ -96,7 +96,7 @@ void ParRenamer::BuildDirList(const char* destDir)
 		if (!IsStopped())
 		{
 			BString<1024> fullFilename("%s%c%s", destDir, PATH_SEPARATOR, filename);
-			if (FileSystem::DirectoryExists(fullFilename))
+			if (FileSystem::DirectoryExists(fullFilename) && !FileSystem::IsDirectoryLink(fullFilename))
 			{
 				BuildDirList(fullFilename);
 			}

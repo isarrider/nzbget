@@ -329,7 +329,7 @@ bool CleanupController::Cleanup(const char* destDir, bool *deleted)
 
 		bool isDir = FileSystem::DirectoryExists(fullFilename);
 
-		if (isDir)
+		if (isDir && !FileSystem::IsDirectoryLink(fullFilename)) // the files behind a link do not belong to the download
 		{
 			ok &= Cleanup(fullFilename, deleted);
 		}
