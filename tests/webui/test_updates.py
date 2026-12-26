@@ -79,6 +79,20 @@ def test_something_new(open_dialog, screenshot):
     screenshot(page, 'updates')
 
 
+def test_long_list(open_dialog, screenshot):
+    """The list had its own scroll bar inside of the one of the window, and both were small."""
+    many = [commit(f'{n:08x}', f'Merge pull request #{n} from isarrider/x\n\nfix: change number {n} with a title that is rather long') for n in range(60, 0, -1)]
+    page, _ = open_dialog(fork=many, official=OFFICIAL)
+    page.set_viewport_size({'width': 1280, 'height': 900})
+    fits = 'e => e.scrollHeight <= e.clientHeight + 1'
+    assert page.locator('.update-section ul').first.evaluate(fits)
+    assert not page.locator('#UpdateDialog_Body').evaluate(fits)
+    box = page.locator('#UpdateDialog').bounding_box()
+    assert box['width'] >= 900 and box['height'] >= 750
+    assert box['y'] >= 0 and box['y'] + box['height'] <= 900  # the button at the bottom can be reached
+    screenshot(page, 'updates-long')
+
+
 @pytest.mark.parametrize('exe', [(0, 19), (0, 0), (2, 1)], ids=['older', 'same', 'other branch'])
 def test_exe_that_is_not_newer(open_dialog, screenshot, exe):
     """An older exe was offered, because it was only compared if it is another one."""

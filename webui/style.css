@@ -896,14 +896,16 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
     }
 }
 @media (min-width: 800px) {
-    #CertDialog {
+    #CertDialog,
+    #UpdateDialog {
         top: 5vh;
         left: 0;
         right: 0;
         width: min(960px, 94vw);
         margin: 0 auto;
     }
-    #CertDialog_Body {
+    #CertDialog_Body,
+    #UpdateDialog_Body {
         max-height: calc(90vh - 130px);
     }
 }
@@ -3227,9 +3229,7 @@ div.multiset-toolbar button {
     margin: 0;
 }
 .update-section ul {
-    max-height: 260px;
     margin: 0;
-    overflow-y: auto;
     list-style: none;
 }
 .update-section li {
