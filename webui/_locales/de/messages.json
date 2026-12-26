@@ -633,7 +633,7 @@
   "files_map": "Karte",
   "files_map_click": "Nach Klick",
   "files_map_loading": "Automatisch",
-  "files_map_title": "Jeden Teil einer Datei als Quadrat anzeigen",
+  "files_map_title": "Jeden Teil einer Datei als Quadrat anzeigen: nach einem Klick, automatisch bei den ersten zwei Dateien, die laden, oder bei allen Dateien der Liste",
   "files_more_waiting": "$1 weitere Dateien warten, $2",
   "files_never": "Nie",
   "files_normal": "Normal",
