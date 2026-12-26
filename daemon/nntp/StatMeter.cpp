@@ -267,6 +267,7 @@ void StatMeter::IntervalCheck()
 			m_startDownload += diff + 1;
 		}
 		AdjustTimeOffset();
+		ResetSpeedStat(); // its times are from the clock before the change, the speed would be negative
 	}
 	else if (m_lastTimeOffset > m_curTime ||
 		m_curTime - m_lastTimeOffset > 60 * 60 * 3 ||
@@ -406,6 +407,8 @@ void StatMeter::AddSpeedReading(int bytes)
 
 void StatMeter::ResetSpeedStat()
 {
+	std::lock_guard<std::mutex> guard{m_speedTotalBytesMtx};
+
 	time_t curTime = Util::CurrentTime();
 	m_speedStartTime = (int)curTime / SPEEDMETER_SLOTSIZE;
 	for (int i = 0; i < SPEEDMETER_SLOTS; i++)
