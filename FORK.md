@@ -105,7 +105,8 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Direct unpack does not block the program](#direct-unpack-does-not-block-the-program) | Bug: deadlock, race condition | The same bugs there. One file | +197&nbsp;−46 | ↑ | [#157](https://github.com/isarrider/nzbget/pull/157) | – |
 | 🟢 | [Par-check does not wait for a deleted file](#par-check-does-not-wait-for-a-deleted-file) | Bug: race condition, waits forever | The same bug there. One file | +90&nbsp;−24 | ↑ | [#160](https://github.com/isarrider/nzbget/pull/160) | – |
 | 🟢 | [Several feed previews at once](#several-feed-previews-at-once) | Bug: race condition | The same bug there. Two files | +19&nbsp;−14 | ↑ | [#163](https://github.com/isarrider/nzbget/pull/163) | – |
-| 🟢 | [History survives a power failure](#history-survives-a-power-failure) | Bug: **data loss**, error stops the rest | The same data loss there. One file | +180&nbsp;−91 | +12&nbsp;KB for these 5 | [#193](https://github.com/isarrider/nzbget/pull/193) | – |
+| 🟢 | [History survives a power failure](#history-survives-a-power-failure) | Bug: **data loss**, error stops the rest | The same data loss there. One file | +180&nbsp;−91 | +12&nbsp;KB for this and the next 4 without a number | [#193](https://github.com/isarrider/nzbget/pull/193) | – |
+| 🟢 | [Damaged files in the queue](#damaged-files-in-the-queue) | Bug: crash, **data loss**, half-read data | The same bugs there. Two commits | +219&nbsp;−63 | +4&nbsp;KB | [#197](https://github.com/isarrider/nzbget/pull/197) | – |
 | 🟢 | [Repair with duplicates leaves their files alone](#repair-with-duplicates-leaves-their-files-alone) | Bug: **data loss**, wrong folder | The same bugs there. Three small commits, only with `ParScan=dupe` | +145&nbsp;−8 | ↑ | [#190](https://github.com/isarrider/nzbget/pull/190) | – |
 | 🟢 | [Duplicate mode survives a restart](#duplicate-mode-survives-a-restart) | Bug: wrong field | The same bug there. One line | +19&nbsp;−1 | ↑ | [#195](https://github.com/isarrider/nzbget/pull/195) | – |
 | 🟢 | [RAR archives in several folders](#rar-archives-in-several-folders) | Bug: files of the folder before | The same bug there. Two lines | +33&nbsp;−0 | ↑ | [#192](https://github.com/isarrider/nzbget/pull/192) | – |
@@ -525,6 +526,12 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** If the power fails just when a download moves from the queue to the history, the history is not loaded at the next start, and then replaced with an empty one. A damaged `queue` or `history` file is replaced too
 - **This fork:** Each file is loaded on its own. A damaged one is kept as `<name>.unreadable-<time>`
 - **Lines, code only:** +98 −91
+
+### Damaged files in the queue
+
+- **Upstream:** If the state of an unfinished file is half written after a power failure, the program crashes when this download goes on, again after each start. Other downloads can lose their progress. If the lists of articles of a new download are lost, it never starts, or it ends as a success without these files
+- **This fork:** Only the damaged file starts from the beginning. Lost lists are read again from the NZB file, or the files count as failed
+- **Lines, code only:** +153 −63
 
 ### Repair with duplicates leaves their files alone
 
