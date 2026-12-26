@@ -105,8 +105,10 @@ void WebProcessor::Execute()
 	m_authInfoFromUrl = false;
 	m_cookieHeader.clear();
 	m_forwardedProto.clear();
-	m_contentType.clear();
 	m_origin.clear();
+	m_requestHeaders.clear();
+	m_contentType.clear();
+	m_corsAllowed = false;
 
 	ParseHeaders();
 	m_bodyPending = m_httpMethod == hmPost && m_contentLen > 0;
@@ -115,6 +117,10 @@ void WebProcessor::Execute()
 	{
 		return;
 	}
+
+	m_rpcRequest = XmlRpcProcessor::IsRpcRequest(m_url);
+	m_corsAllowed = m_rpcRequest && WebUtil::IsValidOrigin(m_origin) &&
+		(WebUtil::IsExtensionOrigin(m_origin) || !HasAmbientAuth());
 
 	if (!strncmp(m_url, "/logout", 7) && (m_url[7] == '\0' || m_url[7] == '?'))
 	{
@@ -145,13 +151,13 @@ void WebProcessor::Execute()
 		return;
 	}
 
-	m_rpcRequest = XmlRpcProcessor::IsRpcRequest(m_url);
+	const bool jsonPRpc = !strncmp(m_url, "/jsonprpc", 9);
 	if (g_Options->GetFormAuth() && (!m_rpcRequest || m_uiClient) && !m_authInfoFromUi)
 	{
 		m_authInfo[0] = '\0';
 	}
 
-	if (!strncmp(m_url, "/jsonprpc", 9) && !m_authInfoFromUrl && !m_authInfoFromUi)
+	if (jsonPRpc && !m_authInfoFromUrl && !m_authInfoFromUi)
 	{
 		m_authInfo[0] = '\0';
 	}
@@ -166,7 +172,6 @@ void WebProcessor::Execute()
 	// Only RPC requests use the body; other POSTs are rejected by Dispatch() and their body is drained by the caller.
 	if (m_httpMethod == hmPost && m_rpcRequest)
 	{
-		// CSRF guard: refuses the POSTs a foreign web page can send without a CORS preflight (see IsRpcPostAllowed)
 		if (!WebUtil::IsRpcPostAllowed(m_contentType, m_origin))
 		{
 			SendErrorResponse(ERR_HTTP_BAD_REQUEST, true);
@@ -258,6 +263,14 @@ void WebProcessor::ParseHeaders()
 		{
 			m_forwardedProto = p + 19;
 		}
+		else if (!strncasecmp(p, "Origin: ", 8))
+		{
+			m_origin = p + 8;
+		}
+		else if (!strncasecmp(p, "Access-Control-Request-Headers: ", 32))
+		{
+			m_requestHeaders = p + 32;
+		}
 		else if (!strncasecmp(p, "X-NZBGet-Client: ", 17))
 		{
 			m_uiClient = !strcasecmp(p + 17, "nzbget-webui");
@@ -273,11 +286,6 @@ void WebProcessor::ParseHeaders()
 		else if (!strncasecmp(p, "Content-Type: ", 14))
 		{
 			m_contentType = p + 14;
-		}
-		else if (!strncasecmp(p, "Origin: ", 8))
-		{
-			// Only used to tell browser requests from other clients (IsRpcPostAllowed); never echoed back.
-			m_origin = p + 8;
 		}
 		else if (*p == '\0')
 		{
@@ -327,45 +335,46 @@ bool WebProcessor::ParseUrl()
 
 bool WebProcessor::CheckCredentials()
 {
-	if (!Util::EmptyStr(g_Options->GetControlPassword()) &&
-		!(!Util::EmptyStr(g_Options->GetAuthorizedIp()) && IsAuthorizedIp(m_connection->GetRemoteAddr())))
+	if (HasAmbientAuth())
 	{
-		if (Util::EmptyStr(m_authInfo))
-		{
-			// Authorization via X-Auth-Token
-			return CheckAuthToken();
-		}
+		return true;
+	}
 
-		// Authorization via username:password
-		char* pw = strchr(m_authInfo, ':');
-		if (pw) *pw++ = '\0';
+	if (Util::EmptyStr(m_authInfo))
+	{
+		// Authorization via X-Auth-Token
+		return CheckAuthToken();
+	}
 
-		if ((Util::EmptyStr(g_Options->GetControlUsername()) ||
-			 !strcmp(m_authInfo, g_Options->GetControlUsername())) &&
-			pw && !strcmp(pw, g_Options->GetControlPassword()))
-		{
-			m_userAccess = uaControl;
-		}
-		else if (!Util::EmptyStr(g_Options->GetRestrictedUsername()) &&
-			!strcmp(m_authInfo, g_Options->GetRestrictedUsername()) &&
-			pw && !strcmp(pw, g_Options->GetRestrictedPassword()))
-		{
-			m_userAccess = uaRestricted;
-		}
-		else if (!Util::EmptyStr(g_Options->GetAddUsername()) &&
-			!strcmp(m_authInfo, g_Options->GetAddUsername()) &&
-			pw && !strcmp(pw, g_Options->GetAddPassword()))
-		{
-			m_userAccess = uaAdd;
-		}
-		else
-		{
-			warn("Request received on port %i from %s%s, but username (%s) or password invalid",
-				g_Options->GetControlPort(), m_connection->GetRemoteAddr(),
-				!m_forwardedFor.Empty() ? (char*)BString<1024>(" (forwarded for: %s)", *m_forwardedFor) : "",
-				m_authInfo);
-			return false;
-		}
+	// Authorization via username:password
+	char* pw = strchr(m_authInfo, ':');
+	if (pw) *pw++ = '\0';
+
+	if ((Util::EmptyStr(g_Options->GetControlUsername()) ||
+		 !strcmp(m_authInfo, g_Options->GetControlUsername())) &&
+		pw && !strcmp(pw, g_Options->GetControlPassword()))
+	{
+		m_userAccess = uaControl;
+	}
+	else if (!Util::EmptyStr(g_Options->GetRestrictedUsername()) &&
+		!strcmp(m_authInfo, g_Options->GetRestrictedUsername()) &&
+		pw && !strcmp(pw, g_Options->GetRestrictedPassword()))
+	{
+		m_userAccess = uaRestricted;
+	}
+	else if (!Util::EmptyStr(g_Options->GetAddUsername()) &&
+		!strcmp(m_authInfo, g_Options->GetAddUsername()) &&
+		pw && !strcmp(pw, g_Options->GetAddPassword()))
+	{
+		m_userAccess = uaAdd;
+	}
+	else
+	{
+		warn("Request received on port %i from %s%s, but username (%s) or password invalid",
+			g_Options->GetControlPort(), m_connection->GetRemoteAddr(),
+			!m_forwardedFor.Empty() ? (char*)BString<1024>(" (forwarded for: %s)", *m_forwardedFor) : "",
+			m_authInfo);
+		return false;
 	}
 
 	return true;
@@ -373,7 +382,7 @@ bool WebProcessor::CheckCredentials()
 
 bool WebProcessor::CheckAuthToken()
 {
-	if (!g_Options->GetFormAuth() || !strncmp(m_url, "/jsonprpc", 9))
+	if (!strncmp(m_url, "/jsonprpc", 9))
 	{
 		return false;
 	}
@@ -399,6 +408,12 @@ bool WebProcessor::CheckAuthToken()
 	}
 
 	return false;
+}
+
+bool WebProcessor::HasAmbientAuth()
+{
+	return Util::EmptyStr(g_Options->GetControlPassword()) ||
+		(!Util::EmptyStr(g_Options->GetAuthorizedIp()) && IsAuthorizedIp(m_connection->GetRemoteAddr()));
 }
 
 bool WebProcessor::IsSecureConnection()
@@ -562,12 +577,47 @@ void WebProcessor::Dispatch()
 	}
 }
 
+std::string WebProcessor::BuildCorsHeaders(bool preflight)
+{
+	if (!m_rpcRequest)
+	{
+		return "";
+	}
+
+	if (!m_corsAllowed)
+	{
+		return "Vary: Origin\r\n";
+	}
+
+	const bool reflectHeaders = preflight && !m_requestHeaders.empty() &&
+		WebUtil::IsValidHeaderList(m_requestHeaders);
+	std::string headers = reflectHeaders ?
+		"Vary: Origin, Access-Control-Request-Headers\r\n" :
+		"Vary: Origin\r\n";
+	headers += "Access-Control-Allow-Origin: " + m_origin + "\r\n";
+	if (WebUtil::IsExtensionOrigin(m_origin))
+	{
+		headers += "Access-Control-Allow-Credentials: true\r\n";
+	}
+	if (preflight)
+	{
+		headers += "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+			"Access-Control-Max-Age: 86400\r\n";
+		if (reflectHeaders)
+		{
+			headers += "Access-Control-Allow-Headers: " + m_requestHeaders + "\r\n";
+		}
+	}
+	return headers;
+}
+
 void WebProcessor::SendAuthResponse()
 {
 	const char* AUTH_RESPONSE_HEADER =
 		"HTTP/1.1 401 Unauthorized\r\n"
 		"%s"
 		"Connection: %s\r\n"
+		"%s"
 		"Content-Type: text/plain\r\n"
 		"Content-Length: 0\r\n"
 		"Server: nzbget-%s\r\n"
@@ -575,9 +625,10 @@ void WebProcessor::SendAuthResponse()
 
 	// Form-authentication: no basic-auth challenge for browsers, but keep it for RPC clients.
 	const bool sendChallenge = !g_Options->GetFormAuth() || !m_uiClient;
+	std::string corsHeaders = BuildCorsHeaders(false);
 	BString<1024> responseHeader(AUTH_RESPONSE_HEADER,
 		sendChallenge ? "WWW-Authenticate: Basic realm=\"NZBGet\"\r\n" : "",
-		m_keepAlive ? "keep-alive" : "close", Util::VersionRevision());
+		m_keepAlive ? "keep-alive" : "close", corsHeaders.c_str(), Util::VersionRevision());
 
 	// Send the response answer
 	debug("ResponseHeader=%s", *responseHeader);
@@ -615,15 +666,13 @@ void WebProcessor::SendOptionsResponse()
 	const char* OPTIONS_RESPONSE_HEADER =
 		"HTTP/1.1 200 OK\r\n"
 		"Connection: %s\r\n"
-		//"Content-Type: plain/text\r\n"
 		"Content-Length: 0\r\n"
-		"Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-		"Access-Control-Max-Age: 86400\r\n"
-		"Access-Control-Allow-Headers: Content-Type, Authorization, X-NZBGet-Client\r\n"
+		"%s"
 		"Server: nzbget-%s\r\n"
 		"\r\n";
+	std::string corsHeaders = BuildCorsHeaders(true);
 	BString<1024> responseHeader(OPTIONS_RESPONSE_HEADER,
-		m_keepAlive ? "keep-alive" : "close", Util::VersionRevision());
+		m_keepAlive ? "keep-alive" : "close", corsHeaders.c_str(), Util::VersionRevision());
 
 	// Send the response answer
 	debug("ResponseHeader=%s", *responseHeader);
@@ -637,6 +686,7 @@ void WebProcessor::SendErrorResponse(const char* errCode, bool printWarning)
 		"Connection: %s\r\n"
 		"Content-Length: %i\r\n"
 		"Content-Type: text/html\r\n"
+		"%s"
 		"Server: nzbget-%s\r\n"
 		"\r\n";
 
@@ -649,9 +699,10 @@ void WebProcessor::SendErrorResponse(const char* errCode, bool printWarning)
 		errCode, errCode);
 	int pageContentLen = responseBody.Length();
 
+	std::string corsHeaders = BuildCorsHeaders(false);
 	BString<1024> responseHeader(RESPONSE_HEADER, errCode,
 		m_keepAlive ? "keep-alive" : "close",
-		pageContentLen, Util::VersionRevision());
+		pageContentLen, corsHeaders.c_str(), Util::VersionRevision());
 
 	// Send the response answer
 	m_connection->Send(responseHeader, responseHeader.Length());
@@ -684,9 +735,7 @@ void WebProcessor::SendBodyResponse(const char* body, int bodyLen, const char* c
 	const char* RESPONSE_HEADER =
 		"HTTP/1.1 %s\r\n"
 		"Connection: %s\r\n"
-		"Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-		"Access-Control-Max-Age: 86400\r\n"
-		"Access-Control-Allow-Headers: Content-Type, Authorization, X-NZBGet-Client\r\n"
+		"%s"
 		"Set-Cookie: Auth-Type=%s; SameSite=Lax; Path=/%s\r\n"
 		"%s"
 		"Content-Length: %i\r\n"
@@ -696,6 +745,7 @@ void WebProcessor::SendBodyResponse(const char* body, int bodyLen, const char* c
 		"Server: nzbget-%s\r\n"
 		"\r\n";
 
+	std::string corsHeaders = BuildCorsHeaders(false);
 	BString<1024> eTagHeader;
 	bool unchanged = false;
 
@@ -754,25 +804,15 @@ void WebProcessor::SendBodyResponse(const char* body, int bodyLen, const char* c
 
 	const char* secureCookie = IsSecureConnection() ? "; Secure" : "";
 	std::string authTokenHeader;
-	if (g_Options->GetFormAuth())
+	if (!m_authorized || !Util::EmptyStr(m_authInfo))
 	{
-		if (!m_authorized || !Util::EmptyStr(m_authInfo))
-		{
-			authTokenHeader = std::format("Set-Cookie: Auth-Token={}; HttpOnly; SameSite=Lax; Path=/{}\r\n",
-				m_authorized ? m_serverAuthToken[m_userAccess] : "", secureCookie);
-		}
-	}
-	else
-	{
-		authTokenHeader = std::format(
-			"Set-Cookie: Auth-Token=; Max-Age=0; HttpOnly; SameSite=Lax; Path=/{}\r\n"
-			"Set-Cookie: Auth-Token=; Max-Age=0; HttpOnly; SameSite=Lax; Path=/jsonrpc{}\r\n"
-			"Set-Cookie: Auth-Token=; Max-Age=0; HttpOnly; SameSite=Lax; Path=/xmlrpc{}\r\n",
-			secureCookie, secureCookie, secureCookie);
+		authTokenHeader = std::format("Set-Cookie: Auth-Token={}; HttpOnly; SameSite=Lax; Path=/{}\r\n",
+			m_authorized ? m_serverAuthToken[m_userAccess] : "", secureCookie);
 	}
 	BString<1024> responseHeader(RESPONSE_HEADER,
 		unchanged ? ERR_HTTP_NOT_MODIFIED : ERR_HTTP_OK,
 		m_keepAlive ? "keep-alive" : "close",
+		corsHeaders.c_str(),
 		g_Options->GetFormAuth() ? "form" : "http",
 		secureCookie,
 		authTokenHeader.c_str(),
