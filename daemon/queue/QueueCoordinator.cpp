@@ -479,6 +479,8 @@ NzbInfo* QueueCoordinator::AddNzbFileToQueue(std::unique_ptr<NzbInfo> nzbInfo, N
 		downloadQueue->GetQueue()->Remove(urlInfo);
 	}
 
+	const int addedId = addedNzb->GetId(); // without a history a listener deletes the temporary object
+
 	if (deleteStatus == NzbInfo::dsNone)
 	{
 		addedNzb->PrintMessage(Message::mkInfo, "Collection %s added to queue", addedNzb->GetName());
@@ -504,7 +506,6 @@ NzbInfo* QueueCoordinator::AddNzbFileToQueue(std::unique_ptr<NzbInfo> nzbInfo, N
 	if (deleteStatus != NzbInfo::dsNone)
 	{
 		// in a case if none of listeners did already delete the temporary object - we do it ourselves
-		const int addedId = addedNzb->GetId(); // before that, it can be the end of the object
 		downloadQueue->GetQueue()->Remove(addedNzb);
 		if (!downloadQueue->GetHistory()->Find(addedId))
 		{
