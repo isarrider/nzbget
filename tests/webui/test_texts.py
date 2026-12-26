@@ -30,6 +30,19 @@ def test_all_used_texts_exist():
     assert sorted(key for key in used if key not in texts) == []
 
 
+def test_every_text_is_also_in_german():
+    """About 300 texts of this fork were only in English, so the German web-interface was a mix of both."""
+    texts = {key: text['message'] for key, text in json.loads(read('locales.source.json')).items() if key != '__LOCALES__'}
+    german = json.loads(read('_locales/de/messages.json'))
+    assert sorted(set(texts) - set(german)) == []
+
+    # The values and the names of the options have to be in both. German has no "s" for more than one block.
+    def parts(text):
+        return sorted(set(re.findall(r'\$\d+|<(?:[A-Z]\w+\.)?[A-Z]\w+>', text)))
+    different = [key for key in texts if parts(texts[key]) != parts(german[key])]
+    assert sorted(different) == ['tooltip_expar_donor', 'tooltip_expar_recipient']
+
+
 @pytest.mark.parametrize('name', files('.css'))
 def test_brackets_of_style_sheets(name):
     css = re.sub(r'/\*.*?\*/', '', read(name), flags=re.S)
@@ -64,3 +77,15 @@ def test_images_are_valid():
         for name in names:
             if name.endswith('.svg'):
                 ElementTree.parse(os.path.join(folder, name))
+
+
+def test_german_fits_into_the_menu(nzbget, open_window, screenshot):
+    page = open_window(nzbget, Language='de', Look='modern')
+    page.set_viewport_size({'width': 1280, 'height': 1100})
+    page.locator('#HeaderSettingsButton').click()
+    page.locator('#HeaderSettingsMenu').wait_for()
+    screenshot(page, 'german-menu')
+    # A text that is too long for its button gets a second line, which is cut off.
+    too_long = page.evaluate("""() => [...document.querySelectorAll('#HeaderSettingsMenu .switch-btn')]
+        .filter(button => button.scrollHeight > button.clientHeight + 1 || button.scrollWidth > button.clientWidth + 1).map(button => button.innerText)""")
+    assert too_long == []
