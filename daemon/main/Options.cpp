@@ -1110,17 +1110,16 @@ void Options::InitServers()
 			break;
 		}
 
-		if (completed)
+		// One that is not complete is only switched off. If it was missing, the numbers of the servers would have a gap, but
+		// the statistics have a place for each server up to the number of servers.
+		if (m_extender)
 		{
-			if (m_extender)
-			{
-				m_extender->AddNewsServer(
-					n, active, nname, nhost, nport ? atoi(nport) : 119, ipversion, pipelinemode, nusername, npassword,
-					joinGroup, tls, ncipher, nconnections ? atoi(nconnections) : 1, nretention ? atoi(nretention) : 0,
-					nlevel ? atoi(nlevel) : 0, ngroup ? atoi(ngroup) : 0, optional, certveriflevel, quota);
-			}
+			m_extender->AddNewsServer(
+				n, active && completed, nname, nhost, nport ? atoi(nport) : 119, ipversion, pipelinemode, nusername, npassword,
+				joinGroup, tls, ncipher, nconnections ? atoi(nconnections) : 1, nretention ? atoi(nretention) : 0,
+				nlevel ? atoi(nlevel) : 0, ngroup ? atoi(ngroup) : 0, optional, certveriflevel, quota);
 		}
-		else
+		if (!completed)
 		{
 			ConfigError("Server definition not complete for \"Server%i\"", n);
 		}

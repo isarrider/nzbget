@@ -52,6 +52,7 @@ public:
 	std::vector<FeedInfo::CategorySource> m_categorySources;
 	std::vector<unsigned int> m_certVerifLevels;
 	std::vector<int> m_serverQuotas;
+	std::vector<bool> m_activeServers;
 	std::vector<int> m_pipelineModes;
 
 	OptionsExtenderMock() : m_newsServers(0), m_feeds(0), m_tasks(0) {}
@@ -65,6 +66,7 @@ protected:
 		m_newsServers++;
 		m_pipelineModes.push_back(pipelineMode);
 		m_serverQuotas.push_back(quota);
+		m_activeServers.push_back(active);
 	}
 
 	void AddFeed(
@@ -479,6 +481,24 @@ BOOST_AUTO_TEST_CASE(ParseServerQuotaTest)
 	BOOST_CHECK_EQUAL(extender.m_serverQuotas[0], 1048576);
 	BOOST_CHECK_EQUAL(extender.m_serverQuotas[1], 0);
 	BOOST_CHECK_EQUAL(extender.m_serverQuotas[2], 0);
+}
+
+// It has to stay in the list, because the statistics expect the numbers of the servers without a gap.
+BOOST_AUTO_TEST_CASE(IncompleteServerIsOff)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("Server1.Host=news1.mynewsserver.com"); // no port
+	cmdOpts.push_back("Server1.Connections=4");
+
+	cmdOpts.push_back("Server2.Host=news2.mynewsserver.com");
+	cmdOpts.push_back("Server2.Port=563");
+	cmdOpts.push_back("Server2.Connections=4");
+
+	OptionsExtenderMock extender;
+	Options options(&cmdOpts, &extender);
+
+	const std::vector<bool> expected = {false, true};
+	BOOST_TEST(extender.m_activeServers == expected);
 }
 
 BOOST_AUTO_TEST_CASE(ThreadOptionsDefaultToAutomatic)

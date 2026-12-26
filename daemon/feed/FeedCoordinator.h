@@ -158,6 +158,7 @@ private:
 	void CleanupHistory();
 	void CleanupCache();
 	void CheckSaveFeeds();
+	const FeedInfo* FindFeed(int id) const;
 	std::unique_ptr<FeedFile> parseFeed(FeedInfo* feedInfo);
 	void SchedulerNextUpdate(FeedInfo* feedInfo, bool success);
 	void WorkStateUpdate(Subject* caller, void* aspect);
