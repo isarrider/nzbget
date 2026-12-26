@@ -407,9 +407,9 @@ var FilesList = (new function($)
 	{
 		return [key, function()
 		{
-			return $('<div class="files-file"><div class="files-row"><span class="files-name"></span><div class="parts-bar"></div>' +
+			return $('<div class="files-file"><div class="files-row"><span class="files-name"></span><div class="files-rest"><div class="parts-bar"></div>' +
 				'<b class="files-percent"></b><span class="files-size"></span><span class="files-end"><span class="files-note"></span>' +
-				'<span class="files-buttons"></span></span></div></div>');
+				'<span class="files-buttons"></span></span></div></div></div>');
 		}, function($file)
 		{
 			// Most of the files do not change between two refreshes.
@@ -422,9 +422,9 @@ var FilesList = (new function($)
 			$file.data('state', panel.look.charAt(0) !== '0' ? state : null);
 
 			var $row = $file.children('.files-row');
-			$row.children('.files-name').attr('title', file.name).text(file.name);
-			$row.children('.files-percent').text(file.percent);
-			$row.children('.files-size').text(file.size > 0 ? Util.formatSizeMB(file.size / MB) : '');
+			$row.children('.files-name').text(file.name);
+			$('.files-percent', $row).text(file.percent);
+			$('.files-size', $row).text(file.size > 0 ? Util.formatSizeMB(file.size / MB) : '');
 			$('.files-note', $row).attr('class', 'files-note ' + (file.noteClass || '')).text(file.note);
 			setHtml($('.files-buttons', $row), file.buttons || '');
 			$file.attr('data-file', file.id || null).toggleClass('files-file--buttons', !!file.buttons);
@@ -453,12 +453,12 @@ var FilesList = (new function($)
 			}
 			if (!file.parts)
 			{
-				$row.children('.parts-bar').empty();
+				$('.parts-bar', $row).empty();
 			}
 			else if (panel.look.charAt(0) !== '0')
 			{
 				$file.data('parts', file.parts);
-				FileParts.drawBar($row.children('.parts-bar'), file.parts);
+				FileParts.drawBar($('.parts-bar', $row), file.parts);
 				if (file.map)
 				{
 					FileParts.drawMap($map, file.parts, file.size);
