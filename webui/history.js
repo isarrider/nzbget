@@ -608,8 +608,6 @@ var History = (new function($)
 
 	this.processShortcut = function(key)
 	{
-		// keyDown in index.js falls through between tab cases; ignore keys when History isn't active.
-		if (!activeTab) return false;
 		switch (key)
 		{
 			case 'D': case 'Delete': case 'Meta+Backspace': History.actionClick('DELETE'); return true;
