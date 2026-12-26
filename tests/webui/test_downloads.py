@@ -74,6 +74,20 @@ def test_arrow_in_the_panel(nzbget, open_window):
     page.locator('.files-line--link .files-arrow:not(.files-arrow--open)').first.wait_for()
 
 
+def test_map_for_all_files(nzbget, open_window, screenshot):
+    """"Automatic" only opens the squares of two files that are loading, "All" also those of the files that wait."""
+    nzbget.add('Many', [(f'movie.r{n:02}', 60, 'ok') for n in range(30)] + [('movie.vol0+8.par2', 8, 'ok')], paused=True)
+    page = open_window(nzbget, FilesOpen='all', FilesWaiting='all', FilesPars='each')
+    page.locator('.files-file').nth(30).wait_for()
+    assert page.locator('.files-panel .parts-map').count() == 0
+    page.evaluate("$('.appearance-btn[data-name=FilesMap][data-val=all]').click()")
+    page.locator('.files-panel .parts-map').nth(30).wait_for()
+    screenshot(page, 'all-maps')
+    # A click closes one of them, and it stays closed.
+    page.locator('.files-file > .files-row').first.click()
+    page.wait_for_function("$('.files-panel .parts-map').length === 30")
+
+
 def test_repair_files_if_needed(nzbget, open_window, screenshot):
     # The small repair file is loaded first, the others are paused.
     nzbget.add('Loading', [('movie.r00', 300, 'slow'), ('movie.r01', 300, 'slow'), ('movie.par2', 1, 'slow')] +
