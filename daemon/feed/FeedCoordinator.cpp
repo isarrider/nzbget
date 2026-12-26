@@ -303,13 +303,15 @@ void FeedCoordinator::StartFeedDownload(FeedInfo* feedInfo, bool force)
 	feedDownloader->SetCertVerifLevel(feedInfo->GetCertVerificationLevel());
 
 	BString<1024> outFilename;
-	if (feedInfo->GetId() > 0)
+	// Several previews can run at the same time, also of a feed that is being fetched. Each of them needs an own file.
+	if (feedInfo->GetId() > 0 && !feedInfo->GetPreview())
 	{
 		outFilename.Format("%s%cfeed-%i.tmp", g_Options->GetTempDir(), PATH_SEPARATOR, feedInfo->GetId());
 	}
 	else
 	{
-		outFilename.Format("%s%cfeed-%i-%i.tmp", g_Options->GetTempDir(), PATH_SEPARATOR, (int)Util::CurrentTime(), rand());
+		static std::atomic<int> previewNumber{0};
+		outFilename.Format("%s%cfeed-%i-%i.tmp", g_Options->GetTempDir(), PATH_SEPARATOR, (int)Util::CurrentTime(), ++previewNumber);
 	}
 	feedDownloader->SetOutputFilename(outFilename);
 
@@ -673,6 +675,11 @@ std::unique_ptr<FeedFile> FeedCoordinator::parseFeed(FeedInfo* feedInfo)
 	if (feedFile->Parse())
 	{
 		FileSystem::DeleteFile(feedInfo->GetOutputFilename());
+	}
+	else if (feedInfo->GetPreview())
+	{
+		FileSystem::DeleteFile(feedInfo->GetOutputFilename()); // there is no next fetch that would replace it
+		feedFile.reset();
 	}
 	else
 	{
