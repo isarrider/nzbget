@@ -90,36 +90,42 @@ namespace ExtensionManager
 			return "Update failed: Extension '" + extName + "' is currently in use or running";
 		}
 
-		const auto deleteExtError = DeleteExtension(*(*extensionIt));
-		if (deleteExtError)
-		{
-			fs::error_code ec;
-			fs::remove(filename, ec);
-			if (ec)
-			{
-				return "Failed to remove existing extension (Error: " + deleteExtError.value() + 
-									") and failed to cleanup temporary file '" + fs::u8string(filename) + 
-									"' (Error: " + ec.message() + ")";
-			}
-
-			return deleteExtError;
-		}
+		const auto target = GetExtensionPath(*(*extensionIt));
 #ifdef _WIN32
 		const auto wRootDir = Utf8::Utf8ToWide((*extensionIt)->GetRootDir());
-		if (!wRootDir)
+		if (!target || !wRootDir)
 		{
 			return std::string("Failed to install ") + extName +
 				   ": couldn't convert path to wide string.";
 		}
-		const auto installExtError = InstallExtension(filename, *wRootDir);
+		const fs::path rootDir = *wRootDir;
 #else
-		const auto rootDir = (*extensionIt)->GetRootDir();
-		const auto installExtError = InstallExtension(filename, rootDir);
+		const fs::path rootDir = (*extensionIt)->GetRootDir();
 #endif
+
+		// The old version is only put aside, so it is still there if the new one can not be unpacked, e.g. because the
+		// download is no archive or the disk is full. Names with a dot at the start are not loaded as an extension.
+		const fs::path backup = target->parent_path() / fs::u8path("." + fs::u8string(target->filename()) + ".old");
+		fs::error_code ec;
+		fs::remove_all(backup, ec);
+		fs::rename(*target, backup, ec);
+		if (ec)
+		{
+			const std::string message = "Failed to replace " + fs::u8string(*target) + ": " + ec.message();
+			fs::remove(filename, ec);
+			return message;
+		}
+
+		const auto installExtError = InstallExtension(filename, rootDir);
 		if (installExtError)
 		{
+			fs::remove_all(*target, ec);
+			fs::rename(backup, *target, ec);
+			fs::remove(filename, ec);
 			return installExtError;
 		}
+
+		fs::remove_all(backup, ec);
 
 		m_extensions.erase(extensionIt);
 		return std::nullopt;
@@ -133,12 +139,12 @@ namespace ExtensionManager
 
 		if (!extractor)
 		{
-			return "Failed to initialize extraction for archive '" + fs::u8string(file);
+			return "Failed to initialize extraction for archive '" + fs::u8string(file) + "'";
 		}
 
 		if (!extractor->Extract())
 		{
-			return "Extraction failed for archive '" + fs::u8string(file);
+			return "Extraction failed for archive '" + fs::u8string(file) + "'";
 		}
 
 		fs::error_code ec;
@@ -207,8 +213,8 @@ namespace ExtensionManager
 		return std::nullopt;
 	}
 
-	std::optional<std::string>
-	Manager::DeleteExtension(const Extension::Script& extension)
+	std::optional<fs::path>
+	Manager::GetExtensionPath(const Extension::Script& extension) const
 	{
 		const char* location = extension.GetLocation();
 
@@ -230,18 +236,28 @@ namespace ExtensionManager
 		const auto wlocation = Utf8::Utf8ToWide(location);
 		if (!wlocation) 
 		{
-			return std::string("Failed to delete ") + location + ": couldn't convert path to wide string";
+			return std::nullopt;
 		}
-		fs::path targetPath(*wlocation);
+		return fs::path(*wlocation);
 #else
-		fs::path targetPath(location);
+		return fs::path(location);
 #endif
+	}
+
+	std::optional<std::string>
+	Manager::DeleteExtension(const Extension::Script& extension)
+	{
+		const auto targetPath = GetExtensionPath(extension);
+		if (!targetPath)
+		{
+			return std::string("Failed to delete ") + extension.GetName() + ": couldn't convert path to wide string";
+		}
 
 		fs::error_code ec;
-		fs::remove_all(targetPath, ec);
+		fs::remove_all(*targetPath, ec);
 		if (ec)
 		{
-			return std::string("Failed to delete ") + location + ": " + ec.message();
+			return "Failed to delete " + fs::u8string(*targetPath) + ": " + ec.message();
 		}
 
 		return std::nullopt;
