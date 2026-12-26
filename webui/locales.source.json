@@ -5152,7 +5152,7 @@
     "description": "Files of a download in the list of downloads"
   },
   "files_map_title": {
-    "message": "Show each part of a file as a square",
+    "message": "Show each part of a file as a square: after a click, automatically for the first two files that are loading, or for all files in the list",
     "description": "Files of a download in the list of downloads"
   },
   "files_map_click": {

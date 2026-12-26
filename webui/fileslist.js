@@ -34,7 +34,7 @@ var FilesList = (new function($)
 	var REFRESH_MS = 1000;
 	var REFRESH_WAITING_MS = 5000; // for downloads without a connection, there is hardly anything new
 	var KEEP_MS = 4000;        // between two files a download can be without a connection for a moment
-	var AUTO_MAPS = 2;         // files with an open map at the same time, unless opened by hand
+	var AUTO_MAPS = 2;         // files with an open map at the same time, unless opened by hand or with "All"
 	var AUTO_BLOCK_MAPS = 3;   // the same for damaged files
 	var MAX_DAMAGED = 12;      // damaged files that are listed
 	var MB = 1024 * 1024;
@@ -516,7 +516,7 @@ var FilesList = (new function($)
 		var maps = 0;
 		loading.forEach(function(file)
 		{
-			var automatic = options.FilesMap === 'loading' && maps < AUTO_MAPS;
+			var automatic = options.FilesMap === 'all' || (options.FilesMap === 'loading' && maps < AUTO_MAPS);
 			maps += automatic ? 1 : 0;
 			lines.push(fileRow(panel, file, automatic, true));
 		});
@@ -524,7 +524,7 @@ var FilesList = (new function($)
 		// A line for a single file more would take as much space as the file itself.
 		var limit = +options.FilesWaiting || 3;
 		var shown = isLineOpen(panel, 'waiting') || waiting.length <= limit + 1 ? waiting.length : limit;
-		waiting.slice(0, shown).forEach(function(file) { lines.push(fileRow(panel, file, false, false)); });
+		waiting.slice(0, shown).forEach(function(file) { lines.push(fileRow(panel, file, options.FilesMap === 'all', false)); });
 		if (waiting.length > limit + 1)
 		{
 			var rest = waiting.slice(shown);
@@ -550,7 +550,7 @@ var FilesList = (new function($)
 		// With "If needed" these are listed, the others stay in one line.
 		if (options.FilesPars === 'needed' && !isLineOpen(panel, 'pars'))
 		{
-			needed.forEach(function(file) { lines.push(fileRow(panel, file, false, false)); });
+			needed.forEach(function(file) { lines.push(fileRow(panel, file, options.FilesMap === 'all', false)); });
 			pars = pars.filter(function(file) { return needed.indexOf(file) < 0; });
 			needed = [];
 		}
@@ -559,7 +559,7 @@ var FilesList = (new function($)
 			lines.push(line(panel, 'pars', parsText(pars, needed.length, data, panel.live), 'pars'));
 			if (isLineOpen(panel, 'pars'))
 			{
-				pars.forEach(function(file) { lines.push(fileRow(panel, file, false, false)); });
+				pars.forEach(function(file) { lines.push(fileRow(panel, file, options.FilesMap === 'all', false)); });
 			}
 		}
 
@@ -708,7 +708,7 @@ var FilesList = (new function($)
 				noteClass: repaired ? 'files-good' : 'files-failed',
 				parts: RepairView.blocksOf(file, repaired),
 				map: panel.maps[key] !== undefined ? panel.maps[key] :
-					withMaps && index < AUTO_BLOCK_MAPS && !!file.States
+					withMaps && (options.FilesMap === 'all' || index < AUTO_BLOCK_MAPS) && !!file.States
 			}));
 		});
 		if (damaged.length > MAX_DAMAGED)
@@ -730,7 +730,7 @@ var FilesList = (new function($)
 		}
 		if (info && info.TotalFiles > 0)
 		{
-			addDamaged(panel, info, lines, options.FilesMap === 'loading');
+			addDamaged(panel, info, lines, options.FilesMap !== 'click');
 			if (info.GoodFiles > 0 && (info.MissingBlocks > 0 || !info.Checked))
 			{
 				lines.push(line(panel, 'good', '✓ ' + I18n.translate('repair_good_files', info.GoodFiles)));
