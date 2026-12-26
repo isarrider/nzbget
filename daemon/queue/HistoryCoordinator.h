@@ -51,6 +51,7 @@ private:
 	void MoveToQueue(DownloadQueue* downloadQueue, HistoryList::iterator itHistory, HistoryInfo* historyInfo, bool reprocess);
 	void PrepareEdit(DownloadQueue* downloadQueue, IdList* idList, DownloadQueue::EEditAction action);
 	void ResetArticles(FileInfo* fileInfo, bool allFailed, bool resetFailed);
+	void DeleteDestDir(DownloadQueue* downloadQueue, NzbInfo* nzbInfo);
 };
 
 extern HistoryCoordinator* g_HistoryCoordinator;

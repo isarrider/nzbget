@@ -356,15 +356,9 @@ void HistoryCoordinator::HistoryDelete(DownloadQueue* downloadQueue, HistoryList
 		(historyInfo->GetNzbInfo()->GetDeleteStatus() != NzbInfo::dsNone ||
 		historyInfo->GetNzbInfo()->GetParStatus() == NzbInfo::psFailure ||
 		historyInfo->GetNzbInfo()->GetUnpackStatus() == NzbInfo::usFailure ||
-		historyInfo->GetNzbInfo()->GetUnpackStatus() == NzbInfo::usPassword) &&
-		FileSystem::DirectoryExists(historyInfo->GetNzbInfo()->GetDestDir()))
+		historyInfo->GetNzbInfo()->GetUnpackStatus() == NzbInfo::usPassword))
 	{
-		info("Deleting %s", historyInfo->GetNzbInfo()->GetDestDir());
-		CString errmsg;
-		if (!FileSystem::DeleteDirectoryWithContent(historyInfo->GetNzbInfo()->GetDestDir(), errmsg))
-		{
-			error("Could not delete directory %s: %s", historyInfo->GetNzbInfo()->GetDestDir(), *errmsg);
-		}
+		DeleteDestDir(downloadQueue, historyInfo->GetNzbInfo());
 	}
 
 	if (final || !g_Options->GetDupeCheck() || historyInfo->GetKind() == HistoryInfo::hkUrl)
@@ -379,6 +373,85 @@ void HistoryCoordinator::HistoryDelete(DownloadQueue* downloadQueue, HistoryList
 			int rindex = downloadQueue->GetHistory()->size() - 1 - (itHistory - downloadQueue->GetHistory()->begin());
 			HistoryHide(downloadQueue, historyInfo, rindex);
 		}
+	}
+}
+
+namespace
+{
+
+/// False for a download that was skipped or deleted before it could write something.
+bool HasWrittenFiles(NzbInfo* nzbInfo)
+{
+	switch (nzbInfo->GetDeleteStatus())
+	{
+		case NzbInfo::dsDupe:
+		case NzbInfo::dsCopy:
+		case NzbInfo::dsGood:
+		case NzbInfo::dsScan:
+			return false;
+
+		default:
+			return nzbInfo->GetSuccessArticles() > 0 || nzbInfo->GetCurrentSuccessArticles() > 0;
+	}
+}
+
+bool HasFailed(NzbInfo* nzbInfo)
+{
+	const char* status = nzbInfo->MakeTextStatus(true);
+	return !strncmp(status, "FAILURE", 7) || !strncmp(status, "DELETED", 7);
+}
+
+}
+
+/// Deletes the directory with everything in it, but only if that can not hit another download: without "InterDir" all downloads
+/// with the same name use the same directory. So a skipped duplicate has the directory of the good download.
+void HistoryCoordinator::DeleteDestDir(DownloadQueue* downloadQueue, NzbInfo* nzbInfo)
+{
+	const char* destDir = nzbInfo->GetDestDir();
+	if (!FileSystem::DirectoryExists(destDir))
+	{
+		return;
+	}
+
+	const auto uses = [&](NzbInfo* other) { return other != nzbInfo && FileSystem::SameFilename(other->GetDestDir(), destDir); };
+
+	bool leftovers = HasWrittenFiles(nzbInfo);
+	const char* owner = nullptr;
+	for (NzbInfo* other : downloadQueue->GetQueue())
+	{
+		if (uses(other))
+		{
+			owner = other->GetName();
+		}
+	}
+	for (HistoryInfo* historyInfo : downloadQueue->GetHistory())
+	{
+		if (historyInfo->GetKind() == HistoryInfo::hkNzb && uses(historyInfo->GetNzbInfo()))
+		{
+			if (!HasFailed(historyInfo->GetNzbInfo()))
+			{
+				owner = historyInfo->GetName();
+			}
+			// what a failed one has left would be in the way of a new attempt
+			leftovers |= HasWrittenFiles(historyInfo->GetNzbInfo());
+		}
+	}
+
+	if (owner || !leftovers)
+	{
+		if (!FileSystem::DeleteDirectory(destDir)) // only if it is empty
+		{
+			info("Directory %s is not deleted, because %s", destDir,
+				owner ? BString<1024>("it also belongs to %s", owner).Str() : "the files in it are from another download");
+		}
+		return;
+	}
+
+	info("Deleting %s", destDir);
+	CString errmsg;
+	if (!FileSystem::DeleteDirectoryWithContent(destDir, errmsg))
+	{
+		error("Could not delete directory %s: %s", destDir, *errmsg);
 	}
 }
 
@@ -497,26 +570,9 @@ void HistoryCoordinator::HistoryRedownload(DownloadQueue* downloadQueue, History
 		fileInfo->SetPaused(paused);
 	}
 
-	if (FileSystem::DirectoryExists(nzbInfo->GetDestDir()))
-	{
-		detail("Deleting %s", nzbInfo->GetDestDir());
-		CString errmsg;
-		if (!FileSystem::DeleteDirectoryWithContent(nzbInfo->GetDestDir(), errmsg))
-		{
-			error("Could not delete directory %s: %s", nzbInfo->GetDestDir(), *errmsg);
-		}
-	}
-
+	DeleteDestDir(downloadQueue, nzbInfo);
 	nzbInfo->BuildDestDirName();
-	if (FileSystem::DirectoryExists(nzbInfo->GetDestDir()))
-	{
-		detail("Deleting %s", nzbInfo->GetDestDir());
-		CString errmsg;
-		if (!FileSystem::DeleteDirectoryWithContent(nzbInfo->GetDestDir(), errmsg))
-		{
-			error("Could not delete directory %s: %s", nzbInfo->GetDestDir(), *errmsg);
-		}
-	}
+	DeleteDestDir(downloadQueue, nzbInfo);
 
 	g_DiskState->DiscardFiles(nzbInfo);
 
