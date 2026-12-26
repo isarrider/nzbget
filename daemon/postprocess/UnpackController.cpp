@@ -674,13 +674,26 @@ void UnpackController::CheckArchiveFiles()
 	RegEx regExSevenZipMulti(".*\\.7z\\.[0-9]+$");
 	RegEx regExSplitExt(".*\\.[a-z,0-9]{3}\\.[0-9]{3}$");
 
+	// Without the temporary directory direct unpack has put its files into the same directory. There can be archives in the archive,
+	// such as subtitles, and these are not archives of the download.
+	const bool mixed = !g_Options->GetUseTempUnpackDir() && m_finalDir.Empty() &&
+		m_postInfo->GetNzbInfo()->GetDirectUnpackStatus() == NzbInfo::nsSuccess;
+	const auto isDownloaded = [this](const char* filename)
+	{
+		GuardedDownloadQueue guard = DownloadQueue::Guard();
+		return std::ranges::any_of(*m_postInfo->GetNzbInfo()->GetCompletedFiles(),
+			[filename](CompletedFile& file) { return !strcmp(file.GetFilename(), filename); });
+	};
+
 	DirBrowser dir(m_destDir);
 	while (const char* filename = dir.Next())
 	{
 		BString<1024> fullFilename("%s%c%s", *m_destDir, PATH_SEPARATOR, filename);
 
-		if (!FileSystem::DirectoryExists(fullFilename))
+		if (!FileSystem::DirectoryExists(fullFilename) && (!mixed || isDownloaded(filename)))
 		{
+			m_filesBefore.emplace_back(filename);
+
 			const char* ext = strrchr(filename, '.');
 			int extNum = ext ? atoi(ext + 1) : -1;
 
@@ -836,7 +849,7 @@ bool UnpackController::Cleanup()
 			BString<1024> fullFilename("%s%c%s", *m_destDir, PATH_SEPARATOR, filename);
 
 			if (!FileSystem::DirectoryExists(fullFilename) &&
-				(m_interDir || !extractedFiles.Exists(filename)) &&
+				m_filesBefore.Exists(filename) && !extractedFiles.Exists(filename) &&
 				(regExRar.Match(filename) || regExSevenZip.Match(filename) ||
 				 (regExRarMultiSeq.Match(filename) && FileHasRarSignature(fullFilename)) ||
 				 (m_hasSplittedFiles && regExSplitExt.Match(filename) && m_joinedFiles.Exists(filename))))

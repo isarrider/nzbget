@@ -72,7 +72,6 @@ private:
 	CString m_unpackExtendedDir;
 	CString m_password;
 	EUnpacker m_unpacker;
-	bool m_interDir = false;
 	bool m_allOkMessageReceived = false;
 	bool m_noFilesMessageReceived = false;
 	bool m_hasParFiles = false;
@@ -93,6 +92,7 @@ private:
 	bool m_unpackDirCreated = false;
 	bool m_passListTried = false;
 	FileList m_joinedFiles;
+	FileList m_filesBefore; // in the directory before the unpacking, without the ones from direct unpack
 
 	void ExecuteUnpack(EUnpacker unpacker, const char* password, bool multiVolumes);
 	void ExecuteUnrar(const char* password);
