@@ -99,7 +99,7 @@ BOOST_AUTO_TEST_CASE(ToJsonStrTest)
 \"Description\":[\"Description\"],\
 \"Requirements\":[\"Requirements\"],\
 \"Options\":[{\"Name\":\"name\",\"DisplayName\":\"displayName\",\"Section\":\"Section\",\
-\"Multi\":true,\"Prefix\":\"Prefix\",\"Value\":5E0,\"Description\":[\"description\"],\"Select\":[0E0,1E1]}],\
+\"Multi\":true,\"Prefix\":\"Prefix\",\"Value\":5e+00,\"Description\":[\"description\"],\"Select\":[0e+00,1e+01]}],\
 \"Commands\":[{\"Name\":\"name\",\"DisplayName\":\"displayName\",\"Action\":\"action\",\"Section\":\"Section\",\
 \"Multi\":true,\"Prefix\":\"Prefix\",\"Description\":[\"description\"]}]}";
 

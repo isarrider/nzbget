@@ -36,7 +36,7 @@ using CertPtr = std::unique_ptr<X509, decltype(&X509_free)>;
 CertPtr MakeCertificate(const std::string& organization, const std::string& name)
 {
 	CertPtr certificate(X509_new(), &X509_free);
-	X509_NAME* issuer = X509_get_issuer_name(certificate.get());
+	X509_NAME* issuer = X509_NAME_new();
 	const auto add = [&](const char* field, const std::string& value)
 	{
 		if (!value.empty())
@@ -47,6 +47,8 @@ CertPtr MakeCertificate(const std::string& organization, const std::string& name
 	};
 	add("O", organization);
 	add("CN", name);
+	X509_set_issuer_name(certificate.get(), issuer); // makes a copy
+	X509_NAME_free(issuer);
 	// beyond 2038
 	ASN1_TIME_set_string(X509_getm_notAfter(certificate.get()), "20991231235959Z");
 	return certificate;
