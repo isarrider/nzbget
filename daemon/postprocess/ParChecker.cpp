@@ -907,9 +907,7 @@ bool ParChecker::AddMissingFiles()
 
 bool ParChecker::AddDupeFiles()
 {
-	BString<1024> directory = m_parFilename.c_str();
-
-	bool added = AddExtraFiles(false, false, directory);
+	bool added = AddExtraFiles(false, false, m_destDir.c_str());
 
 	if (GetRepairer()->missingblockcount > 0)
 	{
