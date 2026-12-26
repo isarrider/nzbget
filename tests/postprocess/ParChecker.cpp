@@ -38,6 +38,8 @@ public:
 	void Execute();
 	void CorruptFile(const char* filename, int offset);
 	uint64 GetObservedBlockSize() const { return m_observedBlockSize; }
+	/// Called when more repair files are needed. Returns true if some are on the way.
+	void SetOnRequest(std::function<bool()> onRequest) { m_onRequest = std::move(onRequest); }
 	~ParCheckerMock() override
 	{
 		fs::remove_all(m_workingDir);
@@ -47,7 +49,7 @@ protected:
 	bool RequestMorePars(int blockNeeded, int* blockFound) override
 	{
 		m_observedBlockSize = GetBlockSize();
-		return false;
+		return m_onRequest && m_onRequest();
 	}
 	EFileStatus FindFileCrc(const char* filename, uint32* crc, SegmentList* segments) override;
 
@@ -55,6 +57,7 @@ private:
 	uint32 CalcFileCrc(const char* filename);
 	const fs::path& m_workingDir;
 	uint64 m_observedBlockSize = 0;
+	std::function<bool()> m_onRequest;
 };
 
 ParCheckerMock::ParCheckerMock(const fs::path& workingDir, const fs::path& dataDir) : m_workingDir(workingDir)
@@ -187,6 +190,76 @@ BOOST_AUTO_TEST_CASE(RepairFailedTest)
 
 	BOOST_CHECK_EQUAL(parChecker.GetStatus(), ParChecker::psFailed);
 	BOOST_CHECK_EQUAL(parChecker.GetParFull(), true);
+}
+
+// The repair files are still being downloaded when they are needed.
+BOOST_AUTO_TEST_CASE(RepairFileComesLaterTest)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("ParRepair=yes");
+	Options options(&cmdOpts, nullptr);
+
+	const fs::path workingDir = CURR_DIR / "RepairFileComesLaterTest";
+	ParCheckerMock parChecker(workingDir);
+	parChecker.CorruptFile("testfile.dat", 20000);
+	fs::create_directory(workingDir / "later");
+	for (const char* name : {"testfile.vol00+1.PAR2", "testfile.vol01+2.PAR2", "testfile.vol03+3.PAR2"})
+	{
+		fs::rename(workingDir / name, workingDir / "later" / name);
+	}
+
+	int requests = 0;
+	std::thread download;
+	parChecker.SetOnRequest([&]
+	{
+		if (++requests == 1)
+		{
+			download = std::thread([&]
+			{
+				std::this_thread::sleep_for(std::chrono::milliseconds(50));
+				const fs::path file = workingDir / "testfile.vol00+1.PAR2";
+				fs::rename(workingDir / "later/testfile.vol00+1.PAR2", file);
+				parChecker.AddParFile(file.string().c_str());
+			});
+		}
+		return true;
+	});
+	parChecker.Execute();
+	if (download.joinable())
+	{
+		download.join();
+	}
+
+	BOOST_CHECK_EQUAL(requests, 1);
+	BOOST_CHECK_EQUAL(parChecker.GetStatus(), ParChecker::psRepaired);
+}
+
+// The only repair file is deleted from the queue at the same moment as the par-check requests it. Without a new look at the
+// queue the par-check would wait forever.
+BOOST_AUTO_TEST_CASE(RepairFileIsDeletedDuringTheRequestTest)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("ParRepair=yes");
+	Options options(&cmdOpts, nullptr);
+
+	const fs::path workingDir = CURR_DIR / "RepairFileIsDeletedDuringTheRequestTest";
+	ParCheckerMock parChecker(workingDir);
+	parChecker.CorruptFile("testfile.dat", 20000);
+	for (const char* name : {"testfile.vol00+1.PAR2", "testfile.vol01+2.PAR2", "testfile.vol03+3.PAR2"})
+	{
+		fs::remove(workingDir / name);
+	}
+
+	int requests = 0;
+	parChecker.SetOnRequest([&]
+	{
+		parChecker.QueueChanged();
+		return ++requests == 1;
+	});
+	parChecker.Execute();
+
+	BOOST_CHECK_EQUAL(requests, 2);
+	BOOST_CHECK_EQUAL(parChecker.GetStatus(), ParChecker::psFailed);
 }
 
 // The data is there, but the file has another name. With "ParScan=extended" the par-check has to look into all files.
