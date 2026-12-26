@@ -1,5 +1,6 @@
 """Without a browser: the answers of the API are valid as JSON and as XML, also with names that need care."""
 
+import itertools
 import json
 import os
 import shutil
@@ -59,6 +60,15 @@ def test_all_answers_are_valid(nzbget, ids):
         answer = ask(nzbget, 'xmlrpc', 'text/xml',
                      f'<?xml version="1.0"?><methodCall><methodName>{method}</methodName><params>{values}</params></methodCall>')
         xml.dom.minidom.parseString(answer)
+
+
+def test_volumes_without_some_of_the_lists(nzbget):
+    """Each list can be left out. Half of the combinations had a comma too much."""
+    lists = ['BytesPerSeconds', 'BytesPerMinutes', 'BytesPerHours', 'BytesPerDays', 'ArticlesPerDays']
+    for wanted in itertools.product((True, False), repeat=len(lists)):
+        answer = ask(nzbget, 'jsonrpc', 'application/json', json.dumps({'method': 'servervolumes', 'params': wanted}))
+        for server in json.loads(answer)['result']:
+            assert [name for name in lists if name in server] == [name for name, use in zip(lists, wanted) if use]
 
 
 def test_names_come_back_unchanged(nzbget, ids):
