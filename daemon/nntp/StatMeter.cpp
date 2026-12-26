@@ -42,8 +42,16 @@ void ServerVolume::CalcSlots(time_t locCurTime)
 	if (0 <= m_daySlot && m_daySlot < DAYS_IN_FIFTY_YEARS)
 	{
 		int curDay = daysSince1970;
-		if (m_firstDay == 0 || m_firstDay > curDay)
+		if (m_firstDay == 0)
 		{
+			m_firstDay = curDay;
+		}
+		else if (m_firstDay > curDay)
+		{
+			// The clock was set back to a time before the first day. The new days are empty, so all others keep their date.
+			const auto newDays = static_cast<size_t>(m_firstDay - curDay);
+			m_bytesPerDays.insert(m_bytesPerDays.begin(), newDays, 0);
+			m_articlesPerDays.insert(m_articlesPerDays.begin(), newDays, Articles());
 			m_firstDay = curDay;
 		}
 		m_daySlot = curDay - m_firstDay;
@@ -582,7 +590,7 @@ void StatMeter::CalcQuotaUsage(int64& monthBytes, int64& dayBytes)
 	int daySlot = (int)(locTime / 86400) - totalVolume.GetFirstDay();
 
 	dayBytes = 0;
-	if (daySlot < (int)totalVolume.BytesPerDays()->size())
+	if (daySlot >= 0 && daySlot < (int)totalVolume.BytesPerDays()->size()) // negative if the clock is before the first day
 	{
 		dayBytes = totalVolume.BytesPerDays()->at(daySlot);
 	}
