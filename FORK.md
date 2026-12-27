@@ -164,6 +164,11 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Health check of settings](#health-check-of-settings) | Bug: wrong message | The same bug there. Two places | +29&nbsp;−17 | 0 | [#250](https://github.com/isarrider/nzbget/pull/250) | – |
 | 🟢 | [Archives called "partner"](#archives-called-partner) | Bug: ignored file | The same bug there. One place | +9&nbsp;−10 | 0 | [#255](https://github.com/isarrider/nzbget/pull/255) | – |
 | 🟢 | [XML-RPC: texts with "&"](#xml-rpc-texts-with-) | Bug: empty text | The same bug there. One line | +12&nbsp;−1 | 0 | [#253](https://github.com/isarrider/nzbget/pull/253) | – |
+| 🟢 | [7-Zip and a full disk](#7-zip-and-a-full-disk) | Bug: wrong status | The same bug there. One file | +46&nbsp;−0 | 0 | [#257](https://github.com/isarrider/nzbget/pull/257) | – |
+| 🟢 | [Next best duplicate](#next-best-duplicate) | Bug: no backup | The same bug there. One function | +63&nbsp;−25 | 0 | [#258](https://github.com/isarrider/nzbget/pull/258) | – |
+| 🟢 | [Download without any files left](#download-without-any-files-left) | Bug: stuck download | The same bug there. One place | +30&nbsp;−0 | 0 | [#259](https://github.com/isarrider/nzbget/pull/259) | – |
+| 🟢 | [Text interface and command line](#text-interface-and-command-line) | Bug: crash | The same bug there. Two places | +82&nbsp;−20 | 0 | [#260](https://github.com/isarrider/nzbget/pull/260) | – |
+| 🟢 | [IPv6 addresses in URLs](#ipv6-addresses-in-urls) | Bug: failed download | The same bug there. Two places | +25&nbsp;−6 | 0 | [#261](https://github.com/isarrider/nzbget/pull/261) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | The unit test is ✅ merged ([#1174](https://github.com/nzbgetcom/nzbget/pull/1174)). Left: a crash of the test news server, a few lines | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | 🟢 | [Shortcuts of other pages](#shortcuts-of-other-pages) | Bug: missing case | The same bug there. Two files | +20&nbsp;−7 | 0 | [#202](https://github.com/isarrider/nzbget/pull/202) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -911,6 +916,36 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** In the answers about extensions, system and health check a text with `&` is empty
 - **This fork:** The text is there
 - **Lines, code only:** +1 −1
+
+### 7-Zip and a full disk
+
+- **Upstream:** A full disk counts as a damaged archive. A repair is started, which needs even more space, and the history only says that unpacking failed
+- **This fork:** The status is "SPACE", as with unrar, and there is no repair
+- **Lines, code only:** +33 −0
+
+### Next best duplicate
+
+- **Upstream:** If the best duplicate from the history can not be loaded because its NZB file is gone, the others are not tried
+- **This fork:** It is the turn of the next one
+- **Lines, code only:** +39 −25
+
+### Download without any files left
+
+- **Upstream:** If all lists of a download are damaged after a power failure and the NZB file is gone, it stays in the queue forever
+- **This fork:** It goes to the history as failed
+- **Lines, code only:** +10 −0
+
+### Text interface and command line
+
+- **Upstream:** With `OutputMode=curses` the program ends if the window has 8 columns or more than 512. The command line does not say that it only works with passwords up to 31 characters
+- **This fork:** Any width works, and there is a message
+- **Lines, code only:** +37 −20
+
+### IPv6 addresses in URLs
+
+- **Upstream:** `http://[::1]/file.nzb` does not work
+- **This fork:** It works
+- **Lines, code only:** +19 −5
 
 ### Tests do not fail at random
 
