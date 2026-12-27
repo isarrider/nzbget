@@ -243,7 +243,7 @@ void Scheduler::ExecuteTask(Task* task)
 		case scDownloadRate:
 			if (!task->m_param.empty())
 			{
-				g_WorkState->SetSpeedLimit(atoi(task->m_param.c_str()) * 1024);
+				g_WorkState->SetSpeedLimit(WorkState::SpeedLimitFromKb(strtoll(task->m_param.c_str(), nullptr, 10)));
 				m_downloadRateChanged = true;
 			}
 			break;

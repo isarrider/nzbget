@@ -31,6 +31,7 @@
 #include "Log.h"
 #include "FileSystem.h"
 #include "ThreadPlan.h"
+#include "WorkState.h"
 
 #ifdef _WIN32
 #include "Utf8.h"
@@ -641,7 +642,7 @@ void Options::InitOptions()
 
 	m_renameIgnoreExt 	    = GetOption(RENAMEIGNOREEXT.data());
 
-	m_downloadRate			= ParseIntValue(DOWNLOADRATE.data(), 10) * 1024;
+	m_downloadRate			= WorkState::SpeedLimitFromKb(ParseIntValue(DOWNLOADRATE.data(), 10));
 	m_articleTimeout		= ParseIntValue(ARTICLETIMEOUT.data(), 10);
 	m_urlTimeout			= ParseIntValue(URLTIMEOUT.data(), 10);
 	m_remoteTimeout			= ParseIntValue(REMOTETIMEOUT.data(), 10);

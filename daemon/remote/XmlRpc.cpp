@@ -1557,7 +1557,7 @@ void SetDownloadRateXmlCommand::Execute()
 		return;
 	}
 
-	g_WorkState->SetSpeedLimit(rate * 1024);
+	g_WorkState->SetSpeedLimit(WorkState::SpeedLimitFromKb(rate));
 	BuildBoolResponse(true);
 }
 

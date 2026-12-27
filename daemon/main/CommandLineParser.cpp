@@ -26,6 +26,7 @@
 #include "DownloadInfo.h"
 #include "FileSystem.h"
 #include "Util.h"
+#include "WorkState.h"
 
 #ifdef HAVE_GETOPT_LONG
 static struct option long_options[] =
@@ -316,7 +317,7 @@ void CommandLineParser::InitCommandLine(int argc, const char* const_argv[])
 				break;
 			case 'R':
 				m_clientOperation = opClientRequestSetRate;
-				m_setRate = (int)(atof(optarg)*1024);
+				m_setRate = (int)std::clamp(atof(optarg) * 1024, 0.0, (double)WorkState::SpeedLimitFromKb(std::numeric_limits<int>::max()));
 				break;
 			case 'B':
 				if (!strcasecmp(optarg, "dump"))

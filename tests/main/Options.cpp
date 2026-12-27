@@ -32,6 +32,7 @@
 #include <string>
 #include <vector>
 #include "Options.h"
+#include "CommandLineParser.h"
 #include "FeedInfo.h"
 #include "FileSystem.h"
 #include "ThreadPlan.h"
@@ -652,6 +653,24 @@ BOOST_AUTO_TEST_CASE(CertStoreIsIgnored)
 		Options options(&cmdOpts, nullptr);
 		BOOST_CHECK(options.GetCertCheck());
 		BOOST_CHECK_EQUAL(options.GetConfigErrors(), errors);
+	}
+}
+
+// In bytes it has to fit into an int. 4194304 KB/s became 0, which means no limit at all.
+BOOST_AUTO_TEST_CASE(HighDownloadRateDoesNotOverflow)
+{
+	constexpr int HIGHEST = 2147482624;
+	const std::vector<std::pair<const char*, int>> rates = { { "0", 0 }, { "1500", 1536000 }, { "2097151", HIGHEST },
+		{ "2097152", HIGHEST }, { "4194304", HIGHEST }, { "99999999999", HIGHEST } };
+	for (const auto& [rate, expected] : rates)
+	{
+		const std::string option = std::string("DownloadRate=") + rate;
+		Options::CmdOptList cmdOpts;
+		cmdOpts.push_back(option.c_str());
+		BOOST_CHECK_EQUAL(Options(&cmdOpts, nullptr).GetDownloadRate(), expected);
+
+		const char* argv[] = { "nzbget", "-n", "-R", rate, nullptr };
+		BOOST_CHECK_EQUAL(CommandLineParser(4, argv).GetSetRate(), expected);
 	}
 }
 
