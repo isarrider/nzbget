@@ -32,21 +32,58 @@ ConnectionLog::Record::Record(int serverId, int number, std::atomic<int>& sequen
 {
 }
 
-void ConnectionLog::Record::Set(ConnectionState state, int64_t fileId, int part, int64_t size) noexcept
+namespace
 {
-	const auto now = std::chrono::steady_clock::now();
+// Over at once, so these must not get lost in a longer state.
+bool IsProblem(const ConnectionEvent& event)
+{
+	return event.state == ConnectionState::Missing || event.state == ConnectionState::Failed;
+}
+} // namespace
+
+// Of the states that begin within the same second only the longest one stays, and it takes the place of all of them.
+// The same is done in connections.js, because the page can be open for a long time.
+void ConnectionLog::Record::AddOldEvent(const ConnectionEvent& event, std::chrono::steady_clock::time_point end)
+{
+	if (!m_old.empty() && !IsProblem(event) && !IsProblem(m_old.back()) && event.time - m_old.back().time < RESOLUTION)
+	{
+		ConnectionEvent& previous = m_old.back();
+		if (end - event.time > event.time - previous.time)
+		{
+			const auto start = previous.time;
+			previous = event;
+			previous.time = start;
+		}
+		return;
+	}
+	m_old.push_back(event);
+}
+
+void ConnectionLog::Record::MoveOldEvents(std::chrono::steady_clock::time_point now)
+{
+	while (m_events.size() > 1 && now - m_events[1].time > COMPLETE)
+	{
+		AddOldEvent(m_events[0], m_events[1].time);
+		m_events.pop_front();
+	}
+	while (!m_old.empty() && now - (m_old.size() > 1 ? m_old[1] : m_events.front()).time > HISTORY)
+	{
+		m_old.pop_front();
+	}
+}
+
+void ConnectionLog::Record::Set(std::chrono::steady_clock::time_point now, ConnectionState state, int64_t fileId, int part,
+	int64_t size) noexcept
+{
 	std::lock_guard<std::mutex> lock(m_mutex);
 	if (!m_events.empty() && m_events.back().state == state && m_events.back().fileId == fileId &&
 		m_events.back().part == part)
 	{
 		return;
 	}
-	while (m_events.size() > 1 && now - m_events[1].time > HISTORY)
-	{
-		m_events.pop_front();
-	}
 	try
 	{
+		MoveOldEvents(now);
 		m_events.push_back(ConnectionEvent{now, fileId, part, m_sequence.fetch_add(1) + 1, state});
 	}
 	catch (const std::bad_alloc&)
@@ -60,7 +97,7 @@ void ConnectionLog::Record::Set(ConnectionState state, int64_t fileId, int part,
 	m_size = size;
 }
 
-ConnectionInfo ConnectionLog::Record::Snapshot(int since, int last) const
+ConnectionInfo ConnectionLog::Record::Snapshot(int since, int last, std::chrono::steady_clock::time_point from) const
 {
 	ConnectionInfo info;
 	info.serverId = m_serverId;
@@ -73,8 +110,20 @@ ConnectionInfo ConnectionLog::Record::Snapshot(int since, int last) const
 	{
 		info.current = m_events.back();
 	}
-	std::ranges::copy_if(m_events, std::back_inserter(info.events),
-		[&](const ConnectionEvent& event) { return event.sequence > since && event.sequence <= last; });
+	// From the newest one back, because most calls only ask for the last second.
+	auto end = std::chrono::steady_clock::time_point::max();
+	for (const auto* events : {&m_events, &m_old})
+	{
+		for (auto event = events->rbegin(); event != events->rend() && event->sequence > since && end >= from; ++event)
+		{
+			if (event->sequence <= last)
+			{
+				info.events.push_back(*event);
+			}
+			end = event->time;
+		}
+	}
+	std::ranges::reverse(info.events);
 	return info;
 }
 
@@ -116,8 +165,9 @@ void ConnectionLog::Release(Record& record) noexcept
 	record.m_inUse = false;
 }
 
-std::vector<ConnectionInfo> ConnectionLog::Snapshot(int since, int& last) const
+std::vector<ConnectionInfo> ConnectionLog::Snapshot(int since, int& last, std::chrono::seconds history) const
 {
+	const auto from = std::chrono::steady_clock::now() - history;
 	last = m_sequence.load();
 	std::vector<ConnectionInfo> infos;
 	std::lock_guard<std::mutex> lock(m_mutex);
@@ -125,7 +175,7 @@ std::vector<ConnectionInfo> ConnectionLog::Snapshot(int since, int& last) const
 	{
 		for (const auto& record : records)
 		{
-			infos.push_back(record->Snapshot(since, last));
+			infos.push_back(record->Snapshot(since, last, from));
 		}
 	}
 	return infos;

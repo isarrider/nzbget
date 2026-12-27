@@ -127,6 +127,70 @@ BOOST_AUTO_TEST_CASE(ConnectionLogCountsConnectionsInUse)
 	BOOST_CHECK_EQUAL(log->CountInUse(), 2);
 }
 
+// The last 5 minutes are complete, before that each second has one state, and after 30 minutes everything is forgotten.
+BOOST_AUTO_TEST_CASE(ConnectionLogThinsOutOldEvents)
+{
+	using namespace std::chrono_literals;
+	const auto log = std::make_shared<ConnectionLog>();
+	const ConnectionLog::Place place = log->Take(1);
+	const auto now = std::chrono::steady_clock::now();
+	// Five parts each second: 50 ms waiting, 150 ms loading. One of them is missing.
+	int part = 0;
+	for (auto time = now - 40min; time < now; time += 200ms)
+	{
+		place.Get()->Set(time, ConnectionState::Waiting, 7, ++part, 1000);
+		const bool missing = time == now - 20min;
+		place.Get()->Set(time + 50ms, missing ? ConnectionState::Missing : ConnectionState::Loading, 7, part, 1000);
+	}
+
+	int last = 0;
+	const std::vector<ConnectionEvent> events = log->Snapshot(0, last)[0].events;
+	BOOST_CHECK_EQUAL(events.back().part, part);
+	BOOST_CHECK(now - events.front().time >= 30min - 2s);
+	BOOST_CHECK(now - events.front().time <= 30min + 2s);
+	int complete = 0;
+	int old = 0;
+	int missing = 0;
+	for (size_t i = 0; i < events.size(); ++i)
+	{
+		BOOST_REQUIRE(i == 0 || (events[i].time >= events[i - 1].time && events[i].sequence > events[i - 1].sequence));
+		if (now - events[i].time <= 5min)
+		{
+			++complete;
+			continue;
+		}
+		++old;
+		missing += events[i].state == ConnectionState::Missing ? 1 : 0;
+	}
+	BOOST_CHECK_EQUAL(missing, 1);
+	BOOST_CHECK(complete >= 5 * 60 * 10 && complete <= 5 * 60 * 10 + 2);
+	BOOST_CHECK(old >= 25 * 60 - 5 && old <= 25 * 60 + 5);
+	// The longer state wins. Only next to the missing part a waiting time can be alone.
+	BOOST_CHECK(std::ranges::count_if(events, [&](const ConnectionEvent& event)
+		{ return now - event.time > 5min + 1s && event.state == ConnectionState::Waiting; }) <= 1);
+
+	// A shorter time line: only what is in it, and the state that lasted into it
+	const std::vector<ConnectionEvent> minute = log->Snapshot(0, last, 60s)[0].events;
+	BOOST_CHECK(minute.size() >= 590 && minute.size() <= 601);
+	BOOST_CHECK_EQUAL(log->Snapshot(last - 3, last, 60s)[0].events.size(), 3u);
+}
+
+BOOST_AUTO_TEST_CASE(ConnectionLogKeepsLongStates)
+{
+	using namespace std::chrono_literals;
+	const auto log = std::make_shared<ConnectionLog>();
+	const ConnectionLog::Place place = log->Take(1);
+	const auto now = std::chrono::steady_clock::now();
+	place.Get()->Set(now - 50min, ConnectionState::Loading, 7, 1, 1000);
+	place.Get()->Set(now - 45min, ConnectionState::Idle, 0, 0, 0);
+	place.Get()->Set(now - 10min, ConnectionState::Loading, 7, 2, 1000);
+	place.Get()->Set(now - 1min, ConnectionState::Idle, 0, 0, 0);
+	int last = 0;
+	BOOST_CHECK_EQUAL(log->Snapshot(0, last)[0].events.size(), 3u); // the first idle time lasted into the half hour
+	BOOST_CHECK_EQUAL(log->Snapshot(0, last, 5min)[0].events.size(), 2u);
+	BOOST_CHECK_EQUAL(log->Snapshot(0, last, 30s)[0].events.size(), 1u);
+}
+
 // A connection can still be closing when the component that opened it is gone.
 BOOST_AUTO_TEST_CASE(ConnectionLogLivesAsLongAsAConnection)
 {

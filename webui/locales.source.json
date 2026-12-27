@@ -5575,6 +5575,10 @@
     "message": "$1 s",
     "description": "A time in seconds: $1 is a number"
   },
+  "conn_minutes": {
+    "message": "$1 min",
+    "description": "A time in minutes: $1 is a number"
+  },
   "conn_server": {
     "message": "Server $1",
     "description": "A news server without a name: $1 is a number"
@@ -5616,7 +5620,7 @@
     "description": "Column of the table with the connections: number of the part of the file"
   },
   "conn_last": {
-    "message": "Last $1 seconds",
-    "description": "Column with the time lines: $1 is a number"
+    "message": "Last $1 min",
+    "description": "Column with the time lines: $1 is a number of minutes"
   }
 }

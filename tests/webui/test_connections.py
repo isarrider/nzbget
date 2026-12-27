@@ -54,6 +54,9 @@ def test_api(nzbget):
     file = next(file for file in everything['Files'] if file['ID'] == entry['FileID'])
     assert (file['Filename'], file['NZBName'], file['Parts']) == ('movie.mkv', 'Loading', 60)
 
+    # half an hour or one second
+    assert nzbget.call('connections', 0, 1800)['Connections'][0]['Events'].count(';') >= nzbget.call('connections', 0, 1)['Connections'][0]['Events'].count(';')
+
     # only what is new
     later = nzbget.call('connections', everything['Last'])
     assert later['Last'] >= everything['Last']
@@ -115,7 +118,7 @@ def test_states(start_nzbget, open_window, screenshot):
                                '8000,l,7,25;3000,w,7,26;2500,l,7,26', loaded=450),
         connection(2, 'w', 30, '15000,o,0,0;14000,w,7,28;13000,l,7,28;9000,f,7,28;9000,w,7,29;8000,l,7,29;1000,w,7,30'),
         connection(3, 'i', 0, '12000,l,7,31;4000,i,0,0'),
-        connection(4, 'c', 0, '50000,c,0,0'),
+        connection(4, 'c', 0, '90000,c,0,0'),
         connection(1, 'l', 24, '6000,w,7,24;5000,l,7,24', server=2, loaded=999),
     ])
     page.locator('#ConnectionsTabLink').click()
@@ -157,11 +160,45 @@ def test_states(start_nzbget, open_window, screenshot):
     page.locator('#ConnectionsTable_clearfilter').click()
     assert page.locator('#Connections_Rows .conn-row:visible').count() == 4
 
-    # a shorter time line, that is also kept
-    page.locator('#Connections_Seconds button').first.click()
-    assert page.locator('#Connections_Last').inner_text() == 'Last 5 seconds'
-    assert page.locator('#Connections_Axis span').first.inner_text() == '5 s'
-    assert page.evaluate("localStorage.getItem('ConnectionSeconds')") == '5'
+    # a longer time line, that is also kept
+    assert page.locator('#Connections_Axis').inner_text().split('\n') == ['1 min', '45 s', '30 s', '15 s', 'Now']
+    page.locator('#Connections_Seconds button').last.click()
+    assert page.locator('#Connections_Last').inner_text() == 'Last 30 min'
+    assert page.locator('#Connections_Axis').inner_text().split('\n') == ['30 min', '25 min', '20 min', '15 min', '10 min', '5 min', 'Now']
+    assert page.evaluate("localStorage.getItem('ConnectionSeconds')") == '1800'
+
+
+def test_half_an_hour(nzbget, open_window, screenshot):
+    """32 connections with a part each 3 seconds. The names of the files stay on one line."""
+    page = open_window(nzbget, size=(2560, 1300), ConnectionSeconds='1800')
+    page.evaluate("() => { const option = Options.option; Options.option = name => name === 'Server1.Connections' ? '32' : option.call(Options, name) }")
+    name = 'A.very.long.name.of.a.movie.2026.Theatrical.Cut.REPACK.2160p.UHD.Blu-ray.Remux.DV.HDR.DTS-HD.MA.5.1-GROUP.mkv'
+    connections = []
+    for number in range(1, 33):
+        events, part = [], number
+        for ago in range(1800000 - number * 90, 0, -3000):
+            events += [f'{ago},w,7,{part}', f'{ago - 250},{"m" if part % 1000 == 7 else "l"},7,{part}']
+            part += 32
+        connections.append(connection(number, 'l', part, ';'.join(events), loaded=500))
+    fixed_answer(page, connections)
+    page.evaluate("name => { const call = RPC.call; RPC.call = function(method, params, completed) { call.call(RPC, method, params, "
+                  "method === 'connections' ? answer => { answer.Files.forEach(file => { file.Filename = name }); completed(answer) } : completed) } }", name)
+    page.locator('#ConnectionsTabLink').click()
+    page.locator('.conn-row[data-key="1-32"]').wait_for()
+    assert page.evaluate("() => $('.conn-row[data-key=\"1-1\"] canvas').data('bars').length") > 550
+    file = page.locator('.conn-row[data-key="1-1"] .conn-file')
+    assert file.evaluate('cell => [cell.scrollWidth <= cell.clientWidth, cell.offsetHeight < 30]') == [True, True]
+    shown(page)
+    screenshot(page, 'connections-30-minutes')
+
+    # a small window: still one line, the rest of the name is in the tip
+    page.set_viewport_size({'width': 1280, 'height': 900})
+    page.wait_for_timeout(300)
+    assert file.evaluate('cell => [cell.scrollWidth > cell.clientWidth, cell.offsetHeight < 30, cell.title]') == [True, True, name]
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.locator('#Connections_Seconds button').nth(1).click()
+    page.wait_for_function("() => $('.conn-row[data-key=\"1-1\"] canvas').data('bars').length < 100")
+    screenshot(page, 'connections-2-minutes')
 
 
 def test_panel(start_nzbget, open_window, screenshot):

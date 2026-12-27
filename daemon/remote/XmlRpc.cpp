@@ -2084,7 +2084,7 @@ void ListFilesXmlCommand::Execute()
 	AppendResponse(IsJson() ? "\n]" : "</data></array>\n");
 }
 
-// struct connections(int Since)
+// struct connections(int Since, int Seconds = 60)
 void ConnectionsXmlCommand::Execute()
 {
 	int since = 0;
@@ -2093,10 +2093,14 @@ void ConnectionsXmlCommand::Execute()
 		BuildErrorResponse(2, "Invalid parameter");
 		return;
 	}
+	int seconds = 60;
+	NextParamAsInt(&seconds); // optional
+	seconds = std::clamp(seconds, 1, static_cast<int>(std::chrono::seconds(network::nntp::ConnectionLog::HISTORY).count()));
 
 	int last = 0;
 	const std::vector<network::nntp::ConnectionInfo> connections =
-		g_App.load()->GetComponent<network::nntp::NntpComponent>().GetConnectionLog().Snapshot(since, last);
+		g_App.load()->GetComponent<network::nntp::NntpComponent>().GetConnectionLog().Snapshot(
+			since, last, std::chrono::seconds(seconds));
 	const auto now = std::chrono::steady_clock::now();
 
 	const char* const XML_START =

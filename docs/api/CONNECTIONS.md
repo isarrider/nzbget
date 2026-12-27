@@ -2,16 +2,17 @@
 
 ### Signature
 ``` c++
-struct connections(int Since);
+struct connections(int Since, int Seconds);
 ```
 
 ### Description
-What each connection to the news servers does, and what it has done in the last 20 seconds. The web-interface uses it for
-the page "Connections". This method exists only in the fork isarrider/nzbget.
+What each connection to the news servers does, and what it has done in the last minutes, up to half an hour. The
+web-interface uses it for the page "Connections". This method exists only in the fork isarrider/nzbget.
 
 ### Arguments
-- **Since** `(int)` - `0` gives all events of the last 20 seconds. With the value **Last** of the answer before, only newer
+- **Since** `(int)` - `0` gives all events of the last **Seconds**. With the value **Last** of the answer before, only newer
   events are given.
+- **Seconds** `(int)` - How far the events go back, from `1` to `1800` (30 minutes). Optional, `60` if it is missing.
 
 ### Return value
 This method returns a structure with following fields:
@@ -32,7 +33,8 @@ This method returns a structure with following fields:
   - **ReceivedHi** `(int)` - The same, high 32-bits.
   - **Events** `(string)` - The changes of the state, the oldest first. Each one is
     `<milliseconds ago>,<state>,<FileID>,<part>`, with a semicolon between them. For example,
-    `2300,w,71,12;2100,l,71,12;150,w,71,13`. The first one can be older than 20 seconds, if the state lasted into them.
+    `2300,w,71,12;2100,l,71,12;150,w,71,13`. The first one can be older than **Seconds**, if the state lasted into them.
+    Of events older than 5 minutes only the longest state of each second is kept, and every missing or damaged part.
 - **Files** `(struct[])` - The files in the lists above, if they are in the queue:
   - **ID** `(int)` - ID of the file, the same as in method [listfiles](LISTFILES.md).
   - **NZBID** `(int)` - NZBID of its group.
