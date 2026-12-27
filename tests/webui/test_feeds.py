@@ -39,3 +39,14 @@ def test_previews_at_the_same_time(start_nzbget, address):
         previews = list(pool.map(lambda _: nzbget.call('viewfeed', 1, False), range(5)))
     for preview in previews:
         assert [item['Title'] for item in preview] == [f'Item {number}' for number in range(1000)]
+
+
+def test_preview_with_every_signature(start_nzbget, address):
+    """Older programs do not send the last parameters. They are optional."""
+    nzbget = start_nzbget('feed-signatures')
+    old = ('feed', f'{address}/feed', 'Item 7*', False, '', 0, False, 0, 'x')
+    current = (0, 'feed', f'{address}/feed', 'Item 7*', False, False, '', 0, 15, '', False, 0, 'x')
+    for parameters in (old, current, (*current, 'Auto')):
+        for _ in range(5):
+            preview = nzbget.call('previewfeed', *parameters)
+            assert len(preview) == 111 and all(item['Title'].startswith('Item 7') for item in preview)
