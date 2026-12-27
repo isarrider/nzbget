@@ -124,20 +124,16 @@ var History = (new function($)
 
 	function loaded(_history, _cached)
 	{
-		if (!history)
-		{
-			$('#HistoryTable_Category').css('width', DownloadsUI.calcCategoryColumnWidth());
-			initFilterButtons();
-		}
-
 		cached = _cached;
-		if (!Refresher.isPaused() && !cached)
+		var paused = Refresher.isPaused();
+		if (!paused && !cached)
 		{
 			history = _history;
 			prepare();
 		}
 		notifyAll(history);
 		RPC.next();
+		return cached || !paused;
 	}
 
 	function prepare()
@@ -182,6 +178,7 @@ var History = (new function($)
 			redraw_table();
 		}
 
+		initFilterButtons();
 		Util.show($HistoryTabBadge, history.length > 0);
 		Util.show($HistoryTabBadgeEmpty, history.length === 0 && UISettings.miniTheme);
 	}
