@@ -76,7 +76,7 @@ class Nzbget:
 		self.session = session
 		self.api = ServerProxy(nzbget_rpcurl)
 		self.prepare_session()
-		self.process = subprocess.Popen([nzbget_bin, '-c', nzbget_configfile, '-s', '-o', 'outputmode=log'])
+		self.process = subprocess.Popen([nzbget_bin, '-c', nzbget_configfile, '-s', '-o', 'outputmode=log', '-o', 'UpdateCheck=none'])
 		self.wait_until_started()
 
 	def finalize(self):

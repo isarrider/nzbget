@@ -424,6 +424,7 @@ public:
 	const char* GetScriptDir() const { return m_scriptDir; }
 	const char* GetRequiredDir() const { return m_requiredDir; }
 	bool GetSystemHealthCheck() const { return m_systemHealthCheck; }
+	bool GetUpdateCheck() const { return m_updateCheck; }
 	bool GetNzbLog() const { return m_nzbLog; }
 	EMessageTarget GetInfoTarget() const { return m_infoTarget; }
 	EMessageTarget GetWarningTarget() const { return m_warningTarget; }
@@ -619,6 +620,7 @@ private:
 	bool m_rawArticle = false;
 	bool m_nzbLog = false;
 	bool m_systemHealthCheck = true;
+	bool m_updateCheck = false;
 	int m_articleTimeout = 0;
 	int m_urlTimeout = 0;
 	int m_remoteTimeout = 0;

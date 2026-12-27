@@ -59,6 +59,7 @@
 #include "StatMeter.h"
 #include "SystemHealth.h"
 #include "SystemInfo.h"
+#include "VersionCheck.h"
 #include "Thread.h"
 #include "UrlCoordinator.h"
 #include "Util.h"
@@ -248,6 +249,8 @@ private:
 	std::unique_ptr<Scheduler> m_scheduler;
 	std::unique_ptr<CommandLineParser> m_commandLineParser;
 
+	std::thread m_versionCheck; // uses m_httpClient; ended in the destructor, when the requests are already canceled
+
 	bool m_daemonized = false;
 
 	void Final();
@@ -259,6 +262,7 @@ private:
 	void ProcessClientRequest();
 	void ProcessWebGet();
 	void ProcessSigVerify();
+	void StartVersionCheck();
 	void StartRemoteServer();
 	void StopRemoteServer();
 	void StartFrontend();
@@ -276,6 +280,10 @@ std::atomic<AsyncRuntime*> g_App{nullptr};
 
 NZBGet::~NZBGet()
 {
+	if (m_versionCheck.joinable())
+	{
+		m_versionCheck.join();
+	}
 	Cleanup();
 }
 
@@ -419,6 +427,7 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 	}
 	TlsSocket::SetCertStore(certStore);
 	m_httpClient = networkComponent.GetHttpClient();
+	StartVersionCheck();
 	m_diskPool = std::make_unique<async::ExecutorPool>(threads.disk);
 	disk::DiskComponent& diskComponent = runtime.AddComponent<disk::DiskComponent>(*m_diskPool, connections);
 	m_articleCache = std::make_unique<ArticleCache>(diskComponent.Files());
@@ -643,6 +652,45 @@ void NZBGet::ProcessDirect()
 	{
 		PrintOptions(); // never returns
 	}
+}
+
+// The answer takes about a second, so it comes a few lines after the version of the program in the log.
+void NZBGet::StartVersionCheck()
+{
+	if (!m_options->GetServerMode() || !m_options->GetUpdateCheck())
+	{
+		return;
+	}
+
+	m_versionCheck = std::thread([httpClient = m_httpClient]
+	{
+		const auto fetch = [&httpClient](const std::string& url) -> std::optional<std::string>
+		{
+			const std::shared_ptr<network::http::HttpClient> client = httpClient.lock();
+			if (!client)
+			{
+				return std::nullopt; // the program is about to end
+			}
+			auto result = client->SyncGet(url, std::chrono::seconds(10));
+			if (result.has_error() || network::FromHttpStatus(result.value().head.status) != network::Error::None)
+			{
+				return std::nullopt;
+			}
+			return std::move(result.value().body);
+		};
+
+#ifdef WIN32
+		constexpr bool withDownload = true; // GitHub only builds the program for Windows
+#else
+		constexpr bool withDownload = false;
+#endif
+		if (const auto newer = VersionCheck::FindNewer(Util::BuildInfo(), withDownload, fetch))
+		{
+			info("A newer version is available: build %s%s%s", newer->build.c_str(),
+				 !withDownload ? "" : newer->download.empty() ? ", there is no nzbget.exe of it yet" : ", download: ",
+				 newer->download.c_str());
+		}
+	});
 }
 
 void NZBGet::StartRemoteServer()

@@ -85,6 +85,7 @@ target_sources(libnzbget PRIVATE
 	${CMAKE_SOURCE_DIR}/daemon/main/RootCertificates.cpp
 	${CMAKE_SOURCE_DIR}/daemon/main/Scheduler.cpp
 	${CMAKE_SOURCE_DIR}/daemon/main/StackTrace.cpp
+	${CMAKE_SOURCE_DIR}/daemon/main/VersionCheck.cpp
 	${CMAKE_SOURCE_DIR}/daemon/main/WorkState.cpp
 
 	${CMAKE_SOURCE_DIR}/daemon/queue/ArticleCache.cpp
