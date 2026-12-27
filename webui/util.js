@@ -847,9 +847,10 @@ var RPC = (new function($)
 						{
 							// With "prefer_cached" the caller keeps the last answer and gets null if it is still the same.
 							// If the callback returns false it has not taken the answer, so it gets it again next time.
+							// There is only one last answer for each method, also if the parameters change: the history without
+							// hidden records was not shown again after the one with them.
 							var etag = options && options['prefer_cached'] ? xhr.getResponseHeader('ETag') : null;
-							var question = method + JSON.stringify(params);
-							cached = !!etag && RPC.etags[question] === etag;
+							cached = !!etag && RPC.etags[method] === etag;
 
 							if (cached)
 							{
@@ -875,7 +876,7 @@ var RPC = (new function($)
 									var taken = completed_callback(res, cached) !== false;
 									if (etag)
 									{
-										RPC.etags[question] = taken ? etag : null;
+										RPC.etags[method] = taken ? etag : null;
 									}
 									return;
 								}

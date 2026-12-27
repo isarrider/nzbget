@@ -31,6 +31,30 @@ def scroll(page, position):
     page.wait_for_timeout(400)
 
 
+def test_hidden_records_of_the_history(start_nzbget, open_window):
+    """The button shows them, and a second click hides them again. It must work more than once."""
+    nzbget = start_nzbget('hidden', 'DupeCheck=yes')
+    for name in ('Shown', 'Deleted'):
+        nzbget.add(name, [(f'{name}.bin', 2, 'ok')])
+    nzbget.wait_for(lambda: len(nzbget.call('history')) == 2, 'The downloads did not finish')
+    record = next(record for record in nzbget.call('history') if record['Name'] == 'Deleted')
+    nzbget.call('editqueue', 'HistoryDelete', '', [record['NZBID']])
+    nzbget.wait_for(lambda: len(nzbget.call('history', False)) == 1 and len(nzbget.call('history', True)) == 2, 'It is not hidden')
+
+    page = open_window(nzbget)
+    page.locator('#HistoryTabLink').click()
+    rows = page.locator('#HistoryTable tbody tr')
+    rows.filter(has_text='Shown').wait_for()
+    hidden = rows.filter(has_text='Deleted')
+    assert hidden.count() == 0
+    for _ in range(2):
+        page.locator('#History_Dup').click()
+        hidden.wait_for()
+        page.locator('#History_Dup').click()
+        hidden.wait_for(state='detached')
+        assert rows.filter(has_text='Shown').count() == 1
+
+
 def test_pages_of_a_list(full_log, open_window):
     page = open_window(full_log, MessagesRecordsPerPage='20')
     page.locator('#MessagesTabLink').click()
