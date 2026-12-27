@@ -353,12 +353,12 @@ var Upload = (new function($)
 		{
 			// file already uploaded
 			index++;
-			setTimeout(next, 50);
+			fileNext();
 			return;
 		}
 
-		$('#AddDialog_Files table:eq(' + index + ') i.material-icon--progress').toggleClass('hide');
-		$('#AddDialog_Files table:eq(' + index + ') i.material-icon--draft').toggleClass('hide');
+		$('#AddDialog_Files table:eq(' + index + ') i.material-icon--progress').removeClass('hide');
+		$('#AddDialog_Files table:eq(' + index + ')').find('i.material-icon--draft, i.material-icon--error').addClass('hide');
 
 		var reader = new FileReader();
 		reader.onload = function (event)
@@ -392,17 +392,17 @@ var Upload = (new function($)
 
 	function fileCompleted(result)
 	{
-		var failure = result < 0 || (result == 0 && Options.option('ScanScript') === '');
+		var failure = result <= 0;
 		errors |= failure;
 		needRefresh |= !failure;
-		if (result)
+		if (!failure)
 		{
 			filesSuccess.push(files[index]);
 			$('#AddDialog_Files table:eq(' + index + ') i.material-icon--success').toggleClass('hide');
 		}
 		else
 		{
-			$('#AddDialog_Files table:eq(' + index + ') i.material-icon--error').toggleClass('hide');
+			$('#AddDialog_Files table:eq(' + index + ') i.material-icon--error').removeClass('hide');
 		}
 		$('#AddDialog_Files table:eq(' + index + ') i.material-icon--progress').toggleClass('hide');
 		index++;
@@ -453,12 +453,12 @@ var Upload = (new function($)
 		var failure = result <= 0;
 		errors |= failure;
 		needRefresh |= !failure;
-		if (result)
+		if (!failure)
 		{
-			$('#AddDialog_URL').empty();
+			$('#AddDialog_URL').val(''); // not again if one of the files fails
 		}
 		$('#AddDialog_URLLabel .url-loading').hide();
-		$('#AddDialog_URLLabel .url-icon use').attr('href', Util.iconUrl(result ? 'done' : 'close'));
+		$('#AddDialog_URLLabel .url-icon use').attr('href', Util.iconUrl(failure ? 'close' : 'done'));
 		$('#AddDialog_URLLabel .url-icon').show();
 
 		fileNext();
@@ -576,7 +576,7 @@ var AddParamDialog = (new function($)
 		info.name = $AddParamDialog_NZBName.val();
 		info.password = $AddParamDialog_Password.val();
 		info.dupekey = $AddParamDialog_DupeKey.val();
-		info.dupescore = parseInt($AddParamDialog_DupeScore.val());
+		info.dupescore = parseInt($AddParamDialog_DupeScore.val()) || 0;
 
 		$AddParamDialog.modal('hide');
 		saveCallback(info);
