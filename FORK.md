@@ -83,6 +83,10 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ⏳ | [Retention of a news server](#retention-of-a-news-server) | Bug: wrong clock | [#1187](https://github.com/nzbgetcom/nzbget/pull/1187) | +55&nbsp;−2 | 0 | [#221](https://github.com/isarrider/nzbget/pull/221) | – |
 | ⏳ | [Nothing is loaded twice when a server is switched on](#nothing-is-loaded-twice-when-a-server-is-switched-on) | Bug: wrong order | [#1188](https://github.com/nzbgetcom/nzbget/pull/1188) | +25&nbsp;−5 | 0 | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
 | ⏳ | [Header in two network packets](#header-in-two-network-packets) | Bug: missing case | [#1189](https://github.com/nzbgetcom/nzbget/pull/1189) | +30&nbsp;−28 | 0 | [#220](https://github.com/isarrider/nzbget/pull/220) | – |
+| ⏳ | [News server lost after moving](#news-server-lost-after-moving) | Bug: lost setting | [#1191](https://github.com/nzbgetcom/nzbget/pull/1191) | +57&nbsp;−0 | 0 | [#238](https://github.com/isarrider/nzbget/pull/238) | – |
+| ⏳ | [Subtitles keep their language](#subtitles-keep-their-language) | Bug: wrong names | [#1192](https://github.com/nzbgetcom/nzbget/pull/1192) | +92&nbsp;−18 | 0 | [#252](https://github.com/isarrider/nzbget/pull/252) | – |
+| ⏳ | [Damaged extension](#damaged-extension) | Bug: crash | [#1193](https://github.com/nzbgetcom/nzbget/pull/1193) | +143&nbsp;−80 | 0 | [#244](https://github.com/isarrider/nzbget/pull/244) | – |
+| ⏳ | [Killed 7-Zip or unrar](#killed-7-zip-or-unrar) | Bug: lost file | [#1194](https://github.com/nzbgetcom/nzbget/pull/1194) | +31&nbsp;−6 | 0 | [#245](https://github.com/isarrider/nzbget/pull/245) | – |
 | ⏳ | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | Bug: endless loop | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
 | ⏳ | [Dark theme without white parts](#dark-theme-without-white-parts) | Bug: display | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | ⏳ | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | Feature | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -147,10 +151,6 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Very high speed limit](#very-high-speed-limit) | Bug: number too large | The same bug there. Four places | +48&nbsp;−5 | 0 | [#231](https://github.com/isarrider/nzbget/pull/231) | – |
 | 🟢 | [File before the switches](#file-before-the-switches) | Bug: wrong argument | The same bug there. One file | +32&nbsp;−11 | 0 | [#229](https://github.com/isarrider/nzbget/pull/229) | – |
 | 🟢 | [Windows folders with umlauts](#windows-folders-with-umlauts) | Bug: wrong character set | The same bug there. One entry in the manifest | +67&nbsp;−24 | 0 | [#232](https://github.com/isarrider/nzbget/pull/232) | – |
-| 🟢 | [News server lost after moving](#news-server-lost-after-moving) | Bug: lost setting | The same bug there. Six lines | +57&nbsp;−0 | 0 | [#238](https://github.com/isarrider/nzbget/pull/238) | – |
-| 🟢 | [Subtitles keep their language](#subtitles-keep-their-language) | Bug: wrong names | The same bug there. One file | +92&nbsp;−18 | 0 | [#252](https://github.com/isarrider/nzbget/pull/252) | – |
-| 🟢 | [Damaged extension](#damaged-extension) | Bug: crash | The same bug there. Two files | +143&nbsp;−80 | 0 | [#244](https://github.com/isarrider/nzbget/pull/244) | – |
-| 🟢 | [Killed 7-Zip or unrar](#killed-7-zip-or-unrar) | Bug: lost file | The same bug there. One line | +31&nbsp;−6 | 0 | [#245](https://github.com/isarrider/nzbget/pull/245) | – |
 | 🟢 | [Actions for several selected entries](#actions-for-several-selected-entries) | Bug: wrong action | The same bug there. One file for most of it | +331&nbsp;−154 | 0 | [#236](https://github.com/isarrider/nzbget/pull/236) | – |
 | 🟢 | [Search, messages after a restart, links](#search-messages-after-a-restart-links) | Bug: wrong page | The same bug there. Several places | +171&nbsp;−54 | 0 | [#235](https://github.com/isarrider/nzbget/pull/235) | – |
 | 🟢 | [Settings: statistics, extensions, restoring](#settings-statistics-extensions-restoring) | Bug: wrong settings | The same bug there. Several places | +264&nbsp;−120 | 0 | [#239](https://github.com/isarrider/nzbget/pull/239) | – |
@@ -276,6 +276,10 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1187](https://github.com/nzbgetcom/nzbget/pull/1187):** `fix/server-retention`
 - **[#1188](https://github.com/nzbgetcom/nzbget/pull/1188):** `fix/finished-articles-loaded-twice`
 - **[#1189](https://github.com/nzbgetcom/nzbget/pull/1189):** `fix/http-header-in-two-packets`
+- **[#1191](https://github.com/nzbgetcom/nzbget/pull/1191):** `fix/lost-news-server`
+- **[#1192](https://github.com/nzbgetcom/nzbget/pull/1192):** `fix/subtitle-names`
+- **[#1193](https://github.com/nzbgetcom/nzbget/pull/1193):** `fix/damaged-extension`
+- **[#1194](https://github.com/nzbgetcom/nzbget/pull/1194):** `fix/killed-program`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
 The same fix is also offered to the projects that this library comes from. NZBGet does not use them directly, so #11 is still needed:
@@ -444,6 +448,30 @@ With the option `DirectRename`, files get their real names while they are loadin
 - **Upstream:** Answers of web servers (update check, extensions, root certificates) start with a header that ends with an empty line. If this empty line is split between two network packets and the content has an empty line too, the request fails. Rare, and the next try normally works
 - **This fork:** The end of the header is found, wherever it is split
 - **Lines, code only:** +13 −28
+
+### News server lost after moving
+
+- **Upstream:** If a news server, feed or category is moved in the settings and another one is deleted before saving, one of the remaining ones is lost
+- **This fork:** All stay
+- **Lines, code only:** +6 −0
+
+### Subtitles keep their language
+
+- **Upstream:** After unpacking `Movie.en.forced.srt` becomes `Movie.srt`, and `Subs/2_English.srt` and `Subs/3_English.srt` become `Movie.srt` and `Movie.duplicate1.srt`
+- **This fork:** Subtitles that fit to the video are not renamed, the others keep language, country and kind
+- **Lines, code only:** +50 −17
+
+### Damaged extension
+
+- **Upstream:** One damaged `manifest.json`, or an old script with the line `### TASK TIME:` and nothing behind it, and the program ends at the start without a message
+- **This fork:** The extension is left out, and a message says why
+- **Lines, code only:** +87 −80
+
+### Killed 7-Zip or unrar
+
+- **Upstream:** If Linux ends 7-Zip because the memory is full, this counts as a success. An archive with NZB files is deleted after that
+- **This fork:** It is a failure, the archive stays
+- **Lines, code only:** +3 −6
 
 ### Articles that always fail are given up
 
@@ -814,30 +842,6 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** With an umlaut in the path, for example `C:\Users\Müller`, the `nzbget.conf` next to the program is not found, `-c` does not work, "Edit config" in the tray menu does not open the file, and scripts get wrong folders in their environment
 - **This fork:** Windows uses UTF-8 for the program. Needs Windows 10 1903 or newer; with an older one it is as before
 - **Lines, code only:** +31 −24
-
-### News server lost after moving
-
-- **Upstream:** If a news server, feed or category is moved in the settings and another one is deleted before saving, one of the remaining ones is lost
-- **This fork:** All stay
-- **Lines, code only:** +6 −0
-
-### Subtitles keep their language
-
-- **Upstream:** After unpacking `Movie.en.forced.srt` becomes `Movie.srt`, and `Subs/2_English.srt` and `Subs/3_English.srt` become `Movie.srt` and `Movie.duplicate1.srt`
-- **This fork:** Subtitles that fit to the video are not renamed, the others keep language, country and kind
-- **Lines, code only:** +50 −17
-
-### Damaged extension
-
-- **Upstream:** One damaged `manifest.json`, or an old script with the line `### TASK TIME:` and nothing behind it, and the program ends at the start without a message
-- **This fork:** The extension is left out, and a message says why
-- **Lines, code only:** +87 −80
-
-### Killed 7-Zip or unrar
-
-- **Upstream:** If Linux ends 7-Zip because the memory is full, this counts as a success. An archive with NZB files is deleted after that
-- **This fork:** It is a failure, the archive stays
-- **Lines, code only:** +3 −6
 
 ### Actions for several selected entries
 
