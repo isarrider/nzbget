@@ -3,6 +3,7 @@
 This is [isarrider/nzbget](https://github.com/isarrider/nzbget), a personal fork of [nzbgetcom/nzbget](https://github.com/nzbgetcom/nzbget). It follows the upstream branch `develop` and adds the changes below. It is not an official version: please report problems with these changes here, not upstream.
 
 - **Based on:** upstream `develop` at [`572bf49a`](https://github.com/nzbgetcom/nzbget/commit/572bf49a) (25 December 2026), which includes the new asynchronous download engine ([#1130](https://github.com/nzbgetcom/nzbget/pull/1130), [#1131](https://github.com/nzbgetcom/nzbget/pull/1131)).
+- **Code review:** which parts were read to look for bugs, and which not yet, is in [`CODE_REVIEW.md`](CODE_REVIEW.md)
 - **All differences:** [compare the fork with upstream](https://github.com/nzbgetcom/nzbget/compare/develop...isarrider:nzbget:develop)
 
 ## Breaking changes compared to upstream
