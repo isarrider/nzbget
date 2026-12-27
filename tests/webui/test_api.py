@@ -1,5 +1,7 @@
 """Without a browser: the answers of the API are valid as JSON and as XML, also with names that need care."""
 
+import base64
+import functools
 import itertools
 import json
 import os
@@ -8,10 +10,12 @@ import subprocess
 import time
 import urllib.request
 import xml.dom.minidom
+import xmlrpc.client
 
 import pytest
 
 from newsserver import CONTENTS
+from nzbget import make_nzb
 
 NAME = 'Name <&> "x" \\ %s %i 100% ü'
 
@@ -193,3 +197,36 @@ def test_result_of_merge_and_move(nzbget):
     assert order() == ['Two', 'One', 'Three']
     assert nzbget.call('editqueue', 'GroupMerge', '', [groups['One'], groups['Two']])  # the answer was "false"
     assert order() == ['One', 'Three']
+
+
+PASSWORD = 'a"b\\c<&>/ \t%s ü€😀'
+
+
+@pytest.mark.parametrize('form', ['documented', 'short', 'flat', 'xml'])
+def test_parameters_of_a_new_download(nzbget, form):
+    """A password with any characters arrives as it is, whatever form the parameters have."""
+    nzb = base64.b64encode(make_nzb([('movie.mkv', 1, 'ok')]).encode()).decode()
+    fields = [{'Name': '*Unpack:Password', 'Value': PASSWORD}, {'Name': 'My "parameter"', 'Value': '1'}]
+    parameters = {'documented': fields, 'xml': fields,
+                  'short': [{field['Name']: field['Value']} for field in fields],
+                  'flat': [text for field in fields for text in (field['Name'], field['Value'])]}[form]
+    call = xmlrpc.client.ServerProxy(nzbget.url + 'xmlrpc').append if form == 'xml' else functools.partial(nzbget.call, 'append')
+    assert call('Name ü.nzb', nzb, 'Müll', 0, False, True, '', 0, 'FORCE', parameters) > 0
+    group, = nzbget.call('listgroups')
+    assert (group['NZBName'], group['Category']) == ('Name ü', 'Müll')
+    stored = {entry['Name']: entry['Value'] for entry in group['Parameters']}
+    assert stored['*Unpack:Password'] == PASSWORD and stored['My "parameter"'] == '1'
+    assert not {'Name', 'Value'} & set(stored)
+
+
+def test_settings_with_special_characters(start_nzbget):
+    """What the settings page loads and saves again must not change."""
+    nzbget = start_nzbget('settings-characters')
+    names = ['Müll "A" \\ <&>', '🎬 Filme €']
+    settings = [{'Name': f'Category{number}.Name', 'Value': name} for number, name in enumerate(names, 1)]
+    assert nzbget.call('saveconfig', nzbget.call('loadconfig') + settings)
+    for _ in range(2):
+        loaded = nzbget.call('loadconfig')
+        found = [entry['Value'] for entry in loaded if entry['Name'] in ('Category1.Name', 'Category2.Name')]
+        assert found[-2:] == names
+        assert nzbget.call('saveconfig', loaded)

@@ -3058,6 +3058,20 @@ void DownloadXmlCommand::Execute()
 				BuildErrorResponse(2, "Invalid parameter (Parameters)");
 				return;
 			}
+			// Each parameter is one of these: {"Name": "*Unpack:Password", "Value": "abc"}, as described in the documentation,
+			// {"*Unpack:Password": "abc"} or just two texts. Only the first one has two more texts, the names of the fields.
+			if (IsJson() && !strcmp(paramName, "Name"))
+			{
+				paramName = paramValue;
+				char* fieldName = nullptr;
+				if (!NextParamAsStr(&fieldName) || strcmp(fieldName, "Value") || !NextParamAsStr(&paramValue))
+				{
+					BuildErrorResponse(2, "Invalid parameter (Parameters)");
+					return;
+				}
+			}
+			DecodeStr(paramName);
+			DecodeStr(paramValue);
 			Params.SetParameter(paramName, paramValue);
 		}
 	}
@@ -4425,6 +4439,10 @@ void TestServerXmlCommand::Execute()
 	}
 	else
 	{
+		DecodeStr(host);
+		DecodeStr(username);
+		DecodeStr(password);
+		DecodeStr(cipher);
 		params.host = host;
 		params.port = port;
 		params.username = username;
@@ -4640,6 +4658,7 @@ void TestServerSpeedXmlCommand::Execute()
 		BuildErrorResponse(2, "Invalid parameter: NZB file url");
 		return;
 	}
+	DecodeStr(nzbFileUrl);
 
 	int serverId;
 	if (!NextParamAsInt(&serverId))
@@ -4699,6 +4718,7 @@ void TestDiskSpeedXmlCommand::Execute()
 		BuildErrorResponse(2, "Invalid argument (Path)");
 		return;
 	}
+	DecodeStr(dirPath);
 
 	if (!NextParamAsInt(&writeBufferKiB))
 	{
@@ -4799,6 +4819,9 @@ void StartScriptXmlCommand::Execute()
 		BuildErrorResponse(2, "Invalid parameter");
 		return;
 	}
+	DecodeStr(script);
+	DecodeStr(command);
+	DecodeStr(context);
 
 	std::unique_ptr<Options::OptEntries> optEntries = std::make_unique<Options::OptEntries>();
 
