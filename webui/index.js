@@ -370,7 +370,7 @@ var Frontend = (new function($)
 		SystemInfo.init();
 		Statistics.init();
 		VolumeStrip.init();
-		Connections.init();
+		Connections.init({ updateTabInfo: updateTabInfo });
 		ControlPanel.init();
 		Certificates.init();
 		SystemHealth.init();

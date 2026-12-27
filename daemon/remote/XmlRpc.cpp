@@ -1591,6 +1591,7 @@ void StatusXmlCommand::Execute()
 		"<member><name>AverageDownloadRateHi</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>DownloadLimit</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>ThreadCount</name><value><i4>%u</i4></value></member>\n"
+		"<member><name>ConnectionCount</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>ParJobCount</name><value><i4>%i</i4></value></member>\n"					// deprecated (renamed to PostJobCount)
 		"<member><name>PostJobCount</name><value><i4>%i</i4></value></member>\n"
 		"<member><name>UrlCount</name><value><i4>%i</i4></value></member>\n"
@@ -1657,6 +1658,7 @@ void StatusXmlCommand::Execute()
 		"\"AverageDownloadRateHi\" : %u,\n"
 		"\"DownloadLimit\" : %i,\n"
 		"\"ThreadCount\" : %u,\n"
+		"\"ConnectionCount\" : %i,\n"
 		"\"ParJobCount\" : %i,\n"				// deprecated (renamed to PostJobCount)
 		"\"PostJobCount\" : %i,\n"
 		"\"UrlCount\" : %i,\n"
@@ -1745,6 +1747,7 @@ void StatusXmlCommand::Execute()
 	bool scanPaused = g_WorkState->GetPauseScan();
 	bool quotaReached = g_WorkState->GetQuotaReached();
 	int threadCount = Thread::GetThreadCount() - 1; // not counting itself
+	int connectionCount = g_App.load()->GetComponent<network::nntp::NntpComponent>().GetConnectionLog().CountInUse();
 
 	uint32 downloadedSizeHi, downloadedSizeLo;
 	int upTimeSec, downloadTimeSec;
@@ -1837,7 +1840,7 @@ void StatusXmlCommand::Execute()
 		Util::SafeIntCast<int64, int32>(averageDownloadRate),
 		averageDownloadRateLo,
 		averageDownloadRateHi,
-		downloadLimit, threadCount,
+		downloadLimit, threadCount, connectionCount,
 		postJobCount, postJobCount, urlCount, upTimeSec, downloadTimeSec,
 		BoolToStr(downloadPaused), BoolToStr(downloadPaused), BoolToStr(downloadPaused),
 		BoolToStr(serverStandBy), BoolToStr(postPaused), BoolToStr(scanPaused), BoolToStr(quotaReached),

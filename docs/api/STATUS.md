@@ -38,6 +38,7 @@ This method returns structure with following fields:
 - **AverageDownloadRateHi** `(int)` - `v24.2` Average download speed since server start, in Bytes per Second. This field contains the high 32-bits of 64-bit value.
 - **DownloadLimit** `(int)` - Current download limit, in Bytes per Second. The limit can be changed via method “rate”. Be aware of different scales used by the method rate (Kilobytes) and this field (Bytes).
 - **ThreadCount** `(int)` - Number of threads running. It includes all threads, created by the program, not only download-threads.
+- **ConnectionCount** `(int)` - Only in the fork isarrider/nzbget: Connections to news servers that are downloading right now. What each of them does is in the method [connections](CONNECTIONS.md).
 - **PostJobCount** `(int)` - Number of Par-Jobs or Post-processing script jobs in the post-processing queue (including current file).
 - **ParJobCount** `(int)` - ~~`v12.0`~~ Deprecated, use PostJobCount instead.
 - **UrlCount** `(int)` - Number of URLs in the URL-queue (including current file).

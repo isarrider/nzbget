@@ -1037,7 +1037,7 @@ body.navfixed.scrolled .navbar-fixed-top .navbar-inner {
 }
 
 /* so that all pages of the menu fit into one line */
-@media (max-width: 1320px) {
+@media (max-width: 1400px) {
     body:not(.phone) .navbar-search .search-query {
         width: 100px;
     }

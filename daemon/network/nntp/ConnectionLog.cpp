@@ -78,6 +78,23 @@ ConnectionInfo ConnectionLog::Record::Snapshot(int since, int last) const
 	return info;
 }
 
+bool ConnectionLog::Record::IsInUse() const
+{
+	std::lock_guard<std::mutex> lock(m_mutex);
+	return !m_events.empty() && m_events.back().state != ConnectionState::Closed && m_events.back().state != ConnectionState::Idle;
+}
+
+int ConnectionLog::CountInUse() const
+{
+	int count = 0;
+	std::lock_guard<std::mutex> lock(m_mutex);
+	for (const auto& [serverId, records] : m_records)
+	{
+		count += static_cast<int>(std::ranges::count_if(records, [](const auto& record) { return record->IsInUse(); }));
+	}
+	return count;
+}
+
 ConnectionLog::Place ConnectionLog::Take(int serverId)
 {
 	std::lock_guard<std::mutex> lock(m_mutex);

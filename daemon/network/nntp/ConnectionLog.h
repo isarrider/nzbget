@@ -85,6 +85,7 @@ public:
 			m_received.fetch_add(static_cast<int64_t>(bytes), std::memory_order_relaxed);
 		}
 		ConnectionInfo Snapshot(int since, int last) const;
+		bool IsInUse() const;
 
 	private:
 		friend class ConnectionLog;
@@ -129,6 +130,9 @@ public:
 
 	/// The free place with the lowest number.
 	Place Take(int serverId);
+
+	/// Connections that download at the moment: they are being opened, wait for the server or load a part.
+	int CountInUse() const;
 
 	/// All places. Only events with a sequence above "since" are included. "last" is the value for the next call.
 	std::vector<ConnectionInfo> Snapshot(int since, int& last) const;
