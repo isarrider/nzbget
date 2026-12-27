@@ -4789,7 +4789,7 @@ void TestNetworkSpeedXmlCommand::Execute()
 {
 	try
 	{
-		g_WorkState->SetPauseDownload(true);
+		PauseGuard pauseGuard; // downloads that were paused before stay paused after the test
 
 		Network::SpeedTest sp;
 		double speedMbps = sp.RunTest();
@@ -4798,13 +4798,10 @@ void TestNetworkSpeedXmlCommand::Execute()
 			ToXmlStr(speedMbps);
 
 		AppendResponse(respStr.c_str());
-
-		g_WorkState->SetPauseDownload(false);
 	}
 	catch (const std::exception& e)
 	{
 		BuildErrorResponse(2, "%s", e.what());
-		g_WorkState->SetPauseDownload(false);
 	}
 }
 
