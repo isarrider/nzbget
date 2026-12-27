@@ -317,32 +317,17 @@ var History = (new function($)
 		var pageCheckedCount = $HistoryTable.fasttable('pageCheckedCount');
 		var checkedPercentage = Util.round0(checkedCount / history.length * 100);
 		
-		var hasNzb = false;
-		var hasUrl = false;
-		var hasDup = false;
-		var hasFailed = false;
-		for (var i = 0; i < history.length; i++)
-		{
-			var hist = history[i];
-			if (checkedRows[hist.ID])
-			{
-				hasNzb |= hist.Kind === 'NZB';
-				hasUrl |= hist.Kind === 'URL';
-				hasDup |= hist.Kind === 'DUP';
-				hasFailed |= hist.ParStatus === 'FAILURE' || hist.UnpackStatus === 'FAILURE' ||
-					hist.DeleteStatus != 'NONE';
-			}
-		}
+		var kinds = HistoryUI.kindsOf(history.filter(function(hist) { return checkedRows[hist.ID]; }));
 
 		switch (action)
 		{
 			case 'DELETE':
 				notification = '#Notif_History_Deleted';
-				HistoryUI.deleteConfirm(historyAction, hasNzb, hasDup, hasFailed, true, checkedCount, pageCheckedCount, checkedPercentage);
+				HistoryUI.deleteConfirm(historyAction, kinds, checkedCount, pageCheckedCount, checkedPercentage);
 				break;
 
 			case 'REPROCESS':
-				if (hasUrl || hasDup)
+				if (kinds.url || kinds.dup)
 				{
 					PopupNotification.show('#Notif_History_CantReprocess');
 					return;
@@ -352,7 +337,7 @@ var History = (new function($)
 				break;
 
 			case 'REDOWNLOAD':
-				if (hasDup)
+				if (kinds.dup)
 				{
 					PopupNotification.show('#Notif_History_CantRedownload');
 					return;
@@ -367,7 +352,7 @@ var History = (new function($)
 			case 'MARKSUCCESS':
 			case 'MARKGOOD':
 			case 'MARKBAD':
-				if (hasUrl)
+				if (kinds.url)
 				{
 					PopupNotification.show('#Notif_History_CantMark');
 					return;
@@ -413,25 +398,10 @@ var History = (new function($)
 				return;
 			}
 
-			var hasNzb = false;
-			var hasDup = false;
-			var hasFailed = false;
-			for (var i = 0; i < allHistory.length; i++)
-			{
-				var hist = allHistory[i];
-				hasNzb |= hist.Kind === 'NZB';
-				hasDup |= hist.Kind === 'DUP';
-				// Only NZB records carry meaningful Par/Unpack/DeleteStatus; DUP/URL
-				// rows lack DeleteStatus, which would otherwise spuriously trip != 'NONE'.
-				hasFailed |= hist.Kind === 'NZB' && (hist.ParStatus === 'FAILURE' ||
-					hist.UnpackStatus === 'FAILURE' || hist.DeleteStatus != 'NONE');
-			}
-
 			notification = '#Notif_History_Cleared';
 			HistoryUI.deleteConfirm(
 				function(command) { clearAction(command, allHistory); },
-				hasNzb, hasDup, hasFailed, true,
-				allHistory.length, 0, 100, true);
+				HistoryUI.kindsOf(allHistory), allHistory.length, 0, 100, true);
 		});
 	}
 
@@ -508,6 +478,19 @@ var History = (new function($)
 	}
 	this.buildContextIdList = buildContextIdList;
 
+	// Question before deleting for the menu of an entry. If several are selected they are all deleted.
+	this.deleteConfirm = function(actionCallback, ids)
+	{
+		var onPage = ids.length > 1 ? $HistoryTable.fasttable('pageCheckedCount') : 1;
+		HistoryUI.deleteConfirm(actionCallback, HistoryUI.kindsOf(this.find(ids)), ids.length, onPage,
+			Util.round0(ids.length / history.length * 100));
+	}
+
+	this.find = function(ids)
+	{
+		return history.filter(function(hist) { return ids.indexOf(hist.ID) > -1; });
+	}
+
 	function statusClick(e)
 	{
 		e.preventDefault();
@@ -532,7 +515,7 @@ var History = (new function($)
 		$CategoryMenu.data('nzbids', editIds);
 		DownloadsUI.updateContextWarning($CategoryMenu, editIds);
 		$('i use', $CategoryMenu).attr('href', Util.iconUrl());
-		$('li[data="' + hist.Category + '"] i use', $CategoryMenu).attr('href', Util.iconUrl('done'));
+		DownloadsUI.markCategory($CategoryMenu, hist.Category);
 
 		Frontend.showPopupMenu($CategoryMenu, 'bottom-left',
 			{ left: $(this).offset().left - 30, top: $(this).offset().top,
@@ -687,8 +670,29 @@ var HistoryUI = (new function($)
 		return '<span class="label label-status ' + badgeClass + ' text-uppercase">' + statusText + '</span>';
 	}
 
-	this.deleteConfirm = function(actionCallback, hasNzb, hasDup, hasFailed, multi, selCount, pageSelCount, selPercentage, clearAll)
+	// What is in a list of entries; the text and the choices of the questions depend on it.
+	this.kindsOf = function(list)
 	{
+		var kinds = { nzb: false, url: false, dup: false, failed: false };
+		list.forEach(function(hist)
+		{
+			kinds[hist.Kind.toLowerCase()] = true;
+			// The other kinds do not have a DeleteStatus.
+			if (hist.Kind === 'NZB' && (hist.ParStatus === 'FAILURE' || hist.UnpackStatus === 'FAILURE' ||
+				hist.DeleteStatus !== 'NONE'))
+			{
+				kinds.failed = true;
+			}
+		});
+		return kinds;
+	}
+
+	this.deleteConfirm = function(actionCallback, kinds, selCount, pageSelCount, selPercentage, clearAll)
+	{
+		var hasNzb = kinds.nzb;
+		var hasDup = kinds.dup;
+		var hasFailed = kinds.failed;
+		var multi = selCount > 1;
 		var dupeCheck = Options.option('DupeCheck') === 'yes';
 		var dialog = null;
 
@@ -824,9 +828,12 @@ var HistoryActionsMenu = (new function($)
 	function itemDelete(e)
 	{
 		e.preventDefault();
-		HistoryUI.deleteConfirm(doItemDelete, curHist.Kind === 'NZB', curHist.Kind === 'DUP',
-			curHist.ParStatus === 'FAILURE' || curHist.UnpackStatus === 'FAILURE' ||
-			curHist.DeleteStatus != 'NONE', false);
+		History.deleteConfirm(doItemDelete, editIds);
+	}
+
+	function confirm(dialog, action)
+	{
+		ConfirmDialog.showModal(dialog, action, function() { HistoryUI.confirmMulti(editIds.length > 1); }, editIds.length);
 	}
 
 	function execAction(command, notification)
@@ -857,10 +864,9 @@ var HistoryActionsMenu = (new function($)
 	function itemRedownload(e)
 	{
 		e.preventDefault();
-		if (curHist.SuccessArticles > 0)
+		if (History.find(editIds).some(function(hist) { return hist.SuccessArticles > 0; }))
 		{
-			ConfirmDialog.showModal('HistoryEditRedownloadConfirmDialog', doItemRedownload,
-				function () { HistoryUI.confirmMulti(false); });
+			confirm('HistoryEditRedownloadConfirmDialog', doItemRedownload);
 		}
 		else
 		{
@@ -888,8 +894,7 @@ var HistoryActionsMenu = (new function($)
 	function itemSuccess(e)
 	{
 		e.preventDefault();
-		ConfirmDialog.showModal('HistoryEditSuccessConfirmDialog', doItemSuccess,
-			function () { HistoryUI.confirmMulti(editIds.length > 1); });
+		confirm('HistoryEditSuccessConfirmDialog', doItemSuccess);
 	}
 
 	function doItemSuccess()
@@ -900,8 +905,7 @@ var HistoryActionsMenu = (new function($)
 	function itemGood(e)
 	{
 		e.preventDefault();
-		ConfirmDialog.showModal('HistoryEditGoodConfirmDialog', doItemGood,
-			function () { HistoryUI.confirmMulti(editIds.length > 1); });
+		confirm('HistoryEditGoodConfirmDialog', doItemGood);
 	}
 
 	function doItemGood()
@@ -912,8 +916,7 @@ var HistoryActionsMenu = (new function($)
 	function itemBad(e)
 	{
 		e.preventDefault();
-		ConfirmDialog.showModal('HistoryEditBadConfirmDialog', doItemBad,
-			function () { HistoryUI.confirmMulti(editIds.length > 1); });
+		confirm('HistoryEditBadConfirmDialog', doItemBad);
 	}
 
 	function doItemBad()
