@@ -112,6 +112,7 @@ def test_extensions_with_other_names(with_scripts):
         open_settings(page, 'extension-manager')
         return page.locator('#ExtensionManagerTBody tr', has_text=name)
 
+    row('Third').wait_for()  # the list is loaded when the page is opened
     active = {name: row(name).locator('.green-circle').count() for name in ('My Script', 'Other', 'Third')}
     assert active == {'My Script': 1, 'Other': 1, 'Third': 0}
     row('Third').locator('[id^=MvUpBtn]').click()
