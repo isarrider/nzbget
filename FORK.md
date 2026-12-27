@@ -113,6 +113,9 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [RAR archives in several folders](#rar-archives-in-several-folders) | Bug: files of the folder before | The same bug there. Two lines | +33&nbsp;−0 | ↑ | [#192](https://github.com/isarrider/nzbget/pull/192) | – |
 | 🟢 | [Quick check of damaged files](#quick-check-of-damaged-files) | Bug: wrong bytes, slow | The same bug there. One function | +108&nbsp;−32 | ↑ | [#191](https://github.com/isarrider/nzbget/pull/191) | – |
 | 🟢 | [Moving to the final folder keeps new files](#moving-to-the-final-folder-keeps-new-files) | Bug: **data loss**, race condition | The same data loss there. One file | +88&nbsp;−8 | +4&nbsp;KB for these 11 | [#177](https://github.com/isarrider/nzbget/pull/177) | – |
+| 🟢 | [NZB files with the same name in archives](#nzb-files-with-the-same-name-in-archives) | Bug: **data loss**, error is ignored | The same bug there. One file | +44&nbsp;−21 | 0 | [#212](https://github.com/isarrider/nzbget/pull/212) | – |
+| 🟢 | [Finished file that cannot be renamed](#finished-file-that-cannot-be-renamed) | Bug: error is ignored | The same bug there. One file | +144&nbsp;−6 | 0 | [#211](https://github.com/isarrider/nzbget/pull/211) | – |
+| 🟢 | [Names that are too long for the disk](#names-that-are-too-long-for-the-disk) | Bug: missing check | The same bug there. One place | +61 | 0 | [#210](https://github.com/isarrider/nzbget/pull/210) | – |
 | 🟢 | [A failed update keeps the extension](#a-failed-update-keeps-the-extension) | Bug: **data loss**, wrong order | The same bug there. One file | +112&nbsp;−27 | ↑ | [#180](https://github.com/isarrider/nzbget/pull/180) | – |
 | 🟢 | [Clock before the first day of the statistics](#clock-before-the-first-day-of-the-statistics) | Bug: crash, unhandled exception | The same crash there. One file | +30&nbsp;−2 | ↑ | [#184](https://github.com/isarrider/nzbget/pull/184) | – |
 | 🟢 | [No crash without a history](#no-crash-without-a-history) | Bug: crash, use after free | The same bugs there. Two small commits | +24&nbsp;−2 | ↑ | [#181](https://github.com/isarrider/nzbget/pull/181) | – |
@@ -123,6 +126,8 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Options of a category from the NZB file](#options-of-a-category-from-the-nzb-file) | Bug: missing case | The same bugs there. Two files | +73&nbsp;−12 | ↑ | [#183](https://github.com/isarrider/nzbget/pull/183) | – |
 | 🟢 | [Reset of the statistics is saved](#reset-of-the-statistics-is-saved) | Bug: change is not saved | The same bugs there. Two files | +10&nbsp;−12 | ↑ | [#185](https://github.com/isarrider/nzbget/pull/185) | – |
 | 🟢 | [Time limit of the repair](#time-limit-of-the-repair) | Bug: wrong time | The same bug there. One line | +2&nbsp;−1 | ↑ | [#187](https://github.com/isarrider/nzbget/pull/187) | – |
+| 🟢 | [Direct Rename starts at once](#direct-rename-starts-at-once) | Bug: wrong order | The same bugs there. Two files | +33&nbsp;−2 | 0 | [#205](https://github.com/isarrider/nzbget/pull/205) | – |
+| 🟢 | [Folders directly below the root](#folders-directly-below-the-root) | Bug: empty name | The same bug there. Two lines | +22&nbsp;−2 | 0 | [#213](https://github.com/isarrider/nzbget/pull/213) | – |
 | 🟢 | [Volumes without some of the lists](#volumes-without-some-of-the-lists) | Bug: invalid JSON | Nothing, can be offered as it is | +15&nbsp;−6 | 0 | [#173](https://github.com/isarrider/nzbget/pull/173) | – |
 | 🟢 | [Redirects without a space](#redirects-without-a-space) | Bug: missing case | A few lines | +37&nbsp;−7 | ↑ | [#162](https://github.com/isarrider/nzbget/pull/162) | – |
 | 🟢 | [Post-processing without pauses](#post-processing-without-pauses) | Performance | Stands alone. Needs `WakeSignal`, a new small file | +226&nbsp;−33 | ↑ | [#158](https://github.com/isarrider/nzbget/pull/158) | – |
@@ -143,7 +148,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟡 | [Actions as buttons](#actions-as-buttons) | Look | Easy to move over, but it changes how "Actions" works, so upstream has to want it | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – |
 | 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Performance | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
 | 🟡 | [Parts of each file](#parts-of-each-file) | Feature | Stands alone and few conflicts, but about 700 lines and a new API method | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
-| 🟡 | [What each connection does](#what-each-connection-does) | Feature | The page stands alone, about 1,300 lines and a new API method. The panel needs the strip | +1,800&nbsp;−107 | +40&nbsp;KB | [#199](https://github.com/isarrider/nzbget/pull/199), [#203](https://github.com/isarrider/nzbget/pull/203) | – |
+| 🟡 | [What each connection does](#what-each-connection-does) | Feature | The page stands alone, about 1,300 lines and a new API method. The panel needs the strip | +1,890&nbsp;−128 | +40&nbsp;KB | [#199](https://github.com/isarrider/nzbget/pull/199), [#203](https://github.com/isarrider/nzbget/pull/203), [#207](https://github.com/isarrider/nzbget/pull/207) | – |
 | 🟡 | [Lists without pages](#lists-without-pages) | Feature | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
 | 🟡 | [Own code for windows and menus](#own-code-for-windows-and-menus) | Clean-up | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) first | +333&nbsp;−678 | −4&nbsp;KB | [#174](https://github.com/isarrider/nzbget/pull/174) | [⚠️](#breaking-changes-compared-to-upstream) |
 | 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Feature | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
@@ -159,7 +164,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 |---|---|---|---|---|---|---|---|
 | 🏠 | [Appearance](#appearance) | Look | The look "Modern" and the flat icons are a matter of taste and would have to be maintained twice | +877&nbsp;−155 | +4&nbsp;KB | [#38](https://github.com/isarrider/nzbget/pull/38), [#41](https://github.com/isarrider/nzbget/pull/41), [#43](https://github.com/isarrider/nzbget/pull/43), [#46](https://github.com/isarrider/nzbget/pull/46), [#49](https://github.com/isarrider/nzbget/pull/49), [#80](https://github.com/isarrider/nzbget/pull/80) | – |
 | 🏠 | [Root certificates downloaded, with a seal](#root-certificates-downloaded-with-a-seal) | Feature | Removes the option `CertStore`, and downloads a file at every start | +3,072&nbsp;−618 | +104&nbsp;KB | [#8](https://github.com/isarrider/nzbget/pull/8), [#9](https://github.com/isarrider/nzbget/pull/9), [#28](https://github.com/isarrider/nzbget/pull/28), [#71](https://github.com/isarrider/nzbget/pull/71), [#76](https://github.com/isarrider/nzbget/pull/76), [#81](https://github.com/isarrider/nzbget/pull/81) | [⚠️](#breaking-changes-compared-to-upstream) |
-| 🏠 | [Update check for this fork](#update-check-for-this-fork) | Feature | Asks for the news of this fork | +799&nbsp;−661 | 0 | [#121](https://github.com/isarrider/nzbget/pull/121), [#127](https://github.com/isarrider/nzbget/pull/127), [#135](https://github.com/isarrider/nzbget/pull/135), [#169](https://github.com/isarrider/nzbget/pull/169) | – |
+| 🏠 | [Update check for this fork](#update-check-for-this-fork) | Feature | Asks for the news of this fork | +1,340&nbsp;−717 | +24&nbsp;KB | [#121](https://github.com/isarrider/nzbget/pull/121), [#127](https://github.com/isarrider/nzbget/pull/127), [#135](https://github.com/isarrider/nzbget/pull/135), [#169](https://github.com/isarrider/nzbget/pull/169), [#206](https://github.com/isarrider/nzbget/pull/206), [#209](https://github.com/isarrider/nzbget/pull/209), [#214](https://github.com/isarrider/nzbget/pull/214) | – |
 | 🏠 | [Only English and German](#only-english-and-german) | Clean-up | Upstream is for people with other languages too | +35&nbsp;−22 | −824&nbsp;KB | [#118](https://github.com/isarrider/nzbget/pull/118), [#122](https://github.com/isarrider/nzbget/pull/122) | [⚠️](#breaking-changes-compared-to-upstream) |
 | 🏠 | [Everything in German](#everything-in-german) | Bug: missing texts | Upstream creates its translations by itself. The corrections in English could go there | +483&nbsp;−152 | 0 | [#171](https://github.com/isarrider/nzbget/pull/171) | – |
 
@@ -566,6 +571,24 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **This fork:** Only empty folders are deleted. New files are moved too, up to three times, and if some are still left there is a warning
 - **Lines, code only:** +41 −8
 
+### NZB files with the same name in archives
+
+- **Upstream:** If two archives in `NzbDir` each have an NZB of the same name, the second one cannot be moved because the first one is still there. The archive is deleted anyway, so the second download is lost
+- **This fork:** The second one gets another name, e.g. `download (1).nzb`. If an NZB cannot be moved for another reason, the archive is kept in `_processed`
+- **Lines, code only:** +29 −21
+
+### Finished file that cannot be renamed
+
+- **Upstream:** A file is called `123.out.tmp` while it is loading. If it cannot get its real name at the end, the program goes on as if it had, and repair and unpacking do not find it. On Windows that happens if a virus scanner has the file open at this moment
+- **This fork:** On Windows it tries again for up to three seconds. If it still fails, the queue knows the name the file really has
+- **Lines, code only:** +27 −6
+
+### Names that are too long for the disk
+
+- **Upstream:** File systems take 255 characters. A file with a longer name in the NZB keeps the name `123.out.tmp`, and the download is reported as successful. With `DirectWrite=no` all downloads are paused, and the file is loaded again after each continue
+- **This fork:** The name is cut to 240 characters. The extension stays, and a short code keeps names different that only differ at the end
+- **Lines, code only:** +13
+
 ### A failed update keeps the extension
 
 - **Upstream:** The old version of an extension is deleted before the new one is unpacked. If the download is broken, the extension is gone
@@ -625,6 +648,20 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** `ParTimeLimit` also counts the verification before the repair. After a long verification a repair is cancelled that would have been fast enough
 - **This fork:** Only the repair counts, as the help of the option says
 - **Lines, code only:** +2 −1
+
+### Direct Rename starts at once
+
+With the option `DirectRename`, files get their real names while they are loading:
+
+- **Upstream:** It waits until one more file is complete after the small par2 file, so a download with one large file keeps its wrong name until the end. After the renaming all files are resumed, also those the user has paused
+- **This fork:** It starts when the par2 file is complete, and files that were paused by the user stay paused
+- **Lines, code only:** +6 −2
+
+### Folders directly below the root
+
+- **Upstream:** On Linux a folder like `/downloads` in the settings cannot be created if it does not exist, also not with the needed rights
+- **This fork:** It is created
+- **Lines, code only:** +2 −2
 
 ### Volumes without some of the lists
 
@@ -750,9 +787,9 @@ Page "Files" of a download:
 ### What each connection does
 
 - **Upstream:** Not shown
-- **This fork:** The page "Connections" has a large square for each connection, which fills up with the part that is loading: green loads, orange waits for the server, red means that the server does not have the part. Below is a table with a row for each connection: state, speed, file, part and the last 20 seconds. Each block is a part of a file with its number, so slow parts, waiting times and missing parts can be seen. The mouse shows the file and how long the part took. The squares are also in the panel that opens with a click on the strip. Each connection notes twice per part what it does, and the browser only asks while the page or the panel is open
+- **This fork:** The page "Connections" has a large square for each connection, which fills up with the part that is loading: green loads, orange waits for the server, red means that the server does not have the part. Below is a table with a row for each connection: state, speed, file, part and the last 20 seconds. Each block is a part of a file with its number, so slow parts, waiting times and missing parts can be seen. The mouse shows the file and how long the part took. The number in the menu tells how many connections are downloading. The squares are also in the panel that opens with a click on the strip. Each connection notes twice per part what it does, and the browser only asks while the page or the panel is open
 - **API:** New method [`connections`](docs/api/CONNECTIONS.md)
-- **Lines, code only:** +1,311 −102
+- **Lines, code only:** +1,359 −108
 
 ### Lists without pages
 
@@ -833,7 +870,8 @@ Root certificates for checking encrypted connections:
 
 - **Upstream:** Asks nzbget.com for a new version and installs it if NZBGet was installed with the setup. In this fork that would replace it with the official version
 - **This fork:** Asks GitHub what was merged since the running program was built, with a button for the newest `nzbget.exe`, and what upstream has that is not here yet. A symbol next to the seal shows the result and the time of the last check: green for nothing new, blue for this fork, yellow for upstream only, gray if GitHub did not answer. Each check is written into the messages. Every three hours, off with `UpdateCheck=none`. An older `nzbget.exe` is never offered. Changes that are only documentation, tests or workflows do not count, because the program would be the same
-- **Lines, code only:** +543 −535
+- **At the start:** The first lines of the messages show the running version and the latest one with the page of its `nzbget.exe`. For that the program itself asks GitHub once
+- **Lines, code only:** +912 −572
 
 ### Only English and German
 
