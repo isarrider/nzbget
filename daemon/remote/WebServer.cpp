@@ -41,6 +41,7 @@ static const char* ERR_HTTP_SERVICE_UNAVAILABLE = "503 Service Unavailable";
 
 static const int MAX_UNCOMPRESSED_SIZE = 500;
 static const int MAX_REQUEST_BODY_SIZE = 64 * 1024 * 1024;
+static const size_t MAX_COOKIE_SIZE = 64 * 1024;
 char WebProcessor::m_serverAuthToken[3][TOKEN_SIZE];
 
 static void GenerateSecureToken(char* token)
@@ -136,6 +137,10 @@ void WebProcessor::Execute()
 	if (m_httpMethod == hmPost && m_contentLen <= 0)
 	{
 		error("Invalid-request: content length is 0");
+		// Without an answer the client waits until its time limit. The connection is closed after it, because the content
+		// may still come: some clients do not tell its length ("Transfer-Encoding: chunked").
+		m_keepAlive = false;
+		SendErrorResponse(ERR_HTTP_BAD_REQUEST, false);
 		return;
 	}
 
@@ -215,9 +220,11 @@ void WebProcessor::ParseHeaders()
 {
 	// reading http header
 	char buffer[1024];
+	int length = 0;
 	m_contentLen = 0;
-	while (char* p = m_connection->ReadLine(buffer, sizeof(buffer), nullptr))
+	while (char* p = m_connection->ReadLine(buffer, sizeof(buffer), &length))
 	{
+		bool complete = length > 0 && p[length - 1] == '\n';
 		if (char* pe = strrchr(p, '\r')) *pe = '\0';
 		debug("header=%s", p);
 		if (!strncasecmp(p, "Content-Length: ", 16))
@@ -252,8 +259,18 @@ void WebProcessor::ParseHeaders()
 		}
 		else if (!strncasecmp(p, "Cookie: ", 8))
 		{
-			// Kept whole: browsers may send several Auth-Token cookies for stale paths.
+			// Kept whole: browsers may send several Auth-Token cookies for stale paths. They also send the cookies of all
+			// other services on the same address, whatever their port is, so this line can be longer than the buffer.
 			m_cookieHeader = p + 8;
+			while (!complete && m_connection->ReadLine(buffer, sizeof(buffer), &length))
+			{
+				complete = length > 0 && buffer[length - 1] == '\n';
+				if (m_cookieHeader.size() < MAX_COOKIE_SIZE)
+				{
+					m_cookieHeader += buffer;
+				}
+			}
+			m_cookieHeader.erase(std::min(m_cookieHeader.find_first_of("\r\n"), m_cookieHeader.size()));
 		}
 		else if (!strncasecmp(p, "X-Forwarded-For: ", 17))
 		{
@@ -290,6 +307,12 @@ void WebProcessor::ParseHeaders()
 		else if (*p == '\0')
 		{
 			break;
+		}
+
+		// The rest of a line that is longer than the buffer is not a header of its own.
+		while (!complete && m_connection->ReadLine(buffer, sizeof(buffer), &length))
+		{
+			complete = length > 0 && buffer[length - 1] == '\n';
 		}
 	}
 
