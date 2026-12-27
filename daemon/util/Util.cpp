@@ -2106,55 +2106,90 @@ bool WebUtil::IsRpcPostAllowed(std::string_view contentType, std::string_view or
 	return !ct.empty();
 }
 
+namespace
+{
+// "-0630" or the name of a time zone, in minutes. An unknown one counts as GMT, like RFC 2822 says.
+int ParseRfc822Zone(const char* text)
+{
+	while (*text == ' ')
+	{
+		text++;
+	}
+
+	int hours, minutes;
+	if ((*text == '+' || *text == '-') && sscanf(text + 1, "%2d%*[:]%2d", &hours, &minutes) != 2 &&
+		sscanf(text + 1, "%2d%2d", &hours, &minutes) != 2)
+	{
+		return 0;
+	}
+	if (*text == '+' || *text == '-')
+	{
+		return (hours * 60 + minutes) * (*text == '-' ? -1 : 1);
+	}
+
+	static constexpr std::pair<const char*, int> ZONES[] = {
+		{ "EST", -5 }, { "EDT", -4 }, { "CST", -6 }, { "CDT", -5 }, { "MST", -7 }, { "MDT", -6 }, { "PST", -8 }, { "PDT", -7 }
+	};
+	for (const auto& [name, offset] : ZONES)
+	{
+		if (!strncasecmp(text, name, 3))
+		{
+			return offset * 60;
+		}
+	}
+	return 0;
+}
+}
+
 /*
  The date/time can be formatted according to RFC822 in different ways. Examples:
    Wed, 26 Jun 2013 01:02:54 -0600
    Wed, 26 Jun 2013 01:02:54 GMT
    26 Jun 2013 01:02:54 -0600
    26 Jun 2013 01:02 -0600
-   26 Jun 2013 01:02 A
- This function however supports only the first format!
+   26 Jun 13 01:02 EST
+ Returns 0 if it is no such date.
 */
 time_t WebUtil::ParseRfc822DateTime(const char* dateTimeStr)
 {
-	char month[4];
-	int day, year, hours, minutes, seconds, zonehours, zoneminutes;
-	int r = sscanf(dateTimeStr, "%*s %d %3s %d %d:%d:%d %3d %2d", &day, &month[0], &year, &hours, &minutes, &seconds, &zonehours, &zoneminutes);
-	if (r != 8)
+	// The day of the week is optional, and the rest already says which day it is.
+	dateTimeStr += strcspn(dateTimeStr, "0123456789");
+
+	char monthName[4];
+	int day, year, hours, minutes;
+	int length = 0;
+	if (sscanf(dateTimeStr, "%2d %3s %4d %2d:%2d%n", &day, monthName, &year, &hours, &minutes, &length) != 5)
+	{
+		return 0;
+	}
+	const char* rest = dateTimeStr + length;
+
+	int seconds = 0;
+	length = 0;
+	if (sscanf(rest, ":%2d%n", &seconds, &length) == 1)
+	{
+		rest += length;
+	}
+
+	static constexpr const char* MONTHS[] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+	const auto month = std::find_if(std::begin(MONTHS), std::end(MONTHS), [&](const char* name) { return !strcasecmp(name, monthName); });
+	if (month == std::end(MONTHS) || day < 1 || day > 31 || year < 0 || hours < 0 || minutes < 0 || seconds < 0)
 	{
 		return 0;
 	}
 
-	int mon = 0;
-	if (!strcasecmp(month, "Jan")) mon = 0;
-	else if (!strcasecmp(month, "Feb")) mon = 1;
-	else if (!strcasecmp(month, "Mar")) mon = 2;
-	else if (!strcasecmp(month, "Apr")) mon = 3;
-	else if (!strcasecmp(month, "May")) mon = 4;
-	else if (!strcasecmp(month, "Jun")) mon = 5;
-	else if (!strcasecmp(month, "Jul")) mon = 6;
-	else if (!strcasecmp(month, "Aug")) mon = 7;
-	else if (!strcasecmp(month, "Sep")) mon = 8;
-	else if (!strcasecmp(month, "Oct")) mon = 9;
-	else if (!strcasecmp(month, "Nov")) mon = 10;
-	else if (!strcasecmp(month, "Dec")) mon = 11;
-
 	struct tm rawtime;
 	memset(&rawtime, 0, sizeof(rawtime));
 
-	rawtime.tm_year = year - 1900;
-	rawtime.tm_mon = mon;
+	rawtime.tm_year = year < 70 ? year + 100 : year < 100 ? year : year - 1900;
+	rawtime.tm_mon = static_cast<int>(month - std::begin(MONTHS));
 	rawtime.tm_mday = day;
 	rawtime.tm_hour = hours;
 	rawtime.tm_min = minutes;
 	rawtime.tm_sec = seconds;
 
-	time_t enctime = Util::Timegm(&rawtime);
-	enctime -= (zonehours * 60 + (zonehours > 0 ? zoneminutes : -zoneminutes)) * 60;
-
-	return enctime;
+	return Util::Timegm(&rawtime) - ParseRfc822Zone(rest) * 60;
 }
-
 
 URL::URL(const char* address) :
 	m_address(address)
