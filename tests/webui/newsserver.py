@@ -9,6 +9,7 @@ The message-id says what is sent: "<kind>-<file>-<part>-<parts>@test". The kinds
 Nothing is read from the disk, the content of an article is made from its number. Other content is in CONTENTS.
 """
 
+import collections
 import socketserver
 import threading
 import time
@@ -74,6 +75,7 @@ class Connection(socketserver.StreamRequestHandler):
 
     def send_article(self, message_id):
         kind, name, part, parts = message_id.split('@')[0].split('-')
+        self.server.requests[message_id] += 1
         if kind == 'missing':
             self.answer(b'430 no such article')
             return
@@ -101,4 +103,5 @@ class NewsServer(socketserver.ThreadingTCPServer):
         super().__init__(('127.0.0.1', 0), Connection)
         self.port = self.server_address[1]
         self.released = threading.Event()
+        self.requests = collections.Counter()  # how often each article was asked for
         threading.Thread(target=self.serve_forever, daemon=True).start()
