@@ -230,3 +230,13 @@ def test_settings_with_special_characters(start_nzbget):
         found = [entry['Value'] for entry in loaded if entry['Name'] in ('Category1.Name', 'Category2.Name')]
         assert found[-2:] == names
         assert nzbget.call('saveconfig', loaded)
+
+
+def test_high_speed_limit_does_not_overflow(nzbget):
+    """In bytes it has to fit into an int. 4194304 KB/s became 0, which means no limit at all."""
+    try:
+        for rate, limit in ((1500, 1536000), (2097152, 2147482624), (3000000, 2147482624), (4194304, 2147482624)):
+            assert nzbget.call('rate', rate)
+            assert nzbget.call('status')['DownloadLimit'] == limit
+    finally:
+        nzbget.call('rate', 0)

@@ -22,7 +22,9 @@
 #ifndef WORKSTATE_H
 #define WORKSTATE_H
 
+#include <algorithm>
 #include <atomic>
+#include <limits>
 #include "Observer.h"
 
 class WorkState final : public Subject
@@ -42,6 +44,15 @@ public:
 	bool GetPauseFrontend() const { return m_pauseFrontend; }
 	void SetSpeedLimit(int speedLimit) { m_speedLimit = speedLimit; Changed(); }
 	int GetSpeedLimit() const { return m_speedLimit; }
+
+	// From KB/s to B/s. The limit is an int: a higher speed becomes the highest possible limit (2 GB/s) and does not
+	// overflow into a random or negative one.
+	static constexpr int SpeedLimitFromKb(int64 kb)
+	{
+		constexpr int64 MAX_KB = std::numeric_limits<int>::max() / 1024;
+		return static_cast<int>(std::clamp(kb, -MAX_KB, MAX_KB) * 1024);
+	}
+
 	void SetResumeTime(time_t resumeTime) { m_resumeTime = resumeTime; Changed(); }
 	time_t GetResumeTime() const { return m_resumeTime; }
 	void SetLocalTimeOffset(int localTimeOffset) { m_localTimeOffset = localTimeOffset; Changed(); }

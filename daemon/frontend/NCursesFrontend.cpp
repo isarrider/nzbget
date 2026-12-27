@@ -37,6 +37,7 @@
 
 #include "NCursesFrontend.h"
 #include "Options.h"
+#include "WorkState.h"
 #include "Util.h"
 
 #ifndef WIN32
@@ -1330,7 +1331,7 @@ void NCursesFrontend::UpdateInput(int initialKey)
 			// Enter
 			else if (key == 10 || key == 13)
 			{
-				ServerSetDownloadRate(m_inputValue * 1024);
+				ServerSetDownloadRate(WorkState::SpeedLimitFromKb(m_inputValue));
 				m_inputMode = normal;
 				return;
 			}
