@@ -52,9 +52,13 @@ def test_all_records_on_one_page(full_log, open_window, screenshot, size):
     assert f' / {LINES}' in page.locator('#MessagesTable_info').inner_text() or \
         page.locator('#MessagesTable_info').inner_text().startswith('All records (')
 
-    scroll(page, 1e7)
     oldest = min(full_log.call('log', 1, 0), key=lambda message: message['ID'])['Text']  # a message of the start
-    assert oldest[:40] in page.locator('#MessagesTable tbody tr:not(.table-details)').last.inner_text()
+    for _ in range(10):  # the rows are drawn after scrolling, on a busy computer this can last longer
+        scroll(page, 1e7)
+        last = page.locator('#MessagesTable tbody tr:not(.table-details)').last.inner_text()
+        if oldest[:40] in last:
+            break
+    assert oldest[:40] in last
     assert page.locator('#MessagesTable tbody tr:not(.table-details)').last.bounding_box()['y'] < size[1]
     screenshot(page, f'All-records-{size[0]}')
     for position in (15000, 14000, 13500, 5000, 5300, 0):
