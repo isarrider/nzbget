@@ -4,10 +4,15 @@ on:
   push:
     branches:
     - develop
+    # Nothing to test if only the documentation has changed.
+    paths-ignore:
+    - '**.md'
   pull_request:
     branches:
     - develop
     - main
+    paths-ignore:
+    - '**.md'
   workflow_call:
   workflow_dispatch:
 
