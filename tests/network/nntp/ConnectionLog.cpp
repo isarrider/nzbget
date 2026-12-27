@@ -29,8 +29,8 @@ BOOST_AUTO_TEST_SUITE(NetworkTest)
 
 BOOST_AUTO_TEST_CASE(ConnectionLogKeepsTheStatesOfAnArticle)
 {
-	ConnectionLog log;
-	const ConnectionLog::Place place = log.Take(1);
+	const auto log = std::make_shared<ConnectionLog>();
+	const ConnectionLog::Place place = log->Take(1);
 	place.Get()->Set(ConnectionState::Waiting, 7, 3, 1000);
 	place.Get()->Set(ConnectionState::Loading, 7, 3, 1000);
 	place.Get()->Set(ConnectionState::Loading, 7, 3, 1000); // the same again is not a new event
@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_CASE(ConnectionLogKeepsTheStatesOfAnArticle)
 	place.Get()->AddBytes(100);
 
 	int last = 0;
-	const std::vector<ConnectionInfo> infos = log.Snapshot(0, last);
+	const std::vector<ConnectionInfo> infos = log->Snapshot(0, last);
 	BOOST_REQUIRE_EQUAL(infos.size(), 1u);
 	BOOST_CHECK_EQUAL(last, 2);
 	BOOST_CHECK_EQUAL(infos[0].serverId, 1);
@@ -55,31 +55,31 @@ BOOST_AUTO_TEST_CASE(ConnectionLogKeepsTheStatesOfAnArticle)
 
 BOOST_AUTO_TEST_CASE(ConnectionLogGivesOnlyNewEvents)
 {
-	ConnectionLog log;
-	const ConnectionLog::Place place = log.Take(1);
+	const auto log = std::make_shared<ConnectionLog>();
+	const ConnectionLog::Place place = log->Take(1);
 	place.Get()->Set(ConnectionState::Waiting, 7, 1);
 	int last = 0;
-	log.Snapshot(0, last);
+	log->Snapshot(0, last);
 
 	place.Get()->Set(ConnectionState::Missing, 7, 1);
-	const std::vector<ConnectionInfo> infos = log.Snapshot(last, last);
+	const std::vector<ConnectionInfo> infos = log->Snapshot(last, last);
 	BOOST_REQUIRE_EQUAL(infos[0].events.size(), 1u);
 	BOOST_CHECK(infos[0].events[0].state == ConnectionState::Missing);
 
-	BOOST_CHECK(log.Snapshot(last, last)[0].events.empty());
-	BOOST_CHECK(log.Snapshot(last, last)[0].current.state == ConnectionState::Missing);
+	BOOST_CHECK(log->Snapshot(last, last)[0].events.empty());
+	BOOST_CHECK(log->Snapshot(last, last)[0].current.state == ConnectionState::Missing);
 }
 
 BOOST_AUTO_TEST_CASE(ConnectionLogStartsEachArticleWithZeroBytes)
 {
-	ConnectionLog log;
-	const ConnectionLog::Place place = log.Take(1);
+	const auto log = std::make_shared<ConnectionLog>();
+	const ConnectionLog::Place place = log->Take(1);
 	place.Get()->Set(ConnectionState::Loading, 7, 1, 100);
 	place.Get()->AddBytes(100);
 	place.Get()->Set(ConnectionState::Waiting, 7, 2, 200);
 
 	int last = 0;
-	const ConnectionInfo info = log.Snapshot(0, last)[0];
+	const ConnectionInfo info = log->Snapshot(0, last)[0];
 	BOOST_CHECK_EQUAL(info.loaded, 0);
 	BOOST_CHECK_EQUAL(info.size, 200);
 	BOOST_CHECK_EQUAL(info.received, 100);
@@ -87,24 +87,24 @@ BOOST_AUTO_TEST_CASE(ConnectionLogStartsEachArticleWithZeroBytes)
 
 BOOST_AUTO_TEST_CASE(ConnectionLogUsesAFreePlaceAgain)
 {
-	ConnectionLog log;
-	ConnectionLog::Place first = log.Take(1);
-	const ConnectionLog::Place second = log.Take(1);
-	const ConnectionLog::Place other = log.Take(2);
+	const auto log = std::make_shared<ConnectionLog>();
+	ConnectionLog::Place first = log->Take(1);
+	const ConnectionLog::Place second = log->Take(1);
+	const ConnectionLog::Place other = log->Take(2);
 	first.Get()->Set(ConnectionState::Idle);
 	first = ConnectionLog::Place{};
 
 	int last = 0;
-	std::vector<ConnectionInfo> infos = log.Snapshot(0, last);
+	std::vector<ConnectionInfo> infos = log->Snapshot(0, last);
 	BOOST_REQUIRE_EQUAL(infos.size(), 3u);
 	BOOST_CHECK(infos[0].current.state == ConnectionState::Closed);
 	BOOST_CHECK_EQUAL(infos[1].number, 2);
 	BOOST_CHECK_EQUAL(infos[2].serverId, 2);
 	BOOST_CHECK_EQUAL(infos[2].number, 1);
 
-	const ConnectionLog::Place again = log.Take(1);
+	const ConnectionLog::Place again = log->Take(1);
 	again.Get()->Set(ConnectionState::Connecting);
-	infos = log.Snapshot(0, last);
+	infos = log->Snapshot(0, last);
 	BOOST_CHECK_EQUAL(infos.size(), 3u);
 	BOOST_CHECK(infos[0].current.state == ConnectionState::Connecting);
 	BOOST_CHECK_EQUAL(infos[0].events.size(), 3u); // the time line goes on
@@ -112,19 +112,33 @@ BOOST_AUTO_TEST_CASE(ConnectionLogUsesAFreePlaceAgain)
 
 BOOST_AUTO_TEST_CASE(ConnectionLogCountsConnectionsInUse)
 {
-	ConnectionLog log;
-	BOOST_CHECK_EQUAL(log.CountInUse(), 0);
-	const ConnectionLog::Place connecting = log.Take(1);
+	const auto log = std::make_shared<ConnectionLog>();
+	BOOST_CHECK_EQUAL(log->CountInUse(), 0);
+	const ConnectionLog::Place connecting = log->Take(1);
 	connecting.Get()->Set(ConnectionState::Connecting);
-	const ConnectionLog::Place loading = log.Take(1);
+	const ConnectionLog::Place loading = log->Take(1);
 	loading.Get()->Set(ConnectionState::Loading, 7, 1);
-	const ConnectionLog::Place idle = log.Take(1);
+	const ConnectionLog::Place idle = log->Take(1);
 	idle.Get()->Set(ConnectionState::Idle);
-	const ConnectionLog::Place other = log.Take(2);
+	const ConnectionLog::Place other = log->Take(2);
 	other.Get()->Set(ConnectionState::Waiting, 7, 2);
-	BOOST_CHECK_EQUAL(log.CountInUse(), 3);
+	BOOST_CHECK_EQUAL(log->CountInUse(), 3);
 	other.Get()->Set(ConnectionState::Closed);
-	BOOST_CHECK_EQUAL(log.CountInUse(), 2);
+	BOOST_CHECK_EQUAL(log->CountInUse(), 2);
+}
+
+// A connection can still be closing when the component that opened it is gone.
+BOOST_AUTO_TEST_CASE(ConnectionLogLivesAsLongAsAConnection)
+{
+	auto log = std::make_shared<ConnectionLog>();
+	const std::weak_ptr<ConnectionLog> watch = log;
+	{
+		const ConnectionLog::Place place = log->Take(1);
+		log.reset();
+		BOOST_CHECK(!watch.expired());
+		place.Get()->Set(ConnectionState::Idle);
+	}
+	BOOST_CHECK(watch.expired());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

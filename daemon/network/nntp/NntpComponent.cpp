@@ -613,7 +613,7 @@ NntpComponent::Slot NntpComponent::TakeSlot(int serverId)
 	}
 	// A new connection takes its server's mode.
 	auto connection = std::make_unique<ConnectionSlot>(LimitsForServer(serverId));
-	connection->SetLogPlace(m_connectionLog.Take(serverId));
+	connection->SetLogPlace(m_connectionLog->Take(serverId));
 	return Slot{std::move(connection), m_executors.Next()};
 }
 

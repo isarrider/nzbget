@@ -67,7 +67,10 @@ struct ConnectionInfo
 
 /// Remembers what each connection has done in the last seconds, for the web-interface. A connection writes twice per
 /// article, so this is always on.
-class ConnectionLog
+///
+/// Held by shared_ptr: a closed connection says goodbye to its server on its own, and that can last longer than the
+/// component that opened it, for example when the settings are saved.
+class ConnectionLog : public std::enable_shared_from_this<ConnectionLog>
 {
 public:
 	static constexpr std::chrono::seconds HISTORY{20};
@@ -105,12 +108,15 @@ public:
 	{
 	public:
 		Place() = default;
-		Place(ConnectionLog& log, std::shared_ptr<Record> record) : m_log(&log), m_record(std::move(record)) {}
-		Place(Place&& other) noexcept : m_log(other.m_log), m_record(std::move(other.m_record)) {}
+		Place(std::shared_ptr<ConnectionLog> log, std::shared_ptr<Record> record)
+			: m_log(std::move(log)), m_record(std::move(record))
+		{
+		}
+		Place(Place&& other) noexcept : m_log(std::move(other.m_log)), m_record(std::move(other.m_record)) {}
 		Place& operator=(Place&& other) noexcept
 		{
 			Place old(std::move(*this)); // releases it at the end of the function
-			m_log = other.m_log;
+			m_log = std::move(other.m_log);
 			m_record = std::move(other.m_record);
 			return *this;
 		}
@@ -124,7 +130,7 @@ public:
 		Record* Get() const noexcept { return m_record.get(); }
 
 	private:
-		ConnectionLog* m_log{nullptr}; // outlives the connections
+		std::shared_ptr<ConnectionLog> m_log; // the record refers to it
 		std::shared_ptr<Record> m_record;
 	};
 
