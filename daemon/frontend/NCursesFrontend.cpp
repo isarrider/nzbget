@@ -543,7 +543,7 @@ int NCursesFrontend::PrintMessage(Message& msg, int row, int maxLines)
 	}
 
 	int len = strlen(text);
-	int winWidth = m_screenWidth - 8;
+	int winWidth = std::max(m_screenWidth - 8, 1);
 	int msgLines = len / winWidth;
 	if (len % winWidth > 0)
 	{
@@ -796,7 +796,8 @@ void NCursesFrontend::PrintFilename(FileInfo * fileInfo, int row, bool selected)
 
 void NCursesFrontend::PrintTopHeader(char* header, int lineNr, bool upTime)
 {
-	BString<1024> buffer("%-*s", m_screenWidth, header);
+	std::string line = header;
+	line.resize(static_cast<size_t>(std::max(m_screenWidth, 0)), ' ');
 	int headerLen = strlen(header);
 	int charsLeft = m_screenWidth - headerLen - 2;
 
@@ -828,27 +829,18 @@ void NCursesFrontend::PrintTopHeader(char* header, int lineNr, bool upTime)
 		}
 	}
 
-	const char* shortCap = upTime ? " Up " : "Dn ";
-	const char* longCap = upTime ? " Uptime " : " Download-time ";
-
-	int timeLen = strlen(timeStr);
-	int shortCapLen = strlen(shortCap);
-	int longCapLen = strlen(longCap);
-
-	if (charsLeft - timeLen - longCapLen >= 0)
+	// the longest text for which there is enough space
+	for (const char* caption : { upTime ? " Uptime " : " Download-time ", upTime ? " Up " : "Dn ", "" })
 	{
-		snprintf(buffer + m_screenWidth - timeLen - longCapLen, MAX_SCREEN_WIDTH - (m_screenWidth - timeLen - longCapLen), "%s%s", longCap, *timeStr);
-	}
-	else if (charsLeft - timeLen - shortCapLen >= 0)
-	{
-		snprintf(buffer + m_screenWidth - timeLen - shortCapLen, MAX_SCREEN_WIDTH - (m_screenWidth - timeLen - shortCapLen), "%s%s", shortCap, *timeStr);
-	}
-	else if (charsLeft - timeLen >= 0)
-	{
-		snprintf(buffer + m_screenWidth - timeLen, MAX_SCREEN_WIDTH - (m_screenWidth - timeLen), "%s", *timeStr);
+		const std::string text = std::string(caption) + *timeStr;
+		if (static_cast<int>(text.size()) <= charsLeft)
+		{
+			line.replace(line.size() - text.size(), text.size(), text);
+			break;
+		}
 	}
 
-	PlotLine(buffer, lineNr, 0, NCURSES_COLORPAIR_INFOLINE);
+	PlotLine(line.c_str(), lineNr, 0, NCURSES_COLORPAIR_INFOLINE);
 }
 
 void NCursesFrontend::PrintGroupQueue()

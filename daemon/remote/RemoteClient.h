@@ -31,6 +31,8 @@
 class RemoteClient
 {
 public:
+	/// Prints a message if the name or password is too long for the requests.
+	static bool CheckLoginLength();
 	void SetVerbose(bool verbose) { m_verbose = verbose; };
 	bool RequestServerDownload(const char* nzbFilename, const char* nzbContent,
 		const char* category, bool autoCategory,

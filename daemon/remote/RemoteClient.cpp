@@ -47,8 +47,26 @@ void RemoteClient::perror(const char * msg)
 	}
 }
 
+// The requests of the command line have a fixed size, so only the web-interface can use longer ones.
+bool RemoteClient::CheckLoginLength()
+{
+	const bool longPassword = strlen(g_Options->GetControlPassword()) >= NZBREQUESTPASSWORDSIZE;
+	if (longPassword || strlen(g_Options->GetControlUsername()) >= NZBREQUESTPASSWORDSIZE)
+	{
+		::printf("The command line can not be used, because the option \"%s\" has more than %i characters\n",
+			longPassword ? "ControlPassword" : "ControlUsername", NZBREQUESTPASSWORDSIZE - 1);
+		return false;
+	}
+	return true;
+}
+
 bool RemoteClient::InitConnection()
 {
+	if (!CheckLoginLength())
+	{
+		return false;
+	}
+
 	const char* controlIp = !strcmp(g_Options->GetControlIp(), "0.0.0.0") ? "127.0.0.1" : g_Options->GetControlIp();
 
 	// Create a connection to the server

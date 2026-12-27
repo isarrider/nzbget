@@ -62,6 +62,11 @@ bool Frontend::PrepareData()
 		{
 			return false;
 		}
+		if (!RemoteClient::CheckLoginLength())
+		{
+			Stop();
+			return false;
+		}
 		if (!RequestMessages() || ((m_summary || m_fileList) && !RequestFileList()))
 		{
 			const char* controlIp = !strcmp(g_Options->GetControlIp(), "0.0.0.0") ? "127.0.0.1" : g_Options->GetControlIp();
