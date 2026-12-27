@@ -776,7 +776,7 @@ void Options::InitOptions()
 
 	const char* ParCheckNames[] = { "auto", "always", "force", "manual" };
 	const int ParCheckValues[] = { pcAuto, pcAlways, pcForce, pcManual };
-	const int ParCheckCount = 6;
+	const int ParCheckCount = static_cast<int>(std::size(ParCheckNames));
 	m_parCheck = (EParCheck)ParseEnumValue(PARCHECK.data(), ParCheckCount, ParCheckNames, ParCheckValues);
 
 	const char* ParScanNames[] = { "limited", "extended", "full", "dupe" };
@@ -791,7 +791,7 @@ void Options::InitOptions()
 
 	const char* FileNamingNames[] = { "auto", "article", "nzb" };
 	const int FileNamingValues[] = { nfAuto, nfArticle, nfNzb };
-	const int FileNamingCount = 4;
+	const int FileNamingCount = static_cast<int>(std::size(FileNamingNames));
 	m_fileNaming = (EFileNaming)ParseEnumValue(FILENAMING.data(), FileNamingCount, FileNamingNames, FileNamingValues);
 
 	const char* HealthCheckNames[] = { "pause", "delete", "park", "none" };
@@ -953,8 +953,17 @@ void Options::SetOption(const char* optname, const char* value)
 	optEntry->SetLineNo(m_configLine);
 
 	// expand variables
+	constexpr int MAX_VARIABLES = 100;
+	int variables = 0;
 	while (const char* dollar = strstr(curvalue, "${"))
 	{
+		if (++variables > MAX_VARIABLES)
+		{
+			// The value would never be finished. It stays as it is in the file.
+			ConfigError("Invalid value for option \"%s\": it refers to itself", optname);
+			curvalue = CString(text.data(), static_cast<int>(text.size()));
+			break;
+		}
 		const char* end = strchr(dollar, '}');
 		if (end)
 		{
@@ -1357,7 +1366,7 @@ void Options::InitScheduler()
 				int downloadRateVal = strtol(param, &err, 10);
 				if (!err || *err != '\0' || downloadRateVal < 0)
 				{
-					ConfigError("Invalid value for option \"Task%i.Param\": \"%s\"", n, downloadRate);
+					ConfigError("Invalid value for option \"Task%i.Param\": \"%s\"", n, param);
 					continue;
 				}
 			}
@@ -1568,12 +1577,14 @@ void Options::LoadConfigFile()
 			buf[strlen(buf)-1] = 0; // remove traling '\r' (for windows line endings)
 		}
 
-		if (buf[0] == 0 || buf[0] == '#' || strspn(buf, " ") == strlen(buf))
+		const char* text = line == 1 ? SkipUtf8Mark(buf) : *buf;
+
+		if (*text == '#' || text[strspn(text, " \t")] == '\0')
 		{
 			continue;
 		}
 
-		SetOptionString(buf);
+		SetOptionString(text);
 	}
 
 	infile.Close();
@@ -1611,6 +1622,12 @@ bool Options::SetOptionString(const char* option)
 	}
 
 	return ok;
+}
+
+const char* Options::SkipUtf8Mark(const char* firstLine)
+{
+	constexpr std::string_view UTF8_MARK = "\xEF\xBB\xBF";
+	return std::string_view(firstLine).starts_with(UTF8_MARK) ? firstLine + UTF8_MARK.size() : firstLine;
 }
 
 /*

@@ -284,6 +284,32 @@ BOOST_AUTO_TEST_CASE(ParsePathsTest)
 	BOOST_CHECK_EQUAL(scriptPaths[1], "/usr/etc/nzbget/scripts2");
 }
 
+BOOST_AUTO_TEST_CASE(SeveralScriptDirsAreCreated)
+{
+	const fs::path dir = fs::current_path() / "SeveralScriptDirs";
+	fs::remove_all(dir);
+	const std::string mainDir = "MainDir=" + fs::u8string(dir);
+	const std::string scriptDir = "ScriptDir=one, " + fs::u8string(dir / "two") + ";three" + PATH_SEPARATOR;
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back(mainDir.c_str());
+	cmdOpts.push_back(scriptDir.c_str());
+	Options options("nzbget", nullptr, true, &cmdOpts, nullptr);
+
+	const std::vector<fs::path> expected = { dir / "one", dir / "two", dir / "three" };
+	const auto& paths = options.GetScriptDirPaths();
+	BOOST_REQUIRE_EQUAL(paths.size(), expected.size());
+	for (size_t i = 0; i < expected.size(); i++)
+	{
+		BOOST_CHECK(paths[i] == expected[i]);
+		BOOST_CHECK(fs::is_directory(expected[i]));
+	}
+	for (const auto& entry : fs::directory_iterator(dir))
+	{
+		BOOST_CHECK(fs::u8string(entry.path().filename()).find_first_of(",;") == std::string::npos);
+	}
+	fs::remove_all(dir);
+}
+
 BOOST_AUTO_TEST_CASE(ParseToolPathsTest)
 {
 	{
@@ -655,28 +681,54 @@ BOOST_AUTO_TEST_CASE(CertStoreIsIgnored)
 	}
 }
 
-BOOST_AUTO_TEST_CASE(SeveralScriptDirsAreCreated)
+// A wrong value is reported, and the program goes on with the default. The lists of the allowed values had a wrong length.
+BOOST_AUTO_TEST_CASE(WrongValuesOfListsAreReported)
 {
-	const fs::path dir = fs::current_path() / "SeveralScriptDirs";
-	fs::remove_all(dir);
-	const std::string mainDir = "MainDir=" + fs::u8string(dir);
-	const std::string scriptDir = "ScriptDir=one, " + fs::u8string(dir / "two") + ";three" + PATH_SEPARATOR;
-	Options::CmdOptList cmdOpts;
-	cmdOpts.push_back(mainDir.c_str());
-	cmdOpts.push_back(scriptDir.c_str());
-	Options options("nzbget", nullptr, true, &cmdOpts, nullptr);
-
-	const std::vector<fs::path> expected = { dir / "one", dir / "two", dir / "three" };
-	const auto& paths = options.GetScriptDirPaths();
-	BOOST_REQUIRE_EQUAL(paths.size(), expected.size());
-	for (size_t i = 0; i < expected.size(); i++)
+	for (const char* value : {"xyz", ""})
 	{
-		BOOST_CHECK(paths[i] == expected[i]);
-		BOOST_CHECK(fs::is_directory(expected[i]));
+		const std::string parCheck = std::string("ParCheck=") + value;
+		const std::string fileNaming = std::string("FileNaming=") + value;
+		Options::CmdOptList cmdOpts;
+		cmdOpts.push_back(parCheck.c_str());
+		cmdOpts.push_back(fileNaming.c_str());
+		Options options(&cmdOpts, nullptr);
+		BOOST_CHECK(options.GetConfigErrors());
+		BOOST_CHECK(options.GetParCheck() == Options::pcAuto);
+		BOOST_CHECK(options.GetFileNaming() == Options::nfArticle);
 	}
-	for (const auto& entry : fs::directory_iterator(dir))
+}
+
+// The value would never be finished.
+BOOST_AUTO_TEST_CASE(OptionsThatReferToThemselvesAreReported)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("My.py:A=${My.py:B}");
+	cmdOpts.push_back("My.py:B=${My.py:A}");
+	cmdOpts.push_back("My.py:C=${My.py:A}/c");
+	cmdOpts.push_back("My.py:D=${My.py:E}");
+	cmdOpts.push_back("My.py:E=1");
+	cmdOpts.push_back("My.py:F=${My.py:E}2${My.py:E}");
+	Options options(&cmdOpts, nullptr);
+	BOOST_CHECK(options.GetConfigErrors());
+	auto entries = options.GuardOptEntries();
+	BOOST_CHECK_EQUAL(entries->FindOption("My.py:C")->GetValue(), "${My.py:A}/c");
+	BOOST_CHECK_EQUAL(entries->FindOption("My.py:F")->GetValue(), "121");
+}
+
+// The mark for UTF-8 at the beginning, Windows line breaks and lines with only a tab are no errors.
+BOOST_AUTO_TEST_CASE(ConfigurationFilesOfAllEditorsAreRead)
+{
+	const fs::path dir = fs::current_path() / "ConfigurationFilesOfAllEditors";
+	fs::remove_all(dir);
+	fs::create_directories(dir);
+	const std::string file = (dir / "nzbget.conf").string();
+	for (const std::string first : {"# comment\r\n", "ControlPort=1234\r\n", "\r\n"})
 	{
-		BOOST_CHECK(fs::u8string(entry.path().filename()).find_first_of(",;") == std::string::npos);
+		std::ofstream(file, std::ios::binary) << "\xEF\xBB\xBF" << first << "\t\r\n  \nMainDir=" << dir.string() << "\nControlUsername=me\n";
+		Options options("nzbget", file.c_str(), false, nullptr, nullptr);
+		BOOST_CHECK(!options.GetConfigErrors());
+		BOOST_CHECK_EQUAL(options.GetControlUsername(), "me");
+		BOOST_CHECK_EQUAL(options.GetControlPort(), first[0] == 'C' ? 1234 : 6789);
 	}
 	fs::remove_all(dir);
 }
