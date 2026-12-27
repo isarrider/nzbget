@@ -2270,7 +2270,10 @@ void URL::ParseUrl()
 		hostEnd = resEnd - 1;
 	}
 
-	char* colon = strchr(hostStart, ':');
+	// The colons of an IPv6 address are in brackets: "http://[::1]:8080/"
+	char* bracket = *hostStart == '[' ? strchr(hostStart, ']') : nullptr;
+	bracket = bracket && bracket <= hostEnd ? bracket : nullptr;
+	char* colon = strchr(bracket ? bracket : hostStart, ':');
 	if (colon && colon < hostEnd)
 	{
 		hostEnd = colon - 1;
@@ -2281,6 +2284,15 @@ void URL::ParseUrl()
 	{
 		// Bad URL, no host
 		return;
+	}
+	if (bracket)
+	{
+		hostStart++;
+		hostEnd = bracket - 1;
+		if (hostEnd < hostStart)
+		{
+			return;
+		}
 	}
 	m_host.Set(hostStart, (int)(hostEnd - hostStart + 1));
 
