@@ -2,7 +2,7 @@
 
 import pytest
 
-from nzbget import make_nzb
+from nzbget import fixed_answer, make_nzb
 
 
 @pytest.fixture
@@ -17,8 +17,7 @@ def add_dialog(nzbget, open_window, tmp_path):
         for name in names:
             files.append(tmp_path / f'{name}.nzb')
             files[-1].write_text(make_nzb([(f'{name}.mkv', 3, 'ok')]))
-        page.route('**/jsonrpc', lambda route: route.fulfill(json={'result': 0, 'error': None})
-                   if '"bad.nzb"' in (route.request.post_data or '') else route.continue_())
+        fixed_answer(page, 'append', 0, first='bad.nzb')
         page.evaluate('Upload.addClick()')
         page.locator('#AddDialog_Submit').wait_for()
         page.locator('#AddDialog_Paused').check()
