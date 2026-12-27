@@ -20,7 +20,16 @@ class GitHub:
         self.exe = exe  # commits that the newest exe has more and less than the running program
         self.exe_sha = exe_sha
         self.questions = []
+        self.page = page
         page.route('https://api.github.com/**', self.answer)
+
+    def all_questions(self):
+        """Number of questions when no more come."""
+        number = -1
+        while number != len(self.questions):
+            number = len(self.questions)
+            self.page.wait_for_timeout(1000)
+        return number
 
     def answer(self, route):
         url = route.request.url
@@ -183,10 +192,10 @@ def test_by_itself_but_not_each_time(start_nzbget, open_window):
     github = GitHub(page, fork=FORK, official=OFFICIAL)
     page.reload()
     page.locator('#UpdateHint').wait_for()
-    number = len(github.questions)
+    number = github.all_questions()
     page.reload()
     page.locator('#UpdateHint').wait_for()
-    assert len(github.questions) == number  # the answer is still in the browser
+    assert github.all_questions() == number  # the answer is still in the browser
 
 
 def test_switched_off(nzbget, open_window):

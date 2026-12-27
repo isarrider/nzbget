@@ -91,10 +91,15 @@ class Window:
             status=503, headers={'Access-Control-Allow-Origin': '*'}))
         self.page = self.context.new_page()
         self.errors = []
-        self.page.on('pageerror', lambda error: self.errors.append(f'Error in the script: {error}'))
+        self.page.on('pageerror', self.check_script)
         self.page.on('response', self.check_response)
         self.page.on('requestfailed', self.check_request)
         self.page.goto(url)
+
+    def check_script(self, error):
+        # WebKit reports requests that were running when the page was closed or loaded again like this.
+        if 'due to access control checks' not in str(error):
+            self.errors.append(f'Error in the script: {error}')
 
     def check_response(self, response):
         # 401: before the login. Errors of GitHub are part of a test.
