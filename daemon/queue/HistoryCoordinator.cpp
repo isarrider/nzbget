@@ -519,7 +519,8 @@ void HistoryCoordinator::MoveToQueue(DownloadQueue* downloadQueue, HistoryList::
 	g_QueueCoordinator->WithdrawWaitingArticles(downloadQueue);
 }
 
-void HistoryCoordinator::HistoryRedownload(DownloadQueue* downloadQueue, HistoryList::iterator itHistory,
+// Returns false if it stays in the history, because its NZB file is gone or damaged.
+bool HistoryCoordinator::HistoryRedownload(DownloadQueue* downloadQueue, HistoryList::iterator itHistory,
 	HistoryInfo* historyInfo, bool restorePauseState)
 {
 	if (historyInfo->GetKind() == HistoryInfo::hkUrl)
@@ -535,13 +536,13 @@ void HistoryCoordinator::HistoryRedownload(DownloadQueue* downloadQueue, History
 		DownloadQueue::Aspect aspect = {DownloadQueue::eaUrlReturned, downloadQueue, nzbInfo, nullptr};
 		downloadQueue->Notify(&aspect);
 
-		return;
+		return true;
 	}
 
 	if (historyInfo->GetKind() != HistoryInfo::hkNzb)
 	{
 		error("Could not download again %s: history item has wrong type", historyInfo->GetName());
-		return;
+		return false;
 	}
 
 	NzbInfo* nzbInfo = historyInfo->GetNzbInfo();
@@ -551,14 +552,14 @@ void HistoryCoordinator::HistoryRedownload(DownloadQueue* downloadQueue, History
 	{
 		error("Could not download again %s: could not find source nzb-file %s",
 			nzbInfo->GetName(), nzbInfo->GetQueuedFilename());
-		return;
+		return false;
 	}
 
 	NzbFile nzbFile(nzbInfo->GetQueuedFilename(), "");
 	if (!nzbFile.Parse())
 	{
 		error("Could not download again %s: could not parse nzb-file", nzbInfo->GetName());
-		return;
+		return false;
 	}
 
 	info("Downloading again %s", nzbInfo->GetName());
@@ -609,6 +610,7 @@ void HistoryCoordinator::HistoryRedownload(DownloadQueue* downloadQueue, History
 
 	DownloadQueue::Aspect aspect = {DownloadQueue::eaNzbReturned, downloadQueue, nzbInfo, nullptr};
 	downloadQueue->Notify(&aspect);
+	return true;
 }
 
 void HistoryCoordinator::HistoryReturn(DownloadQueue* downloadQueue, HistoryList::iterator itHistory,
@@ -957,8 +959,8 @@ void HistoryCoordinator::HistorySetDupeParam(HistoryInfo* historyInfo, DownloadQ
 	}
 }
 
-void HistoryCoordinator::Redownload(DownloadQueue* downloadQueue, HistoryInfo* historyInfo)
+bool HistoryCoordinator::Redownload(DownloadQueue* downloadQueue, HistoryInfo* historyInfo)
 {
 	HistoryList::iterator it = downloadQueue->GetHistory()->Find(historyInfo);
-	HistoryRedownload(downloadQueue, it, historyInfo, true);
+	return HistoryRedownload(downloadQueue, it, historyInfo, true);
 }
