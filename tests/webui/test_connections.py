@@ -1,6 +1,5 @@
 """What each connection does: the API method, the page "Connections" and the panel of the strip."""
 
-import json
 import time
 
 from conftest import DESKTOP, PHONE
@@ -15,16 +14,18 @@ def connection(number, state, part, events, server=1, received=0, loaded=0):
 
 
 def fixed_answer(page, connections, last=1000):
-    """The page gets this instead of the answer of the program; only the first answer has the events."""
-    def answer(route):
-        request = json.loads(route.request.post_data or '{}')
-        if request.get('method') != 'connections':
-            route.fallback()
-            return
-        new = request['params'][0] < last
-        route.fulfill(json={'version': '1.1', 'result': {
-            'Last': last, 'Files': FILES, 'Connections': connections if new else [{**entry, 'Events': ''} for entry in connections]}})
-    page.route('**/jsonrpc**', answer)
+    """The page gets this instead of the answer of the program; only the first answer has the events. The function of the
+    page is replaced and not the network request, because Safari does not tell the test what a request contains."""
+    page.evaluate("""([files, connections, last]) => {
+        const call = RPC.call
+        RPC.call = function(method, params, completed) {
+            if (method !== 'connections') {
+                return call.apply(RPC, arguments)
+            }
+            const events = params[0] < last
+            setTimeout(() => completed({ Last: last, Files: files.map(file => ({ ...file })),
+                Connections: connections.map(entry => events ? entry : { ...entry, Events: '' }) }), 10)
+        } }""", [FILES, connections, last])
 
 
 def shown(page):
@@ -81,12 +82,20 @@ def test_page(nzbget, open_window, screenshot):
     page.wait_for_function("() => $('.conn-bar > i').get().some(bar => bar.offsetWidth > 5)")
     page.locator('.conn-file', has_text='movie.mkv').first.wait_for()
     page.locator('.conn-speed', has_text='/s').first.wait_for()
-    parts = "() => new Set($('#Connections_Rows canvas').first().data('bars').map(bar => bar.event.part)).size"
-    before = page.evaluate(parts)
-    time.sleep(3)
-    assert page.evaluate(parts) > before
+    newest = "() => $('#Connections_Rows canvas').get().map(canvas => $(canvas).data('bars').pop().event.part).join()"
+    before = page.evaluate(newest)
+    page.wait_for_function('before => (' + newest + ')() !== before', arg=before)
+
+    # the number in the menu, blue if all connections are in use
+    badge = page.locator('#ConnectionsTabBadge')
+    page.wait_for_function("() => $('#ConnectionsTabBadge').text() === '4'")
+    assert badge.is_visible() and 'badge-info' in badge.get_attribute('class')
     shown(page)
     screenshot(page, 'connections-real')
+    nzbget.call('pausedownload')
+    badge.wait_for(state='hidden')
+    nzbget.call('resumedownload')
+    badge.wait_for()
 
     # Nothing is asked any more when another page is open.
     page.locator('#DownloadsTabLink').click()
