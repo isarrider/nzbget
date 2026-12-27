@@ -167,9 +167,12 @@ void UnInstallService()
 	{
 		printf("Could not uninstall service\n");
 	}
+	else
+	{
+		printf("Service \"%s\" successfully uninstalled\n", STR_SERVICE_NAME);
+	}
 	CloseServiceHandle(hService);
 	CloseServiceHandle(scm);
-	printf("Service \"%s\" successfully uninstalled\n", STR_SERVICE_NAME);
 }
 
 void InstallUninstallServiceCheck(int argc, char *argv[])
