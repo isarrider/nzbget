@@ -51,17 +51,18 @@ jobs:
         -o nserv_datadir=$PWD/results/functional/server -o nzbget_maindir=$PWD/results/functional/nzbget
         -o sample_medium=192 -o sample_large=150
 
+    # "-n 4": four tests at the same time, they mostly wait.
     - name: Chrome and Edge
       if: success() || failure()
-      run: pytest tests/webui --nzbget=build/nzbget --browser=chromium --output=results/chromium
+      run: pytest tests/webui -n 4 --nzbget=build/nzbget --browser=chromium --output=results/chromium
 
     - name: Firefox
       if: success() || failure()
-      run: pytest tests/webui --nzbget=build/nzbget --browser=firefox --output=results/firefox
+      run: pytest tests/webui -n 4 --nzbget=build/nzbget --browser=firefox --output=results/firefox
 
     - name: Safari
       if: success() || failure()
-      run: pytest tests/webui --nzbget=build/nzbget --browser=webkit --output=results/webkit
+      run: pytest tests/webui -n 4 --nzbget=build/nzbget --browser=webkit --output=results/webkit
 
     - name: Upload screenshots and output
       if: success() || failure()
@@ -69,7 +70,7 @@ jobs:
       with:
         name: webui-test-results
         path: |
-          results/*/screenshots
-          results/*/*/output.txt
+          results/*/*/screenshots
+          results/*/*/*/output.txt
           results/functional/nzbget/nzbget.log
         retention-days: 14

@@ -25,7 +25,8 @@ def pytest_addoption(parser):
 
 @pytest.fixture(scope='session')
 def output(request):
-    folder = os.path.abspath(request.config.getoption('--output'))
+    # With several tests at the same time (option -n) each process has its own folder.
+    folder = os.path.join(os.path.abspath(request.config.getoption('--output')), os.environ.get('PYTEST_XDIST_WORKER', ''))
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(os.path.join(folder, 'screenshots'))
     return folder

@@ -48,6 +48,7 @@ pytest tests/webui
 | `--browser-path=/usr/bin/google-chrome` | Use an installed browser |
 | `--output=build/webui-test` | Folder for screenshots, configuration and output of NZBGet |
 | `-k move` | Only tests with this word in the name |
+| `-n 4` | Four tests at the same time, about three times as fast. GitHub does it like that. Each process has its own NZBGet and its own folder `gw0`, `gw1` … for the output |
 
 ### Write a new one
 
