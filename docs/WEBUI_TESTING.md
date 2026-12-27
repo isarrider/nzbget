@@ -2,7 +2,7 @@
 
 The tests start a real NZBGet with a small news server and use the web-interface through a real browser, like a person: they click, type, move downloads with the mouse and look at the result, in the page and through the API. They are in `tests/webui`, written in Python with [pytest](https://pytest.org) and [Playwright](https://playwright.dev/python/).
 
-GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox and Safari (workflow *web-interface*). The screenshots are in the artifact `webui-test-results` of the run, for failed tests with `FAILED` in the name.
+GitHub runs them for each pull request with the engines of Chrome/Edge, Firefox and Safari (workflow *web-interface*). Pull requests that only change `.md` files are not tested. The screenshots are in the artifact `webui-test-results` of the run, for failed tests with `FAILED` in the name.
 
 ### What is tested
 
@@ -48,6 +48,7 @@ pytest tests/webui
 | `--browser-path=/usr/bin/google-chrome` | Use an installed browser |
 | `--output=build/webui-test` | Folder for screenshots, configuration and output of NZBGet |
 | `-k move` | Only tests with this word in the name |
+| `-n 4` | Four tests at the same time, about three times as fast. GitHub does it like that. Each process has its own NZBGet and its own folder `gw0`, `gw1` … for the output |
 
 ### Write a new one
 
