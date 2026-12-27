@@ -791,11 +791,7 @@ var SystemInfo = (new function($)
 
 	function makeLastTestStatsBtnPlaceholder(id)
 	{
-		var btn = $('<button id="' 
-			+ id + 
-			'type="button" class="btn btn-default" data-toggle="modal" data-target="#SpeedTest_Stats">' 
-			+ '</>'
-		);
+		var btn = $('<button id="' + id + '" type="button" class="btn btn-default" data-toggle="modal" data-target="#SpeedTest_Stats"></button>');
 		btn.css('display', 'none');
 		return btn;
 	}

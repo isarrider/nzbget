@@ -111,11 +111,14 @@ var Options = (new function($)
 
 		server.id = id;
 		var serverId = 'Server' + id;
-		var hostOpt = findOption(this.options, serverId + '.Host');
-		if (!hostOpt)
+		// One without a host is not complete. It is switched off, but it is in the lists.
+		var exists = this.options.some(function(option) { return option.Name.toLowerCase().indexOf(serverId.toLowerCase() + '.') === 0; });
+		if (!exists)
 			return null;
 
-		server.host = hostOpt.Value;
+		var hostOpt = findOption(this.options, serverId + '.Host');
+		if (hostOpt)
+			server.host = hostOpt.Value;
 
 		var nameOpt = findOption(this.options, serverId + '.Name');
 		if (nameOpt)
