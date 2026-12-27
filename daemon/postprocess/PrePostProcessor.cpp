@@ -101,6 +101,16 @@ void PrePostProcessor::Run()
 		}
 		for (NzbInfo* nzbInfo : loaded)
 		{
+			// All lists of its files were damaged and the NZB file is gone. Otherwise it would stay in the queue forever.
+			if (nzbInfo->GetKind() == NzbInfo::nkNzb && nzbInfo->GetFileList()->empty() && !nzbInfo->GetPostInfo() &&
+				!nzbInfo->GetDeleting() && nzbInfo->GetSuccessArticles() == 0)
+			{
+				error("Nothing is left of %s to download, moving it to the history", nzbInfo->GetName());
+				nzbInfo->SetDeleteStatus(NzbInfo::dsHealth);
+				NzbCompleted(downloadQueue, nzbInfo, true);
+				continue;
+			}
+
 			DownloadQueue::Aspect aspect = { DownloadQueue::eaNzbDownloadsEnded, downloadQueue, nzbInfo, nullptr };
 			downloadQueue->Notify(&aspect);
 		}

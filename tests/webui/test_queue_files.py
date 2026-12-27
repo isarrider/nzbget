@@ -1,6 +1,7 @@
 """Without a browser: starting with damaged or outdated files in QueueDir, for example after a power failure."""
 
 import base64
+import glob
 import os
 import shutil
 import subprocess
@@ -178,3 +179,22 @@ def test_name_that_is_too_long(start_nzbget, direct_write):
     assert len(names) == 3 and 'short.mkv' in names
     assert all(name.endswith('.mkv') and len(name) <= 240 for name in names)
     assert all(os.path.getsize(f'{entry["DestDir"]}/{name}') == 300000 for name in names)
+
+
+def test_nothing_left_of_a_download(start_nzbget):
+    """All lists are damaged and the NZB file is gone. The download stayed in the queue forever."""
+    nzbget = start_nzbget('nothing-left')
+    folder = queue_dir(nzbget)
+    nzbget.add('Lost', [('k.bin', 5, 'ok'), ('l.bin', 5, 'ok')], paused=True)
+    nzbget.add('Next', [('m.bin', 5, 'ok')], paused=True)
+    files = [file['ID'] for file in nzbget.call('listfiles', 0, 0, nzbget.call('listgroups')[0]['NZBID'])]
+    kill(nzbget)
+    for file in files:
+        open(f'{folder}/{file}', 'w').close()
+    for file in glob.glob(f'{nzbget.folder}/nzb/Lost*'):
+        os.remove(file)
+    start(nzbget)
+    nzbget.wait_for(lambda: nzbget.call('history'), 'It is still in the queue')
+    assert nzbget.names() == ['Next']
+    entry, = nzbget.call('history')
+    assert (entry['Name'], entry['Status']) == ('Lost', 'FAILURE/HEALTH')
