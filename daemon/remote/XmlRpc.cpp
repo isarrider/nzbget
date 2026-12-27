@@ -3797,7 +3797,7 @@ void ViewFeedXmlCommand::Execute()
 		bool backlog = true;
 		bool pauseNzb;
 		char* category;
-		char* categorySourceStr;
+		char* categorySourceStr = nullptr; // optional, new in v25.3
 		auto categorySource = FeedInfo::CategorySource::NZBFile;
 		int interval = 0;
 		int priority;
@@ -3837,6 +3837,10 @@ void ViewFeedXmlCommand::Execute()
 		DecodeStr(filter);
 		DecodeStr(cacheId);
 		DecodeStr(category);
+		if (feedFilter)
+		{
+			DecodeStr(feedFilter);
+		}
 
 		debug("Url=%s", url);
 		debug("Filter=%s", filter);
