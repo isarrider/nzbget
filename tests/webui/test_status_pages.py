@@ -11,7 +11,13 @@ import pytest
 def test_pause_until(nzbget, open_window, text, hours, minutes):
     page = open_window(nzbget)
     sent = []
-    page.on('request', lambda request: 'scheduleresume' in (request.post_data or '') and sent.append(json.loads(request.post_data)['params'][0]))
+
+    def look(route):  # with page.on('request') there is no text in WebKit
+        if 'scheduleresume' in (route.request.post_data or ''):
+            sent.append(json.loads(route.request.post_data)['params'][0])
+        route.continue_()
+
+    page.route('**/jsonrpc', look)
     page.evaluate('Status.scheduledPauseDialogClick()')
     page.locator('#PauseForInput').fill(text)
     now = datetime.datetime.now()

@@ -22,7 +22,7 @@ def button(page, number, action):
     if action == 'delete':
         page.locator('#ConfirmDialog_OK').click()
         page.locator('#ConfirmDialog').wait_for(state='hidden')
-    page.wait_for_timeout(700)  # until it is at its place
+    page.wait_for_function("$(':animated').length === 0")  # a deleted one is visible until it is folded in
 
 
 def save(page, nzbget):
