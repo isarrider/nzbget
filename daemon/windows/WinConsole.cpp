@@ -414,10 +414,15 @@ void WinConsole::ShowMenu()
 	GetCursorPos(&curPoint);
 	SetForegroundWindow(m_trayWindow);
 
-	// Extension scripts are turned off with an empty ScriptDir: there is no folder to show then. The item is in a
-	// submenu; EnableMenuItem finds it there by its command. Set at every opening, as the option can change on reload.
-	EnableMenuItem(m_menu, ID_SHOW_SCRIPTDIR,
-		MF_BYCOMMAND | (Util::EmptyStr(g_Options->GetScriptDir()) ? MF_GRAYED : MF_ENABLED));
+	// Extension scripts are turned off with an empty ScriptDir, and an empty InterDir means that everything is downloaded
+	// directly into DestDir: there is no folder to show then. The items are in a submenu; EnableMenuItem finds them there
+	// by their command. Set at every opening, as the options can change on reload.
+	const auto enable = [this](UINT command, const char* dir)
+	{
+		EnableMenuItem(m_menu, command, MF_BYCOMMAND | (Util::EmptyStr(dir) ? MF_GRAYED : MF_ENABLED));
+	};
+	enable(ID_SHOW_SCRIPTDIR, g_Options->GetScriptDir());
+	enable(ID_SHOW_INTERDIR, g_Options->GetInterDir());
 
 	UINT itemId = TrackPopupMenu(m_menu, TPM_RETURNCMD | TPM_NONOTIFY, curPoint.x, curPoint.y, 0, m_trayWindow, nullptr);
 
@@ -1088,10 +1093,14 @@ void WinConsole::SetupFirstStart(const char* configFilename)
 
 void WinConsole::ShowFactoryResetDialog()
 {
-	HWND hTrayWindow = FindWindow("NZBGet tray window", nullptr);
-	m_running = true;
+	if (m_modal)
+	{
+		return;
+	}
 
+	m_modal = true;
 	INT_PTR result = DialogBox(m_instance, MAKEINTRESOURCE(IDD_FACTORYRESETDIALOG), m_trayWindow, FactoryResetDialogProcStat);
+	m_modal = false;
 
 	switch (result)
 	{
