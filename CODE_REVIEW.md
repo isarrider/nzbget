@@ -6,10 +6,10 @@ Which parts of the program were read from beginning to end to look for bugs, and
 
 | | Meaning | Lines | Share |
 |---|---|---|---|
-| 🟢 | Read completely | 52,100 | 42 % |
+| 🟢 | Read completely | 61,700 | 49 % |
 | 🟡 | Read in part | 10,500 | 8 % |
 | 🆕 | Written in this fork, with tests. Nobody has read it a second time | 7,900 | 6 % |
-| 🔴 | Not read yet | 54,700 | 44 % |
+| 🔴 | Not read yet | 45,200 | 36 % |
 
 The reading is done by Claude. Each bug is first shown with a test or a trial, then fixed in its own pull request with a test that fails without the fix.
 
@@ -17,10 +17,9 @@ The reading is done by Claude. Each bug is first shown with a test or a trial, t
 
 In this order, because a bug there can cost data or stop downloads:
 
-1. API and web server
-2. Settings, start and end of the program
-3. Web-interface: lists, settings, dialogs
-4. Everything else, and a second look at what is new in this fork
+1. Settings, start and end of the program
+2. Web-interface: lists, settings, dialogs
+3. Everything else, and a second look at what is new in this fork
 
 ## Parts
 
@@ -76,10 +75,10 @@ In this order, because a bug there can cost data or stop downloads:
 
 | | Part | Lines | Files | Bugs fixed | Note |
 |---|---|---|---|---|---|
-| 🔴 | API and web server | 9,500 | `remote/*` | [#173](https://github.com/isarrider/nzbget/pull/173) | Only the methods that were changed in this fork |
+| 🟢 | API, web server, command line | 9,600 | `remote/*` | [#173](https://github.com/isarrider/nzbget/pull/173), [#223](https://github.com/isarrider/nzbget/pull/223), [#224](https://github.com/isarrider/nzbget/pull/224), [#225](https://github.com/isarrider/nzbget/pull/225), [#226](https://github.com/isarrider/nzbget/pull/226) | – |
 | 🔴 | Start, end, settings | 6,700 | `main/*` | – | Only the places that were changed in this fork |
 | 🟢 | Files and folders | 2,000 | `FileSystem` | [#213](https://github.com/isarrider/nzbget/pull/213) | – |
-| 🔴 | Texts, log, threads | 7,100 | `util/*` | – | – |
+| 🔴 | Texts, log, threads | 7,200 | `util/*` | – | – |
 | 🔴 | Check of the settings | 6,600 | `systemhealth/*` | – | – |
 | 🔴 | Windows: tray and service | 1,700 | `windows/*` | – | Only the tray icons |
 | 🔴 | Console, system information, test server | 5,100 | `frontend/*`, `system/*`, `nserv/*` | – | – |
@@ -101,6 +100,7 @@ Rare, and without loss of data. Not fixed yet:
 
 - **7-Zip and a full disk:** the message only says that unpacking failed, not that the disk is full.
 - **Duplicates:** if the best one in the history cannot be loaded again because its NZB file is gone, the next best one is not tried.
+- **Command line with a long password:** `nzbget -L` and the other commands for a running NZBGet do not work if the option `ControlPassword` has more than 31 characters, and the message does not say why. The web-interface is not affected.
 - **Damaged queue:** if all lists of the remaining files of a download are damaged and its NZB file is gone, the download stays in the queue and has to be deleted by hand.
 
 ## Suspected, not tried yet

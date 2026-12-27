@@ -457,6 +457,24 @@ BOOST_AUTO_TEST_CASE(ToolPathOptionIgnoresSurroundingBlanks)
 	fs::remove(tool, ec);
 }
 
+// In bytes it has to fit into an int. 4194304 KB/s became 0, which means no limit at all.
+BOOST_AUTO_TEST_CASE(HighDownloadRateDoesNotOverflow)
+{
+	constexpr int HIGHEST = 2147482624;
+	const std::vector<std::pair<const char*, int>> rates = { { "0", 0 }, { "1500", 1536000 }, { "2097151", HIGHEST },
+		{ "2097152", HIGHEST }, { "4194304", HIGHEST }, { "99999999999", HIGHEST } };
+	for (const auto& [rate, expected] : rates)
+	{
+		const std::string option = std::string("DownloadRate=") + rate;
+		Options::CmdOptList cmdOpts;
+		cmdOpts.push_back(option.c_str());
+		BOOST_CHECK_EQUAL(Options(&cmdOpts, nullptr).GetDownloadRate(), expected);
+
+		const char* argv[] = { "nzbget", "-n", "-R", rate, nullptr };
+		BOOST_CHECK_EQUAL(CommandLineParser(4, argv).GetSetRate(), expected);
+	}
+}
+
 BOOST_AUTO_TEST_CASE(ParseServerQuotaTest)
 {
 	Options::CmdOptList cmdOpts;
@@ -656,22 +674,56 @@ BOOST_AUTO_TEST_CASE(CertStoreIsIgnored)
 	}
 }
 
-// In bytes it has to fit into an int. 4194304 KB/s became 0, which means no limit at all.
-BOOST_AUTO_TEST_CASE(HighDownloadRateDoesNotOverflow)
+// A wrong value is reported, and the program goes on with the default. The lists of the allowed values had a wrong length.
+BOOST_AUTO_TEST_CASE(WrongValuesOfListsAreReported)
 {
-	constexpr int HIGHEST = 2147482624;
-	const std::vector<std::pair<const char*, int>> rates = { { "0", 0 }, { "1500", 1536000 }, { "2097151", HIGHEST },
-		{ "2097152", HIGHEST }, { "4194304", HIGHEST }, { "99999999999", HIGHEST } };
-	for (const auto& [rate, expected] : rates)
+	for (const char* value : {"xyz", ""})
 	{
-		const std::string option = std::string("DownloadRate=") + rate;
+		const std::string parCheck = std::string("ParCheck=") + value;
+		const std::string fileNaming = std::string("FileNaming=") + value;
 		Options::CmdOptList cmdOpts;
-		cmdOpts.push_back(option.c_str());
-		BOOST_CHECK_EQUAL(Options(&cmdOpts, nullptr).GetDownloadRate(), expected);
-
-		const char* argv[] = { "nzbget", "-n", "-R", rate, nullptr };
-		BOOST_CHECK_EQUAL(CommandLineParser(4, argv).GetSetRate(), expected);
+		cmdOpts.push_back(parCheck.c_str());
+		cmdOpts.push_back(fileNaming.c_str());
+		Options options(&cmdOpts, nullptr);
+		BOOST_CHECK(options.GetConfigErrors());
+		BOOST_CHECK(options.GetParCheck() == Options::pcAuto);
+		BOOST_CHECK(options.GetFileNaming() == Options::nfArticle);
 	}
+}
+
+// The value would never be finished.
+BOOST_AUTO_TEST_CASE(OptionsThatReferToThemselvesAreReported)
+{
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back("My.py:A=${My.py:B}");
+	cmdOpts.push_back("My.py:B=${My.py:A}");
+	cmdOpts.push_back("My.py:C=${My.py:A}/c");
+	cmdOpts.push_back("My.py:D=${My.py:E}");
+	cmdOpts.push_back("My.py:E=1");
+	cmdOpts.push_back("My.py:F=${My.py:E}2${My.py:E}");
+	Options options(&cmdOpts, nullptr);
+	BOOST_CHECK(options.GetConfigErrors());
+	auto entries = options.GuardOptEntries();
+	BOOST_CHECK_EQUAL(entries->FindOption("My.py:C")->GetValue(), "${My.py:A}/c");
+	BOOST_CHECK_EQUAL(entries->FindOption("My.py:F")->GetValue(), "121");
+}
+
+// The mark for UTF-8 at the beginning, Windows line breaks and lines with only a tab are no errors.
+BOOST_AUTO_TEST_CASE(ConfigurationFilesOfAllEditorsAreRead)
+{
+	const fs::path dir = fs::current_path() / "ConfigurationFilesOfAllEditors";
+	fs::remove_all(dir);
+	fs::create_directories(dir);
+	const std::string file = (dir / "nzbget.conf").string();
+	for (const std::string first : {"# comment\r\n", "ControlPort=1234\r\n", "\r\n"})
+	{
+		std::ofstream(file, std::ios::binary) << "\xEF\xBB\xBF" << first << "\t\r\n  \nMainDir=" << dir.string() << "\nControlUsername=me\n";
+		Options options("nzbget", file.c_str(), false, nullptr, nullptr);
+		BOOST_CHECK(!options.GetConfigErrors());
+		BOOST_CHECK_EQUAL(options.GetControlUsername(), "me");
+		BOOST_CHECK_EQUAL(options.GetControlPort(), first[0] == 'C' ? 1234 : 6789);
+	}
+	fs::remove_all(dir);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
