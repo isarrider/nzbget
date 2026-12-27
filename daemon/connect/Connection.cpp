@@ -27,6 +27,10 @@
 #include "Options.h"
 #include "Util.h"
 
+#ifndef WIN32
+#include <poll.h>
+#endif
+
 static const int CONNECTION_READBUFFER_SIZE = 1024;
 
 #if defined(__linux__) && !defined(__ANDROID__)
@@ -262,8 +266,12 @@ bool Connection::Bind()
 #endif
 			if (m_socket != INVALID_SOCKET)
 			{
+#ifndef WIN32
+				// Without it the port is blocked for some minutes after a restart. Windows does not need it: there it means
+				// that several programs can use the same port at the same time.
 				int opt = 1;
 				setsockopt(m_socket, SOL_SOCKET, SO_REUSEADDR, (char*)&opt, sizeof(opt));
+#endif
 				res = ::bind(m_socket, addr->ai_addr, addr->ai_addrlen);
 				if (res != -1)
 				{
@@ -753,18 +761,7 @@ bool Connection::InitSocketOpts(SOCKET socket)
 bool Connection::ConnectWithTimeout(void* address, int address_len)
 {
 	int flags = 0, error = 0, ret = 0;
-	fd_set rset, wset;
 	socklen_t len = sizeof(error);
-
-	struct timeval ts;
-	ts.tv_sec = m_timeout;
-	ts.tv_usec = 0;
-
-	//clear out descriptor sets for select
-	//add socket to the descriptor sets
-	FD_ZERO(&rset);
-	FD_SET(m_socket, &rset);
-	wset = rset;    //structure assignment ok
 
 	//set socket nonblocking flag
 #ifdef WIN32
@@ -804,7 +801,20 @@ bool Connection::ConnectWithTimeout(void* address, int address_len)
 	//connect succeeded right away?
 	if (ret != 0)
 	{
-		ret = select((int)m_socket + 1, &rset, &wset, nullptr, m_timeout ? &ts : nullptr);
+#ifdef WIN32
+		// Windows reports a refused connection only in the third set. Without it this waited until the timeout.
+		fd_set wset, eset;
+		FD_ZERO(&wset);
+		FD_ZERO(&eset);
+		FD_SET(m_socket, &wset);
+		FD_SET(m_socket, &eset);
+		struct timeval ts{ m_timeout, 0 };
+		ret = select(0, nullptr, &wset, &eset, m_timeout ? &ts : nullptr);
+#else
+		// "select" can not be used here: with 1024 open files or more it writes behind its buffer.
+		pollfd fds{ m_socket, POLLOUT, 0 };
+		ret = poll(&fds, 1, m_timeout ? m_timeout * 1000 : -1);
+#endif
 		//we are waiting for connect to complete now
 		if (ret < 0)
 		{
@@ -821,10 +831,6 @@ bool Connection::ConnectWithTimeout(void* address, int address_len)
 			return false;
 		}
 
-		if (!(FD_ISSET(m_socket, &rset) || FD_ISSET(m_socket, &wset)))
-		{
-			return false;
-		}
 		//we had a positivite return so a descriptor is ready
 
 		if (getsockopt(m_socket, SOL_SOCKET, SO_ERROR, (char*)&error, &len) < 0)
@@ -835,7 +841,11 @@ bool Connection::ConnectWithTimeout(void* address, int address_len)
 		//check if we had a socket error
 		if (error)
 		{
+#ifdef WIN32
+			WSASetLastError(error);
+#else
 			errno = error;
+#endif
 			return false;
 		}
 	}
@@ -1340,11 +1350,10 @@ std::string ResolveAndroidHost(const char* host)
 		return "";
 	}
 
-	std::string result;
-	result.reserve(1024);
-	inet_ntop(hinfo->h_addrtype, hinfo->h_addr_list[0], result.data(), result.size());
+	char result[INET6_ADDRSTRLEN] = "";
+	inet_ntop(hinfo->h_addrtype, hinfo->h_addr_list[0], result, sizeof(result));
 
-	debug("android_gethostbyname_r returned %s", result.c_str());
+	debug("android_gethostbyname_r returned %s", result);
 	return result;
 }
 
