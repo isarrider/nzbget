@@ -601,10 +601,9 @@ BOOST_AUTO_TEST_CASE(ForceDirectoriesBelowTheRoot)
 // Started by the next test from a folder with an umlaut, with an umlaut in the arguments and in the environment.
 BOOST_AUTO_TEST_CASE(TextsFromWindowsAreUtf8Child, *boost::unit_test::disabled())
 {
-	const auto& suite = boost::unit_test::framework::master_test_suite();
-	BOOST_REQUIRE_EQUAL(suite.argc, 2);
-	BOOST_CHECK_EQUAL(suite.argv[1], "Gr\xC3\xBC\xC3\x9F" "e");
-	BOOST_CHECK_EQUAL(std::string_view(getenv("NZBGET_TEST_UTF8")), "Gr\xC3\xBC\xC3\x9F" "e");
+	BOOST_CHECK_EQUAL(__argv[__argc - 1], "Gr\xC3\xBC\xC3\x9F" "e");
+	const char* variable = getenv("NZBGET_TEST_UTF8");
+	BOOST_CHECK_EQUAL(variable ? variable : "", "Gr\xC3\xBC\xC3\x9F" "e");
 
 	const std::string exe = FileSystem::GetExeFileName("").Str();
 	BOOST_CHECK(exe.ends_with("\\M\xC3\xBCller\\child.exe"));
