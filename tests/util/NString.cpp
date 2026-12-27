@@ -189,4 +189,34 @@ BOOST_AUTO_TEST_CASE(CharBufferTest)
 	BOOST_CHECK(buf.Size() == 0);
 }
 
+BOOST_AUTO_TEST_CASE(EmptyFormatTest)
+{
+	CString str = "something";
+	str.Format("%s", "");
+	BOOST_CHECK_EQUAL(str.Length(), 0);
+	str.Append("new");
+	BOOST_CHECK_EQUAL(*str, "new");
+}
+
+// Windows uses such texts for the names of files and the parameters of programs. One wrong character is another file.
+BOOST_AUTO_TEST_CASE(WideTextTest)
+{
+	const auto check = [](const char* text, const std::vector<unsigned>& expected)
+	{
+		WString wide(text);
+		std::vector<unsigned> result;
+		for (int i = 0; i < wide.Length(); i++)
+		{
+			result.push_back(static_cast<unsigned>(wide[i]));
+		}
+		BOOST_CHECK_EQUAL_COLLECTIONS(result.begin(), result.end(), expected.begin(), expected.end());
+	};
+
+	check("a\xc3\xa4", { 'a', 0xe4 });                      // umlaut
+	check("\xe2\x82\xac", { 0x20ac });                      // euro
+	check("\xf0\x9f\x98\x80!", { 0xd83d, 0xde00, '!' });    // emoji U+1F600
+	check("\xf0\x90\x80\x80", { 0xd800, 0xdc00 });          // the first one with two characters
+	check("\xf4\x8f\xbf\xbf", { 0xdbff, 0xdfff });          // the last one
+}
+
 BOOST_AUTO_TEST_SUITE_END()

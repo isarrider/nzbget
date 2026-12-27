@@ -635,4 +635,26 @@ BOOST_AUTO_TEST_CASE(TextsFromWindowsAreUtf8)
 }
 #endif
 
+// On Windows the file got another name: 0x2F600 instead of 0x1F600.
+BOOST_AUTO_TEST_CASE(FileNameWithEmojiTest)
+{
+	const std::string dir = (std::filesystem::temp_directory_path() / "nzbget-emoji").string();
+	const std::string name = "Party \xf0\x9f\x98\x80.txt";
+	CString errmsg;
+	BOOST_REQUIRE(FileSystem::ForceDirectories(dir.c_str(), errmsg));
+	const std::string file = dir + PATH_SEPARATOR + name;
+	BOOST_REQUIRE(FileSystem::SaveBufferIntoFile(file.c_str(), "x", 1));
+
+	std::vector<std::string> names;
+	DirBrowser browser(dir.c_str());
+	while (const char* filename = browser.Next())
+	{
+		names.emplace_back(filename);
+	}
+	BOOST_REQUIRE_EQUAL(names.size(), 1);
+	BOOST_CHECK_EQUAL(names[0], name);
+
+	std::filesystem::remove_all(dir);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
