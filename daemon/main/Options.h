@@ -401,6 +401,8 @@ public:
 	Options(CmdOptList* commandLineOptions, Extender* extender);
 	~Options();
 
+	// Some editors write the mark for UTF-8 at the beginning of a file. It does not belong to the first line.
+	static const char* SkipUtf8Mark(const char* firstLine);
 	static bool SplitOptionString(const char* option, CString& optName, CString& optValue);
 	static bool IsPathOption(std::string_view optName);
 	static void ConvertOldOptions(OptEntries* optEntries);
