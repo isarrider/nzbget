@@ -58,6 +58,7 @@ def test_messages_after_restart(start_nzbget, open_window, request):
     page.locator('#MessagesTable', has_text='Before 49').wait_for()
 
     nzbget.wait_for(lambda: nzbget.call('status')['UpTimeSec'] > 3, 'The time stands still')  # to see the difference
+    page.restarting = True
     nzbget.process.kill()
     nzbget.process.wait()
     nzbget.process = subprocess.Popen([request.config.getoption('--nzbget'), '-c', nzbget.config, '-s'],

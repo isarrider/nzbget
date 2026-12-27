@@ -35,6 +35,18 @@ def make_nzb(files):
     return nzb + '</nzb>'
 
 
+def fixed_answer(page, method, result, first=None):
+    """The page gets this answer from the API, "None" for no answer at all. With "first" only if it is the first parameter.
+    Not with "page.route", because Playwright does not show the text of a request in WebKit."""
+    page.evaluate("""([method, result, first]) => {
+        const call = RPC.call;
+        RPC.call = function(name, params, done) {
+            if (name !== method || (first !== null && params[0] !== first)) return call.apply(this, arguments);
+            if (result !== null) setTimeout(() => done(result));
+        };
+    }""", [method, result, first])
+
+
 class NZBGet:
     def __init__(self, binary, folder, news_port, options=(), web_dir=None):
         self.folder = str(folder)

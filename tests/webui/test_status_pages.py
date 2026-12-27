@@ -4,6 +4,8 @@ import datetime
 
 import pytest
 
+from nzbget import fixed_answer
+
 
 @pytest.mark.parametrize('text, hours, minutes', [
     ('=12am', 0, 0), ('=12:30am', 0, 30), ('=1am', 1, 0), ('=12pm', 12, 0), ('=3pm', 15, 0), ('=23:59', 23, 59), ('=7', 7, 0)])
@@ -43,7 +45,7 @@ def test_server_without_host(start_nzbget, open_window, news):
 def test_settings_before_the_health_check(nzbget, open_window):
     """The answer of the health check can take a while, for example if a disk has to start first."""
     page = open_window(nzbget, wait=False)
-    page.route('**/jsonrpc', lambda route: None if '"systemhealth"' in (route.request.post_data or '') else route.continue_())
+    fixed_answer(page, 'systemhealth', None)
     page.reload()
     page.wait_for_function("window.$ && $('#DownloadsTab').is(':visible') && !$('#FirstUpdateInfo').is(':visible')")
     page.locator('#ConfigTabLink').click()

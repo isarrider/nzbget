@@ -108,7 +108,8 @@ class Window:
 
     def check_request(self, request):
         # Requests that were running when the page was closed or loaded again are no error.
-        if not re.search('abort|cancel', request.failure or '', re.I):
+        # Nor are the ones without an answer while a test starts NZBGet again: it sets "page.restarting".
+        if not re.search('abort|cancel', request.failure or '', re.I) and not getattr(self.page, 'restarting', False):
             self.errors.append(f'{request.failure} for {request.url}')
 
     def ready(self):

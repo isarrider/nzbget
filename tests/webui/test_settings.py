@@ -4,6 +4,8 @@ import json
 
 import pytest
 
+from nzbget import fixed_answer
+
 HOSTS = ['one', 'two', 'three', 'four']
 SERVERS = [f'Server{number}.{option}' for number, host in enumerate(HOSTS, 1)
            for option in ('Active=no', 'Name=', f'Host={host}.example.org', f'Connections={number}')]
@@ -98,8 +100,7 @@ def with_scripts(start_nzbget, open_window, tmp_path):
                           'ScriptOrder=My Script (1), Other, Third')
     page = open_window(nzbget)
     # Without the list from the internet
-    page.route('**/jsonrpc', lambda route: route.fulfill(json={'result': '[]', 'error': None})
-               if '"readurl"' in (route.request.post_data or '') else route.continue_())
+    fixed_answer(page, 'readurl', '[]')
     return page, nzbget
 
 
