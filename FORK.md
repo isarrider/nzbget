@@ -80,6 +80,9 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ⏳ | [Names that are too long for the disk](#names-that-are-too-long-for-the-disk) | Bug: missing check | [#1182](https://github.com/nzbgetcom/nzbget/pull/1182) | +75 | 0 | [#210](https://github.com/isarrider/nzbget/pull/210) | – |
 | ⏳ | [Direct Rename starts at once](#direct-rename-starts-at-once) | Bug: wrong order | [#1184](https://github.com/nzbgetcom/nzbget/pull/1184), [#1185](https://github.com/nzbgetcom/nzbget/pull/1185) | +4&nbsp;−2 | 0 | [#205](https://github.com/isarrider/nzbget/pull/205) | – |
 | ⏳ | [Folders directly below the root](#folders-directly-below-the-root) | Bug: empty name | [#1186](https://github.com/nzbgetcom/nzbget/pull/1186) | +22&nbsp;−2 | 0 | [#213](https://github.com/isarrider/nzbget/pull/213) | – |
+| ⏳ | [Retention of a news server](#retention-of-a-news-server) | Bug: wrong clock | [#1187](https://github.com/nzbgetcom/nzbget/pull/1187) | +55&nbsp;−2 | 0 | [#221](https://github.com/isarrider/nzbget/pull/221) | – |
+| ⏳ | [Nothing is loaded twice when a server is switched on](#nothing-is-loaded-twice-when-a-server-is-switched-on) | Bug: wrong order | [#1188](https://github.com/nzbgetcom/nzbget/pull/1188) | +25&nbsp;−5 | 0 | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
+| ⏳ | [Header in two network packets](#header-in-two-network-packets) | Bug: missing case | [#1189](https://github.com/nzbgetcom/nzbget/pull/1189) | +30&nbsp;−28 | 0 | [#220](https://github.com/isarrider/nzbget/pull/220) | – |
 | ⏳ | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | Bug: endless loop | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
 | ⏳ | [Dark theme without white parts](#dark-theme-without-white-parts) | Bug: display | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | ⏳ | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | Feature | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -135,9 +138,10 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | Bug: uninitialized memory | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Bug: crash, wrong text template | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers of the downloads are merged there, the rest is two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
-| 🟢 | [Retention of a news server](#retention-of-a-news-server) | Bug: wrong clock | The same bug there. One place | +76&nbsp;−2 | 0 | [#221](https://github.com/isarrider/nzbget/pull/221) | – |
-| 🟢 | [Nothing is loaded twice when a server is switched on](#nothing-is-loaded-twice-when-a-server-is-switched-on) | Bug: wrong order | The same bug there. One place | +44&nbsp;−5 | 0 | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
-| 🟢 | [Header in two network packets](#header-in-two-network-packets) | Bug: missing case | The same bug there. One place | +30&nbsp;−28 | 0 | [#220](https://github.com/isarrider/nzbget/pull/220) | – |
+| 🟢 | [Special characters in the API](#special-characters-in-the-api) | Bug: missing decoding | The same bugs there. Two commits | +150&nbsp;−5 | 0 | [#224](https://github.com/isarrider/nzbget/pull/224) | – |
+| 🟢 | [Login with many cookies](#login-with-many-cookies) | Bug: line is cut off | The same bugs there. One file | +77&nbsp;−2 | 0 | [#223](https://github.com/isarrider/nzbget/pull/223) | – |
+| 🟢 | [Paused downloads after a speed test](#paused-downloads-after-a-speed-test) | Bug: wrong state | The same bug there. One place | +13&nbsp;−4 | 0 | [#225](https://github.com/isarrider/nzbget/pull/225) | – |
+| 🟢 | [Optional parameter of the feed preview](#optional-parameter-of-the-feed-preview) | Bug: value is never set | The same bug there. One place | +16&nbsp;−1 | 0 | [#226](https://github.com/isarrider/nzbget/pull/226) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | The unit test is ✅ merged ([#1174](https://github.com/nzbgetcom/nzbget/pull/1174)). Left: a crash of the test news server, a few lines | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | 🟢 | [Shortcuts of other pages](#shortcuts-of-other-pages) | Bug: missing case | The same bug there. Two files | +20&nbsp;−7 | 0 | [#202](https://github.com/isarrider/nzbget/pull/202) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -242,6 +246,9 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1184](https://github.com/nzbgetcom/nzbget/pull/1184):** `fix/direct-rename-start`
 - **[#1185](https://github.com/nzbgetcom/nzbget/pull/1185):** `fix/direct-rename-paused-files`
 - **[#1186](https://github.com/nzbgetcom/nzbget/pull/1186):** `fix/create-folder-below-root`
+- **[#1187](https://github.com/nzbgetcom/nzbget/pull/1187):** `fix/server-retention`
+- **[#1188](https://github.com/nzbgetcom/nzbget/pull/1188):** `fix/finished-articles-loaded-twice`
+- **[#1189](https://github.com/nzbgetcom/nzbget/pull/1189):** `fix/http-header-in-two-packets`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
 The same fix is also offered to the projects that this library comes from. NZBGet does not use them directly, so #11 is still needed:
@@ -392,6 +399,24 @@ With the option `DirectRename`, files get their real names while they are loadin
 - **Upstream:** On Linux a folder like `/downloads` in the settings cannot be created if it does not exist, also not with the needed rights
 - **This fork:** It is created
 - **Lines, code only:** +2 −2
+
+### Retention of a news server
+
+- **Upstream:** The option `Server1.Retention` has no effect since the new download engine. The date of a file is compared with a clock that starts at zero with the computer, so no file is ever too old, and the server is asked for articles it does not have anymore
+- **This fork:** Articles that are older than the retention go directly to the next server. If no server keeps them that long, they fail at once
+- **Lines, code only:** +16 −2
+
+### Nothing is loaded twice when a server is switched on
+
+- **Upstream:** When a news server is switched on, all articles that are loading at that moment are loaded a second time, although they are complete a moment later. The same happens if a quota or the scheduler moves the articles to other servers. The download is still correct, but it costs traffic, also on block accounts
+- **This fork:** An article that is complete stays complete
+- **Lines, code only:** +5 −4
+
+### Header in two network packets
+
+- **Upstream:** Answers of web servers (update check, extensions, root certificates) start with a header that ends with an empty line. If this empty line is split between two network packets and the content has an empty line too, the request fails. Rare, and the next try normally works
+- **This fork:** The end of the header is found, wherever it is split
+- **Lines, code only:** +13 −28
 
 ### Articles that always fail are given up
 
@@ -708,23 +733,29 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **This fork:** All of them are protected. The weekly checks that found it only exist here
 - **Lines, code only:** +36 −23
 
-### Retention of a news server
+### Special characters in the API
 
-- **Upstream:** The option `Server1.Retention` has no effect since the new download engine. The date of a file is compared with a clock that starts at zero with the computer, so no file is ever too old, and the server is asked for articles it does not have anymore
-- **This fork:** Articles that are older than the retention go directly to the next server. If no server keeps them that long, they fail at once
-- **Lines, code only:** +16 −2
+- **Upstream:** Passwords and other parameters that come with a new download are stored as they were sent, so a password with `"`, `\`, `&` or `<` is wrong, also from the upload dialog. The form of these parameters that is described in the documentation does not work with JSON. An `ü` that is sent as `\u00fc` (Python, PHP) becomes an invalid character. Emojis become a dot in the answers, and the settings page saves the dot
+- **This fork:** All texts are stored as they were meant
+- **Lines, code only:** +79 −5
 
-### Nothing is loaded twice when a server is switched on
+### Login with many cookies
 
-- **Upstream:** When a news server is switched on, all articles that are loading at that moment are loaded a second time, although they are complete a moment later. The same happens if a quota or the scheduler moves the articles to other servers. The download is still correct, but it costs traffic, also on block accounts
-- **This fork:** An article that is complete stays complete
-- **Lines, code only:** +5 −4
+- **Upstream:** Only the first 1,000 characters of the cookies are read. Browsers send the cookies of all services on the same address, so the login can be missing and the login page comes again. A `POST` without content never gets an answer
+- **This fork:** Up to 64 KB of cookies are read, and a request without content gets an error at once
+- **Lines, code only:** +25 −2
 
-### Header in two network packets
+### Paused downloads after a speed test
 
-- **Upstream:** Answers of web servers (update check, extensions, root certificates) start with a header that ends with an empty line. If this empty line is split between two network packets and the content has an empty line too, the request fails. Rare, and the next try normally works
-- **This fork:** The end of the header is found, wherever it is split
-- **Lines, code only:** +13 −28
+- **Upstream:** After a network speed test the downloads are resumed, also if they were paused before
+- **This fork:** They are in the same state as before the test
+- **Lines, code only:** +1 −4
+
+### Optional parameter of the feed preview
+
+- **Upstream:** Without the last parameter, which is optional, the API method `previewfeed` looks at a value that was never set. That can crash the program
+- **This fork:** The parameter can be left out
+- **Lines, code only:** +5 −1
 
 ### Tests do not fail at random
 
