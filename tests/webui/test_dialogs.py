@@ -108,6 +108,30 @@ def test_edit_several(two_downloads, nzbget):
     assert [group['MaxPriority'] for group in nzbget.call('listgroups')] == [50, 50]
 
 
+def test_edit_several_with_different_values(two_downloads, nzbget, screenshot):
+    """In German too. What is different and was not changed stays as it is."""
+    page = two_downloads
+    first, second = [group['NZBID'] for group in nzbget.call('listgroups')]
+    nzbget.call('editqueue', 'GroupSetPriority', '100', [first])
+    nzbget.call('editqueue', 'GroupSetCategory', 'Movies', [second])
+    page.evaluate("I18n.setLanguage('de')")
+    page.wait_for_function("() => I18n.translate('label_total') === 'Gesamt'")
+    page.evaluate('Refresher.update()')
+    page.wait_for_function("() => Downloads.groups.map(group => group.MaxPriority).sort().join() === '0,100'")
+    for name in ('First', 'Second'):
+        page.locator('#DownloadsTable tbody tr', has_text=name).locator('.check').click()
+    page.evaluate('Downloads.editClick()')
+    chosen = "() => ['Priority', 'Category'].map(name => $('#DownloadsMulti_' + name + ' option:selected').text())"
+    assert page.evaluate(chosen) == ['<verschiedene Werte>'] * 2
+    text = page.locator('#DownloadsMulti_Statistics').inner_text()
+    assert 'Geschätzte Zeit' in text and 'Total' not in text and 'Files' not in text
+    screenshot(page, 'edit-several')
+    page.locator('#DownloadsMulti_Priority').select_option('50')
+    page.locator('#DownloadsMulti_Save').click()
+    page.locator('#DownloadsMultiDialog').wait_for(state='hidden')
+    assert [(group['MaxPriority'], group['Category']) for group in nzbget.call('listgroups')] == [(50, ''), (50, 'Movies')]
+
+
 def test_log(two_downloads):
     page = two_downloads
     for name in ('First', 'Second'):

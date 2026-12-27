@@ -1285,6 +1285,8 @@ var DownloadsMultiDialog = (new function($)
 {
 	'use strict'
 
+	var MULTIPLE = '<multiple values>'; // in the lists for priority and category
+
 	// Controls
 	var $DownloadsMultiDialog;
 
@@ -1367,15 +1369,15 @@ var DownloadsMultiDialog = (new function($)
 
 		var size = Util.formatSizeMB(FileSizeMB, FileSizeLo);
 		var remaining = Util.formatSizeMB(RemainingSizeMB-PausedSizeMB, RemainingSizeLo-PausedSizeLo);
-		var unpausedSize = Util.formatSizeMB(PausedSizeMB, PausedSizeLo);
+		var pausedSize = Util.formatSizeMB(PausedSizeMB, PausedSizeLo);
 		var estimated = paused ? '' : (Status.status && Status.status.DownloadRate > 0 ? Util.formatTimeHMS((RemainingSizeMB-PausedSizeMB)*1024/(Status.status.DownloadRate/1024)) : '');
 
 		var table = '';
-		table += '<tr><td>Total</td><td class="text-right">' + size + '</td></tr>';
-		table += '<tr><td>Paused</td><td class="text-right">' + unpausedSize + '</td></tr>';
-		table += '<tr><td>Unpaused</td><td class="text-right">' + remaining + '</td></tr>';
-		table += '<tr><td>Estimated time</td><td class="text-right">' + estimated + '</td></tr>';
-		table += '<tr><td>Files (total/remaining/pars)</td><td class="text-center">' + FileCount + ' / ' +
+		table += '<tr><td>' + I18n.translate('label_total') + '</td><td class="text-right">' + size + '</td></tr>';
+		table += '<tr><td>' + I18n.translate('label_paused') + '</td><td class="text-right">' + pausedSize + '</td></tr>';
+		table += '<tr><td>' + I18n.translate('label_unpaused') + '</td><td class="text-right">' + remaining + '</td></tr>';
+		table += '<tr><td>' + I18n.translate('label_estimated_time') + '</td><td class="text-right">' + estimated + '</td></tr>';
+		table += '<tr><td>' + I18n.translate('label_files_total_remaining_pars') + '</td><td class="text-right">' + FileCount + ' / ' +
 			RemainingFileCount + ' / ' + RemainingParCount + '</td></tr>';
 		$('#DownloadsMulti_Statistics').html(table);
 
@@ -1392,7 +1394,7 @@ var DownloadsMultiDialog = (new function($)
 		}
 		if (PriorityDiff)
 		{
-			v.append('<option selected="selected">&lt;multiple values&gt;</option>');
+			appendMultiple(v);
 		}
 		oldPriority = v.val();
 		$('#DownloadsMulti_Priority').removeAttr('disabled');
@@ -1408,7 +1410,7 @@ var DownloadsMultiDialog = (new function($)
 		}
 		if (CategoryDiff)
 		{
-			v.append('<option selected="selected">&lt;multiple values&gt;</option>');
+			appendMultiple(v);
 		}
 		oldCategory = v.val();
 
@@ -1418,6 +1420,12 @@ var DownloadsMultiDialog = (new function($)
 		notification = null;
 
 		$DownloadsMultiDialog.modal({backdrop: 'static'});
+	}
+
+	// The downloads have different values. This entry leaves them as they are.
+	function appendMultiple(combo)
+	{
+		combo.append($('<option></option>').val(MULTIPLE).text('<' + I18n.translate('label_multiple_values') + '>')).val(MULTIPLE);
 	}
 
 	function enableAllButtons()
@@ -1445,7 +1453,7 @@ var DownloadsMultiDialog = (new function($)
 	function savePriority()
 	{
 		var priority = $('#DownloadsMulti_Priority').val();
-		(priority !== oldPriority && priority !== '<multiple values>') ?
+		(priority !== oldPriority && priority !== MULTIPLE) ?
 			RPC.call('editqueue', ['GroupSetPriority', priority, multiIDList], function()
 			{
 				notification = '#Notif_Downloads_Saved';
@@ -1457,7 +1465,7 @@ var DownloadsMultiDialog = (new function($)
 	function saveCategory()
 	{
 		var category = $('#DownloadsMulti_Category').val();
-		(category !== oldCategory && category !== '<multiple values>') ?
+		(category !== oldCategory && category !== MULTIPLE) ?
 			RPC.call('editqueue', ['GroupApplyCategory', category, multiIDList], function()
 			{
 				notification = '#Notif_Downloads_Saved';
