@@ -39,6 +39,13 @@ BOOST_AUTO_TEST_CASE(XmlStripTagsTest)
 	free(testString);
 }
 
+BOOST_AUTO_TEST_CASE(XmlDecodeUnicodeTest)
+{
+	std::string text = "M&#252;nchen &#8364;&#128512; &#65; end";
+	WebUtil::XmlDecode(text.data());
+	BOOST_CHECK_EQUAL(std::string(text.c_str()), "M\xc3\xbcnchen \xe2\x82\xac\xf0\x9f\x98\x80 A end");
+}
+
 BOOST_AUTO_TEST_CASE(XmlDecodeTest)
 {
 	const char* xml  = "Poster: Bob &lt;bob@home&gt; bad&mdash;and there&#039;s one thing";

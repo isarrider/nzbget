@@ -101,4 +101,31 @@ BOOST_AUTO_TEST_CASE(JsonDecodeTest)
     }
 }
 
+// Many programs send everything that is not ASCII as a code, e.g. Python and PHP.
+BOOST_AUTO_TEST_CASE(JsonDecodeUnicodeTest)
+{
+	const auto decode = [](std::string text)
+	{
+		WebUtil::JsonDecode(text.data());
+		return std::string(text.c_str());
+	};
+	BOOST_CHECK_EQUAL(decode("a\\u0041b"), "aAb");
+	BOOST_CHECK_EQUAL(decode("M\\u00fcnchen \\u00DF"), "M\xc3\xbcnchen \xc3\x9f");
+	BOOST_CHECK_EQUAL(decode("5 \\u20ac"), "5 \xe2\x82\xac");
+	BOOST_CHECK_EQUAL(decode("\\ud83d\\ude00!"), "\xf0\x9f\x98\x80!"); // two codes for one character
+	BOOST_CHECK_EQUAL(decode("\\ud83d!"), "?!"); // only one half
+	BOOST_CHECK_EQUAL(decode("\\ud83d\\u0041"), "?A");
+}
+
+BOOST_AUTO_TEST_CASE(JsonEncodeUnicodeTest)
+{
+	for (const std::string text : {"M\xc3\xbcnchen", "5 \xe2\x82\xac", "\xf0\x9f\x98\x80", "\xf4\x8f\xbf\xbf", "\xf0\x90\x80\x80"})
+	{
+		CString encoded = WebUtil::JsonEncode(text.c_str());
+		WebUtil::JsonDecode(encoded);
+		BOOST_CHECK_EQUAL(std::string(*encoded), text);
+	}
+	BOOST_CHECK_EQUAL(std::string(*WebUtil::JsonEncode("\xf0\x9f\x98\x80")), "\\ud83d\\ude00");
+}
+
 BOOST_AUTO_TEST_SUITE_END()

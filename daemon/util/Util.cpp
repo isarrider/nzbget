@@ -1184,6 +1184,42 @@ BreakLoop:
 	return result;
 }
 
+namespace
+{
+// Writes a character as UTF-8 and returns the position behind it. This never needs more space than its escaped form in XML
+// or JSON, so a text can be decoded in place.
+char* WriteUtf8(char* output, uint32 code)
+{
+	if (code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF))
+	{
+		code = '?'; // no character
+	}
+	if (code < 0x80)
+	{
+		*output++ = static_cast<char>(code);
+	}
+	else if (code < 0x800)
+	{
+		*output++ = static_cast<char>(0xC0 | (code >> 6));
+		*output++ = static_cast<char>(0x80 | (code & 0x3F));
+	}
+	else if (code < 0x10000)
+	{
+		*output++ = static_cast<char>(0xE0 | (code >> 12));
+		*output++ = static_cast<char>(0x80 | ((code >> 6) & 0x3F));
+		*output++ = static_cast<char>(0x80 | (code & 0x3F));
+	}
+	else
+	{
+		*output++ = static_cast<char>(0xF0 | (code >> 18));
+		*output++ = static_cast<char>(0x80 | ((code >> 12) & 0x3F));
+		*output++ = static_cast<char>(0x80 | ((code >> 6) & 0x3F));
+		*output++ = static_cast<char>(0x80 | (code & 0x3F));
+	}
+	return output;
+}
+}
+
 void WebUtil::XmlDecode(char* raw)
 {
 	char* output = raw;
@@ -1225,7 +1261,7 @@ void WebUtil::XmlDecode(char* raw)
 					{
 						int code = atoi((p++)+1);
 						while (strchr("0123456789;", *p)) p++;
-						*output++ = (char)code;
+						output = WriteUtf8(output, static_cast<uint32>(code));
 					}
 					else
 					{
@@ -1439,9 +1475,15 @@ CString WebUtil::JsonEncode(const char* raw)
 						cp += ch & 0x3f;
 					}
 
-					// we support only Unicode range U+0000-U+FFFF
-					sprintf(output, "\\u%04x", cp <= 0xFFFF ? cp : '.');
-					output += 6;
+					if (cp > 0xFFFF && cp <= 0x10FFFF)
+					{
+						// JSON has only 16 bits for a code, so characters behind that (e.g. emojis) are sent as two of them
+						output += sprintf(output, "\\u%04x\\u%04x", 0xD800 + ((cp - 0x10000) >> 10), 0xDC00 + (cp & 0x3FF));
+					}
+					else
+					{
+						output += sprintf(output, "\\u%04x", cp <= 0xFFFF ? cp : '.');
+					}
 				}
 				else
 				{
@@ -1500,8 +1542,17 @@ void WebUtil::JsonDecode(char* raw)
 								char hex[5] = {0};
 								strncpy(hex, p + 1, 4);
 								unsigned int code = strtoul(hex, nullptr, 16);
-								*output++ = (char)code;
 								p += 4;
+								// Characters that need more than 16 bits, e.g. emojis, are sent as a pair of two codes.
+								unsigned int second = 0;
+								if (code >= 0xD800 && code <= 0xDBFF && strlen(hex) == 4 &&
+									!strncmp(p + 1, "\\u", 2) && sscanf(p + 3, "%4x", &second) == 1 &&
+									second >= 0xDC00 && second <= 0xDFFF)
+								{
+									code = 0x10000 + ((code - 0xD800) << 10) + (second - 0xDC00);
+									p += 6;
+								}
+								output = WriteUtf8(output, code);
 							}
 							break;
 						default:
