@@ -6,10 +6,10 @@ Which parts of the program were read from beginning to end to look for bugs, and
 
 | | Meaning | Lines | Share |
 |---|---|---|---|
-| 🟢 | Read completely | 26,000 | 21 % |
-| 🟡 | Read in part | 30,200 | 24 % |
+| 🟢 | Read completely | 35,600 | 28 % |
+| 🟡 | Read in part | 26,900 | 22 % |
 | 🆕 | Written in this fork, with tests. Nobody has read it a second time | 7,900 | 6 % |
-| 🔴 | Not read yet | 61,000 | 49 % |
+| 🔴 | Not read yet | 54,700 | 44 % |
 
 The reading is done by Claude. Each bug is first shown with a test or a trial, then fixed in its own pull request with a test that fails without the fix.
 
@@ -17,13 +17,11 @@ The reading is done by Claude. Each bug is first shown with a test or a trial, t
 
 In this order, because a bug there can cost data or stop downloads:
 
-1. The rest of writing to the disk: cache, completion of files
-2. Reading NZB files and the names of files
-3. The new download engine, line by line
-4. API and web server
-5. Settings, start and end of the program
-6. Web-interface: lists, settings, dialogs
-7. Everything else, and a second look at what is new in this fork
+1. The new download engine, line by line
+2. API and web server
+3. Settings, start and end of the program
+4. Web-interface: lists, settings, dialogs
+5. Everything else, and a second look at what is new in this fork
 
 ## Parts
 
@@ -39,8 +37,8 @@ In this order, because a bug there can cost data or stop downloads:
 | 🟢 | New NZB files in the folder | 1,300 | `Scanner` | [#183](https://github.com/isarrider/nzbget/pull/183) | – |
 | 🟢 | NZB files from an address | 600 | `UrlCoordinator` | – | – |
 | 🟢 | Real names while loading (Direct Rename) | 900 | `DirectRenamer` | [#205](https://github.com/isarrider/nzbget/pull/205) | – |
-| 🟡 | Writing the parts to the disk | 3,300 | `ArticleWriter`, `ArticleWriteSink`, `ArticleCache`, `FileCompletion`, `disk/*` | – | `ArticleWriter` is done, the cache and the completion of files are not |
-| 🔴 | Reading NZB files, names of files | 4,300 | `NzbFile`, `Deobfuscation`, `ArchiveProcessor`, `DownloadInfo`, `ProgressCommitGate` | [#183](https://github.com/isarrider/nzbget/pull/183) | – |
+| 🟢 | Writing the parts to the disk | 3,300 | `ArticleWriter`, `ArticleWriteSink`, `ArticleCache`, `FileCompletion`, `disk/*` | [#210](https://github.com/isarrider/nzbget/pull/210), [#211](https://github.com/isarrider/nzbget/pull/211) | – |
+| 🟢 | Reading NZB files, names of files | 4,300 | `NzbFile`, `Deobfuscation`, `ArchiveProcessor`, `DownloadInfo`, `ProgressCommitGate` | [#183](https://github.com/isarrider/nzbget/pull/183), [#210](https://github.com/isarrider/nzbget/pull/210), [#212](https://github.com/isarrider/nzbget/pull/212) | – |
 | 🆕 | Check while loading | 700 | `LiveParCheck` | – | – |
 
 ### After the download
@@ -81,7 +79,8 @@ In this order, because a bug there can cost data or stop downloads:
 |---|---|---|---|---|---|
 | 🔴 | API and web server | 9,500 | `remote/*` | [#173](https://github.com/isarrider/nzbget/pull/173) | Only the methods that were changed in this fork |
 | 🔴 | Start, end, settings | 6,700 | `main/*` | – | Only the places that were changed in this fork |
-| 🔴 | Files, texts, log | 9,100 | `util/*` | – | – |
+| 🟢 | Files and folders | 2,000 | `FileSystem` | [#213](https://github.com/isarrider/nzbget/pull/213) | – |
+| 🔴 | Texts, log, threads | 7,100 | `util/*` | – | – |
 | 🔴 | Check of the settings | 6,600 | `systemhealth/*` | – | – |
 | 🔴 | Windows: tray and service | 1,700 | `windows/*` | – | Only the tray icons |
 | 🔴 | Console, system information, test server | 5,100 | `frontend/*`, `system/*`, `nserv/*` | – | – |
@@ -104,6 +103,10 @@ Rare, and without loss of data. Not fixed yet:
 - **7-Zip and a full disk:** the message only says that unpacking failed, not that the disk is full.
 - **Duplicates:** if the best one in the history cannot be loaded again because its NZB file is gone, the next best one is not tried.
 - **Damaged queue:** if all lists of the remaining files of a download are damaged and its NZB file is gone, the download stays in the queue and has to be deleted by hand.
+
+## Suspected, not tried yet
+
+- **Windows, program in a folder with umlauts:** the program asks Windows for its own folder with a function that does not know all characters, so it may not find its settings there.
 
 ## Keep this file up to date
 
