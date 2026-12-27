@@ -2175,20 +2175,26 @@ void URL::ParseUrl()
 	// http://host
 
 	char* protEnd = strstr(m_address, "://");
-	if (!protEnd)
+	if (!protEnd || std::find_if(*m_address, protEnd, [](char ch) { return strchr("/?#", ch); }) != protEnd)
 	{
-		// Bad URL
+		// Bad URL, or one without a protocol that has another URL as parameter: "/login?next=https://host/"
 		return;
 	}
 
 	m_protocol.Set(m_address, (int)(protEnd - m_address));
 
 	char* hostStart = protEnd + 3;
-	char* slash = strchr(hostStart, '/');
+	// The rest can also begin with a parameter: "http://host?param". The browser keeps "#" for itself.
+	char* resEnd = hostStart + strcspn(hostStart, "#");
+	char* slash = hostStart + strcspn(hostStart, "/?#");
+	if (slash == resEnd)
+	{
+		slash = nullptr;
+	}
 	char* hostEnd = nullptr;
 	char* amp = strchr(hostStart, '@');
 
-	if (amp && (!slash || amp < slash))
+	if (amp && amp < (slash ? slash : resEnd))
 	{
 		// parse user/password
 		char* userend = amp - 1;
@@ -2214,8 +2220,11 @@ void URL::ParseUrl()
 
 	if (slash)
 	{
-		char* resEnd = m_address + strlen(m_address);
-		m_resource.Set(slash, (int)(resEnd - slash + 1));
+		m_resource.Set(slash, (int)(resEnd - slash));
+		if (*slash == '?')
+		{
+			m_resource = CString::FormatStr("/%s", *m_resource);
+		}
 
 		hostEnd = slash - 1;
 	}
@@ -2223,7 +2232,7 @@ void URL::ParseUrl()
 	{
 		m_resource = "/";
 
-		hostEnd = m_address + strlen(m_address);
+		hostEnd = resEnd - 1;
 	}
 
 	char* colon = strchr(hostStart, ':');
@@ -2233,6 +2242,11 @@ void URL::ParseUrl()
 		m_port = atoi(colon + 1);
 	}
 
+	if (hostEnd < hostStart)
+	{
+		// Bad URL, no host
+		return;
+	}
 	m_host.Set(hostStart, (int)(hostEnd - hostStart + 1));
 
 	m_valid = true;

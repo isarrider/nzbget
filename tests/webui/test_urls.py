@@ -27,13 +27,28 @@ FILES = {
     '/same1.nzb': SAME, '/same2.nzb': SAME,
     '/speed.nzb': make_nzb([('speed.bin', 5, 'ok')]).encode(),
 }
+REDIRECTS = {
+    'complete': 'http://HOST/speed.nzb',
+    'path': '/speed.nzb',
+    'relative': 'speed.nzb',
+    'host': '//HOST/speed.nzb',
+    'parameter': '/speed.nzb?from=http://HOST/',
+    'only-parameter': '?from=http://HOST/',
+    'fragment': '/speed.nzb#top',
+}
+REDIRECTED = ('/redirect/relative/speed.nzb', '/speed.nzb?from=http://HOST/', '/redirect/only-parameter/file.nzb?from=http://HOST/')
 
 
 @pytest.fixture(scope='module')
 def address():
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            data = FILES.get(self.path)
+            if self.path.startswith('/redirect/') and self.path.endswith('/file.nzb'):  # to one of REDIRECTS
+                self.send_response(302)
+                self.send_header('Location', REDIRECTS[self.path.split('/')[2]].replace('HOST', url.split('//')[1]))
+                self.end_headers()
+                return
+            data = FILES['/speed.nzb'] if self.path.replace(self.headers['Host'], 'HOST') in REDIRECTED else FILES.get(self.path)
             if self.path == '/feed':
                 items = ''.join(f'<item><title>Same {i}</title><link>{url}/same{i}.nzb</link></item>' for i in (1, 2))
                 data = f'<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>{items}</channel></rss>'.encode()
@@ -99,3 +114,11 @@ def test_bad_files_without_history(start_nzbget):
         for name, content in ((f'bad{number}', b'<nzb>'), ('same', SAME)):
             nzbget.call('append', f'{name}.nzb', base64.b64encode(content).decode(), '', 0, False, True, 'same', 0, 'SCORE', [])
     assert nzbget.names() == ['same'] and nzbget.call('history') == []
+
+
+@pytest.mark.parametrize('kind', REDIRECTS)
+def test_redirect(nzbget, address, kind):
+    """To another host without the protocol, or with a parameter that is an address itself."""
+    nzbget.call('append', '', f'{address}/redirect/{kind}/file.nzb', '', 0, False, True, '', 0, 'FORCE', [])
+    nzbget.wait_for(lambda: not [group for group in nzbget.call('listgroups') if group['Kind'] == 'URL'], 'The URL is still there')
+    assert entries(nzbget) == (['file'], [])
