@@ -75,6 +75,11 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ⏳ | [NZB file by URL on a full disk](#nzb-file-by-url-on-a-full-disk) | Bug: error ignored | [#1172](https://github.com/nzbgetcom/nzbget/pull/1172) | +23&nbsp;−4 | 0 | [#149](https://github.com/isarrider/nzbget/pull/149) | – |
 | ⏳ | [Copying to a full disk](#copying-to-a-full-disk) | Bug: **data loss**, error ignored | [#1171](https://github.com/nzbgetcom/nzbget/pull/1171) | +61&nbsp;−5 | 0 | [#147](https://github.com/isarrider/nzbget/pull/147) | – |
 | ⏳ | [A full disk does not destroy saved data](#a-full-disk-does-not-destroy-saved-data) | Bug: **data loss**, error ignored | [#1141](https://github.com/nzbgetcom/nzbget/pull/1141) | +239&nbsp;−9 | 0 | [#52](https://github.com/isarrider/nzbget/pull/52) | – |
+| ⏳ | [NZB files with the same name in archives](#nzb-files-with-the-same-name-in-archives) | Bug: **data loss**, error is ignored | [#1181](https://github.com/nzbgetcom/nzbget/pull/1181) | +73&nbsp;−21 | 0 | [#212](https://github.com/isarrider/nzbget/pull/212) | – |
+| ⏳ | [Finished file that cannot be renamed](#finished-file-that-cannot-be-renamed) | Bug: error is ignored | [#1183](https://github.com/nzbgetcom/nzbget/pull/1183) | +144&nbsp;−6 | 0 | [#211](https://github.com/isarrider/nzbget/pull/211) | – |
+| ⏳ | [Names that are too long for the disk](#names-that-are-too-long-for-the-disk) | Bug: missing check | [#1182](https://github.com/nzbgetcom/nzbget/pull/1182) | +75 | 0 | [#210](https://github.com/isarrider/nzbget/pull/210) | – |
+| ⏳ | [Direct Rename starts at once](#direct-rename-starts-at-once) | Bug: wrong order | [#1184](https://github.com/nzbgetcom/nzbget/pull/1184), [#1185](https://github.com/nzbgetcom/nzbget/pull/1185) | +4&nbsp;−2 | 0 | [#205](https://github.com/isarrider/nzbget/pull/205) | – |
+| ⏳ | [Folders directly below the root](#folders-directly-below-the-root) | Bug: empty name | [#1186](https://github.com/nzbgetcom/nzbget/pull/1186) | +22&nbsp;−2 | 0 | [#213](https://github.com/isarrider/nzbget/pull/213) | – |
 | ⏳ | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | Bug: endless loop | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
 | ⏳ | [Dark theme without white parts](#dark-theme-without-white-parts) | Bug: display | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | ⏳ | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | Feature | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -113,9 +118,6 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [RAR archives in several folders](#rar-archives-in-several-folders) | Bug: files of the folder before | The same bug there. Two lines | +33&nbsp;−0 | ↑ | [#192](https://github.com/isarrider/nzbget/pull/192) | – |
 | 🟢 | [Quick check of damaged files](#quick-check-of-damaged-files) | Bug: wrong bytes, slow | The same bug there. One function | +108&nbsp;−32 | ↑ | [#191](https://github.com/isarrider/nzbget/pull/191) | – |
 | 🟢 | [Moving to the final folder keeps new files](#moving-to-the-final-folder-keeps-new-files) | Bug: **data loss**, race condition | The same data loss there. One file | +88&nbsp;−8 | +4&nbsp;KB for these 11 | [#177](https://github.com/isarrider/nzbget/pull/177) | – |
-| 🟢 | [NZB files with the same name in archives](#nzb-files-with-the-same-name-in-archives) | Bug: **data loss**, error is ignored | The same bug there. One file | +44&nbsp;−21 | 0 | [#212](https://github.com/isarrider/nzbget/pull/212) | – |
-| 🟢 | [Finished file that cannot be renamed](#finished-file-that-cannot-be-renamed) | Bug: error is ignored | The same bug there. One file | +144&nbsp;−6 | 0 | [#211](https://github.com/isarrider/nzbget/pull/211) | – |
-| 🟢 | [Names that are too long for the disk](#names-that-are-too-long-for-the-disk) | Bug: missing check | The same bug there. One place | +61 | 0 | [#210](https://github.com/isarrider/nzbget/pull/210) | – |
 | 🟢 | [A failed update keeps the extension](#a-failed-update-keeps-the-extension) | Bug: **data loss**, wrong order | The same bug there. One file | +112&nbsp;−27 | ↑ | [#180](https://github.com/isarrider/nzbget/pull/180) | – |
 | 🟢 | [Clock before the first day of the statistics](#clock-before-the-first-day-of-the-statistics) | Bug: crash, unhandled exception | The same crash there. One file | +30&nbsp;−2 | ↑ | [#184](https://github.com/isarrider/nzbget/pull/184) | – |
 | 🟢 | [No crash without a history](#no-crash-without-a-history) | Bug: crash, use after free | The same bugs there. Two small commits | +24&nbsp;−2 | ↑ | [#181](https://github.com/isarrider/nzbget/pull/181) | – |
@@ -126,8 +128,6 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Options of a category from the NZB file](#options-of-a-category-from-the-nzb-file) | Bug: missing case | The same bugs there. Two files | +73&nbsp;−12 | ↑ | [#183](https://github.com/isarrider/nzbget/pull/183) | – |
 | 🟢 | [Reset of the statistics is saved](#reset-of-the-statistics-is-saved) | Bug: change is not saved | The same bugs there. Two files | +10&nbsp;−12 | ↑ | [#185](https://github.com/isarrider/nzbget/pull/185) | – |
 | 🟢 | [Time limit of the repair](#time-limit-of-the-repair) | Bug: wrong time | The same bug there. One line | +2&nbsp;−1 | ↑ | [#187](https://github.com/isarrider/nzbget/pull/187) | – |
-| 🟢 | [Direct Rename starts at once](#direct-rename-starts-at-once) | Bug: wrong order | The same bugs there. Two files | +33&nbsp;−2 | 0 | [#205](https://github.com/isarrider/nzbget/pull/205) | – |
-| 🟢 | [Folders directly below the root](#folders-directly-below-the-root) | Bug: empty name | The same bug there. Two lines | +22&nbsp;−2 | 0 | [#213](https://github.com/isarrider/nzbget/pull/213) | – |
 | 🟢 | [Volumes without some of the lists](#volumes-without-some-of-the-lists) | Bug: invalid JSON | Nothing, can be offered as it is | +15&nbsp;−6 | 0 | [#173](https://github.com/isarrider/nzbget/pull/173) | – |
 | 🟢 | [Redirects without a space](#redirects-without-a-space) | Bug: missing case | A few lines | +37&nbsp;−7 | ↑ | [#162](https://github.com/isarrider/nzbget/pull/162) | – |
 | 🟢 | [Post-processing without pauses](#post-processing-without-pauses) | Performance | Stands alone. Needs `WakeSignal`, a new small file | +226&nbsp;−33 | ↑ | [#158](https://github.com/isarrider/nzbget/pull/158) | – |
@@ -135,6 +135,9 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | Bug: uninitialized memory | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Bug: crash, wrong text template | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers of the downloads are merged there, the rest is two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
+| 🟢 | [Retention of a news server](#retention-of-a-news-server) | Bug: wrong clock | The same bug there. One place | +76&nbsp;−2 | 0 | [#221](https://github.com/isarrider/nzbget/pull/221) | – |
+| 🟢 | [Nothing is loaded twice when a server is switched on](#nothing-is-loaded-twice-when-a-server-is-switched-on) | Bug: wrong order | The same bug there. One place | +44&nbsp;−5 | 0 | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
+| 🟢 | [Header in two network packets](#header-in-two-network-packets) | Bug: missing case | The same bug there. One place | +30&nbsp;−28 | 0 | [#220](https://github.com/isarrider/nzbget/pull/220) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | The unit test is ✅ merged ([#1174](https://github.com/nzbgetcom/nzbget/pull/1174)). Left: a crash of the test news server, a few lines | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | 🟢 | [Shortcuts of other pages](#shortcuts-of-other-pages) | Bug: missing case | The same bug there. Two files | +20&nbsp;−7 | 0 | [#202](https://github.com/isarrider/nzbget/pull/202) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -148,7 +151,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟡 | [Actions as buttons](#actions-as-buttons) | Look | Easy to move over, but it changes how "Actions" works, so upstream has to want it | +92&nbsp;−37 | 0 | [#82](https://github.com/isarrider/nzbget/pull/82) | – |
 | 🟡 | [Less CPU for the web-interface](#less-cpu-for-the-web-interface) | Performance | Only the parts for pages that upstream has too, and a new measurement | +112&nbsp;−23 | 0 | [#85](https://github.com/isarrider/nzbget/pull/85) | – |
 | 🟡 | [Parts of each file](#parts-of-each-file) | Feature | Stands alone and few conflicts, but about 700 lines and a new API method | +729&nbsp;−7 | +12&nbsp;KB | [#64](https://github.com/isarrider/nzbget/pull/64) | – |
-| 🟡 | [What each connection does](#what-each-connection-does) | Feature | The page stands alone, about 1,300 lines and a new API method. The panel needs the strip | +1,890&nbsp;−128 | +40&nbsp;KB | [#199](https://github.com/isarrider/nzbget/pull/199), [#203](https://github.com/isarrider/nzbget/pull/203), [#207](https://github.com/isarrider/nzbget/pull/207) | – |
+| 🟡 | [What each connection does](#what-each-connection-does) | Feature | The page stands alone, about 1,300 lines and a new API method. The panel needs the strip | +1,890&nbsp;−128 | +40&nbsp;KB | [#199](https://github.com/isarrider/nzbget/pull/199), [#203](https://github.com/isarrider/nzbget/pull/203), [#207](https://github.com/isarrider/nzbget/pull/207), [#216](https://github.com/isarrider/nzbget/pull/216) | – |
 | 🟡 | [Lists without pages](#lists-without-pages) | Feature | Changes the table of all lists, about 400 lines | +426&nbsp;−56 | 0 | [#95](https://github.com/isarrider/nzbget/pull/95) | – |
 | 🟡 | [Own code for windows and menus](#own-code-for-windows-and-menus) | Clean-up | [#1151](https://github.com/nzbgetcom/nzbget/pull/1151) first | +333&nbsp;−678 | −4&nbsp;KB | [#174](https://github.com/isarrider/nzbget/pull/174) | [⚠️](#breaking-changes-compared-to-upstream) |
 | 🔴 | [Page "Status and Statistics"](#page-status-and-statistics) | Feature | Needs [#1152](https://github.com/nzbgetcom/nzbget/pull/1152) first, and replaces a dialog of upstream | +533&nbsp;−1,172 | 0 | [#50](https://github.com/isarrider/nzbget/pull/50), [#55](https://github.com/isarrider/nzbget/pull/55), [#111](https://github.com/isarrider/nzbget/pull/111) | – |
@@ -233,6 +236,12 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1172](https://github.com/nzbgetcom/nzbget/pull/1172):** `bugfix/url-write-errors`
 - **[#1173](https://github.com/nzbgetcom/nzbget/pull/1173):** `bugfix/merge-unpacked-folders`
 - **[#1175](https://github.com/nzbgetcom/nzbget/pull/1175):** `bugfix/save-config-safely`
+- **[#1181](https://github.com/nzbgetcom/nzbget/pull/1181):** `fix/nzb-archives-same-name`
+- **[#1182](https://github.com/nzbgetcom/nzbget/pull/1182):** `fix/long-file-names`
+- **[#1183](https://github.com/nzbgetcom/nzbget/pull/1183):** `fix/finished-file-not-renamed`
+- **[#1184](https://github.com/nzbgetcom/nzbget/pull/1184):** `fix/direct-rename-start`
+- **[#1185](https://github.com/nzbgetcom/nzbget/pull/1185):** `fix/direct-rename-paused-files`
+- **[#1186](https://github.com/nzbgetcom/nzbget/pull/1186):** `fix/create-folder-below-root`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
 The same fix is also offered to the projects that this library comes from. NZBGet does not use them directly, so #11 is still needed:
@@ -351,6 +360,38 @@ Queue, history, feeds and statistics (`QueueDir`) when the disk is full:
 - **Upstream:** The failed write is not noticed, and the empty file replaces the good one. After a restart everything is gone
 - **This fork:** The old files stay until the new ones are written completely, and the save is repeated once there is space
 - **Lines, code only:** +73 −9
+
+### NZB files with the same name in archives
+
+- **Upstream:** If two archives in `NzbDir` each have an NZB of the same name, the second one cannot be moved because the first one is still there. The archive is deleted anyway, so the second download is lost
+- **This fork:** The second one gets another name, e.g. `download (1).nzb`. If an NZB cannot be moved for another reason, the archive is kept in `_processed`
+- **Lines, code only:** +29 −21
+
+### Finished file that cannot be renamed
+
+- **Upstream:** A file is called `123.out.tmp` while it is loading. If it cannot get its real name at the end, the program goes on as if it had, and repair and unpacking do not find it. On Windows that happens if a virus scanner has the file open at this moment
+- **This fork:** On Windows it tries again for up to three seconds. If it still fails, the queue knows the name the file really has
+- **Lines, code only:** +27 −6
+
+### Names that are too long for the disk
+
+- **Upstream:** File systems take 255 characters. A file with a longer name in the NZB keeps the name `123.out.tmp`, and the download is reported as successful. With `DirectWrite=no` all downloads are paused, and the file is loaded again after each continue
+- **This fork:** The name is cut to 240 characters. The extension stays, and a short code keeps names different that only differ at the end
+- **Lines, code only:** +13
+
+### Direct Rename starts at once
+
+With the option `DirectRename`, files get their real names while they are loading:
+
+- **Upstream:** It waits until one more file is complete after the small par2 file, so a download with one large file keeps its wrong name until the end. After the renaming all files are resumed, also those the user has paused
+- **This fork:** It starts when the par2 file is complete, and files that were paused by the user stay paused
+- **Lines, code only:** +6 −2
+
+### Folders directly below the root
+
+- **Upstream:** On Linux a folder like `/downloads` in the settings cannot be created if it does not exist, also not with the needed rights
+- **This fork:** It is created
+- **Lines, code only:** +2 −2
 
 ### Articles that always fail are given up
 
@@ -571,24 +612,6 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **This fork:** Only empty folders are deleted. New files are moved too, up to three times, and if some are still left there is a warning
 - **Lines, code only:** +41 −8
 
-### NZB files with the same name in archives
-
-- **Upstream:** If two archives in `NzbDir` each have an NZB of the same name, the second one cannot be moved because the first one is still there. The archive is deleted anyway, so the second download is lost
-- **This fork:** The second one gets another name, e.g. `download (1).nzb`. If an NZB cannot be moved for another reason, the archive is kept in `_processed`
-- **Lines, code only:** +29 −21
-
-### Finished file that cannot be renamed
-
-- **Upstream:** A file is called `123.out.tmp` while it is loading. If it cannot get its real name at the end, the program goes on as if it had, and repair and unpacking do not find it. On Windows that happens if a virus scanner has the file open at this moment
-- **This fork:** On Windows it tries again for up to three seconds. If it still fails, the queue knows the name the file really has
-- **Lines, code only:** +27 −6
-
-### Names that are too long for the disk
-
-- **Upstream:** File systems take 255 characters. A file with a longer name in the NZB keeps the name `123.out.tmp`, and the download is reported as successful. With `DirectWrite=no` all downloads are paused, and the file is loaded again after each continue
-- **This fork:** The name is cut to 240 characters. The extension stays, and a short code keeps names different that only differ at the end
-- **Lines, code only:** +13
-
 ### A failed update keeps the extension
 
 - **Upstream:** The old version of an extension is deleted before the new one is unpacked. If the download is broken, the extension is gone
@@ -649,20 +672,6 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **This fork:** Only the repair counts, as the help of the option says
 - **Lines, code only:** +2 −1
 
-### Direct Rename starts at once
-
-With the option `DirectRename`, files get their real names while they are loading:
-
-- **Upstream:** It waits until one more file is complete after the small par2 file, so a download with one large file keeps its wrong name until the end. After the renaming all files are resumed, also those the user has paused
-- **This fork:** It starts when the par2 file is complete, and files that were paused by the user stay paused
-- **Lines, code only:** +6 −2
-
-### Folders directly below the root
-
-- **Upstream:** On Linux a folder like `/downloads` in the settings cannot be created if it does not exist, also not with the needed rights
-- **This fork:** It is created
-- **Lines, code only:** +2 −2
-
 ### Volumes without some of the lists
 
 - **Upstream:** Programs can leave out some of the lists in the answer of `servervolumes`. For half of the combinations it is no valid JSON then
@@ -698,6 +707,24 @@ With the option `DirectRename`, files get their real names while they are loadin
 - **Upstream:** The list of open connections is read while another thread changes it. State and times of the post-processing are not protected
 - **This fork:** All of them are protected. The weekly checks that found it only exist here
 - **Lines, code only:** +36 −23
+
+### Retention of a news server
+
+- **Upstream:** The option `Server1.Retention` has no effect since the new download engine. The date of a file is compared with a clock that starts at zero with the computer, so no file is ever too old, and the server is asked for articles it does not have anymore
+- **This fork:** Articles that are older than the retention go directly to the next server. If no server keeps them that long, they fail at once
+- **Lines, code only:** +16 −2
+
+### Nothing is loaded twice when a server is switched on
+
+- **Upstream:** When a news server is switched on, all articles that are loading at that moment are loaded a second time, although they are complete a moment later. The same happens if a quota or the scheduler moves the articles to other servers. The download is still correct, but it costs traffic, also on block accounts
+- **This fork:** An article that is complete stays complete
+- **Lines, code only:** +5 −4
+
+### Header in two network packets
+
+- **Upstream:** Answers of web servers (update check, extensions, root certificates) start with a header that ends with an empty line. If this empty line is split between two network packets and the content has an empty line too, the request fails. Rare, and the next try normally works
+- **This fork:** The end of the header is found, wherever it is split
+- **Lines, code only:** +13 −28
 
 ### Tests do not fail at random
 

@@ -6,8 +6,8 @@ Which parts of the program were read from beginning to end to look for bugs, and
 
 | | Meaning | Lines | Share |
 |---|---|---|---|
-| 🟢 | Read completely | 35,600 | 28 % |
-| 🟡 | Read in part | 26,900 | 22 % |
+| 🟢 | Read completely | 52,100 | 42 % |
+| 🟡 | Read in part | 10,500 | 8 % |
 | 🆕 | Written in this fork, with tests. Nobody has read it a second time | 7,900 | 6 % |
 | 🔴 | Not read yet | 54,700 | 44 % |
 
@@ -17,11 +17,10 @@ The reading is done by Claude. Each bug is first shown with a test or a trial, t
 
 In this order, because a bug there can cost data or stop downloads:
 
-1. The new download engine, line by line
-2. API and web server
-3. Settings, start and end of the program
-4. Web-interface: lists, settings, dialogs
-5. Everything else, and a second look at what is new in this fork
+1. API and web server
+2. Settings, start and end of the program
+3. Web-interface: lists, settings, dialogs
+4. Everything else, and a second look at what is new in this fork
 
 ## Parts
 
@@ -38,7 +37,7 @@ In this order, because a bug there can cost data or stop downloads:
 | 🟢 | NZB files from an address | 600 | `UrlCoordinator` | – | – |
 | 🟢 | Real names while loading (Direct Rename) | 900 | `DirectRenamer` | [#205](https://github.com/isarrider/nzbget/pull/205) | – |
 | 🟢 | Writing the parts to the disk | 3,300 | `ArticleWriter`, `ArticleWriteSink`, `ArticleCache`, `FileCompletion`, `disk/*` | [#210](https://github.com/isarrider/nzbget/pull/210), [#211](https://github.com/isarrider/nzbget/pull/211) | – |
-| 🟢 | Reading NZB files, names of files | 4,300 | `NzbFile`, `Deobfuscation`, `ArchiveProcessor`, `DownloadInfo`, `ProgressCommitGate` | [#183](https://github.com/isarrider/nzbget/pull/183), [#210](https://github.com/isarrider/nzbget/pull/210), [#212](https://github.com/isarrider/nzbget/pull/212) | – |
+| 🟢 | Reading NZB files, names of files | 4,400 | `NzbFile`, `Deobfuscation`, `ArchiveProcessor`, `DownloadInfo`, `ProgressCommitGate` | [#183](https://github.com/isarrider/nzbget/pull/183), [#210](https://github.com/isarrider/nzbget/pull/210), [#212](https://github.com/isarrider/nzbget/pull/212) | – |
 | 🆕 | Check while loading | 700 | `LiveParCheck` | – | – |
 
 ### After the download
@@ -56,12 +55,12 @@ In this order, because a bug there can cost data or stop downloads:
 
 | | Part | Lines | Files | Bugs fixed | Note |
 |---|---|---|---|---|---|
-| 🟡 | New download engine | 10,700 | `network/nntp/*` | – | The changes of upstream were read when they came in, not every line of the result |
-| 🟡 | Connections, encryption, addresses | 5,700 | `network/*`, `network/http/*`, `async/*` | – | As above |
+| 🟢 | New download engine | 10,800 | `network/nntp/*` | [#218](https://github.com/isarrider/nzbget/pull/218), [#221](https://github.com/isarrider/nzbget/pull/221) | – |
+| 🟢 | Connections, encryption, addresses | 5,700 | `network/*`, `network/http/*`, `async/*` | [#220](https://github.com/isarrider/nzbget/pull/220) | – |
 | 🟢 | List of servers, volumes, speed | 1,100 | `ServerPool`, `StatMeter` | [#184](https://github.com/isarrider/nzbget/pull/184), [#185](https://github.com/isarrider/nzbget/pull/185), [#186](https://github.com/isarrider/nzbget/pull/186) | – |
 | 🔴 | Old connections, download from an address, speed test | 3,100 | `connect/*`, `NewsServer` | – | – |
 | 🆕 | Root certificates | 1,800 | `RootCertificates`, `CertBundle`, `CertHistory`, `CertMonitor`, `WinHttpDownload` | – | – |
-| 🆕 | What each connection does | 300 | `ConnectionLog` | – | – |
+| 🆕 | What each connection does | 300 | `ConnectionLog` | [#216](https://github.com/isarrider/nzbget/pull/216) | – |
 
 ### RSS feeds, extensions, schedule
 
