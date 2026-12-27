@@ -573,6 +573,34 @@ void Options::CheckDir(CString& dir, const char* optionName,
 	}
 }
 
+// The option can have several directories. Each one is checked and created on its own.
+void Options::CheckScriptDirs()
+{
+	std::vector<CString> values;
+	Tokenizer tok(GetOption(SCRIPTDIR.data()), ",;");
+	while (const char* value = tok.Next())
+	{
+		values.emplace_back(value);
+	}
+
+	if (values.size() < 2)
+	{
+		CheckDir(m_scriptDir, SCRIPTDIR.data(), m_mainDir, true, true);
+		return;
+	}
+
+	std::string dirs;
+	for (const CString& value : values)
+	{
+		CString dir;
+		SetOption(SCRIPTDIR.data(), value);
+		CheckDir(dir, SCRIPTDIR.data(), m_mainDir, true, true);
+		dirs.append(dirs.empty() ? "" : ";").append(dir);
+	}
+	m_scriptDir = dirs.c_str();
+	SetOption(SCRIPTDIR.data(), m_scriptDir);
+}
+
 void Options::CheckDirs()
 {
 	m_mainDir = GetOption(MAINDIR.data());
@@ -582,7 +610,7 @@ void Options::CheckDirs()
 	CheckDir(m_tempDir, TEMPDIR.data(), m_mainDir, false, true);
 	CheckDir(m_queueDir, QUEUEDIR.data(), m_mainDir, false, true);
 	CheckDir(m_webDir, WEBDIR.data(), nullptr, true, false);
-	CheckDir(m_scriptDir, SCRIPTDIR.data(), m_mainDir, true, true);
+	CheckScriptDirs();
 	CheckDir(m_nzbDir, NZBDIR.data(), m_mainDir, false, true);
 
 	m_mainDirPath = fs::u8path(*m_mainDir);

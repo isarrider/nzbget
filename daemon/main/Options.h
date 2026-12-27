@@ -754,6 +754,7 @@ private:
 	void LoadConfigFile();
 	void CheckDir(CString& dir, const char* optionName, const char* parentDir,
 		bool allowEmpty, bool create);
+	void CheckScriptDirs();
 	bool ParseTime(const char* time, int* hours, int* minutes);
 	bool ParseWeekDays(const char* weekDays, int* weekDaysBits);
 	void ConfigError(const char* msg, ...) PRINTF_SYNTAX(2);
