@@ -686,6 +686,7 @@ void Options::InitOptions()
 	m_quotaStartDay			= ParseIntValue(QUOTASTARTDAY.data(), 10);
 	m_dailyQuota			= ParseIntValue(DAILYQUOTA.data(), 10);
 
+	m_updateCheck			= strcasecmp(GetOption(UPDATECHECK.data()), "none") != 0;
 	m_systemHealthCheck		= (bool)ParseEnumValue(SYSTEMHEALTHCHECK.data(), BoolCount, BoolNames, BoolValues);
 	m_nzbLog				= (bool)ParseEnumValue(NZBLOG.data(), BoolCount, BoolNames, BoolValues);
 	m_appendCategoryDir		= (bool)ParseEnumValue(APPENDCATEGORYDIR.data(), BoolCount, BoolNames, BoolValues);
