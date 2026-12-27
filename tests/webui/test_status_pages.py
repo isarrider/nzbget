@@ -1,7 +1,6 @@
 """Pages about the state of the program."""
 
 import datetime
-import json
 
 import pytest
 
@@ -10,17 +9,21 @@ import pytest
     ('=12am', 0, 0), ('=12:30am', 0, 30), ('=1am', 1, 0), ('=12pm', 12, 0), ('=3pm', 15, 0), ('=23:59', 23, 59), ('=7', 7, 0)])
 def test_pause_until(nzbget, open_window, text, hours, minutes):
     page = open_window(nzbget)
-    sent = []
-    page.on('request', lambda request: 'scheduleresume' in (request.post_data or '') and sent.append(json.loads(request.post_data)['params'][0]))
+    # Playwright does not show the text of a request in WebKit.
+    page.evaluate("""() => {
+        const call = RPC.call;
+        window.sent = [];
+        RPC.call = function(method, params) { method === 'scheduleresume' && sent.push(params[0]); return call.apply(this, arguments); };
+    }""")
     page.evaluate('Status.scheduledPauseDialogClick()')
     page.locator('#PauseForInput').fill(text)
     now = datetime.datetime.now()
     page.evaluate('Status.pauseForClick()')
     page.wait_for_function("$('#ScheduledPauseDialog').is(':hidden')")
     nzbget.wait_for(lambda: nzbget.call('status')['ResumeTime'], 'Not paused')
-    page.wait_for_timeout(300)
-    assert isinstance(sent[0], int)
-    end = now + datetime.timedelta(seconds=sent[0] + 1)
+    seconds, = page.evaluate('window.sent')
+    assert isinstance(seconds, int)
+    end = now + datetime.timedelta(seconds=seconds + 1)
     assert (end.hour, end.minute) == (hours, minutes)
 
 
