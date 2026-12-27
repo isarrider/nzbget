@@ -138,7 +138,7 @@ var SystemHealth = (new function ($) {
 	var $ConfigTitleStatus;
 	var $SystemInfo_Health;
 	var $SystemInfoNavBtnBadge;
-	var sectionsReport = {};
+	var sectionsReport = new HealthReport(); // until the first one is loaded
 	var alertsReport = {};
 	var healthCheckEnabled = true;
 	this.SEVERITY = {

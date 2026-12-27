@@ -436,6 +436,7 @@ var Status = (new function($)
 			hours = parseInt(primaryValue);
 			if (secondaryValue) minutes = parseInt(secondaryValue);
 			if (indicator === 'pm' && hours < 12) hours += 12;
+			if (indicator === 'am' && hours === 12) hours = 0;
 		}
 
 		if ((mode !== 'exact' && (is12H || (hours > 0 && minutes > 59))) ||
@@ -461,7 +462,7 @@ var Status = (new function($)
 			.end()
 			.removeClass('invisible');
 
-		return (future - now)/1000;
+		return Math.round((future - now)/1000);
 	}
 
 	function modalShow()
