@@ -167,4 +167,15 @@ BOOST_AUTO_TEST_CASE(ToXmlStrTest)
 	xmlCleanupParser();
 }
 
+// Such a text was empty in the answer.
+BOOST_AUTO_TEST_CASE(SpecialCharactersInXml)
+{
+	Extension::Script script = GetExtension();
+	script.SetDisplayName("Movies & TV <new>");
+	script.SetAbout("&amp;");
+	const std::string result = Extension::ToXmlStr(script);
+	BOOST_CHECK(result.find("<name>DisplayName</name><value><string>Movies &amp; TV &lt;new&gt;</string>") != std::string::npos);
+	BOOST_CHECK(result.find("<name>About</name><value><string>&amp;amp;</string>") != std::string::npos);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

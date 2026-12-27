@@ -48,7 +48,7 @@ void AddNewNode(xmlNodePtr rootNode, const char* name, const char* type, const c
 	xmlNodePtr memberNode = xmlNewNode(nullptr, BAD_CAST "member");
 	xmlNodePtr valueNode = xmlNewNode(nullptr, BAD_CAST "value");
 	xmlNewChild(memberNode, nullptr, BAD_CAST "name", BAD_CAST name);
-	xmlNewChild(valueNode, nullptr, BAD_CAST type, BAD_CAST value);
+	xmlNewTextChild(valueNode, nullptr, BAD_CAST type, BAD_CAST value); // "xmlNewChild" leaves out a text with "&"
 	xmlAddChild(memberNode, valueNode);
 	xmlAddChild(rootNode, memberNode);
 }
