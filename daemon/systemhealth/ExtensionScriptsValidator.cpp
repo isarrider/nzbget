@@ -49,24 +49,20 @@ Status ExtensionListValidator::Validate() const
 	Tokenizer tokDir(extensions.data(), ",;");
 	while (const char* scriptNameRaw = tokDir.Next())
 	{
-		// Strip file extension from script name (e.g., "QueueSort.py" -> "QueueSort")
-		std::string scriptName(scriptNameRaw);
-		size_t dotPos = scriptName.find_last_of('.');
-		if (dotPos != std::string::npos && dotPos > 0)
+		const auto find = [&](const std::string& scriptName)
 		{
-			scriptName.resize(dotPos);
-		}
-
-		const auto extension =
-			m_extensionManager.FindIf([&](const auto ext) 
-			{
-				std::string_view name = ext->GetName();
-				return name == scriptName; 
-			});
+			return m_extensionManager.FindIf([&](const auto ext) { return scriptName == ext->GetName(); });
+		};
+		const auto extension = find(scriptNameRaw);
 		if (!extension)
 		{
+			// Until version 22 the name was the one of the file ("QueueSort.py"). Such a name is not executed.
+			std::string withoutExt(scriptNameRaw);
+			withoutExt.resize(std::min(withoutExt.rfind('.'), withoutExt.size()));
+
 			if (!message.empty()) message += "; ";
 			message += std::string("'") + scriptNameRaw + "' doesn't exist";
+			if (find(withoutExt)) message += ", its name is '" + withoutExt + "'";
 			continue;
 		}
 

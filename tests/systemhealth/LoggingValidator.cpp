@@ -91,6 +91,20 @@ BOOST_AUTO_TEST_CASE(TestRotateLogValidator)
 	BOOST_CHECK(status.GetMessage().find("'RotateLog' is very high") != std::string::npos);
 }
 
+// Hours up to 24, otherwise minutes
+BOOST_AUTO_TEST_CASE(TestTimeCorrectionValidator)
+{
+	for (const auto& [option, expected] : { std::pair("TimeCorrection=0", true), std::pair("TimeCorrection=1", true),
+		std::pair("TimeCorrection=-24", true), std::pair("TimeCorrection=90", true), std::pair("TimeCorrection=1440", true),
+		std::pair("TimeCorrection=1441", false), std::pair("TimeCorrection=-10000", false), std::pair("TimeCorrection=100000", false) })
+	{
+		Options::CmdOptList cmdOpts;
+		cmdOpts.push_back(option);
+		Options options(&cmdOpts, nullptr);
+		BOOST_CHECK_MESSAGE(TimeCorrectionValidator(options).Validate().IsOk() == expected, option);
+	}
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 BOOST_AUTO_TEST_SUITE_END()
