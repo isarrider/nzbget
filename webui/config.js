@@ -3900,7 +3900,12 @@ var ExtensionManager = (new function($)
 		extensions.sort(function(a, b) {
 			var idxA = order.indexOf(a.name);
 			var idxB = order.indexOf(b.name);
-		  
+
+			if (idxA === idxB) // both are not in the list
+			{
+				return 0;
+			}
+
 			if (idxA === -1) 
 			{
 				return 1;
@@ -4290,74 +4295,39 @@ var ExtensionManager = (new function($)
 
 	function moveTop(ext)
 	{
-		var oldOrder = getCurrentInstalledExtsOrder();
-		var newOrder = [ext.name];
-		oldOrder.forEach(function(name) {
-			if (name !== ext.name)
-			{
-				newOrder.push(name);
-			}
-		});
-		Config.setOptionValue(Config.findOptionByName(scriptOrderId), newOrder.join(", "));
-		sortExtensions();
-		update();
+		move(ext, function() { return 0; });
 	}
 
 	function moveUp(ext)
 	{
-		var oldOrder = getCurrentInstalledExtsOrder();
-		var newOrder = [];
-		oldOrder.forEach(function(name, i) {
-			if (name === ext.name)
-			{
-				newOrder[i] = newOrder[i - 1];
-				newOrder[i - 1] = ext.name;
-			}
-			else
-			{
-				newOrder.push(name);
-			}
-		});
-		Config.setOptionValue(Config.findOptionByName(scriptOrderId), newOrder.join(", "));
-		sortExtensions();
-		update();
+		move(ext, function(index) { return index - 1; });
 	}
 
 	function moveDown(ext)
 	{
-		var oldOrder = getCurrentInstalledExtsOrder();
-		var newOrder = [];
-		var prev = '';
-		oldOrder.forEach(function(name, i) {
-			if (ext.name === prev)
-			{
-				newOrder[i - 1] = name;
-				prev = '';
-				newOrder.push(ext.name);
-			}
-			else
-			{
-				prev = name;
-				newOrder.push(name);
-			}
-		});
-		Config.setOptionValue(Config.findOptionByName(scriptOrderId), newOrder.join(", "));
-		sortExtensions();
-		update();
+		move(ext, function(index) { return index + 1; });
 	}
 
 	function moveBottom(ext)
 	{
-		var oldOrder = getCurrentInstalledExtsOrder();
-		var newOrder = [];
-		oldOrder.forEach(function(name) {
-			if (name !== ext.name)
-			{
-				newOrder.push(name);
-			}
-		});
-		newOrder.push(ext.name);
-		Config.setOptionValue(Config.findOptionByName(scriptOrderId), newOrder.join(", "));
+		move(ext, function(index, last) { return last; });
+	}
+
+	// "ScriptOrder" can also contain extensions that are not installed at the moment. They keep their place, but moving goes
+	// from one installed extension to the next, as it looks on the page.
+	function move(ext, target)
+	{
+		var shown = installedExtensions.map(function(installed) { return installed.name; });
+		var index = shown.indexOf(ext.name);
+		var newIndex = target(index, shown.length - 1);
+		var neighbour = shown[newIndex];
+		if (index === newIndex || !neighbour)
+		{
+			return;
+		}
+		var order = getCurrentInstalledExtsOrder().filter(function(name) { return name !== ext.name; });
+		order.splice(order.indexOf(neighbour) + (newIndex > index ? 1 : 0), 0, ext.name);
+		Config.setOptionValue(Config.findOptionByName(scriptOrderId), order.join(', '));
 		sortExtensions();
 		update();
 	}

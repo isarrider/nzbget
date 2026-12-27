@@ -128,6 +128,21 @@ def test_extensions_with_other_names(with_scripts):
     nzbget.wait_for(lambda: len(nzbget.call('loadextensions', True)) == 2, 'Not deleted')
 
 
+def test_order_with_extensions_that_are_not_installed(with_scripts):
+    """Moving goes from one row to the next one that is shown. The others keep their place."""
+    page, _ = with_scripts
+    open_settings(page, 'extension-manager')
+    row = page.locator('#ExtensionManagerTBody tr', has_text='Third')
+    row.wait_for()
+    order = "Config.getOptionValue(Config.findOptionByName('ScriptOrder'))"
+    page.evaluate("Config.setOptionValue(Config.findOptionByName('ScriptOrder'), 'Gone, My Script (1), Away, Other, Third')")
+    for button, expected in (('Up', 'Gone, My Script (1), Away, Third, Other'), ('Up', 'Gone, Third, My Script (1), Away, Other'),
+                             ('Down', 'Gone, My Script (1), Third, Away, Other'), ('Bottom', 'Gone, My Script (1), Away, Other, Third'),
+                             ('Top', 'Gone, Third, My Script (1), Away, Other')):
+        row.locator(f'[id^=Mv{button}Btn]').click()
+        assert page.evaluate(order) == expected
+
+
 def test_restore(with_scripts, tmp_path):
     """From a backup without the command of the second task. The third one must not lose it, and extensions have settings too."""
     page, nzbget = with_scripts
