@@ -59,6 +59,10 @@ BOOST_AUTO_TEST_CASE(IsSupportedTests)
 	BOOST_CHECK(Unrar::IsSupported("Unpack.RAR"));
 	BOOST_CHECK(Unrar::IsSupported("DATA.Part1.Rar"));
 
+	BOOST_CHECK(Unrar::IsSupported("My.partner.rar"));
+	BOOST_CHECK(Unrar::IsSupported("My.party.part1.rar"));
+	BOOST_CHECK(!Unrar::IsSupported("My.party.part10.rar"));
+
 	BOOST_CHECK(!Unrar::IsSupported("Unpack.r01"));
 	BOOST_CHECK(!Unrar::IsSupported("Unpack.part2.rar"));
 	BOOST_CHECK(!Unrar::IsSupported("Unpack.zip"));

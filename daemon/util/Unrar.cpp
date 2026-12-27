@@ -79,17 +79,12 @@ bool Unrar::IsSupported(const fs::path& path)
 		return false;
 	}
 
-	static const boost::regex part1Rar("\\.part0*1\\.rar$", boost::regex_constants::icase);
+	// Only the first part of several, but "movie.partner.rar" is not a part.
+	static const boost::regex partRar("\\.part([0-9]+)\\.rar$", boost::regex_constants::icase);
+	static const boost::regex firstPart("0*1");
 
-	std::string lowerFilename = filename;
-	std::transform(lowerFilename.begin(), lowerFilename.end(), lowerFilename.begin(),
-		[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-	if (lowerFilename.find(".part") != std::string::npos)
-	{
-		return boost::regex_search(filename, part1Rar);
-	}
-
-	return true;
+	boost::smatch match;
+	return !boost::regex_search(filename, match, partRar) || boost::regex_match(match[1].str(), firstPart);
 }
 
 bool Unrar::DecodeExitCode(int ec) const
