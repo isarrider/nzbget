@@ -135,6 +135,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [API: progress is not a random number](#damaged-files-are-checked-in-seconds) | Bug: uninitialized memory | One line, a small bug | +1&nbsp;−1 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103) | – |
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Bug: crash, wrong text template | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers of the downloads are merged there, the rest is two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
+| 🟢 | [Retention of a news server](#retention-of-a-news-server) | Bug: wrong clock | The same bug there. One place | +76&nbsp;−2 | 0 | [#221](https://github.com/isarrider/nzbget/pull/221) | – |
 | 🟢 | [Nothing is loaded twice when a server is switched on](#nothing-is-loaded-twice-when-a-server-is-switched-on) | Bug: wrong order | The same bug there. One place | +44&nbsp;−5 | 0 | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
 | 🟢 | [Header in two network packets](#header-in-two-network-packets) | Bug: missing case | The same bug there. One place | +30&nbsp;−28 | 0 | [#220](https://github.com/isarrider/nzbget/pull/220) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | The unit test is ✅ merged ([#1174](https://github.com/nzbgetcom/nzbget/pull/1174)). Left: a crash of the test news server, a few lines | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
@@ -706,6 +707,12 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** The list of open connections is read while another thread changes it. State and times of the post-processing are not protected
 - **This fork:** All of them are protected. The weekly checks that found it only exist here
 - **Lines, code only:** +36 −23
+
+### Retention of a news server
+
+- **Upstream:** The option `Server1.Retention` has no effect since the new download engine. The date of a file is compared with a clock that starts at zero with the computer, so no file is ever too old, and the server is asked for articles it does not have anymore
+- **This fork:** Articles that are older than the retention go directly to the next server. If no server keeps them that long, they fail at once
+- **Lines, code only:** +16 −2
 
 ### Nothing is loaded twice when a server is switched on
 

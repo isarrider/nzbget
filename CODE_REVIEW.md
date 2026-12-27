@@ -55,7 +55,7 @@ In this order, because a bug there can cost data or stop downloads:
 
 | | Part | Lines | Files | Bugs fixed | Note |
 |---|---|---|---|---|---|
-| 🟢 | New download engine | 10,800 | `network/nntp/*` | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
+| 🟢 | New download engine | 10,800 | `network/nntp/*` | [#218](https://github.com/isarrider/nzbget/pull/218), [#221](https://github.com/isarrider/nzbget/pull/221) | – |
 | 🟢 | Connections, encryption, addresses | 5,700 | `network/*`, `network/http/*`, `async/*` | [#220](https://github.com/isarrider/nzbget/pull/220) | – |
 | 🟢 | List of servers, volumes, speed | 1,100 | `ServerPool`, `StatMeter` | [#184](https://github.com/isarrider/nzbget/pull/184), [#185](https://github.com/isarrider/nzbget/pull/185), [#186](https://github.com/isarrider/nzbget/pull/186) | – |
 | 🔴 | Old connections, download from an address, speed test | 3,100 | `connect/*`, `NewsServer` | – | – |
