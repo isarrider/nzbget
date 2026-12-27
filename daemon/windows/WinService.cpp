@@ -125,7 +125,7 @@ void InstallService(int argc, char *argv[])
 	GetModuleFileName(nullptr, exeName, 1024);
 	exeName[1024-1] = '\0';
 
-	BString<1024> cmdLine("%s -D", exeName);
+	BString<1024> cmdLine("\"%s\" -D", exeName); // the path can have blanks
 
 	SC_HANDLE hService = CreateService(scm, STR_SERVICE_NAME,
 		STR_SERVICE_NAME,
