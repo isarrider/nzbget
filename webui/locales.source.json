@@ -3371,6 +3371,14 @@
     "message": "Unpaused",
     "description": "Label in the UI indicating that an item or activity is unpaused/running."
   },
+  "label_estimated_time": {
+    "message": "Estimated time",
+    "description": "Dialog for several downloads: time until they are loaded"
+  },
+  "label_multiple_values": {
+    "message": "multiple values",
+    "description": "Entry in the lists for priority and category if the selected downloads have different ones"
+  },
   "label_files_total_remaining_pars": {
     "message": "Files (total/remaining/PAR blocks)",
     "description": "Label in downloads edit dialog showing the count of total files, remaining files to download, and parity (PAR) files."
