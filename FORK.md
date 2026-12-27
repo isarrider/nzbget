@@ -282,9 +282,9 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1194](https://github.com/nzbgetcom/nzbget/pull/1194):** `fix/killed-program`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
-The same fix is also offered to the projects that this library comes from. NZBGet does not use them directly, so #11 is still needed:
+The library gets its changes from Parchive/par2cmdline through animetosho/par2cmdline-turbo. The fix is merged in the first one and comes to the others with their next updates. #11 only brings it to NZBGet sooner:
 
-- **[animetosho/par2cmdline-turbo #63](https://github.com/animetosho/par2cmdline-turbo/pull/63):** `bugfix/empty-blocks`
+- **[animetosho/par2cmdline-turbo #63](https://github.com/animetosho/par2cmdline-turbo/pull/63):** `bugfix/empty-blocks`. Closed on 27 December 2026: this project takes its changes from Parchive, so #435 is enough
 - **[Parchive/par2cmdline #435](https://github.com/Parchive/par2cmdline/pull/435):** `bugfix/empty-blocks-parchive`. ✅ Merged on 26 December 2026, in the simpler version that this fork uses too
 
 `feature/statistics-backup` (daily backup of the statistics) needs the code of [#1141](https://github.com/nzbgetcom/nzbget/pull/1141). It can be offered after upstream has merged that one.
