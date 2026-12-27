@@ -218,16 +218,11 @@ int CString::FormatV(const char* format, va_list ap)
 		return 0;
 	}
 
-	if (vsnprintf(data, static_cast<size_t>(newLen), format, ap2) > 0)
-	{
-		m_data = data;
-		va_end(ap2);
-		return newLen;
-	}
-
-	free(data);
+	// The old text is gone now, even if the new one is empty.
+	m_data = data;
+	vsnprintf(m_data, static_cast<size_t>(newLen), format, ap2);
 	va_end(ap2);
-	return 0;
+	return newLen;
 }
 
 int CString::Find(const char* str, int pos)
@@ -359,7 +354,8 @@ WString::WString(const char* utfstr)
 		{
 			if (codepoint > 0xffff)
 			{
-				*out++ = (wchar_t)(0xd800 + (codepoint >> 10));
+				// two characters for everything above 0xffff, for example emojis
+				*out++ = (wchar_t)(0xd800 + ((codepoint - 0x10000) >> 10));
 				*out++ = (wchar_t)(0xdc00 + (codepoint & 0x03ff));
 			}
 			else if (codepoint < 0xd800 || codepoint >= 0xe000)
