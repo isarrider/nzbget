@@ -284,6 +284,32 @@ BOOST_AUTO_TEST_CASE(ParsePathsTest)
 	BOOST_CHECK_EQUAL(scriptPaths[1], "/usr/etc/nzbget/scripts2");
 }
 
+BOOST_AUTO_TEST_CASE(SeveralScriptDirsAreCreated)
+{
+	const fs::path dir = fs::current_path() / "SeveralScriptDirs";
+	fs::remove_all(dir);
+	const std::string mainDir = "MainDir=" + fs::u8string(dir);
+	const std::string scriptDir = "ScriptDir=one, " + fs::u8string(dir / "two") + ";three" + PATH_SEPARATOR;
+	Options::CmdOptList cmdOpts;
+	cmdOpts.push_back(mainDir.c_str());
+	cmdOpts.push_back(scriptDir.c_str());
+	Options options("nzbget", nullptr, true, &cmdOpts, nullptr);
+
+	const std::vector<fs::path> expected = { dir / "one", dir / "two", dir / "three" };
+	const auto& paths = options.GetScriptDirPaths();
+	BOOST_REQUIRE_EQUAL(paths.size(), expected.size());
+	for (size_t i = 0; i < expected.size(); i++)
+	{
+		BOOST_CHECK(paths[i] == expected[i]);
+		BOOST_CHECK(fs::is_directory(expected[i]));
+	}
+	for (const auto& entry : fs::directory_iterator(dir))
+	{
+		BOOST_CHECK(fs::u8string(entry.path().filename()).find_first_of(",;") == std::string::npos);
+	}
+	fs::remove_all(dir);
+}
+
 BOOST_AUTO_TEST_CASE(ParseToolPathsTest)
 {
 	{
