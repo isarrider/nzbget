@@ -153,7 +153,7 @@ private:
 	CString m_sigFilename;
 	bool m_pauseDownload = false;
 
-	void InitCommandLine(int argc, const char* argv[]);
+	void InitCommandLine(int argc, std::vector<CString>& argv);
 	void InitFileArg(int argc, const char* argv[]);
 	void ParseFileIdList(int argc, const char* argv[], int optind);
 	void ParseFileNameList(int argc, const char* argv[], int optind);

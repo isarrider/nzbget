@@ -63,7 +63,15 @@ static char short_options[] = "c:hno:psvAB:DCE:G:K:LPR:STUQOVW:";
 
 CommandLineParser::CommandLineParser(int argc, const char* argv[])
 {
-	InitCommandLine(argc, argv);
+	// getopt moves the switches to the front, so what is not a switch must be read from the same copy.
+	std::vector<CString> sortedArgs;
+	sortedArgs.reserve(argc);
+	for (int i = 0; i < argc; i++)
+	{
+		sortedArgs.emplace_back(argv[i]);
+	}
+
+	InitCommandLine(argc, sortedArgs);
 
 	if (argc == 1)
 	{
@@ -73,20 +81,13 @@ CommandLineParser::CommandLineParser(int argc, const char* argv[])
 
 	if (!m_printOptions && !m_printUsage && !m_printVersion)
 	{
-		InitFileArg(argc, argv);
+		InitFileArg(argc, (const char**)sortedArgs.data());
 	}
 }
 
-void CommandLineParser::InitCommandLine(int argc, const char* const_argv[])
+void CommandLineParser::InitCommandLine(int argc, std::vector<CString>& argv)
 {
 	m_clientOperation = opClientNoOperation; // default
-
-	std::vector<CString> argv;
-	argv.reserve(argc);
-	for (int i = 0; i < argc; i++)
-	{
-		argv.emplace_back(const_argv[i]);
-	}
 
 	// reset getopt
 	optind = 0;

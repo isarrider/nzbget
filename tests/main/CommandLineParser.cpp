@@ -84,4 +84,24 @@ BOOST_AUTO_TEST_CASE(ExtraOption2)
 	BOOST_CHECK(strcmp(commandLineParser.GetOptionList()->at(2), "myoption1=no") == 0);
 }
 
+#ifndef WIN32
+// getopt of Windows stops at the first argument that is not a switch.
+BOOST_AUTO_TEST_CASE(FileBeforeTheSwitches)
+{
+	const char* append[] = { "nzbget", "/tmp/movie.nzb", "-n", "-A", "N", "name", nullptr };
+	CommandLineParser appendParser(6, append);
+	BOOST_CHECK(!appendParser.GetErrors());
+	BOOST_CHECK(appendParser.GetClientOperation() == CommandLineParser::opClientRequestDownload);
+	BOOST_CHECK_EQUAL(appendParser.GetArgFilename(), "/tmp/movie.nzb");
+	BOOST_CHECK_EQUAL(appendParser.GetAddNzbFilename(), "name");
+
+	const char* edit[] = { "nzbget", "3-5", "-n", "-E", "G", "P", "7", nullptr };
+	CommandLineParser editParser(7, edit);
+	BOOST_CHECK(!editParser.GetErrors());
+	const std::vector<int> expected = { 3, 4, 5, 7 };
+	const auto& ids = *editParser.GetEditQueueIdList();
+	BOOST_CHECK_EQUAL_COLLECTIONS(ids.begin(), ids.end(), expected.begin(), expected.end());
+}
+#endif
+
 BOOST_AUTO_TEST_SUITE_END()
