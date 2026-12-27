@@ -1028,4 +1028,36 @@ BOOST_AUTO_TEST_CASE(GZipRoundTripTest)
 }
 #endif
 
+BOOST_AUTO_TEST_CASE(UrlTest)
+{
+	const auto check = [](const char* address, const char* protocol, const char* host, int port, const char* resource)
+	{
+		URL url(address);
+		BOOST_REQUIRE_MESSAGE(url.IsValid(), address);
+		BOOST_CHECK_EQUAL(url.GetProtocol(), protocol);
+		BOOST_CHECK_EQUAL(url.GetHost(), host);
+		BOOST_CHECK_EQUAL(url.GetPort(), port);
+		BOOST_CHECK_EQUAL(url.GetResource(), resource);
+	};
+
+	check("http://host", "http", "host", 0, "/");
+	check("http://host/", "http", "host", 0, "/");
+	check("https://host:8080/a/b?c=d", "https", "host", 8080, "/a/b?c=d");
+	check("https://host:8080", "https", "host", 8080, "/");
+	check("https://host?a=/b", "https", "host", 0, "/?a=/b");
+	check("https://host/a#part", "https", "host", 0, "/a");
+	check("https://host#part", "https", "host", 0, "/");
+	check("https://host/a?next=http://other/", "https", "host", 0, "/a?next=http://other/");
+	check("https://user:password@host:81/a@b", "https", "host", 81, "/a@b");
+
+	URL withUser("https://user:password@host/");
+	BOOST_CHECK_EQUAL(withUser.GetUser(), "user");
+	BOOST_CHECK_EQUAL(withUser.GetPassword(), "password");
+
+	for (const char* address : { "", "host/a", "/a?next=http://other/", "//host/a?next=http://other/", "?next=http://other/", "http://", "http:///a" })
+	{
+		BOOST_CHECK_MESSAGE(!URL(address).IsValid(), address);
+	}
+}
+
 BOOST_AUTO_TEST_SUITE_END()

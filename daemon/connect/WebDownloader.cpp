@@ -506,7 +506,14 @@ void WebDownloader::ParseRedirect(const char* location)
 	const char* newLocation = location;
 	BString<1024> urlBuf;
 	URL newUrl(newLocation);
-	if (!newUrl.IsValid())
+	CString otherHost;
+	if (!strncmp(location, "//", 2))
+	{
+		// other host, same protocol
+		otherHost.Format("%s:%s", URL(m_url).GetProtocol(), location);
+		newLocation = otherHost;
+	}
+	else if (!newUrl.IsValid())
 	{
 		// redirect within host
 
@@ -530,7 +537,7 @@ void WebDownloader::ParseRedirect(const char* location)
 			}
 
 			p = strrchr(resource, '/');
-			if (p)
+			if (p && *location != '?') // otherwise only the parameters are different
 			{
 				p[1] = '\0';
 			}
