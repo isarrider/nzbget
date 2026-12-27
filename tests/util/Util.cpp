@@ -1050,11 +1050,16 @@ BOOST_AUTO_TEST_CASE(UrlTest)
 	check("https://host/a?next=http://other/", "https", "host", 0, "/a?next=http://other/");
 	check("https://user:password@host:81/a@b", "https", "host", 81, "/a@b");
 
+	check("http://[::1]/a", "http", "::1", 0, "/a");
+	check("http://[2001:db8::1]:8080", "http", "2001:db8::1", 8080, "/");
+	BOOST_CHECK_EQUAL(*URL("http://[::1]/a").GetHostInUrl(), "[::1]");
+	BOOST_CHECK_EQUAL(*URL("http://host/a").GetHostInUrl(), "host");
+
 	URL withUser("https://user:password@host/");
 	BOOST_CHECK_EQUAL(withUser.GetUser(), "user");
 	BOOST_CHECK_EQUAL(withUser.GetPassword(), "password");
 
-	for (const char* address : { "", "host/a", "/a?next=http://other/", "//host/a?next=http://other/", "?next=http://other/", "http://", "http:///a" })
+	for (const char* address : { "", "host/a", "/a?next=http://other/", "//host/a?next=http://other/", "?next=http://other/", "http://", "http:///a", "http://[]/" })
 	{
 		BOOST_CHECK_MESSAGE(!URL(address).IsValid(), address);
 	}

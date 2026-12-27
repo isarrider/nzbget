@@ -249,11 +249,11 @@ void WebDownloader::SendHeaders(URL *url)
 	if ((!strcasecmp(url->GetProtocol(), "http") && (url->GetPort() == 80 || url->GetPort() == 0)) ||
 		(!strcasecmp(url->GetProtocol(), "https") && (url->GetPort() == 443 || url->GetPort() == 0)))
 	{
-		m_connection->WriteLine(BString<1024>("Host: %s\r\n", url->GetHost()));
+		m_connection->WriteLine(BString<1024>("Host: %s\r\n", *url->GetHostInUrl()));
 	}
 	else
 	{
-		m_connection->WriteLine(BString<1024>("Host: %s:%i\r\n", url->GetHost(), url->GetPort()));
+		m_connection->WriteLine(BString<1024>("Host: %s:%i\r\n", *url->GetHostInUrl(), url->GetPort()));
 	}
 
 	m_connection->WriteLine("Accept: */*\r\n");
@@ -547,11 +547,11 @@ void WebDownloader::ParseRedirect(const char* location)
 
 		if (oldUrl.GetPort() > 0)
 		{
-			urlBuf.Format("%s://%s:%i%s", oldUrl.GetProtocol(), oldUrl.GetHost(), oldUrl.GetPort(), *resource);
+			urlBuf.Format("%s://%s:%i%s", oldUrl.GetProtocol(), *oldUrl.GetHostInUrl(), oldUrl.GetPort(), *resource);
 		}
 		else
 		{
-			urlBuf.Format("%s://%s%s", oldUrl.GetProtocol(), oldUrl.GetHost(), *resource);
+			urlBuf.Format("%s://%s%s", oldUrl.GetProtocol(), *oldUrl.GetHostInUrl(), *resource);
 		}
 		newLocation = urlBuf;
 	}

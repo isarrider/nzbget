@@ -436,6 +436,8 @@ public:
 	const char* GetUser() { return m_user; }
 	const char* GetPassword() { return m_password; }
 	const char* GetHost() { return m_host; }
+	/// As it is written in an address: an IPv6 address in brackets
+	CString GetHostInUrl() { return strchr(m_host, ':') ? CString::FormatStr("[%s]", *m_host) : CString(*m_host); }
 	const char* GetResource() { return m_resource; }
 	int GetPort() { return m_port; }
 	bool GetTls() { return m_tls; }
