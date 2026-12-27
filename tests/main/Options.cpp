@@ -692,6 +692,10 @@ BOOST_AUTO_TEST_CASE(OptionsThatReferToThemselvesAreReported)
 // The mark for UTF-8 at the beginning, Windows line breaks and lines with only a tab are no errors.
 BOOST_AUTO_TEST_CASE(ConfigurationFilesOfAllEditorsAreRead)
 {
+	// Some builds have errors with the default options, e.g. without par-check.
+	Options::CmdOptList noOptions;
+	const bool errors = Options(&noOptions, nullptr).GetConfigErrors();
+
 	const fs::path dir = fs::current_path() / "ConfigurationFilesOfAllEditors";
 	fs::remove_all(dir);
 	fs::create_directories(dir);
@@ -700,7 +704,7 @@ BOOST_AUTO_TEST_CASE(ConfigurationFilesOfAllEditorsAreRead)
 	{
 		std::ofstream(file, std::ios::binary) << "\xEF\xBB\xBF" << first << "\t\r\n  \nMainDir=" << dir.string() << "\nControlUsername=me\n";
 		Options options("nzbget", file.c_str(), false, nullptr, nullptr);
-		BOOST_CHECK(!options.GetConfigErrors());
+		BOOST_CHECK_EQUAL(options.GetConfigErrors(), errors);
 		BOOST_CHECK_EQUAL(options.GetControlUsername(), "me");
 		BOOST_CHECK_EQUAL(options.GetControlPort(), first[0] == 'C' ? 1234 : 6789);
 	}
