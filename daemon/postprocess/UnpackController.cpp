@@ -356,6 +356,7 @@ void UnpackController::ExecuteSevenZip(const char* password, bool multiVolumes)
 	ResetEnv();
 
 	m_allOkMessageReceived = false;
+	m_diskFullMessageReceived = false;
 	m_unpacker = upSevenZip;
 
 	PrintMessage(Message::mkInfo, "Executing 7-Zip");
@@ -367,6 +368,7 @@ void UnpackController::ExecuteSevenZip(const char* password, bool multiVolumes)
 
 	m_unpackOk = exitCode == 0 && m_allOkMessageReceived && !GetTerminated();
 	m_unpackStartError = exitCode == -1 && !m_autoTerminated;
+	m_unpackSpaceError = m_diskFullMessageReceived && !m_unpackOk;
 
 	if (!m_unpackOk && exitCode > 0 && !WillRetryWithPass())
 	{
@@ -931,6 +933,30 @@ bool UnpackController::ReadLine(char* buf, int bufSize, FILE* stream)
 	return i > 0;
 }
 
+// Unrar has its own exit code for a full disk, 7-Zip only passes on the message of the system.
+bool UnpackController::IsDiskFullMessage(const char* text)
+{
+#ifdef WIN32
+	// in the language of Windows, so the system is asked for the same text
+	for (const DWORD code : { ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL })
+	{
+		char message[512];
+		if (FormatMessage(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr, code, 0, message, sizeof(message), nullptr))
+		{
+			Util::TrimRight(message);
+			if (*message && strstr(text, message))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+#else
+	// "errno=28 : No space left on device", the text is in the language of the system
+	return strstr(text, BString<100>("errno=%i ", ENOSPC)) || strstr(text, "No space left on device");
+#endif
+}
+
 void UnpackController::AddMessage(Message::EKind kind, const char* text)
 {
 	BString<1024> msgText = text;
@@ -1009,6 +1035,11 @@ void UnpackController::AddMessage(Message::EKind kind, const char* text)
 
 		m_autoTerminated = true;
 		Stop();
+	}
+
+	if (m_unpacker == upSevenZip && IsDiskFullMessage(text))
+	{
+		m_diskFullMessageReceived = true;
 	}
 
 	if ((m_unpacker == upUnrar && !strncmp(text, "Unrar: All OK", 13)) ||

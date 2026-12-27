@@ -30,3 +30,16 @@ def test_archives_in_the_archive(start_nzbget, tmp_path, temp_dir):
     assert entry['Status'] == 'SUCCESS/UNPACK'
     assert sorted(os.listdir(entry['DestDir'])) == ['extra.7z', 'film.mkv', 'folder', 'subs.rar']
     assert os.listdir(os.path.join(entry['DestDir'], 'folder')) == ['more.rar']
+
+
+def test_full_disk(start_nzbget, tmp_path):
+    """7-Zip only passes on the message of the system. It counted as a damaged archive."""
+    CONTENTS['full.7z'] = b"7z\xbc\xaf\x27\x1c" + os.urandom(1000)
+    program = tmp_path / '7z'
+    program.write_text('#!/bin/sh\necho "System ERROR:"\necho "errno=28 : Auf dem Gerät ist kein Speicherplatz mehr verfügbar"\nexit 2\n')
+    program.chmod(0o755)
+    nzbget = start_nzbget('full-disk', f'SevenZipCmd={program}')
+    nzbget.add('Full', [('full.7z', 1, 'ok')])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'Not finished')
+    entry, = nzbget.call('history')
+    assert (entry['UnpackStatus'], entry['Status']) == ('SPACE', 'WARNING/SPACE')

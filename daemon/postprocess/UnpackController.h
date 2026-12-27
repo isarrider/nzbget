@@ -84,6 +84,7 @@ private:
 	bool m_unpackOk = false;
 	bool m_unpackStartError = false;
 	bool m_unpackSpaceError = false;
+	bool m_diskFullMessageReceived = false;
 	bool m_unpackDecryptError = false;
 	bool m_unpackPasswordError = false;
 	bool m_cleanedUpDisk = false;
@@ -112,6 +113,7 @@ private:
 	bool FileHasRarSignature(const char* filename);
 	bool PrepareCmdParams(const char* command, ParamList* params, const char* infoName);
 	bool WillRetryWithPass();
+	static bool IsDiskFullMessage(const char* text);
 };
 
 #endif
