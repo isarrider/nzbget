@@ -53,6 +53,7 @@ var Connections = (new function($)
 	STATES.forEach(function(state) { STATE[state.key] = state; });
 
 	// Controls
+	var updateTabInfo;            // of index.js
 	var $Tab;
 	var $Rows;
 	var $Tip;
@@ -66,8 +67,9 @@ var Connections = (new function($)
 	var seconds = 20;             // of the time lines
 	var marked = '';              // the connection under the mouse, as square and as row
 
-	this.init = function()
+	this.init = function(options)
 	{
+		updateTabInfo = options.updateTabInfo;
 		$Tab = $('#ConnectionsTab');
 		$Rows = $('#Connections_Rows');
 		$Tip = $('<div class="parts-tip"></div>').appendTo('body').hide();
@@ -102,6 +104,7 @@ var Connections = (new function($)
 		$Rows.on('mouseleave', 'canvas', function() { $Tip.hide(); });
 		$(window).on('resize', function() { if (running) draw(); });
 		$(document).on('visibilitychange', this.check);
+		Status.subscribe({ update: drawBadge });
 	};
 
 	// Called when the page or the panel was opened. Closing them needs no call.
@@ -213,6 +216,21 @@ var Connections = (new function($)
 		return newest[0] > first[0] ? (newest[1] - first[1]) / (newest[0] - first[0]) * 1000 : 0;
 	}
 
+	function configured(server)
+	{
+		return server.Active ? parseInt(Options.option('Server' + server.ID + '.Connections')) || 0 : 0;
+	}
+
+	// The number in the menu: how many connections are downloading. It is blue if these are all.
+	function drawBadge(status)
+	{
+		var count = status.ConnectionCount;
+		var all = status.NewsServers.reduce(function(sum, server) { return sum + configured(server); }, 0);
+		$('#ConnectionsTabBadge').toggle(count > 0);
+		$('#ConnectionsTabBadgeEmpty').toggle(count === 0);
+		updateTabInfo($('#ConnectionsTabBadge'), { available: count, total: Math.max(all, count) });
+	}
+
 	// The servers in use with all their connections; the ones that were never opened are closed.
 	function servers()
 	{
@@ -221,7 +239,7 @@ var Connections = (new function($)
 		(status ? status.NewsServers : []).forEach(function(server)
 		{
 			var tiles = [];
-			var count = server.Active ? parseInt(Options.option('Server' + server.ID + '.Connections')) || 0 : 0;
+			var count = configured(server);
 			for (var number = 1; number <= count || places[server.ID + '-' + number]; number++)
 			{
 				var place = places[server.ID + '-' + number];

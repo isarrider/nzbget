@@ -110,4 +110,21 @@ BOOST_AUTO_TEST_CASE(ConnectionLogUsesAFreePlaceAgain)
 	BOOST_CHECK_EQUAL(infos[0].events.size(), 3u); // the time line goes on
 }
 
+BOOST_AUTO_TEST_CASE(ConnectionLogCountsConnectionsInUse)
+{
+	ConnectionLog log;
+	BOOST_CHECK_EQUAL(log.CountInUse(), 0);
+	const ConnectionLog::Place connecting = log.Take(1);
+	connecting.Get()->Set(ConnectionState::Connecting);
+	const ConnectionLog::Place loading = log.Take(1);
+	loading.Get()->Set(ConnectionState::Loading, 7, 1);
+	const ConnectionLog::Place idle = log.Take(1);
+	idle.Get()->Set(ConnectionState::Idle);
+	const ConnectionLog::Place other = log.Take(2);
+	other.Get()->Set(ConnectionState::Waiting, 7, 2);
+	BOOST_CHECK_EQUAL(log.CountInUse(), 3);
+	other.Get()->Set(ConnectionState::Closed);
+	BOOST_CHECK_EQUAL(log.CountInUse(), 2);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
