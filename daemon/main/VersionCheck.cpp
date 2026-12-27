@@ -24,8 +24,8 @@
 #include "Util.h"
 
 #include <algorithm>
+#include <array>
 #include <exception>
-#include <regex>
 #include <string_view>
 
 namespace VersionCheck
@@ -43,8 +43,10 @@ constexpr size_t SHORT_COMMIT = 8;	// as in cmake/BuildInfo.cmake
 // The same rule as in webui/updates.js: everything that is not known here counts as a part of the program.
 bool IsPartOfProgram(const std::string& filename)
 {
-	static const std::regex notInProgram(R"(^(docs|tests|docker|\.github)/.*|^[^/]+\.md$|^\.[^/]+$)");
-	return !std::regex_match(filename, notInProgram);
+	const bool inMainFolder = filename.find('/') == std::string::npos;
+	return !(inMainFolder && (filename.ends_with(".md") || filename.starts_with("."))) &&
+		std::ranges::none_of(std::array{"docs/", "tests/", "docker/", ".github/"},
+			[&filename](const char* folder) { return filename.starts_with(folder); });
 }
 
 // Throws an exception if the answer is not JSON or has another content than expected, see FindNewer.
@@ -132,19 +134,19 @@ std::optional<Version> Find(const std::string& commit, bool withDownload, const 
 	for (size_t i = 0; i < commits.size() && lookups < MAX_LOOKUPS; ++i)
 	{
 		// Each change of the fork is a pull request, its number is in the text of the merge.
-		static const std::regex merge(R"(^Merge pull request (#\d+) from )");
+		constexpr std::string_view MERGE = "Merge pull request ";
 		const std::string message = Text(commits[i].at("commit").at("message"));
-		std::smatch number;
-		if (!std::regex_search(message, number, merge))
+		if (!message.starts_with(MERGE))
 		{
 			continue;
 		}
+		const std::string number = message.substr(MERGE.size(), message.find(' ', MERGE.size()) - MERGE.size()); // "#205"
 		const std::string sha = Text(commits[i].at("sha"));
 		++lookups;
 		if (ChangesProgram(fetch, sha))
 		{
 			const std::string date = LocalDate(Text(commits[i].at("commit").at("committer").at("date")));
-			return Version{number[1].str() + ", " + date + ", " + sha.substr(0, SHORT_COMMIT),
+			return Version{number + ", " + date + ", " + sha.substr(0, SHORT_COMMIT),
 				withDownload ? FindDownload(fetch, commits, i) : ""};
 		}
 	}
@@ -155,15 +157,16 @@ std::optional<Version> Find(const std::string& commit, bool withDownload, const 
 
 std::optional<Version> FindNewer(const std::string& build, bool withDownload, const Fetch& fetch)
 {
-	static const std::regex commitAtEnd("[0-9a-f]{7,40}$");
-	std::smatch commit;
-	if (!std::regex_search(build, commit, commitAtEnd))
+	constexpr std::string_view SEPARATOR = ", ";
+	const size_t last = build.rfind(SEPARATOR);
+	const std::string commit = last == std::string::npos ? "" : build.substr(last + SEPARATOR.size());
+	if (commit.size() < 7 || commit.find_first_not_of("0123456789abcdef") != std::string::npos)
 	{
 		return std::nullopt; // built without git
 	}
 	try
 	{
-		return Find(commit.str(), withDownload, fetch);
+		return Find(commit, withDownload, fetch);
 	}
 	catch (const std::exception& e)
 	{
