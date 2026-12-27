@@ -548,58 +548,33 @@ var Downloads = (new function($)
 	this.deleteClick = function()
 	{
 		var checkedRows = $DownloadsTable.fasttable('checkedRows');
-		var downloadIDs = [];
-		var postprocessIDs = [];
-		var hasNzb = false;
-		var hasUrl = false;
-		for (var i = 0; i < groups.length; i++)
-		{
-			var group = groups[i];
-			if (checkedRows[group.NZBID])
-			{
-				if (group.postprocess)
-				{
-					postprocessIDs.push(group.NZBID);
-				}
-				downloadIDs.push(group.NZBID);
-				hasNzb = hasNzb || group.Kind === 'NZB';
-				hasUrl = hasUrl || group.Kind === 'URL';
-			}
-		}
-
-		if (downloadIDs.length === 0 && postprocessIDs.length === 0)
+		var ids = groups.filter(function(group) { return checkedRows[group.NZBID]; }).map(function(group) { return group.NZBID; });
+		if (ids.length === 0)
 		{
 			PopupNotification.show('#Notif_Downloads_Select');
 			return;
 		}
 
 		notification = '#Notif_Downloads_Deleted';
+		this.deleteItems(ids, function() {}, editCompleted);
+	}
 
-		var deletePosts = function()
+	// Asks and deletes, also for the menu of a download. If several are selected they are all deleted.
+	this.deleteItems = function(ids, before, completed)
+	{
+		var items = groups.filter(function(group) { return ids.indexOf(group.NZBID) > -1; });
+		var isKind = function(kind) { return items.some(function(group) { return group.Kind === kind; }); };
+		// These have to be stopped too.
+		var postprocessIDs = items.filter(function(group) { return group.postprocess; }).map(function(group) { return group.NZBID; });
+
+		DownloadsUI.deleteConfirm(function(command)
 		{
-			if (postprocessIDs.length > 0)
+			before();
+			RPC.call('editqueue', [command, '', ids], postprocessIDs.length === 0 ? completed : function()
 			{
-				RPC.call('editqueue', ['PostDelete', '', postprocessIDs], editCompleted);
-			}
-			else
-			{
-				editCompleted();
-			}
-		};
-
-		var deleteGroups = function(command)
-		{
-			if (downloadIDs.length > 0)
-			{
-				RPC.call('editqueue', [command, '', downloadIDs], deletePosts);
-			}
-			else
-			{
-				deletePosts();
-			}
-		};
-
-		DownloadsUI.deleteConfirm(deleteGroups, true, hasNzb, hasUrl, downloadIDs.length);
+				RPC.call('editqueue', ['PostDelete', '', postprocessIDs], completed);
+			});
+		}, ids.length > 1, isKind('NZB'), isKind('URL'), ids.length);
 	}
 
 	this.moveClick = function(action)
@@ -711,7 +686,7 @@ var Downloads = (new function($)
 		$CategoryMenu.data('nzbids', editIds);
 		DownloadsUI.updateContextWarning($CategoryMenu, editIds);
 		$('i use', $CategoryMenu).attr('href', Util.iconUrl());
-		$('li[data="' + group.Category + '"] i use', $CategoryMenu).attr('href', Util.iconUrl('done'));
+		DownloadsUI.markCategory($CategoryMenu, group.Category);
 
 		Frontend.showPopupMenu($CategoryMenu, 'left',
 			{ left: $(this).offset().left - 30, top: $(this).offset().top,
@@ -778,6 +753,12 @@ var DownloadsUI = (new function($)
 			menu.append(item);
 		}
 		menu.data('initialized', true);
+	}
+
+	// Not with a selector: the name can have quotation marks in it.
+	this.markCategory = function(menu, category)
+	{
+		$('li', menu).filter(function() { return $(this).attr('data') === category; }).find('i use').attr('href', Util.iconUrl('done'));
 	}
 
 	this.buildStatusText = function(group)
@@ -1293,13 +1274,7 @@ var DownloadsActionsMenu = (new function($)
 	function itemDelete(e)
 	{
 		e.preventDefault();
-		DownloadsUI.deleteConfirm(doItemDelete, false, curGroup.Kind === 'NZB', curGroup.Kind === 'URL');
-	}
-
-	function doItemDelete(command)
-	{
-		beforeCallback('#Notif_Downloads_Deleted');
-		RPC.call('editqueue', [command, '', editIds], completedCallback);
+		Downloads.deleteItems(editIds, function() { beforeCallback('#Notif_Downloads_Deleted'); }, completedCallback);
 	}
 
 	function itemCancelPP(e)
