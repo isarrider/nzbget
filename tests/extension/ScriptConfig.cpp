@@ -85,6 +85,30 @@ BOOST_AUTO_TEST_CASE(SaveConfigDoesNotAppendDuplicateOptionNames)
 	BOOST_CHECK_EQUAL(secondContents, firstContents);
 }
 
+// Some editors write the mark for UTF-8 at the beginning. It must not become a part of the first option.
+BOOST_AUTO_TEST_CASE(MarkForUtf8IsNotPartOfTheFirstOption)
+{
+	TempConfigFile configFile;
+	std::ofstream(configFile.path, std::ios::binary) << "\xEF\xBB\xBF" "ControlPort=1234\r\n# comment\r\n";
+
+	OptionsGuard optionsGuard;
+	Options options("nzbget", configFile.path.string().c_str(), true, nullptr, nullptr);
+	g_Options = &options;
+
+	Options::OptEntries optEntries;
+	BOOST_REQUIRE(ScriptConfig().LoadConfig(&optEntries));
+	BOOST_REQUIRE(optEntries.FindOption("ControlPort"));
+	BOOST_CHECK_EQUAL(optEntries.FindOption("ControlPort")->GetValue(), "1234");
+
+	optEntries.FindOption("ControlPort")->SetValue("5678");
+	BOOST_REQUIRE(ScriptConfig().SaveConfig(&optEntries));
+	std::ifstream file(configFile.path, std::ios::binary);
+	std::stringstream contents;
+	contents << file.rdbuf();
+	BOOST_CHECK_EQUAL(contents.str().find("ControlPort=5678\n"), 0u);
+	BOOST_CHECK(contents.str().find("1234") == std::string::npos);
+}
+
 BOOST_AUTO_TEST_CASE(SaveConfigAddsOptionAfterLineWithoutBreak)
 {
 	TempConfigFile configFile;

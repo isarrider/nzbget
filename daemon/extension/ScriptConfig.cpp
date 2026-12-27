@@ -47,20 +47,24 @@ bool ScriptConfig::LoadConfig(Options::OptEntries* optEntries)
 	CString buf;
 	buf.Reserve(fileLen);
 
+	bool firstLine = true;
 	while (infile.ReadLine(buf, fileLen + 1))
 	{
 		// remove trailing '\n' and '\r' and spaces
 		Util::TrimRight(buf);
 
+		const char* text = firstLine ? Options::SkipUtf8Mark(buf) : *buf;
+		firstLine = false;
+
 		// skip comments and empty lines
-		if (buf[0] == 0 || buf[0] == '#' || strspn(buf, " ") == strlen(buf))
+		if (*text == '#' || text[strspn(text, " \t")] == '\0')
 		{
 			continue;
 		}
 
 		CString optname;
 		CString optvalue;
-		if (Options::SplitOptionString(buf, optname, optvalue))
+		if (Options::SplitOptionString(text, optname, optvalue))
 		{
 			optEntries->emplace_back(optname, optvalue);
 		}
@@ -170,7 +174,7 @@ bool ScriptConfig::SaveConfig(Options::OptEntries* optEntries)
 	std::vector<CString> config;
 	while (infile.ReadLine(content, fileLen + 1))
 	{
-		config.push_back(*content);
+		config.push_back(config.empty() ? Options::SkipUtf8Mark(content) : *content);
 	}
 	content.Clear();
 	const bool readError = infile.Error();
