@@ -142,6 +142,11 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Login with many cookies](#login-with-many-cookies) | Bug: line is cut off | The same bugs there. One file | +77&nbsp;−2 | 0 | [#223](https://github.com/isarrider/nzbget/pull/223) | – |
 | 🟢 | [Paused downloads after a speed test](#paused-downloads-after-a-speed-test) | Bug: wrong state | The same bug there. One place | +13&nbsp;−4 | 0 | [#225](https://github.com/isarrider/nzbget/pull/225) | – |
 | 🟢 | [Optional parameter of the feed preview](#optional-parameter-of-the-feed-preview) | Bug: value is never set | The same bug there. One place | +16&nbsp;−1 | 0 | [#226](https://github.com/isarrider/nzbget/pull/226) | – |
+| 🟢 | [Wrong values in the settings](#wrong-values-in-the-settings) | Bug: crash | The same bugs there. One file for most of it | +107&nbsp;−8 | 0 | [#228](https://github.com/isarrider/nzbget/pull/228) | – |
+| 🟢 | [Several script folders](#several-script-folders) | Bug: wrong folder | The same bug there. One place | +56&nbsp;−1 | 0 | [#230](https://github.com/isarrider/nzbget/pull/230) | – |
+| 🟢 | [Very high speed limit](#very-high-speed-limit) | Bug: number too large | The same bug there. Four places | +48&nbsp;−5 | 0 | [#231](https://github.com/isarrider/nzbget/pull/231) | – |
+| 🟢 | [File before the switches](#file-before-the-switches) | Bug: wrong argument | The same bug there. One file | +32&nbsp;−11 | 0 | [#229](https://github.com/isarrider/nzbget/pull/229) | – |
+| 🟢 | [Windows folders with umlauts](#windows-folders-with-umlauts) | Bug: wrong character set | The same bug there. One entry in the manifest | +67&nbsp;−24 | 0 | [#232](https://github.com/isarrider/nzbget/pull/232) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | The unit test is ✅ merged ([#1174](https://github.com/nzbgetcom/nzbget/pull/1174)). Left: a crash of the test news server, a few lines | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | 🟢 | [Shortcuts of other pages](#shortcuts-of-other-pages) | Bug: missing case | The same bug there. Two files | +20&nbsp;−7 | 0 | [#202](https://github.com/isarrider/nzbget/pull/202) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -756,6 +761,36 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** Without the last parameter, which is optional, the API method `previewfeed` looks at a value that was never set. That can crash the program
 - **This fork:** The parameter can be left out
 - **Lines, code only:** +5 −1
+
+### Wrong values in the settings
+
+- **Upstream:** The program crashes at the start, without a message, if `ParCheck` or `FileNaming` has a value that does not exist or is empty. It never starts if an option refers to itself. If a Windows editor saved the file with the UTF-8 mark, an option in the first line is ignored
+- **This fork:** There is a message with the line in the file, and the program starts with the default. The UTF-8 mark is no problem
+- **Lines, code only:** +31 −8
+
+### Several script folders
+
+- **Upstream:** `ScriptDir` can have several folders, but `one;two` creates one folder with this name, and the second one is reported as missing
+- **This fork:** Each folder is checked and created
+- **Lines, code only:** +30 −1
+
+### Very high speed limit
+
+- **Upstream:** A speed limit from 2,097,152 KB/s on becomes negative or another limit, and 4,194,304 KB/s means no limit
+- **This fork:** It becomes the highest possible limit, 2 GB/s
+- **Lines, code only:** +19 −5
+
+### File before the switches
+
+- **Upstream:** `nzbget movie.nzb -A` tries to add a file called `-A`. Only `nzbget -A movie.nzb` works. Not on Windows
+- **This fork:** Both orders work
+- **Lines, code only:** +12 −11
+
+### Windows folders with umlauts
+
+- **Upstream:** With an umlaut in the path, for example `C:\Users\Müller`, the `nzbget.conf` next to the program is not found, `-c` does not work, "Edit config" in the tray menu does not open the file, and scripts get wrong folders in their environment
+- **This fork:** Windows uses UTF-8 for the program. Needs Windows 10 1903 or newer; with an older one it is as before
+- **Lines, code only:** +31 −24
 
 ### Tests do not fail at random
 
