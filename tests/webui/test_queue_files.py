@@ -45,6 +45,8 @@ def test_progress(start_nzbget, tmp_path, damage):
     shutil.copy(folder + '/progress', tmp_path)
     nzbget.call('editqueue', 'GroupDelete', '', [nzbget.call('listgroups')[0]['NZBID']])
     nzbget.wait_for(lambda: len(nzbget.call('history')) == 2 and not nzbget.call('listgroups'), 'Not deleted')
+    # It is saved a moment later. Before that the download is still in the saved queue.
+    nzbget.wait_for(lambda: 'Last' in open(folder + '/history', encoding='utf-8').read(), 'Not saved')
     kill(nzbget)
 
     if damage == 'outdated':
