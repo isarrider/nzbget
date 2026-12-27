@@ -1060,4 +1060,32 @@ BOOST_AUTO_TEST_CASE(UrlTest)
 	}
 }
 
+BOOST_AUTO_TEST_CASE(Rfc822DateTest)
+{
+	const time_t expected = 1372208574; // 26 June 2013 01:02:54 GMT
+	const auto check = [](const char* text, time_t time) { BOOST_CHECK_MESSAGE(WebUtil::ParseRfc822DateTime(text) == time, text); };
+
+	check("Wed, 26 Jun 2013 01:02:54 +0000", expected);
+	check("Wed, 26 Jun 2013 01:02:54 -0600", expected + 6 * 3600);
+	check("Wed, 26 Jun 2013 01:02:54 +0530", expected - 5 * 3600 - 30 * 60);
+	check("Wed, 26 Jun 2013 01:02:54 +0030", expected - 30 * 60);
+	check("Wed, 26 Jun 2013 01:02:54 -0030", expected + 30 * 60);
+	check("Wed, 26 Jun 2013 01:02:54 +02:00", expected - 2 * 3600);
+	check("Wed, 26 Jun 2013 01:02:54 GMT", expected);
+	check("Wed, 26 Jun 2013 01:02:54 UTC", expected);
+	check("Wed, 26 Jun 2013 01:02:54 Z", expected);
+	check("Wed, 26 Jun 2013 01:02:54 EST", expected + 5 * 3600);
+	check("Wed, 26 Jun 2013 01:02:54", expected);
+	check("Wed,26 jun 2013 01:02:54 GMT", expected);
+	check("Wed 26 Jun 2013 01:02:54 GMT", expected);
+	check("26 Jun 2013 01:02:54 GMT", expected);
+	check("26 Jun 13 01:02 GMT", expected - 54);
+	check("\n Wed, 26 Jun 2013 01:02:54 GMT \n", expected);
+
+	for (const char* text : { "", "Wed,", "yesterday", "2013-06-26T01:02:54Z", "Wed, 26 Foo 2013 01:02:54 GMT", "Wed, 99 Jun 2013 01:02:54 GMT" })
+	{
+		check(text, 0);
+	}
+}
+
 BOOST_AUTO_TEST_SUITE_END()
