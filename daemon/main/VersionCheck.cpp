@@ -117,14 +117,14 @@ std::string FindDownload(const Fetch& fetch, const Json::JsonArray& commits, siz
 	return "";
 }
 
-std::optional<Version> Find(const std::string& commit, bool withDownload, const Fetch& fetch)
+Result Find(const std::string& commit, bool withDownload, const Fetch& fetch)
 {
 	// The first page also has all changed files. The second one does not have them, but the same numbers.
 	const Json::JsonValue comparison = Get(fetch, "/compare/" + commit + "..." + BRANCH + "?per_page=1&page=2");
 	const int64_t newer = comparison.at("ahead_by").to_number<int64_t>();
 	if (newer <= 0)
 	{
-		return std::nullopt;
+		return {.status = Status::Latest};
 	}
 
 	const Json::JsonValue answer = Get(fetch, std::string("/commits?sha=") + BRANCH + "&per_page=" +
@@ -146,23 +146,23 @@ std::optional<Version> Find(const std::string& commit, bool withDownload, const 
 		if (ChangesProgram(fetch, sha))
 		{
 			const std::string date = LocalDate(Text(commits[i].at("commit").at("committer").at("date")));
-			return Version{number + ", " + date + ", " + sha.substr(0, SHORT_COMMIT),
+			return Result{Status::Newer, number + ", " + date + ", " + sha.substr(0, SHORT_COMMIT),
 				withDownload ? FindDownload(fetch, commits, i) : ""};
 		}
 	}
-	return std::nullopt;
+	return {.status = Status::Latest};
 }
 
 } // namespace
 
-std::optional<Version> FindNewer(const std::string& build, bool withDownload, const Fetch& fetch)
+Result FindNewer(const std::string& build, bool withDownload, const Fetch& fetch)
 {
 	constexpr std::string_view SEPARATOR = ", ";
 	const size_t last = build.rfind(SEPARATOR);
 	const std::string commit = last == std::string::npos ? "" : build.substr(last + SEPARATOR.size());
 	if (commit.size() < 7 || commit.find_first_not_of("0123456789abcdef") != std::string::npos)
 	{
-		return std::nullopt; // built without git
+		return {}; // built without git
 	}
 	try
 	{
@@ -172,7 +172,7 @@ std::optional<Version> FindNewer(const std::string& build, bool withDownload, co
 	{
 		// also if the commit is not on GitHub, because somebody has built it on the own computer
 		detail("Could not check for a newer version: %s", e.what());
-		return std::nullopt;
+		return {};
 	}
 }
 

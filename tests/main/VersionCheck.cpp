@@ -61,7 +61,7 @@ struct GitHub
 			"{\"workflow_runs\": [{\"head_sha\": \"" + sha + "\", \"html_url\": \"https://github.com/run/1\"}]}";
 	}
 
-	std::optional<VersionCheck::Version> FindNewer(const std::string& build = OLD_BUILD, bool withDownload = false)
+	VersionCheck::Result FindNewer(const std::string& build = OLD_BUILD, bool withDownload = false)
 	{
 		return VersionCheck::FindNewer(build, withDownload, [this](const std::string& url) -> std::optional<std::string>
 		{
@@ -72,6 +72,8 @@ struct GitHub
 		});
 	}
 };
+
+using VersionCheck::Status;
 
 GitHub WithNewVersion()
 {
@@ -93,9 +95,9 @@ BOOST_AUTO_TEST_CASE(NewerVersionIsTheLastChangeOfTheProgram)
 {
 	GitHub gitHub = WithNewVersion();
 	const auto newer = gitHub.FindNewer();
-	BOOST_REQUIRE(newer);
-	BOOST_CHECK_EQUAL(newer->build, "#205, 2026-12-27, 4904abeb"); // #206 is only documentation
-	BOOST_CHECK_EQUAL(newer->download, "");
+	BOOST_CHECK(newer.status == Status::Newer);
+	BOOST_CHECK_EQUAL(newer.build, "#205, 2026-12-27, 4904abeb"); // #206 is only documentation
+	BOOST_CHECK_EQUAL(newer.download, "");
 	BOOST_CHECK_EQUAL(gitHub.questions.size(), 4);
 }
 
@@ -103,44 +105,44 @@ BOOST_AUTO_TEST_CASE(DownloadIsOnlyShownIfItHasTheNewVersion)
 {
 	GitHub gitHub = WithNewVersion();
 	gitHub.Exe("4904abeb1234");
-	BOOST_CHECK_EQUAL(gitHub.FindNewer(OLD_BUILD, true)->download, "https://github.com/run/1");
+	BOOST_CHECK_EQUAL(gitHub.FindNewer(OLD_BUILD, true).download, "https://github.com/run/1");
 	gitHub.Exe("cccccccccccc"); // built later, so it has the change too
-	BOOST_CHECK_EQUAL(gitHub.FindNewer(OLD_BUILD, true)->download, "https://github.com/run/1");
+	BOOST_CHECK_EQUAL(gitHub.FindNewer(OLD_BUILD, true).download, "https://github.com/run/1");
 	gitHub.Exe("7f0ad9f51234");
-	BOOST_CHECK_EQUAL(gitHub.FindNewer(OLD_BUILD, true)->download, "");
+	BOOST_CHECK_EQUAL(gitHub.FindNewer(OLD_BUILD, true).download, "");
 }
 
-BOOST_AUTO_TEST_CASE(NothingIfThereIsNoNewerVersion)
+BOOST_AUTO_TEST_CASE(LatestIfThereIsNoNewerVersion)
 {
 	GitHub gitHub;
 	gitHub.Compare(0);
-	BOOST_CHECK(!gitHub.FindNewer());
+	BOOST_CHECK(gitHub.FindNewer().status == Status::Latest);
 	BOOST_CHECK_EQUAL(gitHub.questions.size(), 1);
 
 	gitHub = WithNewVersion();
 	gitHub.Files("4904abeb1234", "tests/main/main.cmake"); // the program would be the same
-	BOOST_CHECK(!gitHub.FindNewer());
+	BOOST_CHECK(gitHub.FindNewer().status == Status::Latest);
 }
 
-BOOST_AUTO_TEST_CASE(NothingWithoutAnAnswer)
+BOOST_AUTO_TEST_CASE(UnknownWithoutAnAnswer)
 {
 	GitHub gitHub;
-	BOOST_CHECK(!gitHub.FindNewer());
+	BOOST_CHECK(gitHub.FindNewer().status == Status::Unknown);
 
 	gitHub = WithNewVersion();
 	gitHub.answers["/commits/cccccccccccc"] = "<html>Service unavailable</html>";
-	BOOST_CHECK(!gitHub.FindNewer());
+	BOOST_CHECK(gitHub.FindNewer().status == Status::Unknown);
 
 	gitHub = WithNewVersion();
 	gitHub.answers["/commits?sha=develop&per_page=3"] = "{\"message\": \"API rate limit exceeded\"}";
-	BOOST_CHECK(!gitHub.FindNewer());
+	BOOST_CHECK(gitHub.FindNewer().status == Status::Unknown);
 }
 
 BOOST_AUTO_TEST_CASE(NothingIsAskedWithoutACommit)
 {
 	GitHub gitHub;
-	BOOST_CHECK(!gitHub.FindNewer(""));
-	BOOST_CHECK(!gitHub.FindNewer("my-branch"));
+	BOOST_CHECK(gitHub.FindNewer("").status == Status::Unknown);
+	BOOST_CHECK(gitHub.FindNewer("my-branch").status == Status::Unknown);
 	BOOST_CHECK(gitHub.questions.empty());
 }
 
