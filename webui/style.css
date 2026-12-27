@@ -2893,7 +2893,7 @@ body.phone #DownloadsTable tbody tr.table-details > td {
 
 .conn-row {
     display: grid;
-    grid-template-columns: var(--conn-number, 4ch) 130px 75px minmax(120px, 2fr) 110px minmax(200px, 5fr);
+    grid-template-columns: var(--conn-number, 4ch) 130px 75px minmax(120px, min(var(--conn-file, 300px), 35%)) 110px minmax(200px, 1fr);
     align-items: center;
     gap: 0 14px;
     padding: 6px 8px;
@@ -2924,17 +2924,15 @@ body.phone #DownloadsTable tbody tr.table-details > td {
 
 .conn-speed,
 .conn-number,
-.conn-part {
+.conn-part,
+.conn-file {
     white-space: nowrap;
 }
 
-.conn-number {
+.conn-number,
+.conn-file {
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.conn-file {
-    overflow-wrap: anywhere;
 }
 
 .conn-bar {
@@ -2961,6 +2959,8 @@ body.phone #DownloadsTable tbody tr.table-details > td {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 10px;
     margin-bottom: 4px;
 }
 
@@ -2988,6 +2988,11 @@ body.phone #DownloadsTable tbody tr.table-details > td {
     gap: 0 8px;
     padding: 5px 0;
     font-size: 12px;
+}
+
+.phone #Connections_Seconds .btn {
+    padding: 1px 4px;
+    font-size: 11px;
 }
 
 .phone .conn-row .conn-speed,

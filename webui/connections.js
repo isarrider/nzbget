@@ -19,10 +19,10 @@
  * In this module:
  *   What each connection to the news servers does and which part of which file it downloads: as small squares, one for
  *   each connection, in the panel of the strip (volumestrip.js) and on the page "Connections". The page also has a row
- *   for each connection with a time line of the last seconds.
+ *   for each connection with a time line of the last minutes.
  *
  * The API method "connections" gives what has happened since the last answer. It is only asked while the panel or the page
- * is visible.
+ * is visible. The first answer has everything for the chosen time line; for a longer one all is loaded again.
  */
 
 /*** CONNECTIONS ******************************************************/
@@ -32,12 +32,17 @@ var Connections = (new function($)
 	'use strict';
 
 	var REFRESH_MS = 1000;
-	var KEEP_MS = 20000;          // the program does not remember more
+	var RANGES = { 60: 4, 120: 4, 300: 5, 600: 5, 1800: 6 }; // the time lines in seconds, with the number of steps on the axis
+	var PANEL_SECONDS = 5;        // the panel only shows the present
+	var COMPLETE_MS = 300000;     // older states are thinned out to one per second, as in ConnectionLog.cpp
+	var RESOLUTION_MS = 1000;
+	var THIN_OUT_ANSWERS = 60;    // how often this is done
 	var SPEED_ANSWERS = 4;        // the speed is the average of the last seconds
 	var ROW_HEIGHT = 20;
 	var CORNER = 3;
 	var MIN_WIDTH = 3;            // of a missing part, which takes no time
-	var AXIS_STEPS = { 5: 5, 10: 5, 20: 4 };
+	var MIN_BLOCK = 1.5;          // more than that is not drawn in the long time lines: the longest state of this width wins
+	var MIN_ROUND = 6;            // smaller blocks have no round corners, there can be thousands of them
 
 	// In the order of the legend. "short": over at once, so these are counted for the whole time line. "word": in the table
 	var STATES = [
@@ -61,10 +66,12 @@ var Connections = (new function($)
 	// State
 	var running = false;          // the page or the panel is visible
 	var last = 0;                 // of the last answer
+	var known = 0;                // how many seconds the events reach back
+	var answers = 0;              // since the events were thinned out
 	var time = 0;                 // of the last answer, the right end of the time lines
 	var places = {};              // by server and number: { server, number, state, file, part, size, loaded, events, received }
 	var files = {};               // by ID
-	var seconds = 20;             // of the time lines
+	var seconds = 60;             // of the time lines
 	var marked = '';              // the connection under the mouse, as square and as row
 
 	this.init = function(options)
@@ -114,6 +121,7 @@ var Connections = (new function($)
 		{
 			running = true;
 			last = 0;
+			known = 0;
 			places = {};
 			files = {};
 			load();
@@ -141,7 +149,7 @@ var Connections = (new function($)
 
 	function setSeconds(value)
 	{
-		seconds = [5, 10, 20].indexOf(+value) > -1 ? +value : 20;
+		seconds = RANGES[value] ? +value : 60;
 		$('#Connections_Seconds button').each(function()
 		{
 			$(this).toggleClass('btn-active', +$(this).attr('data-seconds') === seconds);
@@ -152,8 +160,15 @@ var Connections = (new function($)
 
 	function load()
 	{
-		RPC.call('connections', [last], function(answer)
+		var wanted = $Tab.hasClass('active') ? seconds : PANEL_SECONDS;
+		var all = wanted > known;
+		RPC.call('connections', [all ? 0 : last, Math.max(wanted, known)], function(answer)
 		{
+			if (all)
+			{
+				known = wanted;
+				Object.keys(places).forEach(function(key) { places[key].events = []; });
+			}
 			loaded(answer);
 			next();
 		}, next);
@@ -175,9 +190,11 @@ var Connections = (new function($)
 		{
 			places = {};
 			last = 0;
+			known = 0;
 			return;
 		}
 		last = answer.Last;
+		answers = (answers + 1) % THIN_OUT_ANSWERS;
 		answer.Files.forEach(function(file)
 		{
 			// The number of parts is 0 when the file is finished.
@@ -200,13 +217,42 @@ var Connections = (new function($)
 				var event = text.split(',');
 				place.events.push({ time: time - event[0], state: event[1], file: +event[2], part: +event[3] });
 			});
-			// The first one can be older than the time line, because it reaches into it.
-			while (place.events.length > 1 && place.events[1].time < time - KEEP_MS)
+			if (answers === 0)
 			{
-				place.events.shift();
+				place.events = thinOut(place.events, COMPLETE_MS, RESOLUTION_MS);
 			}
+			// The first one can be older than the time line, because it reaches into it.
+			var old = 0;
+			while (old + 1 < place.events.length && place.events[old + 1].time < time - known * 1000)
+			{
+				old++;
+			}
+			place.events.splice(0, old);
 		});
 		draw();
+	}
+
+	// Of the states that begin within the time "resolution" only the longest one stays, in the place of all of them. A
+	// missing or damaged part always stays. Only states that are older than "age" are changed.
+	function thinOut(events, age, resolution)
+	{
+		var result = [];
+		events.forEach(function(event, i)
+		{
+			var previous = result[result.length - 1];
+			var end = i + 1 < events.length ? events[i + 1].time : time;
+			if (previous && end < time - age && !STATE[event.state].short && !STATE[previous.state].short &&
+				event.time - previous.time < resolution)
+			{
+				if (end - event.time > event.time - previous.time)
+				{
+					result[result.length - 1] = { time: previous.time, state: event.state, file: event.file, part: event.part };
+				}
+				return;
+			}
+			result.push(event);
+		});
+		return result;
 	}
 
 	function speedOf(place)
@@ -302,6 +348,12 @@ var Connections = (new function($)
 		return place.state === 'l' && place.size > 0 ? Math.min(Math.floor(place.loaded / place.size * 100), 100) : 0;
 	}
 
+	// "30 s" or "5 min"
+	function timeText(value)
+	{
+		return value % 60 === 0 && value > 0 ? I18n.translate('conn_minutes', value / 60) : I18n.translate('conn_seconds', value);
+	}
+
 	function mark(key)
 	{
 		marked = key;
@@ -326,6 +378,7 @@ var Connections = (new function($)
 				return $('<div class="conn-server"></div>').append($('<b></b>').text(server.name),
 					$('<small></small>').text(I18n.translate('conn_busy', loading, server.tiles.length) + ' · ' + Util.formatSpeed(speed)), tiles(server));
 			}));
+			setWidths(list, list.length > 1);
 			drawAxis();
 			drawRows(list, list.length > 1);
 			mark(marked);
@@ -343,7 +396,7 @@ var Connections = (new function($)
 				counts[place.state] = (counts[place.state] || 0) + (STATE[place.state].short ? 0 : 1);
 				place.events.forEach(function(event)
 				{
-					if (STATE[event.state].short && event.time >= time - KEEP_MS)
+					if (STATE[event.state].short && event.time >= time - seconds * 1000)
 					{
 						counts[event.state] = (counts[event.state] || 0) + 1;
 					}
@@ -374,14 +427,28 @@ var Connections = (new function($)
 	function drawAxis()
 	{
 		var $axis = $('#Connections_Axis').empty();
-		var steps = AXIS_STEPS[seconds];
+		var steps = RANGES[seconds];
 		$Rows.css('--conn-steps', steps);
-		$('#Connections_Last').text(I18n.translate('conn_last', seconds));
+		$('#Connections_Last').text(I18n.translate('conn_last', seconds / 60));
 		for (var i = steps; i >= 0; i--)
 		{
-			$axis.append($('<span></span>').text(i === 0 ? I18n.translate('volume_now') :
-				I18n.translate('conn_seconds', seconds * i / steps)));
+			$axis.append($('<span></span>').text(i === 0 ? I18n.translate('volume_now') : timeText(seconds * i / steps)));
 		}
+	}
+
+	// Each row is a grid of its own, so the columns get their width here. The names of the files stay on one line: the
+	// column is as wide as the longest one, but the time line keeps most of the space (see style.css).
+	function setWidths(list, withServer)
+	{
+		var longest = Math.max.apply(null, list.map(function(server) { return withServer ? server.name.length + 1 : 0; }).concat(0));
+		$Tab.css('--conn-number', Math.min(longest + 4, 18) + 'ch');
+
+		var names = {};
+		list.forEach(function(server) { server.tiles.forEach(function(place) { names[fileText(place)] = true; }); });
+		var context = document.createElement('canvas').getContext('2d');
+		context.font = getComputedStyle($Tab[0]).font;
+		var widths = Object.keys(names).map(function(name) { return context.measureText(name).width; });
+		$Tab.css('--conn-file', Math.ceil(Math.max.apply(null, widths.concat(0))) + 2 + 'px');
 	}
 
 	// The rows stay when they are drawn again, so that the tip and the scroll position are kept.
@@ -390,15 +457,12 @@ var Connections = (new function($)
 		var previous = null;
 		var used = {};
 		var lines = [];
-		// Each row is a grid of its own, so all of them get the same width for the first column.
-		var longest = Math.max.apply(null, list.map(function(server) { return withServer ? server.name.length + 1 : 0; }).concat(0));
-		$Tab.css('--conn-number', Math.min(longest + 4, 18) + 'ch');
 		list.forEach(function(server)
 		{
 			server.tiles.forEach(function(place)
 			{
 				// a connection that was closed some time ago has no row any more
-				if (place.events.length === 0 || (place.state === 'c' && place.events[place.events.length - 1].time < time - KEEP_MS))
+				if (place.events.length === 0 || (place.state === 'c' && place.events[place.events.length - 1].time < time - seconds * 1000))
 				{
 					return;
 				}
@@ -418,7 +482,7 @@ var Connections = (new function($)
 				$('.conn-state > i', $row).css('background', colorOf(place.state));
 				$('.conn-state > span', $row).text(wordOf(place));
 				$('.conn-speed', $row).text(speedOf(place) > 0 ? Util.formatSpeed(speedOf(place)) : '');
-				$('.conn-file', $row).text(fileText(place));
+				$('.conn-file', $row).text(fileText(place)).attr('title', fileText(place));
 				$('.conn-part', $row).css('visibility', place.part ? '' : 'hidden').attr('title', place.part ? partText(place) + ', ' + percentOf(place) + ' %' : '');
 				$('.conn-part > span:first-child', $row).text(place.part + (files[place.file] && files[place.file].Parts ? ' / ' + files[place.file].Parts : ''));
 				$('.conn-bar > i', $row).css({ width: percentOf(place) + '%', background: colorOf('l') });
@@ -450,9 +514,10 @@ var Connections = (new function($)
 		var scale = width / (seconds * 1000);
 		var start = time - seconds * 1000;
 		var bars = [];
-		place.events.forEach(function(event, i)
+		var events = thinOut(place.events, 0, MIN_BLOCK / scale);
+		events.forEach(function(event, i)
 		{
-			var end = i + 1 < place.events.length ? place.events[i + 1].time : time;
+			var end = i + 1 < events.length ? events[i + 1].time : time;
 			var left = Math.max((event.time - start) * scale, 0);
 			var right = (end - start) * scale;
 			if (STATE[event.state].short)
@@ -479,10 +544,15 @@ var Connections = (new function($)
 				}
 				context.fillStyle = colorOf(bar.event.state);
 				// a gap between two parts, if there is space for it
-				var width = Math.max(bar.right - bar.left - (bar.right - bar.left > 4 ? 2 : 0), 0.5);
+				var width = bar.right - bar.left;
+				width = Math.max(width - (width > 10 ? 2 : width > 2.5 ? 1 : 0), 0.5);
+				if (width < MIN_ROUND || !context.roundRect) // the second one for older browsers
+				{
+					context.fillRect(bar.left, 0, width, ROW_HEIGHT);
+					return;
+				}
 				context.beginPath();
-				context.roundRect ? context.roundRect(bar.left, 0, width, ROW_HEIGHT, Math.min(CORNER, width / 2)) :
-					context.rect(bar.left, 0, width, ROW_HEIGHT); // older browsers
+				context.roundRect(bar.left, 0, width, ROW_HEIGHT, CORNER);
 				context.fill();
 				if (bar.event.state === 'l' && bar.right - bar.left > context.measureText(bar.event.part).width + 6)
 				{

@@ -65,15 +65,21 @@ struct ConnectionInfo
 	ConnectionEvent current;
 };
 
-/// Remembers what each connection has done in the last seconds, for the web-interface. A connection writes twice per
+/// Remembers what each connection has done in the last half hour, for the web-interface. A connection writes twice per
 /// article, so this is always on.
+///
+/// The last minutes are complete. What is older is only shown in a time line of 10 or 30 minutes, where a second is one
+/// or two pixels wide, so there one state per second is enough. This limits the memory: at most about 60 KB for the older
+/// part of each connection, however fast it is.
 ///
 /// Held by shared_ptr: a closed connection says goodbye to its server on its own, and that can last longer than the
 /// component that opened it, for example when the settings are saved.
 class ConnectionLog : public std::enable_shared_from_this<ConnectionLog>
 {
 public:
-	static constexpr std::chrono::seconds HISTORY{20};
+	static constexpr std::chrono::minutes HISTORY{30};
+	static constexpr std::chrono::minutes COMPLETE{5};  // the time in which each state is kept
+	static constexpr std::chrono::seconds RESOLUTION{1}; // of what is older
 
 	/// One place of a server. It stays when the connection is closed, and the next connection continues it.
 	class Record
@@ -81,17 +87,25 @@ public:
 	public:
 		Record(int serverId, int number, std::atomic<int>& sequence);
 		/// Never fails: without memory the event is only missing in the time line.
-		void Set(ConnectionState state, int64_t fileId = 0, int part = 0, int64_t size = 0) noexcept;
+		void Set(ConnectionState state, int64_t fileId = 0, int part = 0, int64_t size = 0) noexcept
+		{
+			Set(std::chrono::steady_clock::now(), state, fileId, part, size);
+		}
+		void Set(std::chrono::steady_clock::time_point now, ConnectionState state, int64_t fileId, int part, int64_t size) noexcept;
 		void AddBytes(size_t bytes) noexcept
 		{
 			m_loaded.fetch_add(static_cast<int64_t>(bytes), std::memory_order_relaxed);
 			m_received.fetch_add(static_cast<int64_t>(bytes), std::memory_order_relaxed);
 		}
-		ConnectionInfo Snapshot(int since, int last) const;
+		/// "from" is the start of the time line: the first event can be older if its state lasted into it.
+		ConnectionInfo Snapshot(int since, int last, std::chrono::steady_clock::time_point from) const;
 		bool IsInUse() const;
 
 	private:
 		friend class ConnectionLog;
+		void MoveOldEvents(std::chrono::steady_clock::time_point now);
+		void AddOldEvent(const ConnectionEvent& event, std::chrono::steady_clock::time_point end);
+
 		const int m_serverId;
 		const int m_number;
 		std::atomic<int>& m_sequence;
@@ -99,7 +113,8 @@ public:
 		std::atomic<int64_t> m_loaded{0};
 		std::atomic<int64_t> m_received{0};
 		mutable std::mutex m_mutex; // guards the members below
-		std::deque<ConnectionEvent> m_events; // the first one can be older than HISTORY: it reaches into it
+		std::deque<ConnectionEvent> m_old;	  // before "m_events", thinned out; the first one can reach into HISTORY
+		std::deque<ConnectionEvent> m_events; // the first one can reach into COMPLETE
 		int64_t m_size{0};
 	};
 
@@ -140,8 +155,9 @@ public:
 	/// Connections that download at the moment: they are being opened, wait for the server or load a part.
 	int CountInUse() const;
 
-	/// All places. Only events with a sequence above "since" are included. "last" is the value for the next call.
-	std::vector<ConnectionInfo> Snapshot(int since, int& last) const;
+	/// All places. Only events of the last "history" with a sequence above "since" are included. "last" is the value for
+	/// the next call.
+	std::vector<ConnectionInfo> Snapshot(int since, int& last, std::chrono::seconds history = HISTORY) const;
 
 private:
 	void Release(Record& record) noexcept;
