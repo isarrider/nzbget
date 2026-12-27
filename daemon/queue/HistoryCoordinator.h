@@ -32,7 +32,7 @@ public:
 	void DeleteDiskFiles(NzbInfo* nzbInfo);
 	void DeleteNzbFiles(NzbInfo* nzbInfo);
 	void HistoryHide(DownloadQueue* downloadQueue, HistoryInfo* historyInfo, int rindex);
-	void Redownload(DownloadQueue* downloadQueue, HistoryInfo* historyInfo);
+	bool Redownload(DownloadQueue* downloadQueue, HistoryInfo* historyInfo);
 
 protected:
 	virtual int ServiceInterval() { return 60 * 60; }
@@ -42,7 +42,7 @@ private:
 	void HistoryDelete(DownloadQueue* downloadQueue, HistoryList::iterator itHistory, HistoryInfo* historyInfo, bool final);
 	void HistoryReturn(DownloadQueue* downloadQueue, HistoryList::iterator itHistory, HistoryInfo* historyInfo);
 	void HistoryProcess(DownloadQueue* downloadQueue, HistoryList::iterator itHistory, HistoryInfo* historyInfo);
-	void HistoryRedownload(DownloadQueue* downloadQueue, HistoryList::iterator itHistory, HistoryInfo* historyInfo, bool restorePauseState);
+	bool HistoryRedownload(DownloadQueue* downloadQueue, HistoryList::iterator itHistory, HistoryInfo* historyInfo, bool restorePauseState);
 	void HistoryRetry(DownloadQueue* downloadQueue, HistoryList::iterator itHistory, HistoryInfo* historyInfo, bool resetFailed, bool reprocess);
 	bool HistorySetParameter(HistoryInfo* historyInfo, const char* text);
 	void HistorySetDupeParam(HistoryInfo* historyInfo, DownloadQueue::EEditAction action, const char* text);

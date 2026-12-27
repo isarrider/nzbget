@@ -387,30 +387,42 @@ void DupeCoordinator::ReturnBestDupe(DownloadQueue* downloadQueue, NzbInfo* nzbI
 
 	// find dupe-backup with highest score, whose score is also higher than other
 	// success-duplicates and higher than already queued items
-	HistoryInfo* historyDupe = nullptr;
-	for (HistoryInfo* historyInfo : downloadQueue->GetHistory())
+	std::vector<HistoryInfo*> failed; // could not be loaded again, for example because the NZB file is gone
+	const auto findBest = [&]
 	{
-		if ((historyInfo->GetKind() == HistoryInfo::hkNzb ||
-			 historyInfo->GetKind() == HistoryInfo::hkUrl) &&
-			historyInfo->GetNzbInfo()->GetDupeMode() != dmForce &&
-			historyInfo->GetNzbInfo()->GetDeleteStatus() == NzbInfo::dsDupe &&
-			historyInfo->GetNzbInfo()->CalcHealth() >= historyInfo->GetNzbInfo()->CalcCriticalHealth(true) &&
-			historyInfo->GetNzbInfo()->GetMarkStatus() != NzbInfo::ksBad &&
-			(!dupeFound || historyInfo->GetNzbInfo()->GetDupeScore() > historyScore) &&
-			(!queueDupe || historyInfo->GetNzbInfo()->GetDupeScore() > queueScore) &&
-			(!historyDupe || historyInfo->GetNzbInfo()->GetDupeScore() > historyDupe->GetNzbInfo()->GetDupeScore()) &&
-			SameNameOrKey(historyInfo->GetNzbInfo()->GetName(), historyInfo->GetNzbInfo()->GetDupeKey(), nzbName, dupeKey))
+		HistoryInfo* historyDupe = nullptr;
+		for (HistoryInfo* historyInfo : downloadQueue->GetHistory())
 		{
-			historyDupe = historyInfo;
+			if ((historyInfo->GetKind() == HistoryInfo::hkNzb ||
+				 historyInfo->GetKind() == HistoryInfo::hkUrl) &&
+				historyInfo->GetNzbInfo()->GetDupeMode() != dmForce &&
+				historyInfo->GetNzbInfo()->GetDeleteStatus() == NzbInfo::dsDupe &&
+				historyInfo->GetNzbInfo()->CalcHealth() >= historyInfo->GetNzbInfo()->CalcCriticalHealth(true) &&
+				historyInfo->GetNzbInfo()->GetMarkStatus() != NzbInfo::ksBad &&
+				(!dupeFound || historyInfo->GetNzbInfo()->GetDupeScore() > historyScore) &&
+				(!queueDupe || historyInfo->GetNzbInfo()->GetDupeScore() > queueScore) &&
+				(!historyDupe || historyInfo->GetNzbInfo()->GetDupeScore() > historyDupe->GetNzbInfo()->GetDupeScore()) &&
+				SameNameOrKey(historyInfo->GetNzbInfo()->GetName(), historyInfo->GetNzbInfo()->GetDupeKey(), nzbName, dupeKey) &&
+				std::find(failed.begin(), failed.end(), historyInfo) == failed.end())
+			{
+				historyDupe = historyInfo;
+			}
 		}
-	}
+		return historyDupe;
+	};
 
 	// move that dupe-backup from history to download queue
-	if (historyDupe)
+	while (HistoryInfo* historyDupe = findBest())
 	{
 		info("Found duplicate %s for %s", historyDupe->GetNzbInfo()->GetName(), nzbName);
+		const NzbInfo::EDupeHint previousHint = historyDupe->GetNzbInfo()->GetDupeHint();
 		historyDupe->GetNzbInfo()->SetDupeHint(NzbInfo::dhRedownloadAuto);
-		g_HistoryCoordinator->Redownload(downloadQueue, historyDupe);
+		if (g_HistoryCoordinator->Redownload(downloadQueue, historyDupe))
+		{
+			break;
+		}
+		historyDupe->GetNzbInfo()->SetDupeHint(previousHint);
+		failed.push_back(historyDupe);
 	}
 }
 

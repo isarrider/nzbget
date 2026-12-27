@@ -4,6 +4,7 @@ Without "InterDir" all downloads with the same name use the same folder.
 """
 
 import base64
+import glob
 import os
 
 import pytest
@@ -63,3 +64,26 @@ def test_stopped(one_folder, news):
         if waiting:
             one_folder.call('editqueue', 'GroupFinalDelete', '', [waiting])
             one_folder.wait_for(lambda: not one_folder.call('listgroups'), 'Not deleted')
+
+
+@pytest.mark.parametrize('gone', [0, 1, 2])
+def test_backup_without_its_nzb_file(start_nzbget, gone):
+    """If the best one of the other downloads can not be loaded, it is the turn of the next one."""
+    nzbget = start_nzbget(f'backups-{gone}')
+    def add(name, score):
+        content = base64.b64encode(make_nzb([(f'{name}.bin', 2, 'ok')]).encode()).decode()
+        return nzbget.call('append', f'{name}.nzb', content, '', 0, False, False, 'same', score, 'SCORE', [])
+    first = add('First', 100)
+    nzbget.wait_for(lambda: nzbget.call('history'), 'Not finished')
+    for name, score in (('Best', 90), ('Middle', 80), ('Last', 70)):
+        add(name, score)
+    nzbget.wait_for(lambda: len(nzbget.call('history')) == 4, 'No duplicates')
+    folder = next(option['Value'] for option in nzbget.call('config') if option['Name'] == 'NzbDir')
+    for name in ('Best', 'Middle')[:gone]:
+        for file in glob.glob(f'{folder}/{name}*'):
+            os.remove(file)
+    nzbget.call('editqueue', 'HistoryMarkBad', '', [first])
+    expected = ('Best', 'Middle', 'Last')[gone]
+    status = lambda: {entry['Name']: entry['Status'] for entry in nzbget.call('history')}
+    nzbget.wait_for(lambda: status().get(expected, '').startswith('SUCCESS'), f'{expected} is not loaded')
+    assert sum(value.startswith('SUCCESS') for value in status().values()) == 1
