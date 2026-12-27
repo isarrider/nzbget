@@ -113,34 +113,31 @@
 
 					var timer;
 
+					var filterChanged = function()
+					{
+						clearTimeout(timer);
+						var value = config.filterInput.val().trim();
+						var data = $this.data('fasttable');
+						if (value !== data.lastFilter)
+						{
+							applyFilter(data, value);
+						}
+					};
+
 					config.filterInput.keyup(function()
 					{
-						var timerWait = 500;
-						var overrideBool = false;
-						var inputBox = this;
-
-						// Was ENTER pushed?
-						if (inputBox.keyCode == 13)
-						{
-							timerWait = 1;
-							overrideBool = true;
-						}
-
-						var timerCallback = function()
-						{
-							var value = inputBox.value.trim();
-							var data = $this.data('fasttable');
-							if ((value != data.lastFilter) || overrideBool)
-							{
-								applyFilter(data, value);
-							}
-						};
-
-						// Reset the timer
 						clearTimeout(timer);
-						timer = setTimeout(timerCallback, timerWait);
-
+						timer = setTimeout(filterChanged, 500);
 						return false;
+					});
+
+					// Not with "keyup": the main page takes the focus away from the box with this key.
+					config.filterInput.keydown(function(e)
+					{
+						if (e.keyCode === 13)
+						{
+							filterChanged();
+						}
 					});
 
 					config.filterClearButton.click(function()
@@ -1873,6 +1870,7 @@ function FastSearcher()
 			command: command,
 			text: text,
 			field: field,
+			all: term.toLowerCase(),
 			eval: function() { return _this.evalTerm(this); }
 		};
 	}
@@ -1884,7 +1882,8 @@ function FastSearcher()
 
 		if (content === undefined)
 		{
-			return false;
+			// There is no such field: it is a text with one of these characters, for example "12:30" or an address.
+			return this.fieldValue(this.data).toLowerCase().indexOf(term.all) > -1;
 		}
 
 		switch (term.command)
@@ -1916,11 +1915,7 @@ function FastSearcher()
 			value = data[field];
 			if (value === undefined)
 			{
-				if (this.nameMap === undefined)
-				{
-					this.buildNameMap(data);
-				}
-				value = data[this.nameMap[field.toLowerCase()]];
+				value = data[this.fieldName(data, field.toLowerCase())];
 			}
 		}
 		else
@@ -1943,13 +1938,21 @@ function FastSearcher()
 		return value;
 	}
 
-	this.nameMap = undefined;
-	this.buildNameMap = function(data)
+	// Name of a field with its capital letters. Not each record has all fields.
+	this.nameMap = {};
+	this.fieldName = function(data, lowerName)
 	{
-		this.nameMap = {};
-		for (var prop in data)
+		if (this.nameMap[lowerName] === undefined)
 		{
-			this.nameMap[prop.toLowerCase()] = prop;
+			for (var prop in data)
+			{
+				if (prop.toLowerCase() === lowerName)
+				{
+					this.nameMap[lowerName] = prop;
+					break;
+				}
+			}
 		}
+		return this.nameMap[lowerName];
 	}
 }
