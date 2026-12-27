@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- NZBGet uses UTF-8 for all texts. With this setting Windows does the same for the program: its own path, the command
+     line, the environment, messages. Without it they come in the old character set of the country, and a folder
+     like C:\Users\Müller is not found. Windows before 10 1903 ignores it. -->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+	<application xmlns="urn:schemas-microsoft-com:asm.v3">
+		<windowsSettings>
+			<activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+		</windowsSettings>
+	</application>
+</assembly>

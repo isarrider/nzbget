@@ -597,4 +597,37 @@ BOOST_AUTO_TEST_CASE(ForceDirectoriesBelowTheRoot)
 }
 #endif
 
+#ifdef WIN32
+// Started by the next test from a folder with an umlaut, with an umlaut in the arguments and in the environment.
+BOOST_AUTO_TEST_CASE(TextsFromWindowsAreUtf8Child, *boost::unit_test::disabled())
+{
+	const auto& suite = boost::unit_test::framework::master_test_suite();
+	BOOST_REQUIRE_EQUAL(suite.argc, 2);
+	BOOST_CHECK_EQUAL(suite.argv[1], "Gr\xC3\xBC\xC3\x9F" "e");
+	BOOST_CHECK_EQUAL(std::string_view(getenv("NZBGET_TEST_UTF8")), "Gr\xC3\xBC\xC3\x9F" "e");
+
+	const std::string exe = FileSystem::GetExeFileName("").Str();
+	BOOST_CHECK(exe.ends_with("\\M\xC3\xBCller\\child.exe"));
+	BOOST_CHECK(FileSystem::FileExists(exe.c_str()));
+}
+
+BOOST_AUTO_TEST_CASE(TextsFromWindowsAreUtf8)
+{
+	const fs::path dir = fs::current_path() / L"M\u00FCller";
+	const fs::path child = dir / "child.exe";
+	fs::remove_all(dir);
+	fs::create_directories(dir);
+	wchar_t exe[MAX_PATH];
+	BOOST_REQUIRE(GetModuleFileNameW(nullptr, exe, MAX_PATH));
+	fs::copy_file(exe, child);
+
+	_wputenv_s(L"NZBGET_TEST_UTF8", L"Gr\u00FC\u00DFe");
+	const intptr_t result = _wspawnl(_P_WAIT, child.c_str(), L"child.exe",
+		L"--run_test=UtilTest/TextsFromWindowsAreUtf8Child", L"--", L"Gr\u00FC\u00DFe", nullptr);
+	_wputenv_s(L"NZBGET_TEST_UTF8", L"");
+	BOOST_CHECK_EQUAL(result, 0);
+	fs::remove_all(dir);
+}
+#endif
+
 BOOST_AUTO_TEST_SUITE_END()
