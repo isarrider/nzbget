@@ -110,4 +110,39 @@ BOOST_AUTO_TEST_CASE(FileInfo_PartStatesWithoutLoadedArticles)
 	BOOST_CHECK_EQUAL(file.GetPartStates(), "4d2f3w1n");
 }
 
+BOOST_AUTO_TEST_CASE(FileInfo_ValidFilenameIsNotTooLong)
+{
+	const auto valid = [](const std::string& name)
+	{
+		FileInfo file;
+		file.SetFilename(name);
+		file.MakeValidFilename();
+		return std::string(file.GetFilename());
+	};
+	const std::string longest = std::string(236, 'a') + ".mkv";
+	BOOST_CHECK_EQUAL(valid(longest), longest);
+	BOOST_CHECK_EQUAL(valid("What?.mkv"), "What_.mkv");
+
+	const std::string one = valid(std::string(300, 'a') + "1.mkv");
+	const std::string two = valid(std::string(300, 'a') + "2.mkv");
+	BOOST_CHECK(one != two);
+	for (const std::string& name : {one, two})
+	{
+		BOOST_CHECK(name.size() <= 240);
+		BOOST_CHECK(name.ends_with(".mkv"));
+	}
+
+	// Windows counts characters, the others bytes.
+	std::string umlauts;
+	for (int i = 0; i < 150; i++)
+	{
+		umlauts += "\xc3\xa4";
+	}
+#ifdef WIN32
+	BOOST_CHECK_EQUAL(valid(umlauts + ".mkv"), umlauts + ".mkv");
+#else
+	BOOST_CHECK(valid(umlauts + ".mkv").size() <= 240);
+#endif
+}
+
 BOOST_AUTO_TEST_SUITE_END()

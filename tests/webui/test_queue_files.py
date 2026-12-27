@@ -163,3 +163,16 @@ def test_lost_list_of_a_started_download(start_nzbget):
     nzbget.wait_for(lambda: nzbget.call('history'), 'Not finished')
     entry, = nzbget.call('history')
     assert (entry['Status'], entry['SuccessArticles'], entry['FailedArticles']) == ('FAILURE/HEALTH', 5, 5)
+
+
+@pytest.mark.parametrize('direct_write', ['yes', 'no'])
+def test_name_that_is_too_long(start_nzbget, direct_write):
+    """File systems take 255 characters at most. The names are cut, but stay different."""
+    nzbget = start_nzbget('long-' + direct_write, f'DirectWrite={direct_write}')
+    nzbget.add('Long', [('x' * 300 + 'one.mkv', 3, 'ok'), ('x' * 300 + 'two.mkv', 3, 'ok'), ('short.mkv', 3, 'ok')])
+    nzbget.wait_for(lambda: nzbget.call('history'), 'Not finished')
+    entry, = nzbget.call('history')
+    names = os.listdir(entry['DestDir'])
+    assert len(names) == 3 and 'short.mkv' in names
+    assert all(name.endswith('.mkv') and len(name) <= 240 for name in names)
+    assert all(os.path.getsize(f'{entry["DestDir"]}/{name}') == 300000 for name in names)
