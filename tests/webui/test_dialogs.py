@@ -63,3 +63,46 @@ def test_mark_in_the_priority_menu(two_downloads, nzbget, priority):
     marked = page.evaluate('''() => [...document.querySelectorAll('#PriorityMenu li[data]')]
         .filter(item => getComputedStyle(item.querySelector('i')).visibility === 'visible').map(item => +item.getAttribute('data'))''')
     assert marked == [priority]
+
+
+@pytest.mark.parametrize('interval', ['1', '0'])
+def test_server_statistics_stop_with_the_dialog(nzbget, open_window, interval):
+    """They were still loaded after the dialog was closed. Without automatic refresh there was one request after the other."""
+    nzbget.add('Loading', [('a.mkv', 3, 'ok'), ('b.mkv', 300, 'slow')])
+    nzbget.wait_for(lambda: nzbget.call('listgroups')[0]['ServerStats'], 'Nothing is loaded')
+    page = open_window(nzbget, SlideAnimation='false', RefreshInterval=interval)
+    requests = []
+    edit(page, 'Loading')
+    page.wait_for_timeout(1500)  # the last refresh of the list is over
+    page.on('request', lambda request: 'listgroups' in request.url and requests.append(request.url))
+    page.locator('#DownloadsEdit_ServStats').click()
+    page.locator('#DownloadsEdit_ServStatsTable tbody tr').wait_for()
+    page.wait_for_timeout(2500)
+    assert (1 <= len(requests) <= 3) if interval == '1' else not requests
+
+    page.evaluate("Refresher.resume = () => {}")  # so that only the dialog can ask
+    close(page)
+    page.wait_for_timeout(300)
+    requests.clear()
+    page.wait_for_timeout(2500)
+    assert not requests
+
+
+def test_file_actions_before_the_files_are_loaded(two_downloads):
+    page = two_downloads
+    page.route('**/listfiles*', lambda route: None)  # never answered
+    edit(page, 'First')
+    page.locator('#DownloadsEdit_File').click()
+    page.evaluate("DownloadsEditDialog.editActionClick('pause')")
+    close(page)
+
+
+def test_edit_several(two_downloads, nzbget):
+    page = two_downloads
+    for name in ('First', 'Second'):
+        page.locator('#DownloadsTable tbody tr', has_text=name).locator('.check').click()
+    page.evaluate('Downloads.editClick()')
+    page.locator('#DownloadsMulti_Priority').select_option('50')
+    page.locator('#DownloadsMulti_Save').click()
+    page.locator('#DownloadsMultiDialog').wait_for(state='hidden')
+    assert [group['MaxPriority'] for group in nzbget.call('listgroups')] == [50, 50]
