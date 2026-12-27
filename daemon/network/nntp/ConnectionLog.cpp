@@ -106,7 +106,7 @@ ConnectionLog::Place ConnectionLog::Take(int serverId)
 		free = std::prev(records.end());
 	}
 	(*free)->m_inUse = true;
-	return Place(*this, *free);
+	return Place(shared_from_this(), *free);
 }
 
 void ConnectionLog::Release(Record& record) noexcept

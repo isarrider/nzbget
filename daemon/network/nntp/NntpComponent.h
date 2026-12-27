@@ -138,7 +138,7 @@ public:
 	void SetServers(std::vector<ServerConfig> servers);
 
 	/// What each connection does and has done in the last seconds. Can be called from any thread.
-	const ConnectionLog& GetConnectionLog() const noexcept { return m_connectionLog; }
+	const ConnectionLog& GetConnectionLog() const noexcept { return *m_connectionLog; }
 
 	CompletionQueue& Completions() noexcept { return *m_completions; }
 
@@ -265,7 +265,7 @@ private:
 	void CloseSession(Slot slot);
 	static void RunProgressListener(ProgressState& state) noexcept;
 
-	ConnectionLog m_connectionLog; // first, because the connections in the other members refer to it
+	const std::shared_ptr<ConnectionLog> m_connectionLog{std::make_shared<ConnectionLog>()};
 	async::ExecutorPool& m_executors;
 	std::unique_ptr<ConnectorFactory> m_connectors;
 	ServerOutageLog m_outages;					 // any thread: connection attempts run on the network executors
