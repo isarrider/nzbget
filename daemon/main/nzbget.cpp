@@ -83,6 +83,8 @@
 #endif
 
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
 #include <locale>
 
 // Prototypes
@@ -262,7 +264,7 @@ private:
 	void ProcessClientRequest();
 	void ProcessWebGet();
 	void ProcessSigVerify();
-	void StartVersionCheck();
+	void PrintBuild();
 	void StartRemoteServer();
 	void StopRemoteServer();
 	void StartFrontend();
@@ -388,12 +390,12 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 		{
 			Daemonize();
 		}
-		info("nzbget %s daemon-mode%s%s", Util::VersionRevision(), *Util::BuildInfo() ? ", build " : "", Util::BuildInfo());
+		info("nzbget %s daemon-mode", Util::VersionRevision());
 #endif
 	}
 	else if (m_options->GetServerMode())
 	{
-		info("nzbget %s server-mode%s%s", Util::VersionRevision(), *Util::BuildInfo() ? ", build " : "", Util::BuildInfo());
+		info("nzbget %s server-mode", Util::VersionRevision());
 	}
 	else if (m_commandLineParser->GetRemoteClientMode())
 	{
@@ -412,8 +414,6 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 			 "through context switching",
 			 cores);
 	}
-	detail("Thread pools: %zu network, %zu disk (CPU cores: %zu, connections: %zu)", threads.network, threads.disk,
-		   cores, connections);
 	m_networkPool = std::make_unique<async::ExecutorPool>(threads.network);
 	network::NetworkComponent& networkComponent = runtime.AddComponent<network::NetworkComponent>(
 		network::NetworkComponent::Config{.certCheck = m_options->GetCertCheck(),
@@ -427,7 +427,9 @@ void NZBGet::Init(bool reload, AsyncRuntime& runtime)
 	}
 	TlsSocket::SetCertStore(certStore);
 	m_httpClient = networkComponent.GetHttpClient();
-	StartVersionCheck();
+	PrintBuild();
+	detail("Thread pools: %zu network, %zu disk (CPU cores: %zu, connections: %zu)", threads.network, threads.disk,
+		   cores, connections);
 	m_diskPool = std::make_unique<async::ExecutorPool>(threads.disk);
 	disk::DiskComponent& diskComponent = runtime.AddComponent<disk::DiskComponent>(*m_diskPool, connections);
 	m_articleCache = std::make_unique<ArticleCache>(diskComponent.Files());
@@ -654,15 +656,44 @@ void NZBGet::ProcessDirect()
 	}
 }
 
-// The answer takes about a second, so it comes a few lines after the version of the program in the log.
-void NZBGet::StartVersionCheck()
+// Prints the build of the program below its version, which is already printed, and the latest one if there is a newer one:
+//
+// nzbget 27.0.0 server-mode
+//    Running: #204, 2026-12-27, 7f0ad9f5
+//    Latest:  #205, 2026-12-27, 4904abeb
+//    -> https://github.com/isarrider/nzbget/actions/runs/52021936063
+//
+// The start waits a moment for the answer of GitHub, so that nothing is printed between these lines. If GitHub needs longer,
+// the lines of the latest build come later.
+void NZBGet::PrintBuild()
 {
-	if (!m_options->GetServerMode() || !m_options->GetUpdateCheck())
+	if (!m_options->GetServerMode() || !*Util::BuildInfo())
 	{
 		return;
 	}
+	if (!m_options->GetUpdateCheck())
+	{
+		info("   Running: %s", Util::BuildInfo());
+		return;
+	}
 
-	m_versionCheck = std::thread([httpClient = m_httpClient]
+	// Both threads can print the first line: the one that is earlier does it.
+	struct State
+	{
+		std::mutex mutex;
+		std::condition_variable finished;
+		bool printed = false;
+		void PrintRunning(const char* note)
+		{
+			if (!printed)
+			{
+				printed = true;
+				info("   Running: %s%s", Util::BuildInfo(), note);
+			}
+		}
+	};
+	const auto state = std::make_shared<State>();
+	m_versionCheck = std::thread([httpClient = m_httpClient, state]
 	{
 		const auto fetch = [&httpClient](const std::string& url) -> std::optional<std::string>
 		{
@@ -684,13 +715,24 @@ void NZBGet::StartVersionCheck()
 #else
 		constexpr bool withDownload = false;
 #endif
-		if (const auto newer = VersionCheck::FindNewer(Util::BuildInfo(), withDownload, fetch))
+		const VersionCheck::Result result = VersionCheck::FindNewer(Util::BuildInfo(), withDownload, fetch);
+
+		std::lock_guard<std::mutex> lock(state->mutex);
+		state->PrintRunning(result.status == VersionCheck::Status::Latest ? " (latest version)" : "");
+		if (result.status == VersionCheck::Status::Newer)
 		{
-			info("A newer version is available: build %s%s%s", newer->build.c_str(),
-				 !withDownload ? "" : newer->download.empty() ? ", there is no nzbget.exe of it yet" : ", download: ",
-				 newer->download.c_str());
+			info("   Latest:  %s%s", result.build.c_str(), withDownload && result.download.empty() ? " (no nzbget.exe yet)" : "");
+			if (!result.download.empty())
+			{
+				info("   -> %s", result.download.c_str());
+			}
 		}
+		state->finished.notify_one();
 	});
+
+	std::unique_lock<std::mutex> lock(state->mutex);
+	state->finished.wait_for(lock, std::chrono::seconds(3), [&state] { return state->printed; });
+	state->PrintRunning("");
 }
 
 void NZBGet::StartRemoteServer()

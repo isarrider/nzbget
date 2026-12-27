@@ -30,16 +30,24 @@ namespace VersionCheck
 /// Gets the content of an address. Nothing if there was no answer.
 using Fetch = std::function<std::optional<std::string>(const std::string& url)>;
 
-struct Version
+enum class Status
 {
+	Unknown, // the program was not built from a commit on GitHub, or GitHub does not answer
+	Latest,
+	Newer // there is a newer version
+};
+
+struct Result
+{
+	Status status{Status::Unknown};
+	// Of the newer version:
 	std::string build;	  // like Util::BuildInfo(), e.g. "#205, 2026-12-27, 4904abeb"
 	std::string download; // page with its nzbget.exe; empty if there is none yet, or not asked for
 };
 
-/// "build" is the text from Util::BuildInfo() of the running program. Nothing if there is no newer version, if the program
-/// was not built from a commit on GitHub, or if GitHub does not answer. Changes that are only documentation or tests do
-/// not count, because the program would be the same.
-std::optional<Version> FindNewer(const std::string& build, bool withDownload, const Fetch& fetch);
+/// "build" is the text from Util::BuildInfo() of the running program. Changes that are only documentation or tests do not
+/// count, because the program would be the same.
+Result FindNewer(const std::string& build, bool withDownload, const Fetch& fetch);
 
 } // namespace VersionCheck
 
