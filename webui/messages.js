@@ -39,6 +39,7 @@ var Messages = (new function($)
 	var messages = [];
 	var maxMessages = null;
 	var lastID = 0;
+	var startTime = null;  // of the program when the messages were drawn last
 	var updateTabInfo;
 	var notification = null;
 	var curFilter = 'ALL';
@@ -127,8 +128,22 @@ var Messages = (new function($)
 		}
 	}
 
+	// The numbers of the messages begin again with 1 then, so there would be no new ones for a long time.
+	function programRestarted()
+	{
+		var before = startTime;
+		startTime = Status.status ? Status.status.ServerTime - Status.status.UpTimeSec : null;
+		return before !== null && startTime !== null && Math.abs(startTime - before) > 2;
+	}
+
 	this.redraw = function(force)
 	{
+		if (programRestarted())
+		{
+			lastID = 0;
+			Refresher.update();
+		}
+
 		if (!changed && !force)
 		{
 			return;
@@ -183,7 +198,7 @@ var Messages = (new function($)
 		var text = Util.textToHtml(message.Text);
 
 		// replace URLs
-		var exp = /(http:\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/ig;
+		var exp = /(https?:\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/ig;
 		text = text.replace(exp, "<a href='$1' target='_blank'>$1</a>");
 
 		if (!item.time)

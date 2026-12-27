@@ -591,7 +591,7 @@ var Frontend = (new function($)
 			return;
 		}
 
-		var filterBox = $('#DownloadsTable_filter, #HistoryTable_filter, #MessagesTable_filter, #ConfigTable_filter', '#StatisticsTable_filter');
+		var filterBox = $('#SearchBlock .search-query');
 		if (filterBox.is(':focus') && (key === 'Escape' || key === 'Enter'))
 		{
 			filterBox.blur();
@@ -1368,7 +1368,7 @@ var ConfirmDialog = (new function($)
 
 		var helpId = $('#' + id + '_Help').html();
 		$('#ConfirmDialog_Help').attr('href', '#' + helpId);
-		Util.show('#ConfirmDialog_Help', helpId !== null);
+		Util.show('#ConfirmDialog_Help', !!helpId);
 
         if (selCount > 1)
         {

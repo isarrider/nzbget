@@ -845,14 +845,13 @@ var RPC = (new function($)
 					{
 						if (xhr.responseText != '')
 						{
-							var etag = xhr.getResponseHeader('ETag');
-							if (etag)
-							{
-								cached = RPC.etags[method] == etag;
-								RPC.etags[method] = etag;
-							}
+							// With "prefer_cached" the caller keeps the last answer and gets null if it is still the same.
+							// If the callback returns false it has not taken the answer, so it gets it again next time.
+							var etag = options && options['prefer_cached'] ? xhr.getResponseHeader('ETag') : null;
+							var question = method + JSON.stringify(params);
+							cached = !!etag && RPC.etags[question] === etag;
 
-							if (cached && options && ('prefer_cached' in options) && options['prefer_cached'])
+							if (cached)
 							{
 								result = {result: null, error: null};
 							}
@@ -873,7 +872,11 @@ var RPC = (new function($)
 								if (result.error == null)
 								{
 									res = result.result;
-									completed_callback(res, cached);
+									var taken = completed_callback(res, cached) !== false;
+									if (etag)
+									{
+										RPC.etags[question] = taken ? etag : null;
+									}
 									return;
 								}
 								else

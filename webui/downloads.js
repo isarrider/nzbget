@@ -169,7 +169,8 @@ var Downloads = (new function($)
 		$('#DownloadsTable_Category').css('width', DownloadsUI.calcCategoryColumnWidth());
 
 		cached = _cached;
-		if (!Refresher.isPaused() && !cached)
+		var paused = Refresher.isPaused();
+		if (!paused && !cached)
 		{
 			groups = _groups;
 			Downloads.groups = groups;
@@ -178,6 +179,7 @@ var Downloads = (new function($)
 		}
 		notifyAll(groups);
 		RPC.next();
+		return cached || !paused;
 	}
 
 	function prepare()
@@ -822,8 +824,7 @@ var DownloadsUI = (new function($)
 		{
 			var kind = 'progress-success';
 		}
-		else if (group.Status === 'PAUSED' ||
-			(group.postprocess && !(Status.status.PostPaused && group.MinPriority < 900)))
+		else if (group.Status === 'PAUSED' || group.postprocess)
 		{
 			var kind = 'progress-warning';
 		}
