@@ -123,7 +123,10 @@ endif()
 
 if(WIN32)
 	if(NOT BUILD_ONLY_TESTS)
-		target_sources(${PACKAGE} PRIVATE ${CMAKE_SOURCE_DIR}/platforms/windows/resources/nzbget.rc)
+		target_sources(${PACKAGE} PRIVATE
+			${CMAKE_SOURCE_DIR}/platforms/windows/resources/nzbget.rc
+			${CMAKE_SOURCE_DIR}/platforms/windows/resources/nzbget.manifest
+		)
 		configure_file(
 			${CMAKE_SOURCE_DIR}/platforms/windows/resources/version.rc.in
 			${CMAKE_BINARY_DIR}/version.rc

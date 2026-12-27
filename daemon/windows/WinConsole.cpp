@@ -712,32 +712,25 @@ void WinConsole::SavePrefs()
 
 void WinConsole::LoadPrefs()
 {
-	DWORD val;
-	DWORD cval;
-	DWORD typ;
 	HKEY hKey;
 
 	if (RegOpenKey(HKEY_CURRENT_USER, "Software\\NZBGet", &hKey) == ERROR_SUCCESS)
 	{
-		if (RegQueryValueEx(hKey, "ShowTrayIcon", 0, &typ, (LPBYTE)&val, &cval) == ERROR_SUCCESS)
+		// A setting that is missing or is not a number keeps its default.
+		const auto load = [hKey](const char* name, bool& setting)
 		{
-			m_showTrayIcon = val;
-		}
-
-		if (RegQueryValueEx(hKey, "ShowConsole", 0, &typ, (LPBYTE)&val, &cval) == ERROR_SUCCESS)
-		{
-			m_showConsole = val;
-		}
-
-		if (RegQueryValueEx(hKey, "ShowWebUI", 0, &typ, (LPBYTE)&val, &cval) == ERROR_SUCCESS)
-		{
-			m_showWebUI = val;
-		}
-
-		if (RegQueryValueEx(hKey, "TrayDoubleClick", 0, &typ, (LPBYTE)&val, &cval) == ERROR_SUCCESS)
-		{
-			m_doubleClick = val;
-		}
+			DWORD value = 0;
+			DWORD size = sizeof(value);
+			DWORD type = 0;
+			if (RegQueryValueEx(hKey, name, nullptr, &type, (LPBYTE)&value, &size) == ERROR_SUCCESS && type == REG_DWORD)
+			{
+				setting = value != 0;
+			}
+		};
+		load("ShowTrayIcon", m_showTrayIcon);
+		load("ShowConsole", m_showConsole);
+		load("ShowWebUI", m_showWebUI);
+		load("TrayDoubleClick", m_doubleClick);
 
 		RegCloseKey(hKey);
 	}
@@ -745,7 +738,7 @@ void WinConsole::LoadPrefs()
 	// Autostart-setting
 	if (RegOpenKey(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Run", &hKey) == ERROR_SUCCESS)
 	{
-		m_autostart = RegQueryValueEx(hKey, "NZBGet", 0, &typ, nullptr, nullptr) == ERROR_SUCCESS;
+		m_autostart = RegQueryValueEx(hKey, "NZBGet", nullptr, nullptr, nullptr, nullptr) == ERROR_SUCCESS;
 		RegCloseKey(hKey);
 	}
 }
