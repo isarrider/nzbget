@@ -48,6 +48,7 @@ var DownloadsEditDialog = (new function($)
 	var logFilled;
 	var files;
 	var refreshTimer = 0;
+	var servStatsVisible = false;
 	var showing;
 	var oldCategory;
 
@@ -93,7 +94,8 @@ var DownloadsEditDialog = (new function($)
 			FileParts.hide();
 			$DownloadsFileTable.fasttable('update', []);
 			$DownloadsEdit_ParamData.empty();
-			clearTimeout(refreshTimer);
+			servStatsVisible = false;
+			scheduleRefresh();
 			// resume updates
 			Refresher.resume();
 		});
@@ -360,10 +362,8 @@ var DownloadsEditDialog = (new function($)
 			FileParts.show(curGroup.NZBID);
 		}
 
-		if (tab === '#DownloadsEdit_ServStatsTab')
-		{
-			scheduleRefresh();
-		}
+		servStatsVisible = tab === '#DownloadsEdit_ServStatsTab';
+		scheduleRefresh();
 	}
 
 	function backClick(e)
@@ -381,7 +381,8 @@ var DownloadsEditDialog = (new function($)
 			e.shiftKey || !UISettings.slideAnimation ? 0 : 500,
 			{fullscreen: lastFullscreen, mini: UISettings.miniTheme, back: true});
 
-		clearTimeout(refreshTimer);
+		servStatsVisible = false;
+		scheduleRefresh();
 		FileParts.hide();
 	}
 
@@ -618,7 +619,7 @@ var DownloadsEditDialog = (new function($)
 
 	this.editActionClick = function(action)
 	{
-		if (files.length == 0)
+		if (!files || files.length === 0) // not loaded yet or empty
 		{
 			return;
 		}
@@ -804,9 +805,14 @@ var DownloadsEditDialog = (new function($)
 
 	/*** TAB: PER-SERVER STATUSTICS *****************************************************************/
 
+	// As long as the tab is visible, but not if the automatic refresh is switched off
 	function scheduleRefresh()
 	{
-		refreshTimer = setTimeout(updateServStats, UISettings.refreshInterval * 1000);
+		clearTimeout(refreshTimer);
+		if (servStatsVisible && UISettings.refreshInterval > 0)
+		{
+			refreshTimer = setTimeout(updateServStats, UISettings.refreshInterval * 1000);
+		}
 	}
 
 	function updateServStats()
@@ -816,6 +822,10 @@ var DownloadsEditDialog = (new function($)
 
 	function groups_loaded(groups)
 	{
+		if (!servStatsVisible)
+		{
+			return; // closed in the meantime
+		}
 		for (var i=0, il=groups.length; i < il; i++)
 		{
 			var group = groups[i];
@@ -1176,7 +1186,11 @@ var LogTab = (new function($)
 
 		function logLoaded(log)
 		{
-		curLog = log;
+			if (curItem !== item)
+			{
+				return; // the dialog was opened for another one in the meantime
+			}
+			curLog = log;
 
 			$('#' + name + 'EditDialog .loading-block').hide();
 			var $LogTable = $('#' + name + 'Edit_LogTable');
@@ -1407,13 +1421,13 @@ var DownloadsMultiDialog = (new function($)
 
 	function enableAllButtons()
 	{
-		$('#DownloadsMulti .modal-footer .btn').removeAttr('disabled');
+		$('#DownloadsMultiDialog .modal-footer .btn').removeAttr('disabled');
 		$('#DownloadsMulti_Transmit').hide();
 	}
 
 	function disableAllButtons()
 	{
-		$('#DownloadsMulti .modal-footer .btn').attr('disabled', 'disabled');
+		$('#DownloadsMultiDialog .modal-footer .btn').attr('disabled', 'disabled');
 		setTimeout(function()
 		{
 			$('#DownloadsMulti_Transmit').show();
