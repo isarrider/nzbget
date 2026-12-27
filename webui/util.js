@@ -520,7 +520,7 @@ var Util = (new function($)
 
 	this.makeId = function(text)
 	{
-		return text.replace(/ |\/|\\|\.|\$|\:|\*/g, '_');
+		return text.replace(/[^\w\u0080-\uFFFF-]/g, '_'); // the rest has a meaning in selectors
 	}
 
 	// Not with "<<": JavaScript shifts only numbers with 32 bits, and "hi << 32" is just "hi".
