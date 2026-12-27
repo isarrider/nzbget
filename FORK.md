@@ -147,6 +147,23 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [Very high speed limit](#very-high-speed-limit) | Bug: number too large | The same bug there. Four places | +48&nbsp;−5 | 0 | [#231](https://github.com/isarrider/nzbget/pull/231) | – |
 | 🟢 | [File before the switches](#file-before-the-switches) | Bug: wrong argument | The same bug there. One file | +32&nbsp;−11 | 0 | [#229](https://github.com/isarrider/nzbget/pull/229) | – |
 | 🟢 | [Windows folders with umlauts](#windows-folders-with-umlauts) | Bug: wrong character set | The same bug there. One entry in the manifest | +67&nbsp;−24 | 0 | [#232](https://github.com/isarrider/nzbget/pull/232) | – |
+| 🟢 | [News server lost after moving](#news-server-lost-after-moving) | Bug: lost setting | The same bug there. Six lines | +57&nbsp;−0 | 0 | [#238](https://github.com/isarrider/nzbget/pull/238) | – |
+| 🟢 | [Subtitles keep their language](#subtitles-keep-their-language) | Bug: wrong names | The same bug there. One file | +92&nbsp;−18 | 0 | [#252](https://github.com/isarrider/nzbget/pull/252) | – |
+| 🟢 | [Damaged extension](#damaged-extension) | Bug: crash | The same bug there. Two files | +143&nbsp;−80 | 0 | [#244](https://github.com/isarrider/nzbget/pull/244) | – |
+| 🟢 | [Killed 7-Zip or unrar](#killed-7-zip-or-unrar) | Bug: lost file | The same bug there. One line | +31&nbsp;−6 | 0 | [#245](https://github.com/isarrider/nzbget/pull/245) | – |
+| 🟢 | [Actions for several selected entries](#actions-for-several-selected-entries) | Bug: wrong action | The same bug there. One file for most of it | +331&nbsp;−154 | 0 | [#236](https://github.com/isarrider/nzbget/pull/236) | – |
+| 🟢 | [Search, messages after a restart, links](#search-messages-after-a-restart-links) | Bug: wrong page | The same bug there. Several places | +171&nbsp;−54 | 0 | [#235](https://github.com/isarrider/nzbget/pull/235) | – |
+| 🟢 | [Settings: statistics, extensions, restoring](#settings-statistics-extensions-restoring) | Bug: wrong settings | The same bug there. Several places | +264&nbsp;−120 | 0 | [#239](https://github.com/isarrider/nzbget/pull/239) | – |
+| 🟢 | [Uploading again after an error](#uploading-again-after-an-error) | Bug: wrong message | The same bug there. One file | +68&nbsp;−10 | 0 | [#241](https://github.com/isarrider/nzbget/pull/241) | – |
+| 🟢 | [Status page: times and seconds](#status-page-times-and-seconds) | Bug: wrong time | The same bug there. Three places | +58&nbsp;−10 | 0 | [#242](https://github.com/isarrider/nzbget/pull/242) | – |
+| 🟢 | [Window of a download](#window-of-a-download) | Bug: useless requests | The same bug there. One file | +148&nbsp;−16 | 0 | [#243](https://github.com/isarrider/nzbget/pull/243), [#246](https://github.com/isarrider/nzbget/pull/246) | – |
+| 🟢 | [Redirects to another host](#redirects-to-another-host) | Bug: failed download | The same bug there. Two places | +86&nbsp;−10 | 0 | [#247](https://github.com/isarrider/nzbget/pull/247) | – |
+| 🟢 | [Dates in feeds](#dates-in-feeds) | Bug: wrong age | The same bug there. One function | +89&nbsp;−26 | 0 | [#249](https://github.com/isarrider/nzbget/pull/249) | – |
+| 🟢 | [Windows: emojis](#windows-emojis) | Bug: wrong names | The same bug there. Two lines | +58&nbsp;−10 | 0 | [#248](https://github.com/isarrider/nzbget/pull/248) | – |
+| 🟢 | [Windows: connections and tray](#windows-connections-and-tray) | Bug: waiting | The same bug there. Several places | +156&nbsp;−27 | 0 | [#254](https://github.com/isarrider/nzbget/pull/254), [#251](https://github.com/isarrider/nzbget/pull/251) | – |
+| 🟢 | [Health check of settings](#health-check-of-settings) | Bug: wrong message | The same bug there. Two places | +29&nbsp;−17 | 0 | [#250](https://github.com/isarrider/nzbget/pull/250) | – |
+| 🟢 | [Archives called "partner"](#archives-called-partner) | Bug: ignored file | The same bug there. One place | +9&nbsp;−10 | 0 | [#255](https://github.com/isarrider/nzbget/pull/255) | – |
+| 🟢 | [XML-RPC: texts with "&"](#xml-rpc-texts-with-) | Bug: empty text | The same bug there. One line | +12&nbsp;−1 | 0 | [#253](https://github.com/isarrider/nzbget/pull/253) | – |
 | 🟢 | [Tests do not fail at random](#tests-do-not-fail-at-random) | Tests: race condition | The unit test is ✅ merged ([#1174](https://github.com/nzbgetcom/nzbget/pull/1174)). Left: a crash of the test news server, a few lines | +12&nbsp;−3 | 0 | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
 | 🟢 | [Shortcuts of other pages](#shortcuts-of-other-pages) | Bug: missing case | The same bug there. Two files | +20&nbsp;−7 | 0 | [#202](https://github.com/isarrider/nzbget/pull/202) | – |
 | 🟢 | [Browser tab is updated in the background](#remaining-time-in-the-browser-tab) | Bug: display | One place in `index.js`. A bug there too | +60 | 0 | [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -509,6 +526,7 @@ Libraries of the web-interface:
 
 - **Upstream:** jQuery 1.7.2 from 2012, which gets no security fixes anymore, and the complete Bootstrap 2.0.3
 - **This fork:** jQuery 4.1.0, and only the parts of Bootstrap that are used: 40 instead of 99 KB of styles. Its scripts are replaced, see [Own code for windows and menus](#own-code-for-windows-and-menus). Style rules that never applied and those for browsers from around 2012 are gone
+- **Fixed later:** with the new jQuery a window could show and save the name of the download that was open before ([#237](https://github.com/isarrider/nzbget/pull/237)). The same is fixed in [#1151](https://github.com/nzbgetcom/nzbget/pull/1151)
 - **Lines, code only:** the same, nearly all of them are from the two libraries
 
 ### Speed in the Windows tray
@@ -791,6 +809,108 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **Upstream:** With an umlaut in the path, for example `C:\Users\Müller`, the `nzbget.conf` next to the program is not found, `-c` does not work, "Edit config" in the tray menu does not open the file, and scripts get wrong folders in their environment
 - **This fork:** Windows uses UTF-8 for the program. Needs Windows 10 1903 or newer; with an older one it is as before
 - **Lines, code only:** +31 −24
+
+### News server lost after moving
+
+- **Upstream:** If a news server, feed or category is moved in the settings and another one is deleted before saving, one of the remaining ones is lost
+- **This fork:** All stay
+- **Lines, code only:** +6 −0
+
+### Subtitles keep their language
+
+- **Upstream:** After unpacking `Movie.en.forced.srt` becomes `Movie.srt`, and `Subs/2_English.srt` and `Subs/3_English.srt` become `Movie.srt` and `Movie.duplicate1.srt`
+- **This fork:** Subtitles that fit to the video are not renamed, the others keep language, country and kind
+- **Lines, code only:** +50 −17
+
+### Damaged extension
+
+- **Upstream:** One damaged `manifest.json`, or an old script with the line `### TASK TIME:` and nothing behind it, and the program ends at the start without a message
+- **This fork:** The extension is left out, and a message says why
+- **Lines, code only:** +87 −80
+
+### Killed 7-Zip or unrar
+
+- **Upstream:** If Linux ends 7-Zip because the memory is full, this counts as a success. An archive with NZB files is deleted after that
+- **This fork:** It is a failure, the archive stays
+- **Lines, code only:** +3 −6
+
+### Actions for several selected entries
+
+- **Upstream:** The menu of the lists only asks for and changes one entry, also if several are selected. A category with quotation marks can not be chosen
+- **This fork:** Question and action are for all of them
+- **Lines, code only:** +151 −154
+
+### Search, messages after a restart, links
+
+- **Upstream:** The search finds nothing if there is a colon in the text, for example a time. No new messages come for a long time after NZBGet was restarted. Only `http` links can be clicked, not `https`
+- **This fork:** All of it works, and Enter and Escape in the search box too
+- **Lines, code only:** +73 −54
+
+### Settings: statistics, extensions, restoring
+
+- **Upstream:** The button "Volume statistics" opens another server if this one has no name. Extensions with a blank in the name can not be moved or switched on. Restoring a backup loses options of tasks and feeds
+- **This fork:** All of it works. Changing the language does not lose what was typed
+- **Lines, code only:** +117 −120
+
+### Uploading again after an error
+
+- **Upstream:** After an error the second try in the window "Add" does nothing, or adds the address twice. A refused file counts as added
+- **This fork:** It works like the first time
+- **Lines, code only:** +10 −10
+
+### Status page: times and seconds
+
+- **Upstream:** `=12am` for pausing until a time means noon. The time left can have decimals
+- **This fork:** Midnight and whole seconds. A server without an address is left out in the lists
+- **Lines, code only:** +10 −10
+
+### Window of a download
+
+- **Upstream:** The statistics of the news servers are still loaded after the window was closed. Without automatic refresh there is one request after the other
+- **This fork:** It stops with the window. The buttons for files wait until the list is there
+- **Lines, code only:** +31 −16
+
+### Redirects to another host
+
+- **Upstream:** A redirect to `//host/file` is looked up on the old host, and one to `/file?from=https://…` is refused as an unknown protocol
+- **This fork:** All usual forms work
+- **Lines, code only:** +30 −9
+
+### Dates in feeds
+
+- **Upstream:** Only dates with `+0000` are understood, not with `GMT`. The filter `age` takes such an entry for more than 50 years old
+- **This fork:** All usual forms work
+- **Lines, code only:** +61 −26
+
+### Windows: emojis
+
+- **Upstream:** Emojis become another character in names of files and in passwords for 7-Zip and unrar
+- **This fork:** They stay
+- **Lines, code only:** +6 −10
+
+### Windows: connections and tray
+
+- **Upstream:** A refused connection is only noticed after the timeout. Two programs can use the same port without a message. On Linux the program is stopped while connecting if 1024 files are open. After the window "Factory reset" the preferences of the tray have no effect
+- **This fork:** Refused at once, one program per port, no limit of files
+- **Lines, code only:** +48 −27
+
+### Health check of settings
+
+- **Upstream:** `TimeCorrection` is "very large" from one hour on. An extension with a dot in its name "does not exist". `QueueSort.py` seems right, but is never executed
+- **This fork:** The right messages
+- **Lines, code only:** +11 −15
+
+### Archives called "partner"
+
+- **Upstream:** RAR archives with NZB files are ignored if there is `.part` somewhere in the name, for example `My.partner.rar`
+- **This fork:** Only `.part` with a number at the end counts
+- **Lines, code only:** +5 −10
+
+### XML-RPC: texts with "&"
+
+- **Upstream:** In the answers about extensions, system and health check a text with `&` is empty
+- **This fork:** The text is there
+- **Lines, code only:** +1 −1
 
 ### Tests do not fail at random
 
