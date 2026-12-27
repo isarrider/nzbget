@@ -1183,10 +1183,11 @@ var LogTab = (new function($)
 	this.fill = function(name, item)
 	{
 		curItem = item;
+		var owner = item; // "item" in the function below is a line of the table
 
 		function logLoaded(log)
 		{
-			if (curItem !== item)
+			if (curItem !== owner)
 			{
 				return; // the dialog was opened for another one in the meantime
 			}

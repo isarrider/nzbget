@@ -106,3 +106,12 @@ def test_edit_several(two_downloads, nzbget):
     page.locator('#DownloadsMulti_Save').click()
     page.locator('#DownloadsMultiDialog').wait_for(state='hidden')
     assert [group['MaxPriority'] for group in nzbget.call('listgroups')] == [50, 50]
+
+
+def test_log(two_downloads):
+    page = two_downloads
+    for name in ('First', 'Second'):
+        edit(page, name)
+        page.locator('#DownloadsEdit_Log').click()
+        page.locator('#DownloadsEdit_LogTable tbody tr', has_text=name).first.wait_for()
+        close(page)
