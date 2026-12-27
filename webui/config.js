@@ -195,7 +195,7 @@ var Options = (new function($)
 			name: getOptionName(extConf, rawOption),
 			value: String(rawOption.Value),
 			defvalue: String(rawOption.Value),
-			sectionId: extConf.Name + '_' + rawOption.Section.toUpperCase(),
+			sectionId: Util.makeId(extConf.Name + '_' + rawOption.Section.toUpperCase()),
 			select,
 			description: arrToStr(rawOption.Description),
 			nocontent: false,
@@ -220,7 +220,7 @@ var Options = (new function($)
 			name: getOptionName(extConf, rawCommand),
 			value: null,
 			defvalue: rawCommand.Action,
-			sectionId: extConf.Name + '_' + rawCommand.Section.toUpperCase(),
+			sectionId: Util.makeId(extConf.Name + '_' + rawCommand.Section.toUpperCase()),
 			select: [],
 			description: arrToStr(rawCommand.Description),
 			nocontent: false,
@@ -239,7 +239,7 @@ var Options = (new function($)
 	{
 		return {
 			name: option.section,
-			id: extConf.Name + '_' + option.section,
+			id: option.sectionId,
 			options: [option],
 			multi: option.multi,
 			hidden: false,
@@ -865,6 +865,19 @@ var Config = (new function($)
 		$('#ConfigLoadServerTemplateErrorNotFound').toggle(optConfigTemplate !== '');
 		$('#ConfigLoadServerTemplateErrorWebDir').text(Options.option('WebDir'));
 		$('#ConfigLoadServerTemplateErrorConfigFile').text(Options.option('ConfigFile'));
+	}
+
+	// Not each extension has the usual section "OPTIONS".
+	this.showExtension = function(name)
+	{
+		config.filter(function(conf) { return conf.scriptName === name; }).forEach(function(conf)
+		{
+			var section = conf.sections.filter(function(section) { return !section.hidden; })[0];
+			if (section)
+			{
+				Config.showSection(section.id, true);
+			}
+		});
 	}
 
 	this.navigateTo = function(anchor)
@@ -1755,9 +1768,9 @@ var Config = (new function($)
 
 	function switchSetValue(control, value)
 	{
-		$('.btn', control).removeClass('btn-primary');
+		$('.btn', control).removeClass('btn-primary').addClass('btn-default');
 		var btn = $('.btn', control).filter(function() { return $(this).attr('data-value') == value || $(this).val() == value || $(this).attr('value') == value; });
-		btn.addClass('btn-primary');
+		btn.addClass('btn-primary').removeClass('btn-default');
 	}
 
 	this.togglePassword = function(control, target)
@@ -2281,37 +2294,24 @@ var Config = (new function($)
 		// we cannot just use the server-id in the call to "Statistics".
 		// Instead we need to find the server in loaded options and get its ID from there.
 
-		var serverName = getOptionValue(findOptionByName('Server' + multiid + '.Name'));
-		var serverHost = getOptionValue(findOptionByName('Server' + multiid + '.Host'));
-		var serverPort = getOptionValue(findOptionByName('Server' + multiid + '.Port'));
-		var serverId = 0;
+		var typed = function(name) { return getOptionValue(findOptionByName('Server' + multiid + '.' + name)); };
+		// A server that was not saved with an option has its default.
+		var loaded = function(id, name)
+		{
+			var value = Options.option('Server' + id + '.' + name);
+			return value !== null ? value : findOptionByName('Server' + multiid + '.' + name).defvalue;
+		};
+		var hasName = function(id) { return typed('Name') !== '' && loaded(id, 'Name') === typed('Name'); };
+		var hasAddress = function(id) { return loaded(id, 'Host') === typed('Host') && loaded(id, 'Port') === typed('Port'); };
 
-		// searching by name
-		var opt = undefined;
-		for (var i = 1; opt !== null; i++)
+		// Several servers can have the same address or no name, so the one with the same number is the best if it fits.
+		var ids = [multiid];
+		for (var i = 1; Options.option('Server' + i + '.Host') !== null; i++)
 		{
-			var opt = Options.option('Server' + i + '.Name');
-			if (opt === serverName)
-			{
-				serverId = i;
-				break;
-			}
+			ids.push(i);
 		}
-		if (serverId === 0)
-		{
-			// searching by host:port
-			var host = undefined;
-			for (var i = 1; host !== null; i++)
-			{
-				host = Options.option('Server' + i + '.Host');
-				var port = Options.option('Server' + i + '.Port');
-				if (host === serverHost && port === serverPort)
-				{
-					serverId = i;
-					break;
-				}
-			}
-		}
+		ids = ids.filter(function(id) { return Options.option('Server' + id + '.Host') !== null; });
+		var serverId = ids.filter(hasName)[0] || ids.filter(hasAddress)[0] || 0;
 
 		if (serverId === 0)
 		{
@@ -2810,12 +2810,34 @@ var Config = (new function($)
 			});
 	}
 
+	// The page is built from the saved values, so those that were changed on the page would be lost.
+	function typedValues()
+	{
+		var typed = [];
+		config.forEach(function(conf)
+		{
+			conf.sections.forEach(function(section)
+			{
+				section.options.forEach(function(option)
+				{
+					if (!option.template && !section.hidden && option.formId && ['switch', 'numeric', 'password', 'text'].indexOf(option.type) > -1)
+					{
+						typed.push({ option: option, value: getOptionValue(option) });
+					}
+				});
+			});
+		});
+		return typed;
+	}
+
 	this.redraw = function()
 	{
 		if (config)
 		{
 			var activeSection = this.currentSectionID || 'Config-Info';
+			var typed = typedValues();
 			this.buildPage(config);
+			typed.forEach(function(entry) { setOptionValue(entry.option, entry.value); });
 			if (activeSection !== 'Config-Info') {
 				this.showSection(activeSection, false);
 			}
@@ -3221,62 +3243,41 @@ var ConfigBackupRestore = (new function($)
 			settings[i] = option;
 		}
 
-		function removeValue(name)
+		// All values of an option; for news servers and others of all sets. A set can be without some of the options.
+		function isOption(option, multi, value)
 		{
-			var name = name.toLowerCase();
-			for (var i=0; i < values.length; i++)
+			var name = value.Name.toLowerCase();
+			if (!multi)
 			{
-				if (values[i].Name.toLowerCase() === name)
+				return name === option.name.toLowerCase();
+			}
+			var pos = option.name.lastIndexOf('1.');
+			var prefix = option.name.substr(0, pos).toLowerCase();
+			var suffix = option.name.substr(pos + 1).toLowerCase();
+			return name.length > prefix.length + suffix.length && name.indexOf(prefix) === 0 && Util.endsWith(name, suffix) &&
+				/^[0-9]+$/.test(name.substring(prefix.length, name.length - suffix.length));
+		}
+
+		function restoreOption(option, multi)
+		{
+			if (multi && !option.template)
+			{
+				return; // restored with the first one
+			}
+			for (var i = values.length - 1; i >= 0; i--)
+			{
+				if (isOption(option, multi, values[i]))
 				{
 					values.splice(i, 1);
-					return true;
 				}
 			}
-			return false;
-		}
-
-		function addValue(name)
-		{
-			var name = name.toLowerCase();
-			for (var i=0; i < settings.length; i++)
+			settings.forEach(function(setting)
 			{
-				if (settings[i].Name.toLowerCase() === name)
+				if (isOption(option, multi, setting))
 				{
-					values.push(settings[i]);
-					return true;
+					values.push(setting);
 				}
-			}
-			return false;
-		}
-
-		function restoreOption(option)
-		{
-			if (!option.template && !option.multiid)
-			{
-				removeValue(option.name);
-				addValue(option.name);
-			}
-			else if (option.template)
-			{
-				// delete all multi-options
-				for (var j=1; ; j++)
-				{
-					var optname = option.name.replace('1', j);
-					if (!removeValue(optname))
-					{
-						break;
-					}
-				}
-				// add all multi-options
-				for (var j=1; ; j++)
-				{
-					var optname = option.name.replace('1', j);
-					if (!addValue(optname))
-					{
-						break;
-					}
-				}
-			}
+			});
 		}
 
 		for (var k=0; k < config.length; k++)
@@ -3289,7 +3290,7 @@ var ConfigBackupRestore = (new function($)
 				{
 					for (var m=0; m < section.options.length; m++)
 					{
-						restoreOption(section.options[m]);
+						restoreOption(section.options[m], section.multi || section.options[m].multi);
 					}
 				}
 			}
@@ -3492,7 +3493,6 @@ var ExecScriptDialog = (new function($)
 
 function Extension()
 {
-	this.id = '';
 	this.name = '';
 	this.entry = '';
 	this.displayName = '', 
@@ -3520,8 +3520,6 @@ var ExtensionManager = (new function($)
 	var scriptOrderId = 'ScriptOrder';
 	var extensionsId = 'Extensions';
 
-	var defaultSectionName = 'OPTIONS';
-	
 	var installedExtensions = [];
 	var remoteExtensions = [];
 
@@ -3542,7 +3540,6 @@ var ExtensionManager = (new function($)
 		installedExtensions = exts.map(function(ext) 
 		{
 			var extension = new Extension();
-			extension.id = ext.Name + '_' + defaultSectionName;
 			extension.entry = ext.Entry;
 			extension.displayName = ext.DisplayName;
 			extension.version = ext.Version;
@@ -3582,7 +3579,6 @@ var ExtensionManager = (new function($)
 					remoteExtensions = JSON.parse(data).map(function(ext) 
 					{
 						var extension = new Extension();
-						extension.id = ext.name + '_' + defaultSectionName;
 						extension.displayName = ext.displayName;
 						extension.version = ext.version;
 						extension.nzbgetMinVersion = ext['nzbgetMinVersion'] || '';
@@ -3737,12 +3733,12 @@ var ExtensionManager = (new function($)
 				function(_) 
 				{
 					updatePage();
-				}),
+				},
 				function(error) 
 				{
 					updatePage();
 					showErrorBanner(I18n.translate('msg_save_config_failed'), error);
-				}
+				});
 			},
 			function(error) 
 			{
@@ -3767,9 +3763,15 @@ var ExtensionManager = (new function($)
 		$('.' + ExtensionManager.id).hide();
 	}
 
+	// The name can have characters that are not possible in a selector.
+	function buttonId(kind, ext)
+	{
+		return kind + '_' + Util.makeId(ext.name);
+	}
+
 	function showDeleteExtensionDropdown(ext)
 	{
-		var delBtn = $('#DeleteBtn_' + ext.name);
+		var delBtn = $('#' + buttonId('DeleteBtn', ext));
 		var dropdown = $('#DeleteExtensionMenu');
 		var deleteExtItem = $('#DeleteExtensionItem');
 		var deleteExtWithSettingsItem = $('#DeleteExtensionWithSettingsItem');
@@ -3784,11 +3786,10 @@ var ExtensionManager = (new function($)
 		});
 	}
 
+	// Names can have blanks.
 	function splitString(str)
 	{
-		if (!str)
-			return [];
-		return str.split(/[,\s;]+/);
+		return str ? Util.parseCommaList(str) : [];
 	}
 
 	function updatePage()
@@ -3868,11 +3869,11 @@ var ExtensionManager = (new function($)
 			function(_) 
 			{
 				updatePage();
-			}),
+			},
 			function(error) 
 			{
 				showErrorBanner(I18n.translate('msg_save_config_failed'), error);
-			}
+			});
 		}
 		else
 		{
@@ -3940,27 +3941,27 @@ var ExtensionManager = (new function($)
 
 	function disableDeleteBtn(ext, disabled)
 	{
-		disableBtnToggle('#DeleteBtn_' + ext.name, disabled);
+		disableBtnToggle('#' + buttonId('DeleteBtn', ext), disabled);
 	}
 
 	function disableDownloadBtn(ext, disabled)
 	{
-		disableBtnToggle('#DownloadBtn_' + ext.name, disabled);
+		disableBtnToggle('#' + buttonId('DownloadBtn', ext), disabled);
 	}
 
 	function disableUpdateBtn(ext, disabled)
 	{
-		disableBtnToggle('#UpdateBtn_' + ext.name, disabled);
+		disableBtnToggle('#' + buttonId('UpdateBtn', ext), disabled);
 	}
 
 	function disableConfigureBtn(ext, disabled)
 	{
-		disableBtnToggle('#ConfigureBtn_' + ext.name, disabled);
+		disableBtnToggle('#' + buttonId('ConfigureBtn', ext), disabled);
 	}
 
 	function disableActivateBtn(ext, disabled)
 	{
-		disableBtnToggle('#ActivateBtn_' + ext.name, disabled);
+		disableBtnToggle('#' + buttonId('ActivateBtn', ext), disabled);
 	}
 
 	function disableBtnToggle(id, disabled)
@@ -3978,10 +3979,10 @@ var ExtensionManager = (new function($)
 	{
 		if (disabled)
 		{
-			$('#MvTopBtn_' + ext.name).off('click');
-			$('#MvUpBtn_' + ext.name).off('click');
-			$('#MvDownBtn_' + ext.name).off('click');
-			$('#MvBottomBtn_' + ext.name).off('click');
+			$('#' + buttonId('MvTopBtn', ext)).off('click');
+			$('#' + buttonId('MvUpBtn', ext)).off('click');
+			$('#' + buttonId('MvDownBtn', ext)).off('click');
+			$('#' + buttonId('MvBottomBtn', ext)).off('click');
 		}
 	}
 
@@ -4080,9 +4081,7 @@ var ExtensionManager = (new function($)
 
 	function getDeleteBtn(ext)
 	{
-		var btn = $('<button type="button" data-toggle="dropdown" class="btn btn-danger dropdown-toggle" id="DeleteBtn_' 
-			+ ext.name 
-			+ '" data-i18n-title="extman_btn_delete"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('delete') + '"></use></svg></i></button>')
+		var btn = $('<button type="button" data-toggle="dropdown" class="btn btn-danger dropdown-toggle" id="' + buttonId('DeleteBtn', ext) + '" data-i18n-title="extman_btn_delete"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('delete') + '"></use></svg></i></button>')
 			.off('click')
 			.on('click', function() { showDeleteExtensionDropdown(ext); });
 
@@ -4091,9 +4090,7 @@ var ExtensionManager = (new function($)
 
 	function getDownloadBtn(ext)
 	{
-		var btn = $('<button type="button" class="btn btn-primary btn-group" id="DownloadBtn_' 
-			+ ext.name 
-			+ '" data-i18n-title="extman_btn_download"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('download') + '"></use></svg></i></button>')
+		var btn = $('<button type="button" class="btn btn-primary btn-group" id="' + buttonId('DownloadBtn', ext) + '" data-i18n-title="extman_btn_download"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('download') + '"></use></svg></i></button>')
 			.off('click')
 			.on('click', function() { downloadExtension(ext); });
 
@@ -4102,9 +4099,7 @@ var ExtensionManager = (new function($)
 
 	function getUpdateBtn(ext)
 	{
-		var btn = $('<button type="button" class="btn btn-info btn-group" id="UpdateBtn_' 
-			+ ext.name 
-			+ '" data-i18n-title="extman_btn_update"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('update') + '"></use></svg></i></button>');
+		var btn = $('<button type="button" class="btn btn-info btn-group" id="' + buttonId('UpdateBtn', ext) + '" data-i18n-title="extman_btn_update"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('update') + '"></use></svg></i></button>');
 		if (ext.outdated)
 		{
 			btn.off('click').on('click', function() { updateExtension(ext); });
@@ -4120,20 +4115,16 @@ var ExtensionManager = (new function($)
 
 	function getConfigureBtn(ext)
 	{
-		var btn = $('<button type="button" class="btn btn-default btn-group" id="ConfigureBtn_' 
-			+ ext.name 
-			+ '" data-i18n-title="extman_btn_configure"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('settings') + '"></use></svg></i></button>')
+		var btn = $('<button type="button" class="btn btn-default btn-group" id="' + buttonId('ConfigureBtn', ext) + '" data-i18n-title="extman_btn_configure"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('settings') + '"></use></svg></i></button>')
 			.off('click')
-			.on('click', function() { Config.showSection(ext.id, true); });
+			.on('click', function() { Config.showExtension(ext.name); });
 
 		return btn;
 	}
 
 	function getActivateBtn(ext)
 	{
-		var btn = $('<button type="button" class="btn btn-group" id="ActivateBtn_' 
-			+ ext.name 
-			+ '"></button>')
+		var btn = $('<button type="button" class="btn btn-group" id="' + buttonId('ActivateBtn', ext) + '"></button>')
 			.off('click')
 			.on('click', function() { activateExt(ext); });
 		if (ext.isActive && !ext.testError)
@@ -4241,16 +4232,16 @@ var ExtensionManager = (new function($)
 		var container = $('<div class="btn-row-order-block" data-i18n-title="extman_tooltip_order">');
 		var orderTitles = Util.rowOrderTitles();
 		
-		var mvTop = $('<span class="btn-row-order" id="MvTopBtn_' + ext.name +'"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('vertical_align_top') + '"></use></svg></i></span>')
+		var mvTop = $('<span class="btn-row-order" id="' + buttonId('MvTopBtn', ext) + '"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('vertical_align_top') + '"></use></svg></i></span>')
 			.off('click')
 			.on('click', function() { moveTop(ext); });
-		var mvUp = $('<span class="btn-row-order" id="MvUpBtn_' + ext.name +'"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('north') + '"></use></svg></i></span>')
+		var mvUp = $('<span class="btn-row-order" id="' + buttonId('MvUpBtn', ext) + '"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('north') + '"></use></svg></i></span>')
 			.off('click')
 			.on('click', function() { moveUp(ext); });
-		var mvDown = $('<span class="btn-row-order" id="MvDownBtn_' + ext.name +'"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('south') + '"></use></svg></i></span>')
+		var mvDown = $('<span class="btn-row-order" id="' + buttonId('MvDownBtn', ext) + '"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('south') + '"></use></svg></i></span>')
 			.off('click')
 			.on('click', function() { moveDown(ext); });
-		var mvBottom = $('<span class="btn-row-order" id="MvBottomBtn_' + ext.name +'"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('vertical_align_bottom') + '"></use></svg></i></span>')
+		var mvBottom = $('<span class="btn-row-order" id="' + buttonId('MvBottomBtn', ext) + '"><i class="material-icon"><svg aria-hidden="true"><use href="' + Util.iconUrl('vertical_align_bottom') + '"></use></svg></i></span>')
 			.off('click')
 			.on('click', function() { moveBottom(ext); });
 		
