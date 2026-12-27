@@ -94,9 +94,10 @@ BOOST_AUTO_TEST_CASE(TestExtensionListValidatorWithExt)
 
 	CreateTestExtension(tempDir.path, "QueueSort", "QUEUE");
 	CreateTestExtension(tempDir.path, "Completion", "POST-PROCESSING");
+	CreateTestExtension(tempDir.path, "With.Dot", "SCAN");
 
 	std::string scriptDirOpt = std::string("ScriptDir=") + tempDir.path.string();
-	std::string extensionsOpt = std::string("Extensions=") + "QueueSort.py,Completion.py";
+	std::string extensionsOpt = std::string("Extensions=") + "QueueSort.py,Completion,With.Dot,Missing.py";
 
 	Options::CmdOptList cmdOpts;
 	cmdOpts.push_back(scriptDirOpt.c_str());
@@ -113,7 +114,8 @@ BOOST_AUTO_TEST_CASE(TestExtensionListValidatorWithExt)
 
 	ExtensionListValidator validator(options, manager);
 	Status status = validator.Validate();
-	BOOST_CHECK_MESSAGE(status.IsOk(), "Validation failed: " << status.GetMessage());
+	BOOST_CHECK(status.IsWarning());
+	BOOST_CHECK_EQUAL(status.GetMessage(), "'QueueSort.py' doesn't exist, its name is 'QueueSort'; 'Missing.py' doesn't exist");
 
 	g_Options = oldOptions;
 }

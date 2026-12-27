@@ -96,9 +96,9 @@ Status TimeCorrectionValidator::Validate() const
 {
 	int val = m_options.GetTimeCorrection();
 
-	// Config says: -24..+24 are hours, others are minutes.
+	// In the settings -24..+24 are hours and others are minutes, but here it is always in seconds.
 	// If someone sets 10000 (minutes), that's ~7 days offset, likely a mistake.
-	if (std::abs(val) > 1440 && std::abs(val) < 1000000)  // 1440 mins = 24 hours
+	if (std::abs(val) > 24 * 60 * 60)
 		return Status::Warning("'" + std::string(Options::TIMECORRECTION) +
 							   "' value is very large (interpreted as minutes)");
 
