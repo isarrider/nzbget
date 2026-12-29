@@ -61,6 +61,8 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ✅ | Two downloads that are added at the same moment never get the same number | Bug: race condition | [#1163](https://github.com/nzbgetcom/nzbget/pull/1163) | +74&nbsp;−10 | – | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
 | ✅ | Other websites cannot send commands, browser extensions can | Security: CSRF | [#1176](https://github.com/nzbgetcom/nzbget/pull/1176) by dnzbk instead of our [#1135](https://github.com/nzbgetcom/nzbget/pull/1135) | +494&nbsp;−78 | – | [#11](https://github.com/isarrider/nzbget/pull/11), [#172](https://github.com/isarrider/nzbget/pull/172) | – |
 | ✅ | A unit test does not fail at random on a busy computer | Tests: race condition | [#1174](https://github.com/nzbgetcom/nzbget/pull/1174) | +4&nbsp;−1 | – | [#151](https://github.com/isarrider/nzbget/pull/151) | – |
+| ✅ | Retention of a news server | Bug: wrong clock | [#1187](https://github.com/nzbgetcom/nzbget/pull/1187) | +55&nbsp;−2 | – | [#221](https://github.com/isarrider/nzbget/pull/221) | – |
+| ✅ | Nothing is loaded twice when a server is switched on | Bug: wrong order | [#1188](https://github.com/nzbgetcom/nzbget/pull/1188) | +25&nbsp;−5 | – | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
 | ⏳ | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | Bug: missing check | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158), [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
 | ⏳ | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Bug: endless calculation | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11), [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +270&nbsp;−59 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103), [#175](https://github.com/isarrider/nzbget/pull/175) | – |
 | ⏳ | [Buttons stay visible](#buttons-stay-visible) | Feature | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159), [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
@@ -80,8 +82,6 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ⏳ | [Names that are too long for the disk](#names-that-are-too-long-for-the-disk) | Bug: missing check | [#1182](https://github.com/nzbgetcom/nzbget/pull/1182) | +75 | 0 | [#210](https://github.com/isarrider/nzbget/pull/210) | – |
 | ⏳ | [Direct Rename starts at once](#direct-rename-starts-at-once) | Bug: wrong order | [#1184](https://github.com/nzbgetcom/nzbget/pull/1184), [#1185](https://github.com/nzbgetcom/nzbget/pull/1185) | +4&nbsp;−2 | 0 | [#205](https://github.com/isarrider/nzbget/pull/205) | – |
 | ⏳ | [Folders directly below the root](#folders-directly-below-the-root) | Bug: empty name | [#1186](https://github.com/nzbgetcom/nzbget/pull/1186) | +22&nbsp;−2 | 0 | [#213](https://github.com/isarrider/nzbget/pull/213) | – |
-| ⏳ | [Retention of a news server](#retention-of-a-news-server) | Bug: wrong clock | [#1187](https://github.com/nzbgetcom/nzbget/pull/1187) | +55&nbsp;−2 | 0 | [#221](https://github.com/isarrider/nzbget/pull/221) | – |
-| ⏳ | [Nothing is loaded twice when a server is switched on](#nothing-is-loaded-twice-when-a-server-is-switched-on) | Bug: wrong order | [#1188](https://github.com/nzbgetcom/nzbget/pull/1188) | +25&nbsp;−5 | 0 | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
 | ⏳ | [Header in two network packets](#header-in-two-network-packets) | Bug: missing case | [#1189](https://github.com/nzbgetcom/nzbget/pull/1189) | +30&nbsp;−28 | 0 | [#220](https://github.com/isarrider/nzbget/pull/220) | – |
 | ⏳ | [News server lost after moving](#news-server-lost-after-moving) | Bug: lost setting | [#1191](https://github.com/nzbgetcom/nzbget/pull/1191) | +57&nbsp;−0 | 0 | [#238](https://github.com/isarrider/nzbget/pull/238) | – |
 | ⏳ | [Subtitles keep their language](#subtitles-keep-their-language) | Bug: wrong names | [#1192](https://github.com/nzbgetcom/nzbget/pull/1192) | +92&nbsp;−18 | 0 | [#252](https://github.com/isarrider/nzbget/pull/252) | – |
@@ -273,8 +273,6 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1184](https://github.com/nzbgetcom/nzbget/pull/1184):** `fix/direct-rename-start`
 - **[#1185](https://github.com/nzbgetcom/nzbget/pull/1185):** `fix/direct-rename-paused-files`
 - **[#1186](https://github.com/nzbgetcom/nzbget/pull/1186):** `fix/create-folder-below-root`
-- **[#1187](https://github.com/nzbgetcom/nzbget/pull/1187):** `fix/server-retention`
-- **[#1188](https://github.com/nzbgetcom/nzbget/pull/1188):** `fix/finished-articles-loaded-twice`
 - **[#1189](https://github.com/nzbgetcom/nzbget/pull/1189):** `fix/http-header-in-two-packets`
 - **[#1191](https://github.com/nzbgetcom/nzbget/pull/1191):** `fix/lost-news-server`
 - **[#1192](https://github.com/nzbgetcom/nzbget/pull/1192):** `fix/subtitle-names`
@@ -430,18 +428,6 @@ With the option `DirectRename`, files get their real names while they are loadin
 - **Upstream:** On Linux a folder like `/downloads` in the settings cannot be created if it does not exist, also not with the needed rights
 - **This fork:** It is created
 - **Lines, code only:** +2 −2
-
-### Retention of a news server
-
-- **Upstream:** The option `Server1.Retention` has no effect since the new download engine. The date of a file is compared with a clock that starts at zero with the computer, so no file is ever too old, and the server is asked for articles it does not have anymore
-- **This fork:** Articles that are older than the retention go directly to the next server. If no server keeps them that long, they fail at once
-- **Lines, code only:** +16 −2
-
-### Nothing is loaded twice when a server is switched on
-
-- **Upstream:** When a news server is switched on, all articles that are loading at that moment are loaded a second time, although they are complete a moment later. The same happens if a quota or the scheduler moves the articles to other servers. The download is still correct, but it costs traffic, also on block accounts
-- **This fork:** An article that is complete stays complete
-- **Lines, code only:** +5 −4
 
 ### Header in two network packets
 
@@ -797,7 +783,7 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 
 ### Login with many cookies
 
-- **Upstream:** Only the first 1,000 characters of the cookies are read. Browsers send the cookies of all services on the same address, so the login can be missing and the login page comes again. A `POST` without content never gets an answer
+- **Upstream:** Cookies are ignored if they are longer than 1,000 characters together (since #1195 all of them, before only the rest). Browsers send the cookies of all services on the same address, so the login can be missing and the login page comes again. A `POST` without content never gets an answer
 - **This fork:** Up to 64 KB of cookies are read, and a request without content gets an error at once
 - **Lines, code only:** +25 −2
 
