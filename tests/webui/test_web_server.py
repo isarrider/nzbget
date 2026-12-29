@@ -50,3 +50,11 @@ def test_post_without_content(secured, header, body):
     """The client gets an answer and does not wait until its time limit."""
     answer = ask(secured, 'POST /jsonrpc HTTP/1.1', LOGIN, 'Connection: keep-alive', header, body=body)
     assert answer.startswith('HTTP/1.1 400') and 'Connection: close' in answer
+
+
+@pytest.mark.parametrize('size', [1100, 100000])
+def test_long_address(secured, size):
+    """The connection was closed without an answer, so the client only saw a lost connection."""
+    answer = ask(secured, f'GET /jsonrpc/version?{"x" * size} HTTP/1.1', LOGIN)
+    assert answer.startswith('HTTP/1.1 414') and 'Connection: close' in answer
+    assert ask(secured, f'GET /jsonrpc/version?{"x" * 900} HTTP/1.1', LOGIN).startswith('HTTP/1.1 200')
