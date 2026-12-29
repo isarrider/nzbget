@@ -87,6 +87,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ⏳ | [Subtitles keep their language](#subtitles-keep-their-language) | Bug: wrong names | [#1192](https://github.com/nzbgetcom/nzbget/pull/1192) | +92&nbsp;−18 | 0 | [#252](https://github.com/isarrider/nzbget/pull/252) | – |
 | ⏳ | [Damaged extension](#damaged-extension) | Bug: crash | [#1193](https://github.com/nzbgetcom/nzbget/pull/1193) | +143&nbsp;−80 | 0 | [#244](https://github.com/isarrider/nzbget/pull/244) | – |
 | ⏳ | [Killed 7-Zip or unrar](#killed-7-zip-or-unrar) | Bug: lost file | [#1194](https://github.com/nzbgetcom/nzbget/pull/1194) | +31&nbsp;−6 | 0 | [#245](https://github.com/isarrider/nzbget/pull/245) | – |
+| ⏳ | [Login with many cookies](#login-with-many-cookies) | Bug: line is cut off | [#1197](https://github.com/nzbgetcom/nzbget/pull/1197) | +77&nbsp;−2 | 0 | [#223](https://github.com/isarrider/nzbget/pull/223) | – |
 | ⏳ | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | Bug: endless loop | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
 | ⏳ | [Dark theme without white parts](#dark-theme-without-white-parts) | Bug: display | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | ⏳ | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | Feature | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -143,7 +144,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | 🟢 | [No crash with old options and percent signs](#no-crash-with-old-options-and-percent-signs) | Bug: crash, wrong text template | The crash at the start is ✅ merged ([#1164](https://github.com/nzbgetcom/nzbget/pull/1164)). Left: one small commit for the percent sign | +217&nbsp;−125 | 0 | [#120](https://github.com/isarrider/nzbget/pull/120) | – |
 | 🟢 | [Numbers used by two threads](#numbers-used-by-two-threads) | Bug: race condition | The numbers of the downloads are merged there, the rest is two small commits | +291&nbsp;−23 | 0 | [#123](https://github.com/isarrider/nzbget/pull/123) | – |
 | 🟢 | [Special characters in the API](#special-characters-in-the-api) | Bug: missing decoding | The same bugs there. Two commits | +150&nbsp;−5 | 0 | [#224](https://github.com/isarrider/nzbget/pull/224) | – |
-| 🟢 | [Login with many cookies](#login-with-many-cookies) | Bug: line is cut off | The same bugs there. One file | +77&nbsp;−2 | 0 | [#223](https://github.com/isarrider/nzbget/pull/223) | – |
+| 🟢 | [Clear answers to wrong requests](#clear-answers-to-wrong-requests) | Bug: no answer | The same bugs there. Two files | +91&nbsp;−0 | 0 | [#223](https://github.com/isarrider/nzbget/pull/223), [#271](https://github.com/isarrider/nzbget/pull/271) | – |
 | 🟢 | [Paused downloads after a speed test](#paused-downloads-after-a-speed-test) | Bug: wrong state | The same bug there. One place | +13&nbsp;−4 | 0 | [#225](https://github.com/isarrider/nzbget/pull/225) | – |
 | 🟢 | [Optional parameter of the feed preview](#optional-parameter-of-the-feed-preview) | Bug: value is never set | The same bug there. One place | +16&nbsp;−1 | 0 | [#226](https://github.com/isarrider/nzbget/pull/226) | – |
 | 🟢 | [Wrong values in the settings](#wrong-values-in-the-settings) | Bug: crash | The same bugs there. One file for most of it | +107&nbsp;−8 | 0 | [#228](https://github.com/isarrider/nzbget/pull/228) | – |
@@ -278,6 +279,7 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1192](https://github.com/nzbgetcom/nzbget/pull/1192):** `fix/subtitle-names`
 - **[#1193](https://github.com/nzbgetcom/nzbget/pull/1193):** `fix/damaged-extension`
 - **[#1194](https://github.com/nzbgetcom/nzbget/pull/1194):** `fix/killed-program`
+- **[#1197](https://github.com/nzbgetcom/nzbget/pull/1197):** `fix/long-cookies`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
 The library gets its changes from Parchive/par2cmdline through animetosho/par2cmdline-turbo. The fix is merged in the first one and comes to the others with their next updates. #11 only brings it to NZBGet sooner:
@@ -458,6 +460,12 @@ With the option `DirectRename`, files get their real names while they are loadin
 - **Upstream:** If Linux ends 7-Zip because the memory is full, this counts as a success. An archive with NZB files is deleted after that
 - **This fork:** It is a failure, the archive stays
 - **Lines, code only:** +3 −6
+
+### Login with many cookies
+
+- **Upstream:** Cookies are ignored if they are longer than 1,000 characters together (since #1195 all of them, before only the rest). Browsers send the cookies of all services on the same address, so the login can be missing and the login page comes again.
+- **This fork:** Up to 64 KB of cookies are read
+- **Lines, code only:** +25 −2
 
 ### Articles that always fail are given up
 
@@ -781,11 +789,11 @@ With `UseTempUnpackDir=no` and an archive that contains archives, such as subtit
 - **This fork:** All texts are stored as they were meant
 - **Lines, code only:** +79 −5
 
-### Login with many cookies
+### Clear answers to wrong requests
 
-- **Upstream:** Cookies are ignored if they are longer than 1,000 characters together (since #1195 all of them, before only the rest). Browsers send the cookies of all services on the same address, so the login can be missing and the login page comes again. A `POST` without content never gets an answer
-- **This fork:** Up to 64 KB of cookies are read, and a request without content gets an error at once
-- **Lines, code only:** +25 −2
+- **Upstream:** A client gets no answer if the address is longer than about 1,000 characters (since #1195) or if a `POST` has no content. It waits until its time limit or only sees a lost connection
+- **This fork:** The answers are "414 URI Too Long" and "400 Bad Request". Two branches are ready: `fix/long-request-line` and `fix/post-without-content`
+- **Lines, code only:** +14 −0
 
 ### Paused downloads after a speed test
 
