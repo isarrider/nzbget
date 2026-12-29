@@ -470,8 +470,11 @@ void WebDownloader::ProcessHeader(const char* line)
 {
 	if (const char* length = WebUtil::HeaderValue(line, "Content-Length"))
 	{
-		m_contentLen = WebUtil::ParseContentLength(length, std::numeric_limits<int64>::max() - 1);
-		m_confirmedLength = true;
+		if (const auto contentLen = WebUtil::ParseContentLength(length))
+		{
+			m_contentLen = *contentLen;
+			m_confirmedLength = true;
+		}
 	}
 	else if (const char* encoding = WebUtil::HeaderValue(line, "Content-Encoding"))
 	{
