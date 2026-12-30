@@ -40,6 +40,7 @@ public:
 	};
 
 	static void Init();
+	static void SendEarlyErrorResponse(Connection& connection, const char* errCode);
 	void Execute();
 	void SetConnection(Connection* connection) { m_connection = connection; }
 	void SetUrl(const char* url) { m_url = url; }
@@ -103,7 +104,7 @@ private:
 	bool IsAuthorizedIp(const char* remoteAddr);
 	bool HasAmbientAuth();
 	bool IsSecureConnection();
-	bool ParseHeaders();
+	const char* ParseHeaders();
 	bool ParseUrl();
 	bool CheckCredentials();
 	bool CheckAuthToken();
