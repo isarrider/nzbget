@@ -33,14 +33,15 @@ def test_login_with_many_cookies(secured):
     assert len(token) > 20
     assert ask(secured, 'GET /jsonrpc/version HTTP/1.1', 'Cookie: Auth-Token=wrong').startswith('HTTP/1.1 401')
     # Each length, so that the end of the internal buffer is at each place of the line once
-    for size in (0, 500, *range(900, 1100), 5000, 40000):
+    for size in (0, 500, *range(900, 1100), 5000, 7900):
         for cookies in (f'other={"x" * size}; Auth-Token={token}', f'other={"x" * size}; Auth-Token={token}; last=1'):
             assert ask(secured, 'GET /jsonrpc/version HTTP/1.1', f'Cookie: {cookies}').startswith('HTTP/1.1 200'), size
+    assert ask(secured, 'GET /jsonrpc/version HTTP/1.1', f'Cookie: other={"x" * 9000}').startswith('HTTP/1.1 431')
 
 
 def test_rest_of_a_long_header(secured):
     """The rest of a line that is too long is not a header of its own."""
-    fill = 'x' * (1023 - len('X-Test: '))
+    fill = 'x' * (8191 - len('X-Test: '))
     assert ask(secured, 'GET /jsonrpc/version HTTP/1.1', f'X-Test: {fill}{LOGIN}').startswith('HTTP/1.1 401')
     assert ask(secured, 'GET /jsonrpc/version HTTP/1.1', f'X-Test: {fill}xyz', LOGIN).startswith('HTTP/1.1 200')
 
@@ -52,9 +53,21 @@ def test_post_without_content(secured, header, body):
     assert answer.startswith('HTTP/1.1 400') and 'Connection: close' in answer
 
 
-@pytest.mark.parametrize('size', [1100, 100000])
+@pytest.mark.parametrize('size', [8200, 100000])
 def test_long_address(secured, size):
     """The connection was closed without an answer, so the client only saw a lost connection."""
     answer = ask(secured, f'GET /jsonrpc/version?{"x" * size} HTTP/1.1', LOGIN)
     assert answer.startswith('HTTP/1.1 414') and 'Connection: close' in answer
-    assert ask(secured, f'GET /jsonrpc/version?{"x" * 900} HTTP/1.1', LOGIN).startswith('HTTP/1.1 200')
+    assert ask(secured, f'GET /jsonrpc/version?{"x" * 7900} HTTP/1.1', LOGIN).startswith('HTTP/1.1 200')
+
+
+def test_large_nzb_file(nzbget):
+    """The list of files of a download of about 100 GB. It is sent as base64, so it gets a third longer."""
+    segments = ''.join(f'<segment bytes="739000" number="{n}">part{n}of140000.AbCdEfGhIjKlMnOpQrStUvWx@powerpost2000AA.local</segment>\n'
+                       for n in range(1, 140001))
+    nzb = ('<?xml version="1.0" encoding="UTF-8"?>\n<nzb xmlns="http://www.newzbin.com/DTD/2003/nzb"><file poster="a" date="1700000000" '
+           f'subject="&quot;large.mkv&quot; yEnc (1/140000)"><groups><group>a.b</group></groups><segments>{segments}</segments></file></nzb>')
+    content = base64.b64encode(nzb.encode()).decode()
+    assert len(content) > 16 * 1024 * 1024
+    assert nzbget.call('append', 'large.nzb', content, '', 0, False, True, '', 0, 'SCORE', []) > 0
+    nzbget.call('editqueue', 'GroupFinalDelete', '', [group['NZBID'] for group in nzbget.call('listgroups') if group['NZBName'] == 'large'])
