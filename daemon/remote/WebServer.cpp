@@ -45,8 +45,6 @@ static const char* ERR_HTTP_REQUEST_HEADER_FIELDS_TOO_LARGE = "431 Request Heade
 static const char* ERR_HTTP_SERVICE_UNAVAILABLE = "503 Service Unavailable";
 
 static const int MAX_UNCOMPRESSED_SIZE = 500;
-// NZB files are sent as base64, so this is enough for 48 MB. With 16 MB (upstream) downloads of about 80 GB and more
-// could not be added any more.
 static constexpr int MAX_REQUEST_BODY_SIZE = 64 * 1024 * 1024;
 static constexpr size_t MAX_HEADER_LINE_SIZE = 8 * 1024;
 static constexpr size_t MAX_COOKIE_HEADER_SIZE = 8 * 1024;
