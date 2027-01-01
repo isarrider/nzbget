@@ -65,6 +65,7 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ✅ | Nothing is loaded twice when a server is switched on | Bug: wrong order | [#1188](https://github.com/nzbgetcom/nzbget/pull/1188) | +25&nbsp;−5 | – | [#218](https://github.com/isarrider/nzbget/pull/218) | – |
 | ✅ | Login with many cookies | Bug: line is cut off | [#1200](https://github.com/nzbgetcom/nzbget/pull/1200) | +77&nbsp;−2 | – | [#223](https://github.com/isarrider/nzbget/pull/223) | – |
 | ✅ | Clear answers to wrong requests | Bug: no answer | [#1199](https://github.com/nzbgetcom/nzbget/pull/1199), [#1200](https://github.com/nzbgetcom/nzbget/pull/1200) | +91&nbsp;−0 | – | [#223](https://github.com/isarrider/nzbget/pull/223), [#271](https://github.com/isarrider/nzbget/pull/271) | – |
+| ✅ | Large NZB files can be added | Bug: limit too small | [#1201](https://github.com/nzbgetcom/nzbget/pull/1201) | +3&nbsp;−1 | – | [#274](https://github.com/isarrider/nzbget/pull/274) | – |
 | ⏳ | [Cut-off NZB files are noticed at once](#cut-off-nzb-files-are-noticed-at-once) | Bug: missing check | [#1158](https://github.com/nzbgetcom/nzbget/pull/1158), [issue #1099](https://github.com/nzbgetcom/nzbget/issues/1099) | +173 | 0 | [#102](https://github.com/isarrider/nzbget/pull/102) | – |
 | ⏳ | [Damaged files are checked in seconds](#damaged-files-are-checked-in-seconds) | Bug: endless calculation | [par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11), [issue #1098](https://github.com/nzbgetcom/nzbget/issues/1098) | +270&nbsp;−59 | 0 | [#103](https://github.com/isarrider/nzbget/pull/103), [#175](https://github.com/isarrider/nzbget/pull/175) | – |
 | ⏳ | [Buttons stay visible](#buttons-stay-visible) | Feature | [#1159](https://github.com/nzbgetcom/nzbget/pull/1159), [issue #765](https://github.com/nzbgetcom/nzbget/issues/765) | +117&nbsp;−5 | +4&nbsp;KB | [#101](https://github.com/isarrider/nzbget/pull/101) | – |
@@ -89,7 +90,6 @@ First the merged ones, which are no difference any more. Then the changes for is
 | ⏳ | [Subtitles keep their language](#subtitles-keep-their-language) | Bug: wrong names | [#1192](https://github.com/nzbgetcom/nzbget/pull/1192) | +92&nbsp;−18 | 0 | [#252](https://github.com/isarrider/nzbget/pull/252) | – |
 | ⏳ | [Damaged extension](#damaged-extension) | Bug: crash | [#1193](https://github.com/nzbgetcom/nzbget/pull/1193) | +143&nbsp;−80 | 0 | [#244](https://github.com/isarrider/nzbget/pull/244) | – |
 | ⏳ | [Killed 7-Zip or unrar](#killed-7-zip-or-unrar) | Bug: lost file | [#1194](https://github.com/nzbgetcom/nzbget/pull/1194) | +31&nbsp;−6 | 0 | [#245](https://github.com/isarrider/nzbget/pull/245) | – |
-| ⏳ | [Large NZB files can be added](#large-nzb-files-can-be-added) | Bug: limit too small | [#1201](https://github.com/nzbgetcom/nzbget/pull/1201) | +3&nbsp;−1 | 0 | [#274](https://github.com/isarrider/nzbget/pull/274) | – |
 | ⏳ | [Articles that always fail are given up](#articles-that-always-fail-are-given-up) | Bug: endless loop | [#1138](https://github.com/nzbgetcom/nzbget/pull/1138) | +205&nbsp;−7 | +4&nbsp;KB | [#17](https://github.com/isarrider/nzbget/pull/17), [#66](https://github.com/isarrider/nzbget/pull/66) | – |
 | ⏳ | [Dark theme without white parts](#dark-theme-without-white-parts) | Bug: display | [#1147](https://github.com/nzbgetcom/nzbget/pull/1147) | +44&nbsp;−17 | 0 | [#36](https://github.com/isarrider/nzbget/pull/36), [#37](https://github.com/isarrider/nzbget/pull/37) | – |
 | ⏳ | [Remaining time in the browser tab](#remaining-time-in-the-browser-tab) | Feature | [#1153](https://github.com/nzbgetcom/nzbget/pull/1153) | +68&nbsp;−4 | 0 | [#77](https://github.com/isarrider/nzbget/pull/77), [#105](https://github.com/isarrider/nzbget/pull/105) | – |
@@ -280,7 +280,6 @@ Each branch has only this one change on top of the upstream version, except [#11
 - **[#1192](https://github.com/nzbgetcom/nzbget/pull/1192):** `fix/subtitle-names`
 - **[#1193](https://github.com/nzbgetcom/nzbget/pull/1193):** `fix/damaged-extension`
 - **[#1194](https://github.com/nzbgetcom/nzbget/pull/1194):** `fix/killed-program`
-- **[#1201](https://github.com/nzbgetcom/nzbget/pull/1201):** `fix/large-nzb-files`
 - **[par2cmdline-turbo #11](https://github.com/nzbgetcom/par2cmdline-turbo/pull/11):** `bugfix/damaged-files-with-empty-blocks` in the fork of the library. After the merge upstream needs a new version of it (`PAR2_TURBO_VERSION_TAG` in `cmake/par2-turbo.cmake`), then the patch of this fork can go
 
 The library gets its changes from Parchive/par2cmdline through animetosho/par2cmdline-turbo. The fix is merged in the first one and comes to the others with their next updates. #11 only brings it to NZBGet sooner:
@@ -461,12 +460,6 @@ With the option `DirectRename`, files get their real names while they are loadin
 - **Upstream:** If Linux ends 7-Zip because the memory is full, this counts as a success. An archive with NZB files is deleted after that
 - **This fork:** It is a failure, the archive stays
 - **Lines, code only:** +3 −6
-
-### Large NZB files can be added
-
-- **Upstream:** Since #1200 a request can have 16 MB at most, before it was 64 MB. NZB files are sent as base64, a third longer, so files of more than 12 MB are refused. That is a download of about 80 GB and more
-- **This fork:** The limit is still 64 MB, enough for NZB files of 48 MB
-- **Lines, code only:** +3 −1
 
 ### Articles that always fail are given up
 
